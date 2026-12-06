@@ -211,7 +211,7 @@ def stage_sources(repo, stage, vc9):
             path.write_bytes(content.replace(a, b))
 
 
-def compile_project(args, stage, module, vc9):
+def compile_project(args, stage, module, vc9, *, unit=None):
     def compile_one(item):
         rel, flags = item
         stem = Path(rel).name
@@ -240,7 +240,10 @@ def compile_project(args, stage, module, vc9):
         return stem, obj.read_bytes()
 
     with ThreadPoolExecutor(args.jobs) as pool:
-        return list(pool.map(compile_one, project(stage, module, vc9)))
+        inputs = project(stage, module, vc9)
+        if unit is not None:
+            inputs = (item for item in inputs if Path(item[0]).stem == unit)
+        return list(pool.map(compile_one, inputs))
 
 
 def loading_headers(repo, stage, remaster):
