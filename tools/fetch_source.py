@@ -1,8 +1,8 @@
 """Fetch the pinned reconstruction as a local, unmodified research input."""
 
-from pathlib import Path
 import subprocess
 import tempfile
+from pathlib import Path
 
 from survey import REV, ROOT
 

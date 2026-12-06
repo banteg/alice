@@ -3,6 +3,7 @@
 #include "bg_public.h"
 
 static int traces, queries, flooded;
+static unsigned order;
 
 void Com_Printf(const char *format, ...) {
     va_list args;
@@ -14,6 +15,7 @@ void Com_Printf(const char *format, ...) {
 static int contents(const vec3_t point, int pass) {
     (void)pass;
     ++queries;
+    order = (order ^ 1u) * 16777619u;
     return flooded && point[2] < 128 ? CONTENTS_WATER : 0;
 }
 
@@ -24,6 +26,7 @@ static void trace_floor(trace_t *hit, const vec3_t start, const vec3_t mins,
     (void)pass;
     (void)cylinder;
     ++traces;
+    order = (order ^ 2u) * 16777619u;
     memset(hit, 0, sizeof(*hit));
     hit->fraction = 1;
     hit->entityNum = ENTITYNUM_NONE;
@@ -55,6 +58,7 @@ static pmove_t setup(playerState_t *state, int mode, float height, int water) {
     state->stats[STAT_HEALTH] = 100;
     state->viewheight = DEFAULT_VIEWHEIGHT;
     traces = queries = 0;
+    order = 2166136261u;
     flooded = water;
     pmove_t move = {0};
     move.ps = state;
@@ -72,10 +76,10 @@ static void tick(pmove_t *move, int time, int forward) {
 
 static void report(const char *name, const pmove_t *move) {
     const playerState_t *p = move->ps;
-    printf("%s\t%d\t%.9g\t%.9g\t%.9g\t%.9g\t%.9g\t%.9g\t%d\t%d\t%d\n",
+    printf("%s\t%d\t%.9g\t%.9g\t%.9g\t%.9g\t%.9g\t%.9g\t%d\t%d\t%d\t%u\t%d\t%d\n",
            name, p->commandTime, p->origin[0], p->origin[1], p->origin[2],
            p->velocity[0], p->velocity[1], p->velocity[2],
-           move->waterlevel, traces, queries);
+           move->waterlevel, traces, queries, order, p->walking, p->groundEntityNum);
 }
 
 #define CHECK(test) do { if (!(test)) { \
@@ -83,7 +87,7 @@ static void report(const char *name, const pmove_t *move) {
     return 1; } } while (0)
 
 int main(void) {
-    puts("case\tms\tx\ty\tz\tvx\tvy\tvz\twater\ttraces\tqueries");
+    puts("case\tms\tx\ty\tz\tvx\tvy\tvz\twater\ttraces\tqueries\torder\twalking\tground");
     playerState_t ps, split;
     pmove_t move = setup(&ps, PM_NOCLIP, 0, 0);
     tick(&move, 100, 127);
