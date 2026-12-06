@@ -1,0 +1,16 @@
+/.local/
+/build/
+/artifacts/
+.venv/
+__pycache__/
+.ruff_cache/
+.DS_Store
+*.exe
+*.dll
+*.lib
+*.pk3
+*.iso
+*.7z
+*.msi
+*.obj
+*.pdb

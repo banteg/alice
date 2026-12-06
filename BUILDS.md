@@ -1,0 +1,103 @@
+# Which Alice should we recover first?
+
+**Build the native port from the 2011 reconstruction first. Keep 2000 retail as the preservation reference and test its two game DLLs from day one.** Use one source tree, two compiler profiles and separate per-image evidence. I would defer a commitment to matching a second complete engine.
+
+The evidence changed my initial recommendation. The 2011 release gives us an inspectable engine, original renderer objects, precise compiler records and a reconstruction that compiles across all three projects. The retail movement and gameplay evidence is strong enough to make 2000 a first-class target within the same tree. The largest remaining gap is a comparable 2000 engine image.
+
+## What compiled
+
+I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0) under Wibo on arm64 macOS. The 247 project entries correspond to 227 distinct source files because several are compiled into more than one image. Compiler output was compared directly with the [2000 CD](https://archive.org/details/alice_disc1), [2000 demo](https://archive.org/details/AmericanMcgeesAliceDemo) and [2011 Windows release](https://archive.org/details/alice_202106). Only the relevant archive members or byte ranges were read. No original game was executed.
+
+| Reference | Compiler | Units compiled | Unique candidate starts | Candidate spans / executable code section |
+|---|---|---:|---:|---:|
+| 2000 disc game | VC6 SP3 | 81/83 | 2,767 | 848,830 / 1,673,525 B · 50.7% |
+| 2000 disc client | VC6 SP3 | 29/30 | 549 | 154,590 / 311,785 B · 49.6% |
+| 2000 disc engine | VC6 SP3 | 126/134 | 0 on disk | **Unknown** |
+| 2000 demo engine | VC6 SP3 | 126/134 | 1,550 | 346,081 / 1,037,570 B · 33.4% |
+| 2011 game | VC9 SP1 | 83/83 | 3,161 | 942,005 / 1,411,966 B · 66.7% |
+| 2011 client | VC9 SP1 | 30/30 | 591 | 185,048 / 402,318 B · 46.0% |
+| 2011 engine | VC9 SP1 | 134/134 | 2,625 | 744,556 / 1,123,470 B · 66.3% |
+
+**Interpretation.** These percentages measure where to start auditing. They include masked relocation operands and any compiler padding. No percentage here measures recovered source, runtime fidelity or remaining effort. Compilation stops at objects. Linking and behavior are untested.
+
+* The scan takes a complete COFF `.text` contribution with one function symbol at offset zero. It requires at least 24 fixed bytes and a contiguous anchor of five. It compares every fixed byte, including local branch displacements. It excludes only the four bytes of each `DIR32` or `REL32` reference. The x86 SEH slot `__except_list` is a fixed zero at `FS:[0]` and stays in the comparison.
+* Each candidate must occur exactly once in that PE’s `.text`. In DLLs its absolute relocation sites must also equal the PE’s `HIGHLOW` fixups within the span. Duplicate starts are counted once and overlapping spans are unioned. Short functions, repeated bodies, inlined code and failed source files limit coverage. A unique byte pattern still needs independent bounds, symbol and reference checks.
+* The 2000 CD engine has extra executable sections, an entry point outside ordinary `.text` and unrecognizable code at the expected client call site. The same objects give 1,550 candidates in the demo. Treat the CD result as a limitation of static comparison against this particular wrapped image. The demo cannot establish retail engine parity.
+
+## How much source can be shared?
+
+I joined candidates by **module, source filename and decorated COFF name**, then collapsed identical address pairs. Each member had to match its own reference under its own compiler. The main survey contains no per-function edits to movement.
+
+| Pair | Distinct start pairs | Fraction of located 2000 starts | Fraction of located 2011 starts | Pairs with ≥128 fixed bytes on each side |
+|---|---:|---:|---:|---:|
+| Retail game ↔ 2011 game | 2,528 | 91.4% | 80.0% | 1,062 |
+| Retail client ↔ 2011 client | 492 | 89.6% | 83.2% | 199 |
+| Demo engine ↔ 2011 engine | 1,385 | 89.4% | 52.8% | 508 |
+
+The first two rows yield **3,020 paired DLL locations**. This is a conditional overlap among the candidates we could locate. It cannot establish that 91% of the game is identical. It does justify sharing translation units and isolating differences when measurements require them. The overlap reaches actors, player state, cameras, script compilation, the interpreter and event dispatch.
+
+The [address pairs](analysis/pairs.tsv) include a conservative byte count and one representative symbol per pair. The [per-unit table](analysis/units.tsv) includes short, ambiguous, absent and failed cases. Inline/template copies can recur across units, so summing unit rows double-counts some code.
+
+### Stronger test of movement
+
+The separate whole-unit probe validated all 31 movement sections **in each of six DLLs**. Both 2000 builds needed the same two float suffixes and one multiplication regrouping described in [the pilot](PRIOR_ART.md#a-compiler-experiment-that-worked). The 2011 DLLs took the unmodified source.
+
+| Per DLL | Unedited → audited | Internal references | References to checked initialized data | PE base fixups | Addresses initially inferred |
+|---|---:|---:|---:|---:|---:|
+| [2000 demo](analysis/pmove.tsv) | 28 → 31 | 66 | 152 across 53 sections | 533 | 12 |
+| [2000 disc](analysis/pmove-disc.tsv) | 28 → 31 | 66 | 152 across 53 sections | 533 | 12 |
+| [2011](analysis/pmove-2011.tsv) | 31 → 31 | 67 | 122 across 63 sections | 430 | 14 |
+
+For each DLL, the candidate addresses independently found in `q_math.c`, `q_mathsys.c` and the module’s main file agreed with the inferred targets for six math functions and `Com_Printf`. The remaining five 2000 targets are four globals and the CRT conversion. In 2011 the helper set adds square root and memory clearing. The address lists preserve the original audit status for [2000](analysis/pmove-disc-inferred.tsv) and [2011](analysis/pmove-2011-inferred.tsv).
+
+### Why 2011 is the practical starting point
+
+The 2011 engine hash agrees with [the upstream asset extractor](https://github.com/Wemino/Alice1-decomp/blob/9266deaeffdd553f525b863ee0f1ca5936e5c6d0/extract_assets.py#L62-L72). Its `lib/renderer.lib` is especially valuable. All 42 COFF members retain compiler command lines. The CodeView records in `tr_init.obj` identify frontend and backend 15.00.30729.01. The Win32 build used VC9, `/O2 /Ob2 /MT /Gy /GS-` for this unit. Seven console-named objects contain no code. The 35 code-bearing objects retain names, relocations and debug information.
+
+I compared the objects **before linking** by original member and decorated function name, including short and repeated routines that would be hard to identify in the executable. Of 985 original named code sections, **977 have identical raw bytes and relocation tuples** (offset, type and target name). This includes the addends and 240,522 bytes of code contributions. Four more have identical bytes with different relocation names, including compiler-generated labels in `ComputeColors`, `ComputeTexCoords`, `R_AddEntitySurfaces` and `GL_State`. The rebuilt `tr_sky_portal` object lacks a separate `_VectorFromString` body. The same symbol in two other rebuilt members, `tr_sun_flare` and `tr_sphere_shade`, gives a candidate at the expected `0x0048ba00`. Three bodies differ in bytes. See [all 985 results](analysis/renderer.tsv).
+
+Scanning that original library against the 2011 engine located **541 distinct starts**. The independently recompiled source survey reaches **538 of those same addresses**. The remaining three are the same three whose object bytes differ.
+
+| Original unit | Function | 2011 VA |
+|---|---|---|
+| `tr_shadows.obj` | `RB_ProjectionShadowDeform` | `0x004a2970` |
+| `tr_sphere_shade.obj` | `RB_Light_Sphere_ExactDLights` | `0x004a4fb0` |
+| `tr_mesh.obj` | `R_AddSkelSurfaces_V2` | `0x0049c0c0` |
+
+Even an equal code contribution leaves the contents and bounds of referenced data open. This comparison does not certify entire objects or prove which sections survived linking. The unsuffixed `bin/fgame.dll` and `bin/cgame.dll` in this package are Xbox PowerPC images importing `xboxkrnl.exe`. Use the `x86`-suffixed DLLs for Windows.
+
+## Compatibility boundaries
+
+The [image pins](decomp/builds.json) keep the disc sample separate from [fnTech3’s installed retail reference](https://github.com/themuffinator/fnTech3/blob/94ec8326b987c0f91c6bafb3b8a1b1f099714e32/docs/fntech3/2026-09-22-alice-contracts.md). Only the game DLL shares its full hash across those two samples. Their engine and client DLL sizes agree but their hashes differ. The disc engine has a Nov 14 PE timestamp, while fnTech3 reports Nov 29. Match by hash.
+
+| Measured property | Demo 2000 | Disc 2000 | 2011 x86 |
+|---|---:|---:|---:|
+| `GetGameAPI` | `0x10096ff0` | `0x100a48a0` | `0x100754a0` |
+| API version / game import slots | 4 / 111 | 4 / 111 | 4 / 112 |
+| Entity stride | 732 | 732 | 732 |
+| `GetCGameAPI` | `0x300241b0` | `0x300241b0` | `0x3001dec0` |
+| Client Init slot / imports | 2 / 125 | 0 / 125 | 0 / 125 |
+
+The disc client directly confirms the retail ordering. In 2011 the 112-word copy is visible at `0x100754a6` and the stride at `0x10075567`. The [reconstructed binding](https://github.com/Wemino/Alice1-decomp/blob/9266deaeffdd553f525b863ee0f1ca5936e5c6d0/src/qcommon/sv_game.c#L969-L978) adds a loading callback before the final console command. Keep typed per-build tables inside the recovered program. Preserve the distinct private state of each module even when linking statically.
+
+## Can we use both sets of assets?
+
+**Plan for two install profiles and one common loader.** The strongest evidence is the shared base pack. Separate the search paths, loose files, input defaults and saves by edition. Trace which file wins for every lookup during the opening sequence.
+
+| Data | What I verified |
+|---|---|
+| `pak0.pk3` | The full 2011 pack matches [fnTech3’s retail SHA-256](https://github.com/themuffinator/fnTech3/blob/94ec8326b987c0f91c6bafb3b8a1b1f099714e32/docs/fntech3/2026-09-22-alice-contracts.md). I independently compared the last MiB on disc 1, including the full ZIP directory. It is byte-identical. The pack has 7,143 files, including 36 BSPs and 73 scripts. I did not hash the entire disc copy. |
+| `pak1_large.pk3` | The disc pack passed ZIP integrity checks. Its 157,856,770 bytes and CRC32 `2fc7f67e` agree with the 2011 archive metadata. Only the disc copy has an independently computed SHA-256 here. |
+| `pak1_small.pk3` | The disc directory includes `default.cfg`, `global/alice_legs.st` and a TIKI file alongside smaller textures. Test the low-memory profile separately. |
+| `pak5_mod.pk3` | All 30 files are FTX textures. Against the common pack and large retail pack, 21 paths match case-insensitively with different CRCs. Nine paths have no direct match. See the [per-texture comparison](analysis/textures.tsv). |
+| Other files | The 2011 loose UI, bindings and language files matter. For example, `base/INT/newgame2.urc` queues `gvillage` and starts `opening.roq`. I inspected 2011 packs 3 and 4 and metadata for pack 2. Cross-edition equivalence of packs 2 through 4 remains open. |
+
+The nine unresolved paths are four CardGuard textures under an extra directory, three using `Cheshire_Cat` instead of `Cheshire` and two using `MorckTurtle` instead of `Mock_Turtle`. These are plausible counterparts. Check the original renderer’s requests before adding aliases. The archive inventory alone cannot tell us whether those files ever load.
+
+## Preservation plan
+
+1. **Start with the 2011 engine and both recovered DLLs.** Use the first reconstruction revision, user-supplied data, VC9 comparison and a separate portable build. Compare those three renderer discrepancies before porting the GL device layer. Keep original renderer policy and script execution.
+2. **Keep the 2000 DLLs in the same test loop.** Use VC6 and the retail pairs for every changed shared unit. Keep the three movement differences explicit. Before certifying 2000 behavior, run both originals and compare timed movement inputs, script events, camera transforms and save/reload continuation. The [recordings](PRIOR_ART.md#independent-tests-and-secondary-projects) are also useful for the client decoder.
+3. **Gate the second engine on evidence.** Obtain a verifiable reference for the retail engine’s executing code and compare startup timing, user commands, loopback, filesystem search order and serialization. Only split source where those comparisons show divergence. Ship edition-specific defaults and keep saves separate until cross-loads are verified.
+
+This is a feasibility study. It establishes neither a playable native build nor publishing rights for the reconstructed source. See the [provenance finding](PRIOR_ART.md#what-to-take-from-existing-work) and [reproduction instructions](tools/README.md).

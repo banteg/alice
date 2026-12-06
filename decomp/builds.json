@@ -1,0 +1,163 @@
+{
+  "demo-2000": {
+    "evidence": "inspected locally",
+    "source": "https://archive.org/download/AmericanMcgeesAliceDemo/alice_demo.exe",
+    "sha256": "ce873bf2525041a624c1a5a27b513f135b51ffdbeae9f68a6ede3edd8c7078e6",
+    "bytes": 82499584,
+    "images": {
+      "alice.exe": {
+        "sha256": "61857b521eb7260c28b3ae6960fa8ee18d4d3679b6190f5221131e382e0f3a72",
+        "bytes": 1454142,
+        "base": "0x00400000",
+        "rich_checksum": "ff7f4bb6"
+      },
+      "demo/fgamex86.dll": {
+        "sha256": "42838c2a96520c4b8b42e710d7d5bcf3a7a7f2a71b141a9f75bff01ee28f3d4c",
+        "bytes": 1970241,
+        "base": "0x10000000",
+        "rich_checksum": "ed1b252b",
+        "GetGameAPI": "0x10096ff0"
+      },
+      "demo/cgamex86.dll": {
+        "sha256": "2fc6c957d8f554ff296271c9c50ec6aa3b5f72531061bf8a23af8d219e6d8c24",
+        "bytes": 409665,
+        "base": "0x30000000",
+        "rich_checksum": "f3e60262",
+        "GetCGameAPI": "0x300241b0"
+      },
+      "demo/pak0.pk3": {
+        "sha256": "14ce74568458078f51f5b4f42a65c5a5888c01c487bbf8c064f541039a306556",
+        "bytes": 80849066
+      }
+    }
+  },
+  "retail-2000": {
+    "evidence": "reported by fnTech3, not locally verified",
+    "source": "https://github.com/themuffinator/fnTech3/blob/94ec8326b987c0f91c6bafb3b8a1b1f099714e32/docs/fntech3/2026-09-22-alice-contracts.md",
+    "images": {
+      "alice.exe": {
+        "sha256": "8aa22917b7707f0e1a7c4dbe9a3c38332b1873ae2059174ac5329de26921fc18",
+        "bytes": 2209835
+      },
+      "base/fgamex86.dll": {
+        "sha256": "ae5a572728fbb2cbf8935d633ef9e23f023edad986d7dd9ee506d589eb261aea",
+        "bytes": 2084930
+      },
+      "base/cgamex86.dll": {
+        "sha256": "fa70feb1be9883511cf46e1f5556e5c9a2bc52b6b6eecd31a28fa228fa3b443c",
+        "bytes": 409666
+      },
+      "base/pak0.pk3": {
+        "sha256": "6a63b59cd627902660bd4261461f904bf984e05891eb749d47bcc7fc8cedda62",
+        "bytes": 289276327
+      }
+    }
+  },
+  "disc-2000": {
+    "evidence": "inspected disc 1 members, separate from the fnTech3 installation",
+    "source": "https://archive.org/details/alice_disc1",
+    "images": {
+      "alice.exe": {
+        "sha256": "b849c0eb30f767dde754c24c3030622ce1f2524dfc06ef81752700c05a777041",
+        "bytes": 2209835,
+        "base": "0x00400000",
+        "machine": "0x014c"
+      },
+      "base/fgamex86.dll": {
+        "sha256": "ae5a572728fbb2cbf8935d633ef9e23f023edad986d7dd9ee506d589eb261aea",
+        "bytes": 2084930,
+        "base": "0x10000000",
+        "machine": "0x014c",
+        "GetGameAPI": "0x100a48a0"
+      },
+      "base/cgamex86.dll": {
+        "sha256": "283805755cb7114eabaa6ab246da12c14f61f626f7742bdec0700fc5878b0e25",
+        "bytes": 409666,
+        "base": "0x30000000",
+        "machine": "0x014c",
+        "GetCGameAPI": "0x300241b0"
+      },
+      "base/pak1_large.pk3": {
+        "sha256": "eac773ca4012842c63738f348d03b2604f6d0798ad26536f7256c659ff7cdfc7",
+        "bytes": 157856770,
+        "crc32": "2fc7f67e"
+      }
+    },
+    "partial": {
+      "base/pak0.pk3": {
+        "bytes": 289276327,
+        "last_1048576_bytes_equal": "win-2011/bin/base/pak0.pk3"
+      }
+    }
+  },
+  "win-2011": {
+    "evidence": "inspected individual members of Alice1_2011_vanilla.7z, rooted at Alice1",
+    "source": "https://archive.org/details/alice_202106",
+    "images": {
+      "bin/alice.exe": {
+        "sha256": "08bcbe4b549633b24c90a1ab36bf516bd8873432c68b37248c98ee4225506e50",
+        "bytes": 1668472,
+        "base": "0x00400000",
+        "machine": "0x014c"
+      },
+      "bin/fgamex86.dll": {
+        "sha256": "2ead219ac0ff3afcbda8b68d0b8fc917bfd90468072a97f6fbc6581c8f60b5b5",
+        "bytes": 1863168,
+        "base": "0x10000000",
+        "machine": "0x014c",
+        "GetGameAPI": "0x100754a0"
+      },
+      "bin/cgamex86.dll": {
+        "sha256": "61c20f6ac3b0e555f6ce369bd6724e1e561ad7de7d7c38632e23b02a4977743b",
+        "bytes": 536064,
+        "base": "0x30000000",
+        "machine": "0x014c",
+        "GetCGameAPI": "0x3001dec0"
+      },
+      "lib/renderer.lib": {
+        "sha256": "58453a7e65ac6ab69f3336689502a3ce095f861a39bc4bb89c8fd51045bccee8",
+        "bytes": 2586756
+      },
+      "bin/base/pak0.pk3": {
+        "sha256": "6a63b59cd627902660bd4261461f904bf984e05891eb749d47bcc7fc8cedda62",
+        "bytes": 289276327
+      },
+      "bin/base/pak3.pk3": {
+        "sha256": "a779bf348edcfb1d8711d1aad08537b30cf5794e6f8149168f4ca7a415aab8e4",
+        "bytes": 93026431
+      },
+      "bin/base/pak4_english.pk3": {
+        "sha256": "ca30b395f770c0b5676d42b0ab81582f17976b526ed44c137512014a88672121",
+        "bytes": 49731
+      },
+      "bin/base/pak5_mod.pk3": {
+        "sha256": "cc36d55ed798fe9ff793c2cfb19551de0611acfa1f70cbf56b41caa068d22340",
+        "bytes": 18133775
+      }
+    },
+    "archive_metadata_only": {
+      "bin/base/pak1_large.pk3": {
+        "bytes": 157856770,
+        "crc32": "2fc7f67e"
+      },
+      "bin/base/pak2.pk3": {
+        "bytes": 102269403,
+        "crc32": "43eab443"
+      }
+    },
+    "other_platform": {
+      "bin/fgame.dll": {
+        "sha256": "10420eccb1eb407bb33d3204d776d0cca9ab75b09b236baf12dc65aa5093b987",
+        "bytes": 1999360,
+        "base": "0x88000000",
+        "machine": "0x01f2"
+      },
+      "bin/cgame.dll": {
+        "sha256": "79c8c55bdaf752d4c2b5fe958fa741faf489ef5943930858523bc7131023035d",
+        "bytes": 532480,
+        "base": "0x89000000",
+        "machine": "0x01f2"
+      }
+    }
+  }
+}

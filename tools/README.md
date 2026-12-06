@@ -1,0 +1,153 @@
+# Reproducing the Alice probes
+
+Run from the Alice workspace. The Python tools use the standard library. The tests below were run on arm64 macOS. The original game images are read as data. All downloads and build products can live outside the project.
+
+## Movement
+
+This uses the [Windows demo](https://archive.org/details/AmericanMcgeesAliceDemo), three files from the [initial reconstruction](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0) and the [Crimson compiler wrapper](../../crimson/tools/match/cl.sh). The wrapper needs Wibo and the `msvc6.3` profile installed. See [Crimson’s setup](../../crimson/tools/match/README.md) or pass `--cl /path/to/cl.sh` for an equivalent setup. The demo and DLL hashes come from [builds.json](../decomp/builds.json). Three input source hashes and the transformed C file hash are pinned in the probe. Preserve LF line endings.
+
+```sh
+set -e
+work=$(mktemp -d)
+demo="$work/alice_demo.exe"
+curl -fL https://archive.org/download/AmericanMcgeesAliceDemo/alice_demo.exe -o "$demo"
+alice_rev=9266deaeffdd553f525b863ee0f1ca5936e5c6d0
+git init -q "$work/wemino"
+git -C "$work/wemino" fetch --depth=1 https://github.com/Wemino/Alice1-decomp.git "$alice_rev"
+git -C "$work/wemino" checkout -q FETCH_HEAD -- \
+  src/fgame/bg_pmove.c src/fgame/bg_public.h src/qcommon/q_shared.h
+python3 tools/probe_pmove.py --source "$work/wemino" --demo "$demo" \
+  --inferred "$work/inferred.tsv" > "$work/pmove.tsv"
+diff -u analysis/pmove.tsv "$work/pmove.tsv"
+diff -u analysis/pmove-inferred.tsv "$work/inferred.tsv"
+```
+
+The program stages the files in a private temporary directory and builds four objects. Each uses VC6 frontend 8472 and optimizer 8447, `/O2 /Ob1 /MT /Gy /DNDEBUG /DWIN32 /D_LIB /D_MBCS`, with either `/DGAME_DLL` or `/DCGAME_DLL`. The choice of profile is supported by the demo Rich headers and the emitted `@comp.id`. The reconstruction’s [game project](https://github.com/Wemino/Alice1-decomp/blob/9266deaeffdd553f525b863ee0f1ca5936e5c6d0/vs2008/fgamex86.vcproj#L265-L274) and [client project](https://github.com/Wemino/Alice1-decomp/blob/9266deaeffdd553f525b863ee0f1ca5936e5c6d0/vs2008/cgamex86.vcproj#L191-L200) give this file its own inlining setting. These flags reproduce the observed code. The original build command is unknown.
+
+The first pass searches for the unmodified sections, the second for the three-line variant. Only the four-byte relocation operands are masked. No changes to branch offsets, padding, instruction order or literal bytes are permitted. A hit must be unique even with overlaps. The adjusted candidates must be disjoint, and every pre-existing unique hit must stay put.
+
+For each adjusted reference, let `W` be the linked 32-bit word, `A` the COFF addend and `P` the virtual address of the operand. Infer `W − A` for `DIR32` or `W − A + P + 4` for `REL32`, modulo 2³². For each symbol all uses must agree. Cross-check the PE base relocation set, local target addresses and entire initialized data sections. The optional `--inferred` output lists only symbols for which these checks cannot establish identity. It requires a fresh output path.
+
+Expected for **each 2000 DLL** — 28 unique unmodified sections, 31 adjusted, 533 PE base fixups, 66 local function references, 152 references to initialized data and 426 references to 12 inferred addresses. The TSV sizes include compiler padding. The VC9 run below audits the original source directly.
+
+## Cross-build survey
+
+Use the Git repository fetched above and Python 3.13. The [study](../BUILDS.md) describes the results and limitations. Supply the following local roots with the exact [pinned inputs](../decomp/builds.json). The survey checks every binary it reads by SHA-256.
+
+* `disc` contains the 2000 CD's `alice.exe` and `base/{fgamex86,cgamex86}.dll`. The other installed retail sample has different hashes.
+* `remaster` contains the 2011 `bin/alice.exe`, both `bin/*gamex86.dll` files and `lib/renderer.lib`.
+* `sdk` is the extracted Microsoft Visual C++ Compiler for Python 2.7 directory containing `VC/bin/cl.exe` and `WinSDK/Include`. I used VC9 15.00.30729.01 from the 87,891,968-byte MSI with SHA-256 `070474db76a2e625513a5835df4595df9324d820f9cc97eab2a596dcbc2f5cbf`. The same Crimson wrapper runs both compiler profiles.
+
+The survey expects an extracted demo directory. The movement and device probes take the original self-extracting ZIP. Use fresh output paths.
+
+```sh
+set -e
+src="$work/wemino"
+python3 -m zipfile -e "$demo" "$work/demo"
+python3 tools/survey.py --source "$src" --demo "$work/demo" --disc "$disc" \
+  --remaster "$remaster" --vc9 "$sdk" --jobs 5 --out "$work/survey"
+python3 tools/pair_candidates.py "$work/survey" > "$work/survey/pairs.tsv"
+for t in units renderer pairs; do
+  diff -u "analysis/$t.tsv" "$work/survey/$t.tsv"
+done
+python3 tools/probe_pmove.py --source "$src" --disc "$disc" \
+  --inferred "$work/pmove-disc-inferred.tsv" > "$work/pmove-disc.tsv"
+python3 tools/probe_pmove.py --source "$src" --remaster "$remaster" --vc9 "$sdk" \
+  --inferred "$work/pmove-2011-inferred.tsv" > "$work/pmove-2011.tsv"
+for t in disc disc-inferred 2011 2011-inferred; do
+  diff -u "analysis/pmove-$t.tsv" "$work/pmove-$t.tsv"
+done
+```
+
+The survey exports `src` and `vs2008` from the pinned Git revision into temporary directories. For VC9 it also runs that revision's SHA-checked [asset generator](https://github.com/Wemino/Alice1-decomp/blob/9266deaeffdd553f525b863ee0f1ca5936e5c6d0/extract_assets.py) against the pinned 2011 executable to supply loading screens and resources. It reads the Release Win32 project definitions, include paths, optimization and inline overrides. It builds objects only. For VC6 it forces `math.h` before C++ headers, removes four `<>` friend qualifiers in `SafePtr` and casts away const at one `Container` assignment. These temporary accommodations measure compilability. Review each before using it in a port. The VC6 survey omits 2011 resources and records 11 failed project entries with individual logs.
+
+`candidates.tsv` retains the search result for every eligible code section. `units.tsv` summarizes by project entry. `renderer.tsv` compares raw code bytes and sorted COFF relocation tuples against original library members, including short bodies. `pairs.tsv` joins by module, filename and decorated name. The pairing tool prints distinct counts for both sides so that repeated aliases can be distinguished from one-to-one pairs.
+
+### Pack comparison
+
+Use the CD's `base/pak0.pk3` and `base/pak1_large.pk3` plus the 2011 `bin/base/pak0.pk3` and `bin/base/pak5_mod.pk3`. With a whole CD pack the probe requires the published retail SHA-256. To repeat the partial CD comparison in the study, additionally pass `--disc-tail` with a file containing exactly the final 1,048,576 bytes of the CD's `pak0.pk3`. The tool compares the full CD large pack against 2011 archive metadata, then checks overlay paths case-insensitively without aliases.
+
+```sh
+python3 tools/compare_paks.py --disc "$disc" --remaster "$remaster" > "$work/textures.tsv"
+diff -u analysis/textures.tsv "$work/textures.tsv"
+```
+
+## Device calls
+
+Use the same `work` and `demo` variables as above. The scanner uses `git archive` to read the pinned source tree directly from that repository. It ignores changes in your checkout.
+
+```sh
+python3 tools/device_calls.py --source "$work/wemino" --demo "$demo" > "$work/device-calls.tsv"
+diff -u analysis/device-calls.tsv "$work/device-calls.tsv"
+```
+
+The scanner discards comments and string literals and looks for same-line `qglX(` and `AIL_X(` spellings in C, C++ and headers. It checks the corresponding NUL-delimited symbol names in the demo engine, normalizing Miles stdcall decoration. It also reports Miles exports named by the demo with no such call in the reconstruction. Source site counts include inactive preprocessor branches and miss calls made through aliases. The file is a worklist for tracing. No WGL platform functions are counted.
+
+## Mac names
+
+Install 7-Zip (`7z` or `7zz`). The [publisher’s updater](https://www.application-systems.de/alice/downloads.html) is read without mounting the image or installing anything. The script checks SHA-256 `8d3da2e12551383807e3fb60073bd0c26c05b54910b3d3099adf043dcd76b69e` and parses the nested cpio payload and universal Mach-O symbol tables.
+
+```sh
+work=$(mktemp -d)
+curl -fL https://www.application-systems.de/download/alice/AliceMac1.1.2.dmg -o "$work/alice.dmg"
+python3 tools/mac_symbols.py "$work/alice.dmg" --out "$work/mac"
+export LC_ALL=C
+tail -n +2 analysis/pmove.tsv | cut -f2 | sort -u > "$work/names"
+for module in game client; do
+  for arch in i386 ppc; do
+    cut -f3 "$work/mac/$module-$arch.tsv" | sort -u | comm -12 "$work/names" - | wc -l
+  done
+done
+```
+
+Each intersection should have 31 names. The raw `T` and `t` inventory excludes STABS, undefined and non-code entries. The extractor reports distinct addresses separately.
+
+| Image | i386 text names | PowerPC text names |
+|---|---:|---:|
+| Engine | 3,737 | 3,754 |
+| AliceLib | 5,771 | 5,780 |
+| ClientLib | 808 | 817 |
+| AliceLib DEBUG | 5,787 | 5,795 |
+| ClientLib DEBUG | 832 | 840 |
+
+## Recordings
+
+Use the [SDA run page](https://speeddemosarchive.com/AmericanMcGeesAlice.html) for context. Download the two demo ZIPs, not the video encodes. The checker needs a C++20 compiler and [fnTech3’s compatibility headers](https://github.com/themuffinator/fnTech3/tree/94ec8326b987c0f91c6bafb3b8a1b1f099714e32/code/compat). A sparse fetch keeps the rest of the engine out of the build.
+
+```sh
+set -e
+work=$(mktemp -d)
+fn_rev=94ec8326b987c0f91c6bafb3b8a1b1f099714e32
+git init -q "$work/fn"
+git -C "$work/fn" remote add origin https://github.com/themuffinator/fnTech3.git
+git -C "$work/fn" fetch --filter=blob:none --depth=1 origin "$fn_rev"
+git -C "$work/fn" checkout -q FETCH_HEAD -- 'code/compat/alice_*'
+curl -fL https://archive.org/download/AmericanMcgeesAlice_easy_4235/AmericanMcGeesAlice_easy_4235_Demos.zip -o "$work/easy.zip"
+curl -fL https://archive.org/download/AmericanMcgeesAlice_nightmare_4752/AmericanMcGeesAlice_nightmare_4752_Demos.zip -o "$work/nightmare.zip"
+(
+  cd "$work"
+  shasum -a 256 -c <<'SUMS'
+e56f052925adc631bdb6ad814f8616502d0d369339c102df0ad56e748290d8f3  easy.zip
+984b6f6be0404d2aeb7667fe4ef552b14ff4ea7e5d657cf0142617f360671a10  nightmare.zip
+SUMS
+)
+c++ -std=c++20 -O2 -I"$work/fn/code/compat" tools/check_replays.cpp -o "$work/check"
+(
+  unzip -p "$work/easy.zip" '*.dm3'
+  unzip -p "$work/nightmare.zip" '*.dm3'
+) | "$work/check"
+```
+
+| ZIP | Files | Framed records | Leading gamestates | Baselines | Maps |
+|---|---:|---:|---:|---:|---:|
+| Easy | 47 | 53,032 | 130 | 39,545 | 36 |
+| Nightmare | 58 | 61,886 | 153 | 48,314 | 36 |
+| Combined | 105 | 114,918 | 283 | 87,859 | 36 |
+
+The files have individual end markers. The archive member count differs from the published run segment count. The checker reads only messages starting with `svc_gamestate`, compares entity baselines at bit granularity, and strips `$spawn` suffixes when counting maps. Expect `exact_baselines=46796/87859 explicit_zero_only=41063 unexplained=0`.
+
+The second comparison preserves the decoded state and changes the encoder’s reference only for explicitly selected zero-valued fields in a raw mask. It still requires identical bits and length. Observed byte offsets are 60, 120, 192 and 204, sometimes several per entity. A nonzero exit indicates a framing, decode or unexplained comparison failure. No snapshot deltas or player inputs are replayed.
+
+## Static lights
+
+Run `python3 tools/check_lights.py "$demo"` with the archive from [Movement](#movement), or supply its `demo/pak0.pk3` directly. The tool reads FAKK 42 lump 17 as 60-byte records. It recomputes each containing leaf from the BSP planes and nodes, then joins nonzero floats at offset 56 to light entities by origin and cap with multiplicity. Expected totals are 1,318 spheres, 1,318 leaf matches at offset 28, zero at 32, 504 nonzero caps, 512 source cap keys and 504 matches.
