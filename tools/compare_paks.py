@@ -5,7 +5,6 @@ import csv
 import hashlib
 import json
 import sys
-import zlib
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -49,13 +48,17 @@ def main():
             raise ValueError("different disc pak0 tail")
     else:
         read_pack(args.disc, "retail-2000", "base/pak0.pk3")
-    metadata = PINS["win-2011"]["archive_metadata_only"]["bin/base/pak1_large.pk3"]
-    with (args.disc / "base/pak1_large.pk3").open("rb") as src:
-        crc = 0
-        while chunk := src.read(1 << 20):
-            crc = zlib.crc32(chunk, crc)
-        if {"bytes": src.tell(), "crc32": f"{crc:08x}"} != metadata:
-            raise ValueError("different large pack metadata")
+    for pack in ("pak1_large.pk3", "pak2.pk3", "pak3.pk3", "pak4_english.pk3"):
+        disc_name = "base/" + pack
+        remaster_name = "bin/" + disc_name
+        if pack != "pak1_large.pk3":
+            read_pack(args.disc, "disc-2000", disc_name)
+        read_pack(args.remaster, "win-2011", remaster_name)
+        if (
+            PINS["disc-2000"]["images"][disc_name]["sha256"]
+            != PINS["win-2011"]["images"][remaster_name]["sha256"]
+        ):
+            raise ValueError(f"pack contents differ: {pack}")
     for ext in [".bsp", ".scr"]:
         print(
             ext, sum(f.filename.lower().endswith(ext) for f in common), file=sys.stderr
