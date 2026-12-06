@@ -267,6 +267,7 @@ def main():
     )
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--demo", type=Path, help="Windows alice_demo.exe")
+    source.add_argument("--demo-dir", type=Path, help="extracted demo with demo/ DLLs")
     source.add_argument("--disc", type=Path, help="2000 disc root with base/ game DLLs")
     source.add_argument(
         "--remaster", type=Path, help="2011 Alice1 root with bin/ game DLLs"
@@ -285,7 +286,7 @@ def main():
     args = parser.parse_args()
     if bool(args.remaster) != bool(args.vc9):
         parser.error("--remaster and --vc9 must be used together")
-    key = "win-2011" if args.remaster else "demo-2000" if args.demo else "disc-2000"
+    key = "win-2011" if args.remaster else "disc-2000" if args.disc else "demo-2000"
     prefix = {"win-2011": "bin/", "disc-2000": "base/", "demo-2000": "demo/"}[key]
     build = json.loads((ROOT / "decomp/builds.json").read_text())[key]
     try:
@@ -299,7 +300,9 @@ def main():
                 }
         else:
             images = {
-                name: ((args.disc or args.remaster) / name).read_bytes()
+                name: (
+                    (args.disc or args.remaster or args.demo_dir) / name
+                ).read_bytes()
                 for name in build["images"]
                 if name.endswith(".dll")
             }

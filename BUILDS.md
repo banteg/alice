@@ -6,7 +6,7 @@ The evidence changed my initial recommendation. The 2011 release gives us an ins
 
 ## What compiled
 
-I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0) under Wibo on arm64 macOS. The 247 project entries correspond to 227 distinct source files because several are compiled into more than one image. Compiler output was compared directly with the [2000 CD](https://archive.org/details/alice_disc1), [2000 demo](https://archive.org/details/AmericanMcgeesAliceDemo) and [2011 Windows release](https://archive.org/details/alice_202106). Only the relevant archive members or byte ranges were read. No original game was executed.
+I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0) under Wibo on arm64 macOS. The 247 project entries correspond to 227 distinct source files because several are compiled into more than one image. Compiler output was compared directly with the [2000 CD](https://archive.org/details/alice_disc1), [2000 demo](https://archive.org/details/AmericanMcgeesAliceDemo) and [2011 Windows release](https://archive.org/details/alice_202106). The initial survey used selected archive members and byte ranges. The [project setup](README.md) subsequently verified the complete archives and extracted the pinned inputs, including [US disc 2](https://archive.org/details/americanmcgeesaliceusa). The full game has not been launched.
 
 | Reference | Compiler | Units compiled | Unique candidate starts | Candidate spans / executable code section |
 |---|---|---:|---:|---:|
@@ -18,7 +18,7 @@ I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-dec
 | 2011 client | VC9 SP1 | 30/30 | 591 | 185,048 / 402,318 B · 46.0% |
 | 2011 engine | VC9 SP1 | 134/134 | 2,625 | 744,556 / 1,123,470 B · 66.3% |
 
-**Interpretation.** These percentages measure where to start auditing. They include masked relocation operands and any compiler padding. No percentage here measures recovered source, runtime fidelity or remaining effort. Compilation stops at objects. Linking and behavior are untested.
+**Interpretation.** These percentages measure where to start auditing. They include masked relocation operands and any compiler padding. No percentage here measures recovered source, runtime fidelity or remaining effort. The survey stops at objects. Native movement is tested separately below. Full linking and gameplay remain open.
 
 * The scan takes a complete COFF `.text` contribution with one function symbol at offset zero. It requires at least 24 fixed bytes and a contiguous anchor of five. It compares every fixed byte, including local branch displacements. It excludes only the four bytes of each `DIR32` or `REL32` reference. The x86 SEH slot `__except_list` is a fixed zero at `FS:[0]` and stays in the comparison.
 * Each candidate must occur exactly once in that PE’s `.text`. In DLLs its absolute relocation sites must also equal the PE’s `HIGHLOW` fixups within the span. Duplicate starts are counted once and overlapping spans are unioned. Short functions, repeated bodies, inlined code and failed source files limit coverage. A unique byte pattern still needs independent bounds, symbol and reference checks.
@@ -49,6 +49,10 @@ The separate whole-unit probe validated all 31 movement sections **in each of si
 | [2011](analysis/pmove-2011.tsv) | 31 → 31 | 67 | 122 across 63 sections | 430 | 14 |
 
 For each DLL, the candidate addresses independently found in `q_math.c`, `q_mathsys.c` and the module’s main file agreed with the inferred targets for six math functions and `Com_Printf`. The remaining five 2000 targets are four globals and the CRT conversion. In 2011 the helper set adds square root and memory clearing. The address lists preserve the original audit status for [2000](analysis/pmove-disc-inferred.tsv) and [2011](analysis/pmove-2011-inferred.tsv).
+
+### Native execution follow-up
+
+The [native harness](native/movement.c) now runs the two recovered movement variants on arm64 macOS. The [x86 replay](tools/replay_movement.py) calls the original `Pmove` in each of the six DLLs through Unicorn. VC6 and VC9 each corroborate 35 Win32 sizes, offsets and constants. The largest absolute position or velocity difference over the five cases was 0.0000076294 for the demo and retail DLLs and 0.0000038147 for the 2011 DLLs. Command time, water level, walking, ground entity, callback counts and the callback order hash agreed in every case. These measurements cover a synthetic floor and water volume. See the [fixture boundaries](README.md#compare-native-and-original-movement) before drawing conclusions about game fidelity.
 
 ### Why 2011 is the practical starting point
 
@@ -86,11 +90,11 @@ The disc client directly confirms the retail ordering. In 2011 the 112-word copy
 
 | Data | What I verified |
 |---|---|
-| `pak0.pk3` | The full 2011 pack matches [fnTech3’s retail SHA-256](https://github.com/themuffinator/fnTech3/blob/94ec8326b987c0f91c6bafb3b8a1b1f099714e32/docs/fntech3/2026-09-22-alice-contracts.md). I independently compared the last MiB on disc 1, including the full ZIP directory. It is byte-identical. The pack has 7,143 files, including 36 BSPs and 73 scripts. I did not hash the entire disc copy. |
-| `pak1_large.pk3` | The disc pack passed ZIP integrity checks. Its 157,856,770 bytes and CRC32 `2fc7f67e` agree with the 2011 archive metadata. Only the disc copy has an independently computed SHA-256 here. |
+| `pak0.pk3` | SHA-256 agrees across the full 2000 disc 1 pack, 2011 pack and [fnTech3’s retail fingerprint](https://github.com/themuffinator/fnTech3/blob/94ec8326b987c0f91c6bafb3b8a1b1f099714e32/docs/fntech3/2026-09-22-alice-contracts.md). The pack has 7,143 files, including 36 BSPs and 73 scripts. |
+| `pak1_large.pk3`, `pak2.pk3`, `pak3.pk3`, `pak4_english.pk3` | All four complete retail packs match their 2011 counterparts by SHA-256. The pack checks also verify ZIP member integrity. |
 | `pak1_small.pk3` | The disc directory includes `default.cfg`, `global/alice_legs.st` and a TIKI file alongside smaller textures. Test the low-memory profile separately. |
 | `pak5_mod.pk3` | All 30 files are FTX textures. Against the common pack and large retail pack, 21 paths match case-insensitively with different CRCs. Nine paths have no direct match. See the [per-texture comparison](analysis/textures.tsv). |
-| Other files | The 2011 loose UI, bindings and language files matter. For example, `base/INT/newgame2.urc` queues `gvillage` and starts `opening.roq`. I inspected 2011 packs 3 and 4 and metadata for pack 2. Cross-edition equivalence of packs 2 through 4 remains open. |
+| Other files | The 2011 loose UI, bindings and language files matter. For example, `base/INT/newgame2.urc` queues `gvillage` and starts `opening.roq`. The 2011 profile also includes four localization packs under `base/loc`. Equivalence of non-English installations remains open. |
 
 The nine unresolved paths are four CardGuard textures under an extra directory, three using `Cheshire_Cat` instead of `Cheshire` and two using `MorckTurtle` instead of `Mock_Turtle`. These are plausible counterparts. Check the original renderer’s requests before adding aliases. The archive inventory alone cannot tell us whether those files ever load.
 
@@ -100,4 +104,4 @@ The nine unresolved paths are four CardGuard textures under an extra directory, 
 2. **Keep the 2000 DLLs in the same test loop.** Use VC6 and the retail pairs for every changed shared unit. Keep the three movement differences explicit. Before certifying 2000 behavior, run both originals and compare timed movement inputs, script events, camera transforms and save/reload continuation. The [recordings](PRIOR_ART.md#independent-tests-and-secondary-projects) are also useful for the client decoder.
 3. **Gate the second engine on evidence.** Obtain a verifiable reference for the retail engine’s executing code and compare startup timing, user commands, loopback, filesystem search order and serialization. Only split source where those comparisons show divergence. Ship edition-specific defaults and keep saves separate until cross-loads are verified.
 
-This is a feasibility study. It establishes neither a playable native build nor publishing rights for the reconstructed source. See the [provenance finding](PRIOR_ART.md#what-to-take-from-existing-work) and [reproduction instructions](tools/README.md).
+The current build runs headless movement fixtures. Full-game support and publishing rights for the reconstructed source remain open. See the [provenance finding](PRIOR_ART.md#what-to-take-from-existing-work) and [reproduction instructions](tools/README.md).

@@ -1,0 +1,46 @@
+set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
+
+default:
+    @just --list
+
+# Prepare the source and Python environment for native development.
+setup:
+    uv sync --frozen
+    uv run --frozen tools/fetch_source.py
+
+# Build only the recovered movement code and its native test hosts.
+native:
+    cmake -S . -B build/native -G Ninja -DCMAKE_BUILD_TYPE=Release
+    cmake --build build/native
+
+# Run the local native smoke tests without game data.
+test: native
+    ctest --test-dir build/native --output-on-failure
+    uv run --frozen python -m unittest discover -s tests
+
+# Import the pinned reference sets from .local/downloads or download missing archives.
+references:
+    uv run --frozen tools/references.py prepare --fetch
+
+# Install the pinned VC9 SDK under .local with msiextract.
+vc9:
+    uv run --frozen tools/references.py vc9 --fetch
+
+# Validate local inputs without fetching.
+verify:
+    uv run --frozen tools/references.py check
+
+# Execute x86 movement with the same scenarios as the native code.
+replay *args: native
+    uv run --frozen tools/replay_movement.py {{args}}
+
+# Rebuild and compare the reference tables. Pass --quick for just movement.
+match *args: native
+    uv run --frozen tools/match.py {{args}}
+
+# Run the entire offline reference suite on a provisioned checkout.
+check: verify test replay match
+
+# Compare a single renderer object, optionally with --candidate PATH.
+renderer unit *args:
+    uv run --frozen tools/renderer.py {{unit}} {{args}}

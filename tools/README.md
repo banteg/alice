@@ -1,6 +1,6 @@
 # Reproducing the Alice probes
 
-Run from the Alice workspace. The Python tools use the standard library. The tests below were run on arm64 macOS. The original game images are read as data. All downloads and build products can live outside the project.
+Run from the Alice workspace. For the automated workflow see the [project commands](../README.md). The static probes below use the Python standard library and read the game images as data. The separate movement replay uses Unicorn. The tests below were run on arm64 macOS.
 
 ## Movement
 
@@ -65,7 +65,7 @@ The survey exports `src` and `vs2008` from the pinned Git revision into temporar
 
 ### Pack comparison
 
-Use the CD's `base/pak0.pk3` and `base/pak1_large.pk3` plus the 2011 `bin/base/pak0.pk3` and `bin/base/pak5_mod.pk3`. With a whole CD pack the probe requires the published retail SHA-256. To repeat the partial CD comparison in the study, additionally pass `--disc-tail` with a file containing exactly the final 1,048,576 bytes of the CD's `pak0.pk3`. The tool compares the full CD large pack against 2011 archive metadata, then checks overlay paths case-insensitively without aliases.
+Use both extracted profiles with all five common English packs and the 2011 `bin/base/pak5_mod.pk3`. With a whole CD pack the probe requires the published retail SHA-256. To repeat the partial CD comparison in the study, additionally pass `--disc-tail` with a file containing exactly the final 1,048,576 bytes of the CD's `pak0.pk3`. The tool verifies SHA-256 and ZIP integrity for the remaining common packs in both editions, then checks overlay paths case-insensitively without aliases.
 
 ```sh
 python3 tools/compare_paks.py --disc "$disc" --remaster "$remaster" > "$work/textures.tsv"

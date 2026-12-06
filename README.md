@@ -1,0 +1,68 @@
+# Alice
+
+A preservation project for American McGee’s Alice. We are recovering one implementation of the game, compiling it natively and replacing platform dependencies at their original boundaries. The 2011 Windows release is the first engine target. The 2000 Windows game and client DLLs are reference targets from the start.
+
+**What runs today** is the recovered movement simulation on a synthetic floor and in water. There is no playable client yet. The repository includes host code, measurement tools and comparison tables. Game files, compilers, the external reconstruction and generated source stay local.
+
+## Build the native simulation
+
+On macOS, install the command line developer tools, CMake, Ninja, just and uv. The first command creates a local Python environment and fetches the [pinned reconstruction](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0). The native tests need no game discs or Windows compilers.
+
+```sh
+just setup
+just test
+build/native/alice-move-2000
+build/native/alice-move-2011
+```
+
+The [stager](tools/stage_native.py) checks five source hashes and generates both editions under `build/native/recovered`. It uses the complete movement unit, the recovered system math file and the needed vector definitions from a file that also contains naked x86 assembly. The 2000 variant applies the [three audited changes](PRIOR_ART.md#a-compiler-experiment-that-worked). The host supplies logging and world queries. Commands, acceleration, collision response, gravity and water movement run through recovered code.
+
+## Prepare private references
+
+The [manifest](decomp/builds.json) distinguishes the measured disc build from another reported retail installation. Use these directory names for existing extracted inputs, or place the archives in `.local/downloads/` using the filenames below. The importer stages and verifies each set before publishing it to the reference directory. Existing sets are checked in place. A mismatch stops the import.
+
+| Reference root under `.local/refs/` | Archive inputs |
+|---|---|
+| `demo-2000` | [alice_demo.exe](https://archive.org/details/AmericanMcgeesAliceDemo) |
+| `disc-2000` | [alice_disc1.iso](https://archive.org/details/alice_disc1) and [alice_disc2.zip](https://archive.org/details/americanmcgeesaliceusa) from the US Disc 2 entry |
+| `win-2011` | [Alice1_2011_vanilla.7z](https://archive.org/details/alice_202106) |
+
+```sh
+# Import cached archives only, using 7z or 7zz.
+uv run --frozen tools/references.py prepare
+
+# Alternatively, also retrieve missing archives from Internet Archive.
+just references
+just verify
+just replay
+```
+
+The 2000 profile contains the disc 1 executable and DLLs, both texture packs and English data from disc 2. The 2011 profile contains the Windows x86 images, original renderer library and the base data tree. These are research inputs. No installer, launcher or disc driver is run.
+
+## Compare native and original movement
+
+`just replay` maps the six hash-checked DLLs into separate Unicorn x86 instances and calls their original `Pmove` entry points. It supplies trace and contents callbacks and never calls `DllMain`. Use `just replay --build disc-2000` for one edition. The JIT needs an environment that supports executable memory.
+
+The five fixtures cover noclip, walking, falling, landing and swimming. The test requires exact command time, water level, walking state, ground entity, callback counts and a hash of callback kinds in order. Positions and velocities use a 0.0001 absolute tolerance after rounding the text report back to float32. The x87 control word is set to 0x027f for this experiment. These are synthetic inputs with a simple collision surface. They do not establish equality of every field, original startup settings or full-level behavior.
+
+## Work on matching
+
+The Windows comparison builds use Wibo and the sibling [Crimson compiler wrapper](../crimson/tools/match/cl.sh) with its `msvc6.3` profile. Set `ALICE_CL` for a compatible wrapper elsewhere. The VC9 root is `.local/vc9`, with `VC/bin/cl.exe` and `WinSDK/Include`. To extract it locally, install `msiextract` from msitools and run `just vc9`. This checks the [MSI fingerprint](https://phab.mercurial-scm.org/D8466?id=21168) before extraction.
+
+| Command | Result |
+|---|---|
+| `just match --quick` | Check Win32 field offsets with both compilers and repeat the movement audits for all six DLLs. |
+| `just match` | Rebuild the complete survey, compare the original renderer objects, pair candidates and verify the texture overlay. |
+| `just renderer tr_shadows` | Show the first difference for each unequal function and save the two objects under `build/renderer/tr_shadows/`. |
+| `just renderer tr_shadows --candidate /path/to/tr_shadows.c` | Compile one local experiment in a fresh copy of the pinned tree, leaving the baseline alone. |
+| `just check` | Verify local references, run native and import tests, compare original movement and reproduce the full survey. |
+
+The full survey expects the [recorded VC6 compilation gaps](analysis/units.tsv). It checks generated tables against `analysis/` and keeps fresh reports under `build/match/`. Candidate counts are separate from verified code and reference comparisons. The survey reads a pinned Git tree, so uncommitted upstream edits cannot silently change the reference.
+
+## Research
+
+- [Build choice, evidence and remaining gaps](BUILDS.md)
+- [Prior art, platform boundaries and source provenance](PRIOR_ART.md)
+- [Individual experiments and reproduction notes](tools/README.md)
+
+The next integration target is a headless `gvillage` startup with observable script events. The reconstructed source has an [unresolved provenance question](PRIOR_ART.md#what-to-take-from-existing-work). Keep upstream files and generated content out of commits while that review is open.
