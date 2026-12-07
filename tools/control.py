@@ -50,6 +50,7 @@ class Game:
         self.frame = 0
         self.state = {}
         self.events = []
+        self.models = {}
         self.lines = queue.SimpleQueue()
         self.reader = threading.Thread(target=self._read, daemon=True)
         self.reader.start()
@@ -100,6 +101,7 @@ class Game:
         self.process.stdin.write("\n".join((*actions, f"step {count}\n")))
         self.process.stdin.flush()
         target = self.frame + count
+        models = {}
         while self.frame < target:
             line = self._line()
             require(
@@ -110,6 +112,20 @@ class Game:
                 (self.state,) = snapshots(line)
                 self.frame += 1
                 require(int(self.state["frame"]) == self.frame, "Out-of-order frame")
+                self.models = models
+                models = {}
+            elif line.startswith("MODEL frame="):
+                fields, sep, name = line.partition(" name=")
+                model = dict(item.split("=", 1) for item in fields.split()[1:])
+                entity = int(model["entity"])
+                require(
+                    sep
+                    and name
+                    and int(model["frame"]) == self.frame + 1
+                    and entity not in models,
+                    f"Invalid model record at frame {self.frame + 1}",
+                )
+                models[entity] = {**model, "name": name}
             elif line.startswith(("EXIT ", "Server: ", "ARCHIVE ", "SCRIPT map ")):
                 self.events.append((self.frame + 1, line))
         return self.state

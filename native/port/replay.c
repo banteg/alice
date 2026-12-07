@@ -50,6 +50,25 @@ void ReplayOpen(const char *name) {
 
 #ifdef ALICE_AUTOMATION
 bool driving;
+static bool sample_models;
+
+// Snapshot diagnostics for moving platforms, pickups and character animation.
+// Observe the same entities supplied to the client, after this tick's inputs.
+void ReplayReportModels(int frame) {
+    if (!sample_models) return;
+    sample_models = false;
+    if (!cl.snap.valid) return;
+    for (int i = 0; i < cl.snap.numEntities; ++i) {
+        int slot = (cl.snap.parseEntitiesNum + i) & (MAX_PARSE_ENTITIES - 1);
+        const entityState_t *es = &cl.parseEntities[slot];
+        if (es->modelindex <= 0 || es->modelindex >= MAX_MODELS) continue;
+        const char *name = CL_ConfigString(CS_MODELS + es->modelindex);
+        if (!name || !*name) continue;
+        printf("MODEL frame=%d entity=%d parent=%d origin=%.3f,%.3f,%.3f anim=%d pose=%d name=%s\n",
+               frame, es->number, es->parent, es->netorigin[0], es->netorigin[1],
+               es->netorigin[2], es->anim, es->frame, name);
+    }
+}
 
 // The parent may queue several real SDL events for the next tick. Time
 // stands still until it sends "step N". No console command channel.
@@ -117,6 +136,8 @@ bool ReplayFrame(int frame) {
         } else if (!strcmp(action, "pad")) {
             if (!hidden) Sys_Error("Virtual controllers need --hidden");
             VirtualPad(arg);
+        } else if (!strcmp(action, "sample") && !strcmp(arg, "models")) {
+            sample_models = true;
 #endif
         } else if (!strcmp(action, "capture")) {
             CaptureNextFrame(arg);

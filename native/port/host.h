@@ -22,6 +22,7 @@ bool ReplayFrame(int frame);
 #ifdef ALICE_AUTOMATION
 extern bool driving;
 extern int draw_every, drive_frame;
+void ReplayReportModels(int frame);
 int SkipDriveDraw(void);
 int AliasVectors(void);
 #endif

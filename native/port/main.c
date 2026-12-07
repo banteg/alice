@@ -63,6 +63,9 @@ void NativeArchiveSample(const char *action) {
 
 static void report(int frame) {
     const playerState_t *ps = &cl.snap.ps;
+#ifdef ALICE_AUTOMATION
+    ReplayReportModels(frame);
+#endif
     printf("NATIVE frame=%d client=%d server=%d map=%s valid=%d entities=%d "
            "time=%d health=%d origin=%.3f,%.3f,%.3f angles=%.3f,%.3f,%.3f "
            "cinematic=%d menu=%d gui=%d cursor=%d,%d intro=%d move=%d "

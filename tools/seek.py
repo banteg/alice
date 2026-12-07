@@ -47,7 +47,13 @@ def compare(binary, edition, reference, out, interval):
         ) as game:
             # Keep all game actions identical. Ask for a real render on the
             # last tick even when it is between the regularly drawn frames.
-            game.replay_events([*actions, (frames, f"capture {image}")])
+            game.replay_events(
+                [*actions, (frames, "sample models"), (frames, f"capture {image}")]
+            )
+            require(
+                game.models.get(0, {}).get("origin") == game.state["origin"],
+                "Player model and client origin disagree at the last tick",
+            )
         require(image.stat().st_size > 4096, f"Missing capture in {out}")
     actual = observations((out / "game.log").read_text())
     for i, (a, b) in enumerate(zip_longest(expected, actual), 1):

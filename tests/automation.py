@@ -18,6 +18,20 @@ BINARY = Path(sys.argv.pop(1)).resolve()
 
 
 class AutomationTests(unittest.TestCase):
+    def test_model_sample_is_per_frame(self):
+        output = io.StringIO(
+            "MODEL frame=1 entity=0 parent=1023 origin=1,2,3 anim=5 pose=2 name=test model.tik\n"
+            "NATIVE frame=1 time=50\nNATIVE frame=2 time=100\n"
+        )
+        process = SimpleNamespace(stdout=output, stdin=io.StringIO())
+        with tempfile.TemporaryFile(mode="w+") as log:
+            game = Game(process, log, io.StringIO(), 2)
+            game.step(1, "sample models")
+            self.assertEqual(game.models[0]["name"], "test model.tik")
+            self.assertEqual(game.models[0]["origin"], "1,2,3")
+            game.step()
+            self.assertFalse(game.models)
+
     def test_live_routes(self):
         for skill, legs in (("easy", EASY), ("medium", MEDIUM)):
             for name in legs:
