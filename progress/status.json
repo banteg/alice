@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Both editions have reached Red Realm from New Game on easy. The remaining 17 exits need live input checks.",
+  "focus": "Both editions reached the Funhouse from New Game on easy. The remaining 16 exits need live input checks.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["original-objects", "Win32 comparison objects", "verified", "Both VC6 and VC9 compiled all 247 project entries with the comparison overlays. Of 985 renderer sections, 978 match by bytes and relocation names. Four more match after resolving all 207 local references to section offsets. Three differ in code. Candidate addresses require further verification.", "just match"],
@@ -65,7 +65,8 @@
     ["chess-approach", "Caterpillar’s Plot", "verified", "Both editions crossed the lava, collected the staff, opened the chess gate and climbed past the pawns. Each reached Pale Realm with 21 health and restored all 19 arrival saves in fresh processes.", "just campaign --difficulty easy --restore"],
     ["pale-realm", "Pale Realm", "verified", "The bishop and knight followed the recorded paths on both editions, including the second visit to knight square 16. Alice pulled both levers and swam out with 55 health. All 20 arrival saves reopened.", "just campaign --difficulty easy --restore"],
     ["white-king", "The White King", "verified", "Both editions reached the king and used the east spiral ramp and upper gallery to reach the moving portal. Alice entered Red Realm with 47 health. All 21 saves reopened.", "just campaign --difficulty easy --restore"],
-    ["playthrough", "Complete input-only campaign", "partial", "21 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
+    ["red-king", "The Red King", "verified", "Both editions took the canal and tower rope, collected the dice and beat the Red King. Alice finished with 20 health before the Funhouse refilled both stats. All 22 arrival saves reopened.", "just campaign --difficulty easy --restore"],
+    ["playthrough", "Complete input-only campaign", "partial", "22 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
   ],
   "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
   "restore": {"run":"restore-sweep","build":"32b2637 · LLVM 22 AddressSanitizer","live":false},
