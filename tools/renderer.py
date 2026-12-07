@@ -29,6 +29,8 @@ def report(original, rebuilt, unit):
     compiler = 0x00847809 if unit.endswith(".cpp") else 0x00837809
     before, _ = coff(original, compiler)
     after, _ = coff(rebuilt, compiler)
+    resolved, _ = coff(original, compiler, resolve_labels=True)
+    candidate, _ = coff(rebuilt, compiler, resolve_labels=True)
     same = 0
     for name, (blob, refs) in before.items():
         if name not in after:
@@ -48,7 +50,10 @@ def report(original, rebuilt, unit):
                 refs[i : i + 1],
                 "vs",
                 targets[i : i + 1],
+                "(same local targets)" if resolved[name] == candidate[name] else "",
             )
+        elif resolved[name] != candidate[name]:
+            raise ValueError(f"{name} has identical names but different local targets")
         else:
             same += 1
     for symbol in sorted(after.keys() - before.keys()):
@@ -56,6 +61,8 @@ def report(original, rebuilt, unit):
     print(
         f"{unit}: {same}/{len(before)} original code contributions equal including relocation tuples"
     )
+    matches = sum(body == candidate.get(name) for name, body in resolved.items())
+    print(f"{unit}: {matches}/{len(before)} equal after resolving local label targets")
 
 
 def main():

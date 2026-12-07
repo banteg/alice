@@ -341,9 +341,21 @@ def compare_renderer(library, objects, path):
     for unit, obj in objects:
         by_stem[Path(unit).stem].append((unit, obj))
     counts = Counter()
+    resolved_counts = Counter()
+    label_count = 0
     with path.open("x") as out:
         writer = csv.writer(out, delimiter="\t", lineterminator="\n")
-        writer.writerow(["member", "symbol", "bytes", "relocs", "result"])
+        writer.writerow(
+            [
+                "member",
+                "symbol",
+                "bytes",
+                "relocs",
+                "result",
+                "local_labels",
+                "resolved_result",
+            ]
+        )
         for member, original in archive_members(library):
             if not any(functions(original)):
                 continue
@@ -351,6 +363,10 @@ def compare_renderer(library, objects, path):
             compiler = 0x00847809 if unit.endswith(".cpp") else 0x00837809
             before, _ = coff(original, compiler)
             after = coff(rebuilt, compiler)[0] if rebuilt else {}
+            resolved = coff(original, compiler, resolve_labels=True)[0]
+            candidate = (
+                coff(rebuilt, compiler, resolve_labels=True)[0] if rebuilt else {}
+            )
             for obj, bodies in [(original, before), (rebuilt, after)]:
                 if obj and len(bodies) != sum(1 for _ in functions(obj)):
                     raise ValueError(f"ambiguous function identities in {member}")
@@ -365,9 +381,28 @@ def compare_renderer(library, objects, path):
                     result = "references-differ"
                 else:
                     result = "equal"
-                writer.writerow([member, name, len(blob), len(refs), result])
+                checked = result
+                local = sum(isinstance(t, tuple) for _, t, _ in resolved[name][1])
+                if result in ("equal", "references-differ"):
+                    checked = (
+                        "equal"
+                        if resolved[name] == candidate[name]
+                        else "references-differ"
+                    )
+                writer.writerow(
+                    [member, name, len(blob), len(refs), result, local, checked]
+                )
                 counts[result] += 1
+                label_count += local
+                resolved_counts[checked] += 1
     print("renderer pre-link", dict(counts), flush=True)
+    print(
+        "renderer resolved",
+        dict(resolved_counts),
+        label_count,
+        "local references",
+        flush=True,
+    )
 
 
 def main():

@@ -4,7 +4,7 @@
   "focus": "Both editions crossed Pale Realm from New Game on easy. The remaining 18 exits still need live input checks.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
-    ["original-objects", "Win32 comparison objects", "verified", "Both VC6 and VC9 compiled all 247 project entries with the comparison overlays. The 2011 renderer has 978 of 985 exact code and relocation matches. Candidate addresses require further verification.", "just match"],
+    ["original-objects", "Win32 comparison objects", "verified", "Both VC6 and VC9 compiled all 247 project entries with the comparison overlays. Of 985 renderer sections, 978 match by bytes and relocation names. Four more match after resolving all 207 local references to section offsets. Three differ in code. Candidate addresses require further verification.", "just match"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
     ["random", "Original random streams", "verified", "The engine and each module now have separate 15-bit streams. All 10,240 sampled draws matched original x86 routines across the demo, disc libraries and 2011 release. Call order during play can still differ.", "just random"],
     ["modules", "Native game and client", "verified", "Both arm64 libraries load twice and expose the expected API 4 and client callbacks. Entity stride is 752 bytes.", "just modules"],

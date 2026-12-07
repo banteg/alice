@@ -12,6 +12,11 @@
     "bytes-differ": 3,
     "references-differ": 4
   },
+  "resolved": {
+    "equal": 982,
+    "bytes-differ": 3
+  },
+  "local_labels": 207,
   "maps": [
     "centipede1",
     "centipede2",

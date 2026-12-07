@@ -88,22 +88,27 @@ def sections(data, start, count):
         yield name.rstrip(b"\0"), rva, data[off : off + size] if off else b"", reloc, nr
 
 
-def coff(data, expected_compiler):
+def coff(data, expected_compiler, *, resolve_labels=False):
+    """Optionally compare VC9 jump-table labels by their actual section offset."""
     machine, count, _, table, ns, opt, _ = unpack_from("<HHIIIHH", data)
     if machine != 0x14C or opt:
         raise ValueError("expected an i386 COFF object")
     names, functions, constants = {}, {}, {}
+    labels = {}
     chunks = list(sections(data, 20, count))
     i = 0
     compiler = None
     while i < ns:
-        raw, value, section, kind, _, aux = unpack_from(
+        raw, value, section, kind, storage, aux = unpack_from(
             "<8sIhHBB", data, table + 18 * i
         )
         if raw[:4] == bytes(4):
             off = table + 18 * ns + u32(raw, 4)
             raw = data[off : data.index(b"\0", off)]
         name = names[i] = raw.rstrip(b"\0").decode()
+        if resolve_labels and re.fullmatch(r"\$LN[0-9]+", name):
+            # Names can recur in other functions. Use the COFF symbol index.
+            labels[i] = (section, value, kind, storage, aux)
         if name == "@comp.id":
             compiler = value
         if section > 0 and kind == 32 and value == 0:
@@ -125,7 +130,22 @@ def coff(data, expected_compiler):
             pos, target, kind = unpack_from("<IIH", data, ptr + 10 * i)
             if kind not in (DIR32, REL32):
                 raise ValueError(f"unexpected relocation type {kind}")
-            relocs.append((pos, names[target], kind))
+            symbol = names[target]
+            if target in labels:
+                section, offset, ty, storage, aux = labels[target]
+                if (
+                    section != index
+                    or offset >= len(blob)
+                    or ty
+                    or storage not in (3, 6)  # STATIC, LABEL
+                    or aux
+                    or kind != DIR32
+                    or pos + 4 > len(blob)
+                    or u32(blob, pos)
+                ):
+                    raise ValueError(f"unexpected local label relocation {symbol}")
+                symbol = (storage, offset)
+            relocs.append((pos, symbol, kind))
         bodies[functions[index]] = (blob, sorted(relocs))
     return bodies, constants
 

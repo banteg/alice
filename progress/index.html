@@ -67,6 +67,7 @@ figcaption{margin-bottom:13px}.plotnote{margin-top:10px}
 #dots{display:grid;grid-template-columns:repeat(50,minmax(1px,1fr));gap:2px;min-height:107px;align-content:stretch}
 #dots i{display:block;background:var(--teal);border-radius:.6px}
 #dots i.diff{background:var(--red)}
+#dots i.label{background:#af772d}
 #boards{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .edition{display:flex;align-items:baseline;justify-content:space-between;gap:3px;margin-bottom:6px}
 .edition b{font-size:12px;font-weight:550}
@@ -178,11 +179,11 @@ function charts({scope,loaded}){
     bar.style.width=(100*n/Math.max(...Object.values(projects)))+'%';track.append(bar);
     row.append(el('span',name),track,el('code',n));return row;
   }));
-  const n=total(renderer),eq=renderer.equal;
-  $('equality').textContent=eq+' of '+n+' code sections match the 2011 library';
+  const n=total(renderer),eq=renderer.equal,resolved=scope.resolved;
+  $('equality').textContent=resolved.equal+' of '+n+' sections match the 2011 library by code and reference targets';
   $('dots').setAttribute('aria-label',$('equality').textContent);
-  $('dots').replaceChildren(...Array.from({length:n},(_,i)=>el('i',null,i>=eq?'diff':'')));
-  $('diff').textContent='Red · '+(renderer['references-differ']||0)+' reference differences, '+(renderer['bytes-differ']||0)+' byte differences, '+(renderer.missing||0)+' missing sections.';
+  $('dots').replaceChildren(...Array.from({length:n},(_,i)=>el('i',null,i>=resolved.equal?'diff':i>=eq?'label':'')));
+  $('diff').textContent=eq+' match by name. '+(resolved.equal-eq)+' in gold match after resolving local labels. '+(n-resolved.equal)+' in red still differ. Checked '+scope.local_labels+' local references.';
   const restoring=mode==='restores',denom=maps.length*years.length;
   $('launches').textContent='Startup '+count(loaded)+' / '+denom;
   $('loads').textContent='Restore '+count(state.restored)+' / '+denom;

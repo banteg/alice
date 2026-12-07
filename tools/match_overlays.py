@@ -113,6 +113,22 @@ def demo_aliases(root):
 
 
 def renderer_source(stage):
+    # VC9 encodes the lexical scope in the two GL_State statics. Removing
+    # three redundant blocks recovers their names and original .bss order.
+    change(
+        stage / "src",
+        "renderer/tr_backend.c",
+        b"if ( !diff )\n\t{\n\t\treturn;\n\t}",
+        b"if ( !diff )\n\t\treturn;",
+    )
+    for mode in (b"GL_EQUAL", b"GL_LEQUAL"):
+        call = b"qglDepthFunc( " + mode + b" );"
+        change(
+            stage / "src",
+            "renderer/tr_backend.c",
+            b"\t\t{\n\t\t\t" + call + b"\n\t\t}",
+            b"\t\t\t" + call,
+        )
     # The shared parser in q_shared.h produces the missing out-of-line copy
     # as well as the original inlined call in this member.
     change(

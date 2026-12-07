@@ -45,7 +45,9 @@ def inventory(build):
     if compiled + platform != original:
         raise ValueError((original - platform - compiled, compiled - original))
     groups["Win32"] = platform.total()
-    reference = Counter(r["result"] for r in table("renderer.tsv"))
+    sections = list(table("renderer.tsv"))
+    reference = Counter(r["result"] for r in sections)
+    resolved = Counter(r["resolved_result"] for r in sections)
     levels = []
     for folder in ("disc-2000/base", "win-2011/bin/base"):
         with ZipFile(ROOT / ".local/refs" / folder / "pak0.pk3") as pak:
@@ -58,6 +60,8 @@ def inventory(build):
     return {
         "projects": dict(groups.most_common()),
         "renderer": dict(reference),
+        "resolved": dict(resolved),
+        "local_labels": sum(int(r["local_labels"]) for r in sections),
         "maps": levels,
     }
 
