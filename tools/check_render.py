@@ -90,6 +90,58 @@ def lighting(binary, media, out):
         )
 
 
+def textures(binary, media, out, original):
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        profile = Path(tmp)
+        base = profile / "base"
+        base.mkdir()
+        # Synthetic non-power-of-two texture. The high-quality path needs
+        # twice as many columns as the original resampler's row buffers.
+        with ZipFile(base / "z-render.pk3", "w") as pack:
+            header = struct.pack("<iii", 1536, 32, 0)
+            pixels = bytes(range(256)) * (1536 * 32 * 4 // 256)
+            pack.writestr("models/alice/body.ftx", header + pixels)
+        settings = []
+        if original:
+            settings = [
+                "+set",
+                "r_roundImagesDown",
+                "1",
+                "+set",
+                "r_textureMode",
+                "GL_LINEAR_MIPMAP_NEAREST",
+                "+set",
+                "cg_particledistanceratio",
+                "150",
+            ]
+        _, text = drive(
+            binary,
+            media,
+            profile,
+            out,
+            "legacy" if original else "quality",
+            150,
+            [*settings, "+map", "centipede1"],
+            "centipede1",
+            script=False,
+        )
+        for image in ("*fog", "*scratch", "*lightmap0", "gfx/2d/proj_lobe.tga"):
+            require(
+                f"TEXTURE {image} wrap=812f,812f " in text,
+                f"Wrong edge mode on {image}",
+            )
+        size, filtering, ratio = (1024, "2701", 150) if original else (2048, "2703", 0)
+        require(
+            re.search(
+                r"TEXTURE models/alice/body\.\w+ wrap=\S+ "
+                rf"size={size}x32 filter={filtering}",
+                text,
+            ),
+            "Unexpected texture dimensions or filtering",
+        )
+        require(f"PARTICLES distance={ratio}\n" in text, "Particle setting was ignored")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--binary", type=Path, default=BINARY)
@@ -100,7 +152,11 @@ def main():
         out.mkdir(parents=True, exist_ok=True)
         media = ROOT / ".local/refs" / path
         lighting(args.binary, media, out)
-        print(f"PASS {edition} light grid and near/far dynamic lighting")
+        for original in (False, True):
+            textures(args.binary, media, out, original)
+        print(
+            f"PASS {edition} lighting, texture edges, scaling, filtering and particles"
+        )
 
 
 if __name__ == "__main__":

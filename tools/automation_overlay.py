@@ -5,6 +5,32 @@ straight to stdout. Only the assisted probe calls the local test_exit command.
 """
 
 HOOKS = {
+    "renderer/tr_image.c": [
+        (
+            "qglTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, glWrapClampMode );",
+            r"""    if (!strcmp(name, "*fog") || !strcmp(name, "*scratch") ||
+        !strcmp(name, "*lightmap0") || !strcmp(name, "gfx/2d/proj_lobe.tga") ||
+        (width == 1536 && height == 32)) {
+        GLint s, t, w, h, filter;
+        glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, &s);
+        glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, &t);
+        glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, &filter);
+        glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w);
+        glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
+        printf("TEXTURE %s wrap=%x,%x size=%dx%d filter=%x\n", name, s, t, w, h, filter);
+    }""",
+        ),
+    ],
+    "cgame/cg_commands.cpp": [
+        (
+            "ent.hModel = cgi.R_RegisterModel( p->modelname.c_str() );",
+            r"""            static int reportedRatio;
+            if (!reportedRatio) {
+                printf("PARTICLES distance=%g\n", cg_particledistanceratio->value);
+                reportedRatio = 1;
+            }""",
+        ),
+    ],
     "renderer/tr_light.c": [
         (
             "R_SetupEntityLightingGrid( ent, lightOrigin );",

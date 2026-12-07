@@ -6,6 +6,36 @@ def renderer(path, s, replace, region):
         nonlocal s
         s = replace(s, old, new, count)
 
+    if path in ("qcommon/common.c", "cgame/cg_main.c"):
+        patch('"cg_particledistanceratio", "150"', '"cg_particledistanceratio", "0"')
+    if path == "renderer/tr_init.c":
+        patch('"r_roundImagesDown", "1"', '"r_roundImagesDown", "0"')
+        patch('"GL_LINEAR_MIPMAP_NEAREST"', '"GL_LINEAR_MIPMAP_LINEAR"', 3)
+    # Avoid filtering across the border of the fog ramp, cinematics,
+    # light projection, both sky layers and lightmaps.
+    clamps = {
+        "renderer/tr_image.c": 3,
+        "renderer/tr_shader.c": 2,
+        "renderer/tr_bsp.c": 1,
+    }
+    if path in clamps:
+        patch("GL_CLAMP );", "GL_CLAMP_TO_EDGE );", clamps[path])
+    if path == "renderer/tr_image.c":
+        patch("case GL_CLAMP:", "case GL_CLAMP_TO_EDGE:")
+        # Rounding up can exceed the old 1024-column limit. Keep the
+        # original four-tap filter and free scratch in reverse hunk order.
+        patch(
+            "p1[1024], p2[1024];",
+            "*p1 = ri.Hunk_AllocateTempMemory(2 * sizeof(*p1) * outwidth), *p2 = p1 + outwidth;",
+        )
+        patch(
+            "fracstep = inwidth*0x10000/outwidth;",
+            "fracstep = (unsigned)inwidth*0x10000u/outwidth;",
+        )
+        patch(
+            "pix4[3])>>2;\n\t\t}\n\t}",
+            "pix4[3])>>2;\n\t\t}\n\t}\n\tri.Hunk_FreeTempMemory(p1);",
+        )
     if path in ("renderer/tr_light.c", "renderer/tr_sphere_shade.cpp"):
         patch('#include "tr_local.h"', '#include "tr_local.h"\n#include "lighting.h"')
     if path == "renderer/tr_light.c":
