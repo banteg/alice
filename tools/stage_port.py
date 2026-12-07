@@ -96,6 +96,161 @@ def adapt(path, s):
         s = replace(s, "s += sizeof( int );", "s += 16;")
         s = replace(s, "return p + 1;", "return p + 4;")
         s = replace(s, "p = ( (int *)ptr ) - 1;", "p = ( (int *)ptr ) - 4;")
+    if path == "renderer/qgl.h":
+        # Bind core GL 1.1 at link time. Optional extensions remain nullable.
+        import re
+
+        ext = s[s.index("// extensions will") : s.index("// windows systems")]
+        functions = re.findall(
+            r"\*\s*(qgl\w+)\s*\)", s[s.index("// windows systems") :]
+        )
+        assert len(functions) > 300
+        s = "#pragma once\n#include <SDL3/SDL_opengl.h>\n" + ext
+        s += "\n".join(f"#define {name} {name[1:]}" for name in functions) + "\n"
+    if path == "renderer/tr_shade_calc.c":
+        s = region(
+            s,
+            "long myftol( float f )",
+            "/*",
+            "long myftol(float f) { return lrintf(f); }",
+        )
+    if path == "qcommon/snd_mix.c":
+        s = region(
+            s,
+            "__declspec( naked )",
+            "void S_TransferStereo16",
+            """void S_WriteLinearBlastStereo16(void) {
+    for (int i = 0; i < snd_linear_count; ++i) {
+        int sample = snd_p[i] >> 8;
+        snd_out[i] = sample < -32768 ? -32768 : sample > 32767 ? 32767 : sample;
+    }
+}""",
+        )
+    if path == "qcommon/common.c":
+        s = replace(s, "#include <windows.h>\n#include <shlobj.h>", "")
+        s = region(
+            s,
+            "const char *Com_GetMyGamesPath(",
+            "const char *Com_GetArchiveFileName(",
+            "",
+        )
+    if path == "qcommon/tiki_main.cpp":
+        s = replace(s, "#include <windows.h>", "")
+        s = replace(
+            s,
+            'MessageBox( NULL, text, "TIKI_Error.", MB_OK );',
+            'Com_Printf("TIKI: %s\\n", text);',
+        )
+    if path == "qcommon/files.c":
+        s = region(
+            s, "#include <windows.h>", "#include <errno.h>", "#include <sys/statvfs.h>"
+        )
+        s = replace(
+            s,
+            "qsort( sorted, numfiles, 4, paksort )",
+            "qsort( sorted, numfiles, sizeof(*sorted), paksort )",
+        )
+        # fs_cdpath is read-only media and fs_basepath is our writable profile.
+        s = region(
+            s, 'if ( strstr( qpath, "config.cfg"', "return ospath[toggle];", "\t"
+        )
+        s = region(s, "int FS_DosDirCompareName(", "static int paksort(", "")
+        s = replace(
+            s,
+            'Cmd_AddCommand ("dir", FS_DosDir_f );',
+            'Cmd_AddCommand ("dir", FS_Dir_f );',
+        )
+        s = replace(s, 'Cmd_AddCommand ("cd", FS_ChangeDir_f );', "")
+        s = replace(s, 'Cmd_RemoveCommand( "cd" );', "")
+        s = region(s, "struct _finddata_t", "struct tm", "struct stat fileinfo;")
+        s = region(
+            s,
+            "handle = _findfirst(",
+            "sprintf( date,",
+            """if (stat(ospath, &fileinfo) == 0) {
+        t = localtime(&fileinfo.st_mtime);""",
+        )
+        s = replace(s, "fileinfo.size", "(int)fileinfo.st_size")
+        s = replace(s, "_findclose( handle );", "")
+        s = region(
+            s,
+            "int FS_FreeDiskSpaceKB(",
+            "void FS_CopyGameFile(",
+            """int FS_FreeDiskSpaceKB(void) {
+    struct statvfs info;
+    if (statvfs(fs_basepath->string, &info)) return 0;
+    uint64_t kb = (uint64_t)info.f_bavail * info.f_frsize / 1024;
+    return kb > INT32_MAX ? INT32_MAX : (int)kb;
+}""",
+        )
+    if path == "cgame/cg_public.h":
+        s = replace(
+            s,
+            "int headnode, vec3_t origin, vec3_t angles",
+            "int headnode, const vec3_t origin, const vec3_t angles",
+        )
+        for fn in ("R_AddRefEntityToScene", "R_AddRefSpriteToScene"):
+            s = replace(s, fn + " )( refEntity_t", fn + " )( const refEntity_t")
+        s = replace(
+            s, "R_AddLightToScene )( vec3_t", "R_AddLightToScene )( const vec3_t"
+        )
+    if path == "renderer/tr_public.h":
+        s = replace(s, "const char *(*CM_EntityString)", "char *(*CM_EntityString)")
+    if path == "common/ulist.h":
+        s = replace(s, "AddTail( T &tail", "AddTail( const T &tail", 2)
+    if path == "qcommon/cl_ui.cpp":
+        s = replace(
+            s, "mapname[strchr( s, '$' ) - s]", "mapname[(int)(strchr( s, '$' ) - s)]"
+        )
+    if path == "common/uifakkloadgameclass.cpp":
+        s = replace(s, '\\n", timestring );', '\\n", timestring.c_str() );')
+    if path == "renderer/tr_draw.c":
+        s = "#include <SDL3/SDL_timer.h>\n" + replace(
+            s, "Sleep( 16 );", "SDL_Delay( 16 );"
+        )
+    if path in ("common/menu.cpp", "common/fakkinventory.cpp"):
+        s = replace(
+            s,
+            "\n}\n#pragma warning( default : 4716 )",
+            "\n\treturn 1;\n}\n#pragma warning( default : 4716 )",
+            2 if path == "common/menu.cpp" else 1,
+        )
+    if path == "common/menumanager.cpp":
+        s = replace(
+            s,
+            "return menu->RestoreCVars( name );\n\t}\n}",
+            "return menu->RestoreCVars( name );\n\t}\n\treturn false;\n}",
+        )
+    if path == "renderer/tr_shade_calc.c":
+        s = replace(s, "unsigned char invModulate[3];", "unsigned char invModulate[4];")
+    if path == "renderer/tr_init.c":
+        s = replace(s, "(int)tess.xyz", "(uintptr_t)tess.xyz")
+    if path == "qcommon/msg.c":
+        for ty in ("playerState_t", "entityState_t"):
+            s = replace(s, "(int)&((" + ty + "*)0)->x", "(int)offsetof(" + ty + ", x)")
+    if path == "qcommon/sv_snapshot.c":
+        s = replace(s, "( qboolean )portal, sky", "portal != NULL, sky", 4)
+    if path == "qcommon/cm_polylib.c":
+        s = replace(
+            s,
+            "(int)((winding_t *)0)->p[w->numpoints]",
+            "offsetof(winding_t, p) + sizeof(w->p[0]) * w->numpoints",
+        )
+    if path == "renderer/tr_bsp.c":
+        s = replace(
+            s,
+            "( int ) &((srfSurfaceFace_t *)0)->points[numPoints]",
+            "offsetof(srfSurfaceFace_t, points) + numPoints * sizeof(((srfSurfaceFace_t *)0)->points[0])",
+        )
+    if path in ("renderer/tr_model.c", "renderer/tr_animation.c"):
+        header = "md4" if path.endswith("tr_model.c") else "header"
+        s = replace(
+            s,
+            "(int)( &((md4Frame_t *)0)->bones[ " + header + "->numBones ] )",
+            "offsetof(md4Frame_t, bones) + sizeof(md4Bone_t) * "
+            + header
+            + "->numBones",
+        )
     return s
 
 

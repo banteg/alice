@@ -54,3 +54,7 @@ modules:
     cmake -S native -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Debug
     cmake --build build/port --target module_test
     ctest --test-dir build/port -R module_api --output-on-failure
+
+# Compile the engine, UI, renderer and modules without linking the platform host.
+objects: modules
+    cmake --build build/port --target engine

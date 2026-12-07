@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Bring the engine, UI and renderer into the same native build. Replace the Win32 host with SDL3.",
+  "focus": "Connect the native engine to SDL3 and establish the first boot test. Track map coverage across all 36 shipped levels.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
     ["modules", "Native game and client", "verified", "Both arm64 libraries load twice and expose the expected API 4 and client callbacks. Entity stride is 752 bytes.", "just modules"],
-    ["engine", "Portable engine", "active", "Port the original engine, filesystem, clock and device interfaces. Boot with local data.", ""],
+    ["engine", "Portable engine", "active", "All 234 non-Win32 project entries compile. Wire 13 platform entries to portable services, then boot the engine.", "just objects"],
     ["village", "Village startup", "queued", "Load gvillage through the engine, spawn the player and observe script activity.", ""],
     ["render", "Original renderer", "queued", "Show a textured, animated level through the recovered renderer.", ""],
     ["play", "Interactive play", "queued", "Exercise controls, camera, HUD, menus and level transitions.", ""],
@@ -20,7 +20,7 @@
     ["3,020", "Paired DLL locations", "Cross-edition candidates, not certification"]
   ],
   "limits": [
-    "The module smoke test inspects callbacks. It does not run a level.",
+    "The modules load and the engine compiles. The host still needs to link and boot.",
     "The wrapped 2000 retail engine has no usable static comparison yet."
   ]
 }
