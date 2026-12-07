@@ -124,6 +124,17 @@ void GLimp_Init(void) {
 
 static char pending_capture[2048];
 
+#ifdef ALICE_AUTOMATION
+int draw_every, drive_frame;
+
+// Seeking a long input recording still runs simulation, sound, scene
+// assembly and every SDL event. Always draw explicitly requested captures.
+int SkipDriveDraw(void) {
+    return driving && draw_every > 1 && drive_frame > 1 && drive_frame % draw_every &&
+           !pending_capture[0] && frames_left > 1;
+}
+#endif
+
 void CaptureNextFrame(const char *path) {
     if (pending_capture[0]) Sys_Error("Only one capture per frame");
     if (SDL_strlcpy(pending_capture, path, sizeof(pending_capture)) >= sizeof(pending_capture))

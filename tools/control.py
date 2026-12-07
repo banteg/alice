@@ -152,7 +152,17 @@ class Game:
 
 
 @contextmanager
-def drive(edition, profile, out, *, binary=BINARY, start=(), limit=20000, step=50):
+def drive(
+    edition,
+    profile,
+    out,
+    *,
+    binary=BINARY,
+    start=(),
+    limit=20000,
+    step=50,
+    draw_every=None,
+):
     """Use a dedicated profile, hidden window, offline audio and fixed input clock."""
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -171,6 +181,8 @@ def drive(edition, profile, out, *, binary=BINARY, start=(), limit=20000, step=5
         "--size",
         "640x480",
     ]
+    if draw_every is not None:
+        args += ["--draw-every", str(draw_every)]
     settings = [
         "+set",
         "r_mode",

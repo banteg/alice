@@ -157,6 +157,10 @@ automation:
 campaign *args: automation
     uv run --frozen tools/campaign.py {{args}}
 
+# Compare a full-render input journal with a rehearsal that samples frames.
+seek *args: automation
+    uv run --frozen tools/seek.py {{args}}
+
 # Derive both original routes from the hash-checked 2000 recordings.
 campaign-reference jobs="3": automation
     uv run --frozen tools/recordings.py --binary build/automation/alice --out build/trails --jobs {{jobs}}

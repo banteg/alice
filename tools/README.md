@@ -180,6 +180,8 @@ PY
 
 The driver requires `--hidden`, an explicit profile, a frame limit and a fixed step. It accepts SDL actions, `sample` and `capture` followed by `step N`, or `stop` between batches. It rejects console commands. The journal in `input.txt` can be replayed with the ordinary app's `--script` at 640 × 480 with the same tick, offline audio, `+set sensitivity 5 +set m_yaw 0.02` and a fresh profile. Scale only the initial menu moves by height / 480 when testing a wider display at a different height.
 
+When rehearsing a long route, pass `draw_every=60` to `drive`. This submits every 60th frame to OpenGL and always draws requested captures. Input, simulation, sound and scene assembly still run every tick. The option is exclusive to the hidden automation driver. Normal campaign runs draw every frame. Use `just seek` after an easy run to compare its journal and game state against a replay with fewer draws. Save thumbnails between draws can show an earlier frame.
+
 `just campaign --mode input` chains relative input scripts and checks movement, arrivals and carried state. The separate `--mode probe` uses a scripted run. It starts the village once, dispatches the actual changelevel effect for each named BSP model or the map command found in the named script, then observes the normal server handoff and autosave. The probe bypasses trigger conditions and upstream script logic. With `--restore`, each transition save must recover its sampled server fields and persistent bytes in a fresh process after removing the disposable profile's `current.spv`.
 
 ## Static lights

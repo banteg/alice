@@ -19,7 +19,7 @@ static void usage(void) {
          "      [--check-data] [--size WxH] [--fullscreen | --windowed] [--hidden] [--frames N]\n"
          "      [--step MS] [--script events.txt] [--capture frame.png] [--audio-dump mix.wav]\n"
 #ifdef ALICE_AUTOMATION
-         "      [--drive]  read controls and bounded frame steps from stdin\n"
+         "      [--drive [--draw-every N]]  read controls and bounded frame steps from stdin\n"
 #endif
          "      [+set name value] [+map gvillage]\n"
          "F11 or Alt/Command-Return toggles desktop fullscreen. The profile remembers the mode.\n"
@@ -127,6 +127,9 @@ int main(int argc, char **argv) {
         else if (!strcmp(arg, "--audio-dump")) audio_path = argv[i];
         else if (!strcmp(arg, "--frames")) frames_left = positive(argv[i], INT32_MAX - 1, arg);
         else if (!strcmp(arg, "--step")) step_ms = positive(argv[i], 100, arg);
+#ifdef ALICE_AUTOMATION
+        else if (!strcmp(arg, "--draw-every")) draw_every = positive(argv[i], 240, arg);
+#endif
         else if (!strcmp(arg, "--size")) {
             char extra;
             if (sscanf(argv[i], "%5dx%5d%c", &display_width, &display_height, &extra) != 2 ||
@@ -141,6 +144,7 @@ int main(int argc, char **argv) {
     if (step_ms && (frames_left < 1 || frames_left > (INT32_MAX - 1) / step_ms))
         Sys_Error("--step needs a bounded --frames count");
 #ifdef ALICE_AUTOMATION
+    if (draw_every && !driving) Sys_Error("--draw-every needs --drive");
     if (driving && (!hidden || !profile || !step_ms || script || check))
         Sys_Error("--drive needs --hidden, --profile, --step and --frames without --script or --check-data");
 #endif
@@ -162,6 +166,9 @@ int main(int argc, char **argv) {
     RememberMedia();
     S_Init(qtrue);
     for (int frame = 1; ; ++frame) {
+#ifdef ALICE_AUTOMATION
+        drive_frame = frame;
+#endif
         replay_ms += step_ms;
         bool scripted = ReplayFrame(frame);
         InputFrame();

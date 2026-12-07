@@ -5,6 +5,13 @@ straight to stdout. Only the assisted probe calls the local test_exit command.
 """
 
 HOOKS = {
+    "renderer/tr_cmds.c": [
+        (
+            "if ( !r_skipBackEnd->integer ) {",
+            """        extern int SkipDriveDraw(void);
+        if (runPerformanceCounters && SkipDriveDraw()) return;""",
+        ),
+    ],
     "renderer/tr_image.c": [
         (
             "qglTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, glWrapClampMode );",

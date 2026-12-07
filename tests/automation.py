@@ -41,6 +41,16 @@ class AutomationTests(unittest.TestCase):
     def test_driver_guard(self):
         help_text = subprocess.check_output([BINARY, "--help"], text=True)
         self.assertIn("--drive", help_text)
+        self.assertIn("--draw-every", help_text)
+        result = subprocess.run(
+            [BINARY, "--draw-every", "5"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--draw-every needs --drive", result.stderr)
         for args in (
             [],
             [
