@@ -3,18 +3,19 @@
 #include "qcommon.h"
 #include "host.h"
 
-static char data_root[MAX_OSPATH], profile_root[MAX_OSPATH];
 static SDL_SharedObject *game, *client;
 static char *clipboard;
 
 void Sys_Error(const char *fmt, ...) {
     va_list args;
     va_start(args, fmt);
-    fputs("\nFATAL: ", stderr);
-    vfprintf(stderr, fmt, args);
-    fputc('\n', stderr);
+    char message[4096];
+    SDL_vsnprintf(message, sizeof(message), fmt, args);
     va_end(args);
+    fprintf(stderr, "\nFATAL: %s\n", message);
     fflush(NULL);
+    if (interactive)
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Alice", message, window);
     exit(1);
 }
 
@@ -31,23 +32,6 @@ void Sys_Print(const char *msg) { fputs(msg, stdout); }
 void Sys_DebugPrint(const char *msg) { fputs(msg, stderr); }
 int Sys_Milliseconds(void) { return step_ms ? replay_ms : (int)(SDL_GetTicks() & INT32_MAX); }
 
-void SetRoots(const char *media, const char *profile) {
-    if (!media || !profile || strlen(media) >= sizeof(data_root) - MAX_QPATH - 8 ||
-        strlen(profile) >= sizeof(profile_root) - MAX_QPATH - 8)
-        Sys_Error("Missing or excessively long game path");
-    SDL_snprintf(data_root, sizeof(data_root), "%s", media);
-    SDL_snprintf(profile_root, sizeof(profile_root), "%s", profile);
-    char path[MAX_OSPATH];
-    SDL_snprintf(path, sizeof(path), "%s/base/pak0.pk3", media);
-    if (!SDL_GetPathInfo(path, NULL)) Sys_Error("Cannot find %s", path);
-    SDL_snprintf(path, sizeof(path), "%s/base/pak0.pk3", profile);
-    if (SDL_GetPathInfo(path, NULL)) Sys_Error("Use a separate writable profile directory");
-    SDL_snprintf(path, sizeof(path), "%s/base", profile);
-    if (!SDL_CreateDirectory(path)) Sys_Error("Cannot create %s: %s", path, SDL_GetError());
-    printf("Media: %s\nProfile: %s\n", data_root, profile_root);
-}
-char *Sys_DefaultCDPath(void) { return data_root; }
-char *Sys_DefaultBasePath(void) { return profile_root; }
 void Sys_Mkdir(const char *path) { SDL_CreateDirectory(path); }
 
 char **Sys_ListFiles(const char *dir, const char *ext, int *count) {

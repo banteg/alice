@@ -2,19 +2,27 @@
 #include "client.h"
 #include "host.h"
 #include <errno.h>
+#ifdef _WIN32
+#include <SDL3/SDL_main.h> // Convert the Windows command line to UTF-8.
+#endif
 
-bool hidden;
+bool hidden, interactive;
 int frames_left = -1;
 int step_ms, replay_ms = 1;
 int display_width = 1280, display_height = 720;
 const char *capture_path;
 
 static void usage(void) {
-    puts("alice --data DIR [--profile DIR] [--size WxH] [--hidden] [--frames N]\n"
+    puts("alice [--data DIR | --choose-data] [--profile DIR | --user-dir DIR]\n"
+         "      [--check-data] [--size WxH] [--hidden] [--frames N]\n"
          "      [--step MS] [--script events.txt] [--capture frame.png] [--audio-dump mix.wav]\n"
          "      [+set name value] [+map gvillage]\n"
          "--step advances the engine clock once per frame (1 to 100 ms). Use with --frames.\n"
-         "DIR contains base/pak0.pk3. A profile holds saves and configuration.");
+         "Choose an English Alice installation, its bin directory or base folder.\n"
+         "Without --data, use the last selection or ask for a folder. Hold Shift to change it.\n"
+         "--user-dir stores the selection and separate 2000 and 2011 profiles.\n"
+         "--profile uses one explicit profile without changing the saved selection.\n"
+         "--check-data checks the layout without launching the game or saving the selection.");
 }
 
 static int positive(const char *text, int limit, const char *option) {
@@ -75,7 +83,8 @@ static void report(int frame) {
 
 int main(int argc, char **argv) {
     char commands[4096] = "";
-    const char *data = NULL, *profile = NULL, *script = NULL;
+    const char *data = NULL, *profile = NULL, *user_dir = NULL, *script = NULL;
+    bool choose = false, check = false;
     setvbuf(stdout, NULL, _IOLBF, 0);
     for (int i = 1; i < argc; ++i) {
         const char *arg = argv[i];
@@ -92,9 +101,12 @@ int main(int argc, char **argv) {
         }
         if (!strcmp(arg, "--help")) { usage(); return 0; }
         if (!strcmp(arg, "--hidden")) { hidden = true; continue; }
+        if (!strcmp(arg, "--choose-data")) { choose = true; continue; }
+        if (!strcmp(arg, "--check-data")) { check = true; continue; }
         if (++i == argc) Sys_Error("Missing value for %s", arg);
         if (!strcmp(arg, "--data")) data = argv[i];
         else if (!strcmp(arg, "--profile")) profile = argv[i];
+        else if (!strcmp(arg, "--user-dir")) user_dir = argv[i];
         else if (!strcmp(arg, "--capture")) capture_path = argv[i];
         else if (!strcmp(arg, "--script")) script = argv[i];
         else if (!strcmp(arg, "--audio-dump")) audio_path = argv[i];
@@ -108,17 +120,23 @@ int main(int argc, char **argv) {
                 Sys_Error("Invalid window size");
         } else Sys_Error("Unknown option %s", arg);
     }
-    if (!data) { usage(); return 2; }
+    if (choose && (data || hidden || check)) Sys_Error("--choose-data needs an interactive launch without --data");
+    if (profile && user_dir) Sys_Error("Use --profile or --user-dir, not both");
     if (capture_path && frames_left < 1) Sys_Error("--capture needs --frames");
     if (step_ms && (frames_left < 1 || frames_left > (INT32_MAX - 1) / step_ms))
         Sys_Error("--step needs a bounded --frames count");
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) Sys_Error("SDL: %s", SDL_GetError());
-    char *pref = profile ? NULL : SDL_GetPrefPath("Alice", "Alice");
-    SetRoots(data, profile ? profile : pref);
-    SDL_free(pref);
+    interactive = !hidden && !check && !data;
+    if (hidden) SDL_SetHint(SDL_HINT_MAC_BACKGROUND_APP, "1");
+    SDL_SetAppMetadata("American McGee's Alice", NULL, "dev.banteg.alice");
+    if (!check && !SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) Sys_Error("SDL: %s", SDL_GetError());
+    if (!SelectMedia(data, profile, user_dir, choose, check) || check) {
+        SDL_Quit();
+        return 0;
+    }
     if (script) ReplayOpen(script);
     Loc_Init();
     Com_Init(commands);
+    RememberMedia();
     S_Init(qtrue);
     for (int frame = 1; ; ++frame) {
         replay_ms += step_ms;

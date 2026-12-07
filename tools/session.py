@@ -92,18 +92,21 @@ def drive(
     size="640x480",
     step=50,
     audio=False,
+    user_dir=None,
 ):
     out.mkdir(parents=True, exist_ok=True)
     log = out / f"{scene}.log"
     image = out / f"{scene}.png"
     mix = out / f"{scene}.wav"
     image.unlink(missing_ok=True)
-    args = [
-        binary,
-        "--data",
-        media,
-        "--profile",
-        profile,
+    args = [binary]
+    if media is not None:
+        args += ["--data", media]
+    if user_dir is not None:
+        args += ["--user-dir", user_dir]
+    else:
+        args += ["--profile", profile]
+    args += [
         "--hidden",
         "--size",
         size,

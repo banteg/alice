@@ -3,6 +3,7 @@
 #include "q_shared.h"
 #include "qcommon.h"
 #include "host.h"
+#include "disk.h"
 #include <errno.h>
 
 static FILE *file;
@@ -41,7 +42,7 @@ static void next_action(void) {
 void ReplayOpen(const char *name) {
     if (frames_left < 1) Sys_Error("Use --frames with --script");
     last_frame = frames_left;
-    file = fopen(name, "r");
+    file = NativeFOpen(name, "r");
     if (!file) Sys_Error("Cannot open replay %s", name);
     next_action();
 }

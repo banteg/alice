@@ -46,6 +46,8 @@ def adapt(path, s):
         s = region(s, "static const float ONE_HALF", "float Q_fabs", "")
     if path == "qcommon/q_shared.h":
         s = replace(s, '#define\tCPUSTRING\t"win-x86"', '#define CPUSTRING "native"')
+        # Keep network and archive paths at 64 bytes. Only host paths grow.
+        s = replace(s, "MAX_OSPATH\t\t\t260", "MAX_OSPATH\t\t\t1024")
         s = replace(s, r"#define" + "\t" + r"PATH_SEP '\\'", "#define PATH_SEP '/'")
     if path == "fgame/g_main.cpp":
         s = replace(
@@ -181,11 +183,19 @@ def adapt(path, s):
             s,
             "int FS_FreeDiskSpaceKB(",
             "void FS_CopyGameFile(",
-            """int NativeFreeSpaceKB(const char *directory);
-int FS_FreeDiskSpaceKB(void) {
+            """int FS_FreeDiskSpaceKB(void) {
     return NativeFreeSpaceKB(fs_basepath->string);
 }""",
         )
+        s = replace(s, "struct stat", "NativeFileInfo", 3)
+        s = replace(s, "stat(", "NativeStat(", 3)
+        s = replace(s, "remove( ospath );", "NativeRemove( ospath );")
+        s = replace(s, "fopen( ", "NativeFOpen( ", 6)
+        s = replace(s, "fopen (netpath", "NativeFOpen (netpath")
+    if path == "qcommon/unzip.c":
+        s = replace(s, 'fin=fopen(path,"rb");', 'fin=NativeFOpen(path,"rb");', 2)
+    if path in ("qcommon/files.c", "qcommon/unzip.c"):
+        s = '#include "disk.h"\n' + s
     if path == "cgame/cg_public.h":
         s = replace(
             s,

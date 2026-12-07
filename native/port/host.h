@@ -9,7 +9,10 @@ extern int frames_left;
 extern int display_width, display_height;
 extern int step_ms, replay_ms;
 void CaptureNextFrame(const char *path);
-void SetRoots(const char *media, const char *profile);
+bool SelectMedia(const char *media, const char *profile, const char *user_dir,
+                 bool choose, bool check);
+void RememberMedia(void);
+extern bool interactive;
 void InputFrame(void);
 extern const char *audio_path;
 void AudioFrame(void);

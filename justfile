@@ -93,6 +93,10 @@ soundcheck *args: port
 session *args: port
     uv run --frozen tools/session.py {{args}}
 
+# Remember game folders and restore separate 2000 and 2011 slots after switching.
+profiles *args: port
+    uv run --frozen tools/profiles.py {{args}}
+
 # Quicksave and reopen each map in a fresh process with the offline mixer.
 checkpoints *args: port
     uv run --frozen tools/checkpoints.py {{args}}

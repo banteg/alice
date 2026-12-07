@@ -14,9 +14,15 @@ just play +map gvillage
 just play2000 +map gvillage
 ```
 
-For an existing installation elsewhere, run `build/port/alice --data "/path/to/Alice"`. Select the parent of `base`. For the original discs, put `pak0.pk3`, one of `pak1_large.pk3` or `pak1_small.pk3`, `pak2.pk3`, `pak3.pk3` and `pak4_english.pk3` together in `base`. For 2011, keep the full `bin/base` tree including loose files and point `--data` at `bin`.
+For an existing installation elsewhere, run `build/port/alice --data "/path/to/Alice"`. You can select the installation, its bin folder, or base itself. For the original discs, put `pak0.pk3`, one of `pak1_large.pk3` or `pak1_small.pk3`, `pak2.pk3`, `pak3.pk3` and `pak4_english.pk3` together in `base`. For 2011, keep the full `bin/base` tree including loose files and point `--data` at `bin`.
 
-Omit `+map gvillage` for the normal startup. The SDL3 host loads the native modules beside the executable. It uses the media as a read-only search path and puts configuration, navigation caches and saves under `build/user/2011` or `build/user/2000`. Keep those profiles if you remove build outputs. The executable also accepts explicit `--data` and `--profile` directories before any engine commands. Run `build/port/alice --help` for the window and capture options.
+Launching without arguments opens a native folder picker on first use. After a successful startup the launcher remembers the selected installation. If it moves, the picker opens again. Hold Shift while starting Alice on macOS or pass `--choose-data` to switch editions. Cancelling leaves the previous selection intact. For a layout check without starting the game, use `build/port/alice --check-data --data DIR`. The launcher checks the required packs and menu files. Use `just verify` for full reference hashes.
+
+The default on macOS is `~/Library/Application Support/Alice/Alice`. It contains `media.txt` and separate `2000/base` and `2011/base` directories for settings and saves. Pass `--user-dir DIR` to relocate that entire structure. The original `--profile DIR` overrides the profile for a single run and leaves the remembered choice alone. If you used the old shared default profile, use `--profile "$HOME/Library/Application Support/Alice/Alice"` with the corresponding media. The launcher does not move old saves.
+
+`just profiles` selects the 2011 installation, the 2000 disc folder, then 2011 again. It checks the two quicksave slots and settings in one disposable user directory. Each relaunch omits `--data` and has to find the correct map and continue from the save.
+
+Omit `+map gvillage` for the normal startup. The SDL3 host loads the native modules beside the executable. It uses the media as a read-only search path. The two play shortcuts put configuration, navigation caches and saves under `build/user/2011` or `build/user/2000`. Keep those profiles if you remove build outputs. The executable also accepts explicit `--data` and `--profile` directories before any engine commands. Run `build/port/alice --help` for the window and capture options.
 
 `just village` starts two fresh processes in hidden OpenGL windows and checks for a running server, a connected client, a live player and advancing snapshots on the requested map. It saves the log and last rendered frame to `build/evidence/<edition>/`. Use `just village --all` to exercise all 36 maps on both data sets. These runs disable sound and advance simulation at 33 ms per frame. A pass demonstrates level entry, not a playthrough.
 

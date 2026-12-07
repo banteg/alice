@@ -6,6 +6,7 @@
 #include "snd_local.h"
 #include "bg_public.h"
 #include "host.h"
+#include "disk.h"
 #include <SDL3_mixer/SDL_mixer.h>
 
 struct _SAMPLE {
@@ -233,7 +234,7 @@ qboolean SNDDMA_Init(void) {
     if (!MIX_Init()) return qfalse;
     if (audio_path) {
         mixer = MIX_CreateMixer(&spec);
-        dump = fopen(audio_path, "wb");
+        dump = NativeFOpen(audio_path, "wb");
         if (!dump || !mixer) Sys_Error("Offline audio: %s", SDL_GetError());
         written = 0;
         write_header();
