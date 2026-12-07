@@ -1,0 +1,276 @@
+# From the first maze, take the low route through all four blowing faces.
+# Cross the beam and use the Jacks on the first Boojum.
+1 down Escape
+3 up Escape
+14 move 0 145
+28 down 6
+32 up 6
+40 down W
+40 move 0 -72
+72 down Space
+77 up Space
+91 up W
+102 down W
+102 move 10 63
+134 up W
+141 move 1780 -463
+148 press 1
+162 release 1
+
+# Jump over the gap and climb the lower spiral.
+174 move -920 500
+186 down W
+186 move 10 0
+197 down Space
+197 move -10 0
+200 up Space
+200 move -260 0
+201 move 580 0
+202 move -720 0
+203 move 820 0
+204 move -890 0
+205 move 940 0
+206 move -990 0
+207 move 1030 0
+208 move -1060 0
+209 move 1090 0
+213 move -530 0
+223 up W
+229 move 1210 -173
+233 down W
+233 move -20 0
+245 move -240 0
+263 up W
+269 down W
+269 move -40 0
+282 move -830 -64
+301 move -50 0
+312 move -930 0
+330 press 1
+344 release 1
+354 move -800 82
+367 move -330 55
+377 move 290 0
+386 up W
+386 move 1080 45
+
+# Activate the Watch before the first three faces. Float from vent to vent
+# and catch the ledge at the far end.
+394 down 0
+399 up 0
+417 press 1
+424 release 1
+447 move 230 28
+454 down W
+460 move -250 0
+474 up W
+493 down W
+493 move 280 18
+505 move -220 0
+511 up W
+519 down W
+519 move -420 -100
+538 move 140 0
+546 up W
+553 down W
+553 move -760 -64
+564 move 440 0
+573 up W
+580 down W
+580 move -840 82
+591 move 220 0
+604 move -160 -27
+621 move 90 0
+632 move -850 -10
+643 move -240 0
+651 move -1780 0
+663 move -400 0
+674 up W
+677 down W
+722 up W
+
+# Turn on the next Boojum and collect its Meta-Essence.
+730 down W
+730 move 120 -36
+737 up W
+737 move 650 -118
+743 down 6
+748 up 6
+762 down W
+762 move 160 54
+792 up W
+792 move -840 -145
+798 move 80 -136
+801 press 1
+817 release 1
+848 press 1
+868 release 1
+886 move 130 381
+890 down W
+
+# Climb the second spiral, cross the high bridge and circle the pillar.
+899 up W
+899 move -230 0
+907 down S
+913 up S
+919 down W
+919 move -50 0
+943 up W
+943 move -650 -209
+950 down W
+950 move 510 164
+961 move -820 0
+983 move 70 0
+994 move -780 0
+1003 move -260 -18
+1021 up W
+1021 move 700 182
+1025 press 1
+1037 release 1
+1056 down W
+1056 move -380 -64
+1060 move 770 0
+1064 down Space
+1064 move 40 0
+1069 up Space
+1087 up W
+1098 down W
+1098 move -120 -136
+1126 move 140 0
+1137 move 130 0
+1151 move 550 100
+1166 move -530 0
+1177 move -260 0
+1184 move -1080 -19
+1200 move 420 0
+1213 move 610 0
+1228 move -310 -45
+1232 move -560 0
+1246 move -750 0
+1258 move -190 0
+1271 move -40 -36
+1288 move 820 0
+1300 move 210 0
+
+# Take the stairs. Clear the group of Boojums on the upper landing.
+1321 move -120 36
+1329 move -740 0
+1341 down Space
+1341 move -110 0
+1346 up Space
+1368 move 240 0
+1380 move 700 0
+1393 move -40 0
+1413 up W
+1421 down 9
+1426 up 9
+1435 down W
+1435 move 1290 -127
+1443 up W
+1446 move 430 18
+1449 press 1
+1465 release 1
+1482 move 1790 164
+1502 down 6
+1507 up 6
+1527 move 210 18
+
+# Follow the outer line of vents and steer inside the last gust.
+1551 down W
+1559 down Space
+1559 move -140 0
+1564 up Space
+1564 move -340 0
+1572 move -460 0
+1581 move 130 0
+1587 move 170 0
+1595 move -760 0
+1601 move 740 0
+1607 move -40 0
+1625 move -210 0
+1632 move -580 0
+1640 move -240 0
+1650 move 270 0
+1654 move -760 0
+1664 move -80 0
+1668 move 810 0
+1679 move 920 0
+1688 move 1230 0
+1703 move 670 0
+1709 up W
+
+# Cross the timber walkway and collect the large drop from the ambush.
+# Let the remaining Boojums approach while willpower recovers.
+1723 move -40 0
+1731 down W
+1731 move -30 0
+1744 move 10 0
+1754 move 830 -255
+1758 press 1
+1770 release 1
+1778 up W
+1786 down W
+1786 move 210 146
+1794 up W
+1800 down W
+1800 move 390 36
+1808 up W
+1816 down W
+1816 move 1230 136
+1823 up W
+1829 move 1220 -63
+1843 down 9
+1847 up 9
+1866 move 240 -155
+1890 down W
+1890 move 10 82
+1897 up W
+1907 move 70 -9
+1931 move -140 -36
+1955 move -560 81
+1977 move 460 -54
+
+# Clear the last pair before taking the three rising vents.
+2001 down W
+2001 move 90 18
+2007 up W
+2012 move 1080 218
+2015 press 1
+2030 release 1
+2044 move -1180 -145
+2074 down 6
+2079 up 6
+
+# Wait for lift at each corner. Drift west to the plank ramp.
+2099 down W
+2099 move 0 36
+2103 down Space
+2108 up Space
+2118 up W
+2128 move 30 -36
+2149 down W
+2149 move 60 -55
+2158 up W
+2175 move -910 118
+2195 down W
+2195 move -70 0
+2205 up W
+2217 down W
+2217 move 330 46
+2230 move -260 0
+2242 move 370 0
+2252 move -700 0
+2260 up W
+
+# Follow the passage around the pillar into the second maze.
+2267 down W
+2267 move -120 -155
+2287 move -580 0
+2295 move 100 0
+2301 move -400 0
+2323 move 620 0
+2331 move 330 0
+2342 move 580 0
+2351 move 300 0
+2381 up W
+2455 sample hedge2-arrival

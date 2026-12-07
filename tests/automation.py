@@ -15,6 +15,7 @@ from campaign import (
     MEDIUM,
     check_arena,
     check_encounter,
+    check_first_tower,
     check_forest_return,
     check_handoff,
     check_lair,
@@ -156,6 +157,24 @@ class AutomationTests(unittest.TestCase):
                 check_handoff("potears3", event + start, before, after | change)
         with self.assertRaises(ValueError):
             check_handoff("potears2", event + start, before, after)
+
+    def test_second_maze_grants_only_the_shell(self):
+        before = {
+            "health": "76",
+            "mana": "6",
+            "inventory": "Knife,jacks",
+            "held": "jacks",
+            "skill": "0",
+        }
+        after = dict(before, frame="10", inventory="Knife,jacks,Turtle_Shell")
+        check_handoff("hedge2$hedge2_start1", "", before, after)
+        for inventory in (
+            "Knife,jacks",
+            "Knife,Turtle_Shell",
+            "Knife,jacks,Turtle_Shell,watch",
+        ):
+            with self.assertRaises(ValueError):
+                check_handoff("hedge2", "", before, dict(after, inventory=inventory))
 
     def test_chess_requires_both_complete_paths(self):
         nodes = {}
@@ -307,6 +326,28 @@ class AutomationTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_maze(section, bad)
+
+    def test_first_tower_requires_both_vent_runs(self):
+        watch = (
+            "EFFECT sound/item/watch/use_watch.wav\n"
+            "DEAD_TIME time=24900 seconds=20.000 events=32 animations=64\n"
+        )
+        faces = [
+            f"TRIGGER time={time} entity=1 model=*{model} thread=Face{i}Thread\n"
+            for i, (time, model) in enumerate(
+                [(29650, 1), (31400, 93), (32750, 94), (86250, 96)], 1
+            )
+        ]
+        valid = watch + "".join(faces)
+        check_first_tower(valid + faces[3])
+        for bad in (
+            watch + faces[3],
+            valid.replace("32750", "45000"),
+            valid.replace("86250", "44000"),
+            valid.replace(faces[3], "EXIT request " + faces[3]),
+        ):
+            with self.assertRaises(ValueError):
+                check_first_tower(bad)
 
     def test_lever_scripts_and_tea_party(self):
         def lever(name):

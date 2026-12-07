@@ -44,6 +44,7 @@ EASY = (
     "jlair2-exit.txt",
     "wforest-return-exit.txt",
     "hedge1-exit.txt",
+    "tower1-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -101,6 +102,10 @@ def check_handoff(target, section, previous, first):
     )
     if refill:
         expected.update(health="100", mana="100")
+    if level(target) == "hedge2":
+        # maps/hedge2.scr grants w_turtleshell.tik at waitForPlayer for
+        # the underwater passage. The rest of the inventory carries over.
+        expected["inventory"] += ",Turtle_Shell"
     for key, value in expected.items():
         require(
             first[key] == value,
@@ -116,6 +121,7 @@ ENCOUNTERS = {
     "funhouse": {"c_tweedle_dee": 1, "c_tweedle_dum": 1},
     "hatter2": {"c_madhatter": 1},
     "hedge1": {"cardguard_spade": 2},
+    "tower1": {"c_boojum": 4},
 }
 
 
@@ -391,6 +397,35 @@ def check_maze(section, active):
     )
 
 
+def check_first_tower(section):
+    # The recorded demos skip the lower spiral. Require the three faces
+    # along that vent run during the Watch, then the upper one after it.
+    before_exit = section.partition("EXIT request ")[0]
+    start = watch_time(before_exit)
+    faces = {}
+    for time, model, thread in re.findall(
+        r"^TRIGGER time=(\d+) entity=\d+ model=(\*\d+) thread=(Face\d+Thread)$",
+        before_exit,
+        re.MULTILINE,
+    ):
+        faces.setdefault((model, thread), int(time))
+    require(
+        list(faces)
+        == [
+            ("*1", "Face1Thread"),
+            ("*93", "Face2Thread"),
+            ("*94", "Face3Thread"),
+            ("*96", "Face4Thread"),
+        ],
+        f"Missing or out-of-order tower faces: {faces}",
+    )
+    first, second, third, fourth = faces.values()
+    require(
+        start < first < second < third < start + 20_000 < fourth,
+        f"Unexpected Watch timing on the vents: {start}, {faces}",
+    )
+
+
 def validate(text, rows, assisted, media=None):
     """Check the ordered handoffs and first active snapshot of each visit."""
     sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
@@ -460,6 +495,8 @@ def validate(text, rows, assisted, media=None):
                     check_forest_return(section)
                 if level(target) == "hedge1":
                     check_maze(section, active)
+                if level(target) == "tower1":
+                    check_first_tower(section)
                 pickups = {
                     "wforest$wforest_start1": ("Eyestaff_staff",),
                     "wchess1$wchess1_start1": ("mallet",),
