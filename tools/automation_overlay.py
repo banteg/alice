@@ -5,6 +5,46 @@ straight to stdout. Only the assisted probe calls the local test_exit command.
 """
 
 HOOKS = {
+    "renderer/tr_light.c": [
+        (
+            "R_SetupEntityLightingGrid( ent, lightOrigin );",
+            r"""        static int probed;
+        if (!probed) {
+            vec3_t point;
+            cvar_t *query = ri.Cvar_Get("test_lightGrid", "", 0);
+            probed = 1;
+            if (sscanf(query->string, "%f,%f,%f", point, point+1, point+2) == 3) {
+                trRefEntity_t probe = {0};
+                R_SetupEntityLightingGrid(&probe, point);
+                printf("LIGHT probe ambient=%.2f,%.2f,%.2f\n",
+                    probe.ambientLight[0], probe.ambientLight[1], probe.ambientLight[2]);
+            }
+        }""",
+        ),
+        (
+            "tr.world->lightGridInverseSize, lightOrigin);",
+            r"""    if (cell.fallback) {
+        static int reported;
+        if (reported++ < 4)
+            printf("LIGHT grid-nearest %.1f %.1f %.1f rgb=%d,%d,%d\n",
+                lightOrigin[0], lightOrigin[1], lightOrigin[2],
+                cell.samples[0].data[0], cell.samples[0].data[1], cell.samples[0].data[2]);
+    }""",
+        ),
+    ],
+    "renderer/tr_sphere_shade.cpp": [
+        (
+            "R_Sphere_NormalizeColors();",
+            r"""    if (backEnd.refdef.num_dlights) {
+        static int seen[2];
+        int nearLight = backEnd.numSphereDlights != 0;
+        if (seen[nearLight]++ < 2)
+            printf("LIGHT sphere near=%d exact=%d path=%s\n",
+                backEnd.numSphereDlights, backEnd.sphereExactDlights,
+                backEnd.sphereLightFunc == RB_Light_Sphere ? "regular" : "dynamic");
+    }""",
+        ),
+    ],
     "qcommon/alias.c": [
         (
             "if ( random_weight < weight ) {",
@@ -13,7 +53,7 @@ HOOKS = {
         ),
     ],
     "qcommon/files.c": [
-        ('#include "disk.h"', '#include <SDL3/SDL_stdinc.h>'),
+        ('#include "disk.h"', "#include <SDL3/SDL_stdinc.h>"),
         (
             "FS_FOpenFileRead( Cmd_Argv( 1 ), &f, qfalse, qfalse );",
             r"""    if (f) {

@@ -9,6 +9,7 @@ find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
 set(stager "${CMAKE_CURRENT_SOURCE_DIR}/../tools/stage_port.py")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${stager}"
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/audio_policy.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../tools/render_fixes.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/widescreen.py")
 option(ALICE_AUTOMATION "Enable the local test driver and campaign observations" OFF)
 if(ALICE_AUTOMATION)
@@ -38,6 +39,8 @@ include(cmake/Dependencies.cmake)
 enable_testing()
 add_executable(aspect_test port/aspect_test.c)
 add_test(NAME aspect_ratio COMMAND aspect_test)
+add_executable(lighting_test port/lighting_test.c)
+add_test(NAME scene_lighting COMMAND lighting_test)
 add_executable(random_test port/random_test.c port/random.c)
 add_test(NAME crt_random COMMAND random_test)
 add_executable(module_test port/module_test.c)
@@ -76,7 +79,7 @@ add_test(NAME media_selection COMMAND "${Python3_EXECUTABLE}"
 
 option(ALICE_ASAN "Instrument the host, engine and both modules with AddressSanitizer" OFF)
 if(ALICE_ASAN)
-  foreach(target IN ITEMS alice engine game client module_test)
+  foreach(target IN ITEMS alice engine game client module_test lighting_test)
     target_compile_options(${target} PRIVATE -fsanitize=address -fno-omit-frame-pointer)
     target_link_options(${target} PRIVATE -fsanitize=address)
   endforeach()

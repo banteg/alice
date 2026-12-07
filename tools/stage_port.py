@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 from audio_policy import policy
+from render_fixes import renderer
 from survey import ROOT, project, stage_sources
 from widescreen import widescreen
 
@@ -749,6 +750,7 @@ def main():
             if rel == "win32/win_snd.c":
                 write(args.out / "audio_policy.inc", policy(text).encode("latin1"))
             text = widescreen(rel, adapt(rel, text), replace)
+            text = renderer(rel, text, replace, region)
             for anchor, hook in patches.pop(rel, ()):
                 text = replace(text, anchor, anchor + "\n" + hook)
             write(args.out / rel, text.encode("latin1"))

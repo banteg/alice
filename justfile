@@ -173,3 +173,7 @@ fullscreen-check *args: port
 # Read the original and updated character skins through the native filesystem.
 remaster *args: automation
     uv run --frozen tools/remaster.py {{args}}
+
+# Compare a retail pickup with the BSP grid and check in-game lighting paths.
+rendering *args: automation
+    uv run --frozen tools/check_render.py {{args}}

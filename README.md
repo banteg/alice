@@ -83,6 +83,8 @@ The 2011 edition loads all 30 replacement textures from your `pak5_mod.pk3`, inc
 
 The [pack index](native/port/remaster.inc) keeps both names available and respects higher-priority mods. It never rewrites a pack. `just remaster` reads each texture through the game and checks its size and CRC against the local archives. It also checks a corrected archive, a custom pack, long filenames and both original-art configurations.
 
+The renderer [samples nearby light](native/port/lighting.h) when a model lies in an entirely black grid cell. It preserves the model's world position for dynamic lights and switches to per-vertex shading only for lights within range. `just rendering` compares the light at the dice pickup in `centipede1` with an independent search of both retail maps and exercises near and distant lights in `grounds1`.
+
 ### Relocatable release
 
 Run `just standalone` to build a release under `build/install`. Copy the whole directory and launch `bin/alice --data "/path/to/Alice"`. Keep both native modules beside the executable. The build links the pinned SDL 3.4.18 and SDL3_mixer 3.2.4 archives statically and includes their licenses. No Homebrew runtime, retail files or Windows code are needed in the install. The player supplies the game data separately.
