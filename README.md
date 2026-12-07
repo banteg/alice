@@ -6,7 +6,7 @@ The native Apple silicon app runs the recovered engine, server, game, client, UI
 
 ## Play on macOS
 
-Open `build/Alice.app` and choose your game folder. If you have the local reference sets, press Command-Shift-G in the picker and enter the full path to `.local/refs/win-2011` or `.local/refs/disc-2000`. Hold Shift when starting Alice to change the selection. F4 saves the current game and F1 reloads it.
+Open `build/Alice.app` and choose your game folder. If you have the local reference sets, press Command-Shift-G in the picker and enter the full path to `.local/refs/win-2011` or `.local/refs/disc-2000`. Hold Shift when starting Alice to change the selection. Press **F11** or **Command-Return** to toggle fullscreen. F4 saves the current game and F1 reloads it.
 
 ### Build the Mac app
 
@@ -66,6 +66,10 @@ Set `+set joy_gyro 1` to aim with a supported motion sensor. The sensor is off b
 Run `just controller` for both editions. The separate automation build connects a virtual SDL gamepad, starts New Game, jumps, walks, turns, aims with gyro samples, pauses, saves, reloads, disconnects with controls held and reconnects. A second replay checks D-pad assignment. These tests exercise SDL and the game without a physical pad.
 
 ### Widescreen
+
+Use **F11**, **Command-Return**, **Option-Return** or the green window button to enter and leave desktop fullscreen. Alice remembers the selection in each profile. The window is resizable. To choose a mode on launch use `just play --fullscreen` or `just play --windowed --size 1280x720 +set r_mode 0`. Hidden runs always stay off screen.
+
+`just fullscreen-check` is a visible test. It starts in a window, toggles fullscreen over New Game, clicks the same menu item after the resize, returns to a window, then enters fullscreen while walking. Two fresh launches verify that each mode survives a restart. Run it when you can leave the mouse alone for a moment.
 
 Widescreen is automatic. Try `just play --size 1920x1080 +set r_mode 0` to use a specific window size. The camera keeps its original vertical framing and shows more of the world at the sides. A 90° horizontal view at 4:3 becomes 106.26° at 16:9. Scripted cameras and zoom use their own angles. The original view stays intact at 4:3.
 

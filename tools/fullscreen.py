@@ -1,0 +1,152 @@
+"""Visible desktop fullscreen smoke test with a disposable profile."""
+
+import argparse
+import math
+import re
+import struct
+import subprocess
+import tempfile
+from pathlib import Path
+
+from playtest import MEDIA, ROOT, check, snapshots
+from session import SCRIPTS, distance, require
+
+
+def trial(binary, media, profile, out, name, frames, args, script):
+    path = out / f"{name}.txt"
+    path.write_text(script)
+    log = out / f"{name}.log"
+    with log.open("wb") as file:
+        subprocess.run(
+            [
+                binary,
+                "--data",
+                media,
+                "--profile",
+                profile,
+                "--size",
+                "640x480",
+                "--step",
+                "50",
+                "--frames",
+                str(frames),
+                "--script",
+                path,
+                "--audio-dump",
+                profile / "mix.wav",
+                *args,
+                "+set",
+                "r_mode",
+                "0",
+                "+set",
+                "s_initsound",
+                "1",
+                "+set",
+                "r_swapInterval",
+                "0",
+            ],
+            stdout=file,
+            stderr=subprocess.STDOUT,
+            check=True,
+            timeout=120,
+        )
+    text = log.read_text(errors="replace")
+    require(
+        "Cannot switch fullscreen" not in text
+        and "Fullscreen startup deferred" not in text,
+        f"Mode switch failed, see {log}",
+    )
+    require("----- CL_Shutdown" in text, f"Incomplete run, see {log}")
+    return text
+
+
+def display(text, states):
+    matches = re.findall(
+        r"^DISPLAY (?:initial|changed) fullscreen=(\d) size=(\d+)x(\d+)",
+        text,
+        re.MULTILINE,
+    )
+    require(
+        "".join(m[0] for m in matches) == states, f"Expected {states}, got {matches}"
+    )
+    sizes = [(int(w), int(h)) for _, w, h in matches]
+    for state, (w, h) in zip(states, sizes, strict=True):
+        if state == "0":
+            require((w, h) == (640, 480), f"Wrong window bounds {w}x{h}")
+    return sizes
+
+
+def verify(binary, edition, out):
+    media = ROOT / ".local/refs" / MEDIA[edition]
+    out.mkdir(parents=True, exist_ok=True)
+    menu = out / "menu.png"
+    game = out / "game.png"
+    for path in [menu, game]:
+        path.unlink(missing_ok=True)
+    # Enter fullscreen with the pointer on New Game. Click there without
+    # another movement, then return to 640x480 for the difficulty selector.
+    script = (SCRIPTS / "title.txt").read_text()
+    script = script.replace(
+        "350 press", f"343 down F11\n345 up F11\n348 capture {menu}\n350 press"
+    )
+    script = script.replace("390 move", "380 down F11\n382 up F11\n390 move")
+    script = script.replace("650 down", "630 down F11\n632 up F11\n650 down")
+    script += f"700 capture {game}\n"
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        profile = Path(tmp)
+        text = trial(binary, media, profile, out, "toggle", 720, ["--windowed"], script)
+        check(text, "gvillage", 720)
+        sizes = display(text, "0101")
+        require(sizes[1] == sizes[3], "Fullscreen bounds changed")
+        r = {int(s["frame"]): s for s in snapshots(text)}
+        w, h = sizes[1]
+        expected = (min(w, 4 * h // 3) / 4, 43 * h / 480)
+        require(
+            math.dist(tuple(map(int, r[348]["cursor"].split(","))), expected) < 1.5,
+            "Cursor moved off New Game",
+        )
+        require(
+            r[450]["client"] == "9"
+            and r[620]["cinematic"] == "0"
+            and distance(r[620], r[690]) > 100,
+            "New Game or walk failed",
+        )
+        for path in [menu, game]:
+            require(
+                path.stat().st_size > 4096
+                and struct.unpack_from(">II", path.read_bytes(), 16) == (w, h),
+                f"Wrong capture {path}",
+            )
+        cfg = profile / "base/config.cfg"
+        require(
+            'seta r_fullscreen "1"' in cfg.read_text(), "Lost fullscreen preference"
+        )
+        text = trial(
+            binary, media, profile, out, "reopen", 50, [], "20 down F11\n22 up F11\n"
+        )
+        require(
+            display(text, "10")[0] == sizes[1], "Wrong desktop bounds after restart"
+        )
+        require('seta r_fullscreen "0"' in cfg.read_text(), "Lost windowed preference")
+        text = trial(
+            binary, media, profile, out, "window", 30, [], "20 sample window\n"
+        )
+        display(text, "0")
+    print(
+        f"PASS {edition} 640x480 ↔ {w}x{h}, menu click, live movement and both relaunches",
+        flush=True,
+    )
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--binary", type=Path, default=ROOT / "build/port/alice")
+    p.add_argument("--edition", choices=MEDIA)
+    p.add_argument("--out", type=Path, default=ROOT / "build/fullscreen")
+    args = p.parse_args()
+    for edition in [args.edition] if args.edition else MEDIA:
+        verify(args.binary, edition, args.out.resolve() / edition)
+
+
+if __name__ == "__main__":
+    main()

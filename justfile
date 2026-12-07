@@ -161,3 +161,7 @@ campaign-reference jobs="3": automation
 # Play with a virtual SDL controller, including sensors and hot unplug.
 controller *args: automation
     uv run --frozen tools/controller.py {{args}}
+
+# Visible test. Toggle fullscreen in the menu and in play, then check both relaunches.
+fullscreen-check *args: port
+    uv run --frozen tools/fullscreen.py {{args}}

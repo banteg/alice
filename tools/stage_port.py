@@ -480,6 +480,15 @@ def adapt(path, s):
             sfx->pcm_rate = info.rate;
             sfx->duration = ( float )info.samples""",
         )
+    if path == "qcommon/cvar.c":
+        # The disc and 2011 configs supply opposite fullscreen defaults.
+        # An explicit choice can equal the renderer default and still need
+        # to override the media config on the next launch.
+        s = replace(
+            s,
+            "if ( strcmp( var->resetString, s ) ) {",
+            'if (!Q_stricmp(var->name, "r_fullscreen") || strcmp(var->resetString, s)) {',
+        )
     if path == "qcommon/cl_main.c":
         s = replace(
             s,

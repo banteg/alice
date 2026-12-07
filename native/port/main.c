@@ -11,16 +11,18 @@ bool hidden, interactive;
 int frames_left = -1;
 int step_ms, replay_ms = 1;
 int display_width = 1280, display_height = 720;
+int start_fullscreen = -1;
 const char *capture_path;
 
 static void usage(void) {
     puts("alice [--data DIR | --choose-data] [--profile DIR | --user-dir DIR]\n"
-         "      [--check-data] [--size WxH] [--hidden] [--frames N]\n"
+         "      [--check-data] [--size WxH] [--fullscreen | --windowed] [--hidden] [--frames N]\n"
          "      [--step MS] [--script events.txt] [--capture frame.png] [--audio-dump mix.wav]\n"
 #ifdef ALICE_AUTOMATION
          "      [--drive]  read controls and bounded frame steps from stdin\n"
 #endif
          "      [+set name value] [+map gvillage]\n"
+         "F11 or Alt/Command-Return toggles desktop fullscreen. The profile remembers the mode.\n"
          "--step advances the engine clock once per frame (1 to 100 ms). Use with --frames.\n"
          "Choose an English Alice installation, its bin directory or base folder.\n"
          "Without --data, use the last selection or ask for a folder. Hold Shift to change it.\n"
@@ -105,6 +107,11 @@ int main(int argc, char **argv) {
         }
         if (!strcmp(arg, "--help")) { usage(); return 0; }
         if (!strcmp(arg, "--hidden")) { hidden = true; continue; }
+        if (!strcmp(arg, "--fullscreen") || !strcmp(arg, "--windowed")) {
+            if (start_fullscreen != -1) Sys_Error("Choose --fullscreen or --windowed once");
+            start_fullscreen = !strcmp(arg, "--fullscreen");
+            continue;
+        }
 #ifdef ALICE_AUTOMATION
         if (!strcmp(arg, "--drive")) { driving = true; continue; }
 #endif
@@ -138,6 +145,9 @@ int main(int argc, char **argv) {
 #endif
     interactive = !hidden && !check && !data;
     if (hidden) SDL_SetHint(SDL_HINT_MAC_BACKGROUND_APP, "1");
+    // Cocoa can interrupt a transition while a previous Space closes. Let
+    // SDL finish and retry it before the renderer consumes the drawable.
+    else SDL_SetHint(SDL_HINT_VIDEO_SYNC_WINDOW_OPERATIONS, "1");
     SDL_SetAppMetadata("American McGee's Alice", NULL, "dev.banteg.alice");
     if (!check && !SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) Sys_Error("SDL: %s", SDL_GetError());
     if (!SelectMedia(data, profile, user_dir, choose, check) || check) {

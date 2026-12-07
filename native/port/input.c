@@ -3,8 +3,41 @@
 #include "keycodes.h"
 #include "host.h"
 #include "gamepad.h"
+#include "aspect.h"
 
 static int wheel_up;
+static bool toggle_fullscreen, display_changed, return_consumed;
+
+// The engine's setter copies the renderer's actual config to both clients.
+void CL_SetFullscreen(qboolean fullscreen);
+
+static void update_display(void) {
+    if (!toggle_fullscreen && !display_changed) return;
+    int width, height;
+    if (!SDL_GetWindowSizeInPixels(window, &width, &height) || width < 1 || height < 1) return;
+    bool fullscreen = (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) != 0;
+    glconfig_t *config = &cls.glconfig;
+    display_changed = false;
+    if (!toggle_fullscreen && config->vidWidth == width && config->vidHeight == height &&
+        config->isFullscreen == fullscreen) return;
+    if (toggle_fullscreen) fullscreen = !fullscreen;
+    toggle_fullscreen = false;
+
+    int x, y, old_height = config->vidHeight;
+    int old_width = AliceUIWidth(config->vidWidth, old_height);
+    CL_GetMouseState(&x, &y, NULL);
+    CL_SetFullscreen(fullscreen);
+    Cvar_Set("r_fullscreen", config->isFullscreen ? "1" : "0");
+    int canvas = AliceUIWidth(config->vidWidth, config->vidHeight);
+    if (old_width > 0 && old_height > 0) {
+        x = (int)lround((double)x * canvas / old_width);
+        y = (int)lround((double)y * config->vidHeight / old_height);
+        CL_SetMousePos(x, y);
+    }
+    UI_ResolutionChange();
+    printf("DISPLAY changed fullscreen=%d size=%dx%d cursor=%d,%d\n",
+           config->isFullscreen, config->vidWidth, config->vidHeight, x, y);
+}
 
 static int Key(SDL_KeyboardEvent *key) {
     if (key->key >= 32 && key->key <= 126) return tolower(key->key);
@@ -47,6 +80,7 @@ static int Mouse(int b) {
 }
 
 void InputFrame(void) {
+    if (window && !hidden) update_display();
     bool focus = window && (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS);
     PadFrame(focus || hidden);
     if (hidden || !window) return;
@@ -74,9 +108,20 @@ sysEvent_t Sys_GetEvent(void) {
             Cbuf_AddText("quit\n");
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST:
+            return_consumed = false;
             Key_ClearStates();
             break;
+        case SDL_EVENT_WINDOW_ENTER_FULLSCREEN: case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
+        case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+            if (window && e.window.windowID == SDL_GetWindowID(window)) display_changed = true;
+            break;
         case SDL_EVENT_KEY_DOWN: case SDL_EVENT_KEY_UP:
+            if (e.key.key == SDLK_F11 ||
+                (e.key.key == SDLK_RETURN && (return_consumed || (e.key.mod & (SDL_KMOD_ALT | SDL_KMOD_GUI))))) {
+                if (e.key.key == SDLK_RETURN) return_consumed = e.key.down;
+                if (e.key.down && !e.key.repeat && !hidden) toggle_fullscreen = !toggle_fullscreen;
+                break;
+            }
             code = Key(&e.key);
             if (code) return Event(SE_KEY, code, e.key.down);
             break;

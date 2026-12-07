@@ -33,10 +33,13 @@ qboolean GLimp_ChangeMode(int mode) {
     return qtrue;
 }
 qboolean GLimp_ChangeFullscreen(qboolean fullscreen) {
-    if (!window || hidden || !SDL_SetWindowFullscreen(window, fullscreen)) return qfalse;
-    SDL_SyncWindow(window);
+    if (!window || hidden) return qfalse;
+    if (!!(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) != !!fullscreen) {
+        if (!SDL_SetWindowFullscreen(window, fullscreen) || !SDL_SyncWindow(window))
+            Com_Printf("Cannot switch fullscreen: %s\n", SDL_GetError());
+    }
     dimensions();
-    return qtrue;
+    return glConfig.isFullscreen == fullscreen;
 }
 
 void GLimp_Init(void) {
@@ -56,17 +59,34 @@ void GLimp_Init(void) {
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
     SDL_WindowFlags flags = SDL_WINDOW_OPENGL;
+    if (!hidden && start_fullscreen >= 0) {
+        Cvar_Set("r_fullscreen", start_fullscreen ? "1" : "0");
+        start_fullscreen = -1;
+    }
     if (hidden) flags |= SDL_WINDOW_HIDDEN;
-    else if (r_fullscreen->integer) flags |= SDL_WINDOW_FULLSCREEN;
+    else flags |= SDL_WINDOW_RESIZABLE;
+    // Start with the real windowed bounds so returning from a desktop
+    // fullscreen Space restores the requested size, including on relaunch.
     window = SDL_CreateWindow("American McGee's Alice", mode.width, mode.height, flags);
     if (!window) Sys_Error("Creating SDL window: %s", SDL_GetError());
+    if (!hidden) SDL_SetWindowMinimumSize(window, 320, 240);
     context = SDL_GL_CreateContext(window);
     if (!context) Sys_Error("Creating OpenGL context: %s", SDL_GetError());
+    if (!hidden && r_fullscreen->integer) {
+        SDL_PumpEvents();
+        if (!GLimp_ChangeFullscreen(qtrue))
+            Com_Printf("Fullscreen startup deferred or denied by the window manager.\n");
+    }
     // The recovered RGB screenshot and save buffers have no row padding.
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     SDL_GL_SetSwapInterval(hidden ? 0 : r_swapInterval->integer);
     if (!hidden) SDL_StartTextInput(window);
     dimensions();
+    if (!hidden) {
+        Cvar_Set("r_fullscreen", glConfig.isFullscreen ? "1" : "0");
+        printf("DISPLAY initial fullscreen=%d size=%dx%d\n", glConfig.isFullscreen,
+               glConfig.vidWidth, glConfig.vidHeight);
+    }
     glConfig.driverType = GLDRV_ICD;
     glConfig.hardwareType = GLHW_GENERIC;
     glConfig.colorBits = 24;
