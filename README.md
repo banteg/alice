@@ -69,15 +69,17 @@ Plug in a controller before or during play. Alice uses the first SDL gamepad and
 | D-pad | Select an item, hold the left stick button and press a direction to assign the held item |
 | Right stick button + bottom / right | Quickload / quicksave |
 
+Menu prompts follow the last input device. They use the face-button labels SDL reports for the pad. During play, hold the left stick button for the D-pad shortcut or the right stick button for quickload and quicksave. Use `+set joy_prompts 0` to hide prompts.
+
 Set `+set joy_gyro 1` to aim with a supported motion sensor. The sensor is off by default. `joy_gyroSensitivity` and `joy_sensitivity` scale gyro and right-stick look independently. Both default to 1. The radial `joy_deadzone` defaults to 0.2. Use `+set in_gamepad 0` to disable the controller. Config and item shortcuts are saved per profile.
 
-Run `just controller` for both editions. The separate automation build connects a virtual SDL gamepad, starts New Game, jumps, walks, turns, aims with gyro samples, pauses, saves, reloads, disconnects with controls held and reconnects. A second replay checks D-pad assignment. These tests exercise SDL and the game without a physical pad.
+Run `just controller` for both editions. The separate automation build connects a virtual SDL gamepad, starts New Game, jumps, walks, turns, aims with gyro samples, pauses, saves, reloads, disconnects with controls held and reconnects. A second replay checks D-pad assignment. These tests exercise SDL and the game without a physical pad. `just controller-prompts` compares the same menu and gameplay frames with prompts enabled and disabled at 4:3 and 16:9.
 
 ### Widescreen
 
 Use **F11**, **Command-Return**, **Option-Return** or the green window button to enter and leave desktop fullscreen. Alice remembers the selection in each profile. The window is resizable. To choose a mode on launch use `just play --fullscreen` or `just play --windowed --size 1280x720 +set r_mode 0`. Hidden runs always stay off screen.
 
-`just fullscreen-check` is a visible test. It starts in a window, toggles fullscreen over New Game, clicks the same menu item after the resize, returns to a window, then enters fullscreen while walking. Two fresh launches verify that each mode survives a restart. Run it when you can leave the mouse alone for a moment.
+`just fullscreen-check` is a visible test. It starts in a window, toggles fullscreen over New Game, clicks the same menu item after the resize, returns to a window, then enters fullscreen while walking. Two fresh launches verify that each mode survives a restart.
 
 Fresh profiles use the original PC limit of 85 fps. Set `+set com_maxfps 60` to change the cap or `+set com_maxfps 0` to remove it. The limiter sleeps on a monotonic clock and carries fractional frame time forward. `just pacing` checks the 85 fps and 30 fps caps, uncapped play and fixed-time replays.
 

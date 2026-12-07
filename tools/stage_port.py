@@ -755,6 +755,14 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
     if path == "qcommon/cl_ui.cpp":
         s = replace(
             s,
+            "void UI_Update( void ) {",
+            'extern "C" void PadDrawHints(void);\nvoid UI_Update( void ) {',
+        )
+        s = replace(
+            s, "\tUI_DrawMessageBox();", "\tPadDrawHints();\n\tUI_DrawMessageBox();"
+        )
+        s = replace(
+            s,
             'uWinMan.RegisterShader( "INT/legalplate.tga" )',
             'uWinMan.RegisterShader(FS_ReadFileEx("INT/legalplate.tga", NULL, qtrue) > 0 ? "INT/legalplate.tga" : "gfx/2d/legalplate.tga")',
         )

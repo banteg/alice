@@ -170,6 +170,10 @@ campaign-reference jobs="3": automation
 controller *args: automation
     uv run --frozen tools/controller.py {{args}}
 
+# Compare the gamepad overlays against clean retail frames.
+controller-prompts *args: automation
+    uv run --frozen tools/check_prompts.py {{args}}
+
 # Exercise the real-time frame cap and the independent replay clock.
 pacing *args: automation
     uv run --frozen tools/pacing.py {{args}}

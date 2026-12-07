@@ -11,9 +11,9 @@
 
 static SDL_Gamepad *pad;
 static SDL_JoystickID device;
-static bool initialized, focused, menu, navigating, gyro_on;
+static bool initialized, focused, menu, navigating, gyro_on, last_pad;
 static int held[SDL_GAMEPAD_BUTTON_COUNT + 2];
-static cvar_t *enabled, *deadzone, *look, *gyro, *gyro_scale;
+static cvar_t *enabled, *deadzone, *look, *gyro, *gyro_scale, *prompts;
 static float cursor_x, cursor_y;
 static int last_time;
 enum { LT = SDL_GAMEPAD_BUTTON_COUNT, RT };
@@ -71,6 +71,7 @@ static void button(int b, bool down) {
         return;
     }
     if (!focused || !key || held[b]) return;
+    last_pad = true;
     if (menu && !UI_BindActive()) {
         switch (b) {
         case SDL_GAMEPAD_BUTTON_DPAD_UP:    key = K_UPARROW; break;
@@ -113,6 +114,7 @@ static void connect_pad(SDL_JoystickID id) {
     pad = SDL_OpenGamepad(id);
     if (!pad) return;
     device = id;
+    last_pad = false;
     defaults();
     Com_Printf("Gamepad connected: %s\n", SDL_GetGamepadName(pad));
 }
@@ -127,6 +129,7 @@ static void discover(void) {
 void PadInit(void) {
     if (initialized) return;
     enabled = Cvar_Get("in_gamepad", "1", CVAR_ARCHIVE);
+    prompts = Cvar_Get("joy_prompts", "1", CVAR_ARCHIVE);
     deadzone = Cvar_Get("joy_deadzone", "0.2", CVAR_ARCHIVE);
     look = Cvar_Get("joy_sensitivity", "1", CVAR_ARCHIVE);
     gyro = Cvar_Get("joy_gyro", "0", CVAR_ARCHIVE);
@@ -182,7 +185,15 @@ void PadEvent(const SDL_Event *event) {
             button(trigger, event->gaxis.value > (held[trigger] ? 4096 : 8192));
         }
         break;
-    case SDL_EVENT_MOUSE_MOTION: navigating = false; break;
+    case SDL_EVENT_MOUSE_MOTION:
+        if (!event->motion.xrel && !event->motion.yrel) break;
+        navigating = last_pad = false;
+        break;
+    case SDL_EVENT_KEY_DOWN:
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    case SDL_EVENT_MOUSE_WHEEL:
+        last_pad = false;
+        break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
         focused = false;
         if (pad) reset();
@@ -222,6 +233,7 @@ void PadFrame(bool focus) {
     float x, y, rx, ry;
     stick(SDL_GAMEPAD_AXIS_LEFTX, &x, &y);
     stick(SDL_GAMEPAD_AXIS_RIGHTX, &rx, &ry);
+    if (x || y || (!menu && (rx || ry))) last_pad = true;
     if (menu) {
         if (in_guimouse && (x || y)) {
             navigating = false;
@@ -249,5 +261,19 @@ void PadFrame(bool focus) {
         float factor = dt * (180.0f / SDL_PI_F) * SDL_clamp(gyro_scale->value, 0.0f, 8.0f);
         if (fabsf(rate[1]) > 0.025f) cl.viewangles[YAW] += rate[1] * factor;
         if (fabsf(rate[0]) > 0.025f) cl.viewangles[PITCH] -= rate[0] * factor;
+    }
+}
+
+// Called after the retail UI has drawn its views. Keep binding dialogs, movies
+// and save thumbnails free of prompts. Normal gameplay has no permanent strip.
+void PadDrawHints(void) {
+    if (!pad || !last_pad || !focused || !prompts->integer || UI_BindActive() ||
+        cls.takingScreenshot || cls.state == CA_CINEMATIC) return;
+    if (menu && UI_MenuUp()) {
+        DrawPadHints(pad, PAD_MENU);
+    } else if (!menu && cls.state == CA_ACTIVE && cl.snap.valid &&
+               !(cl.snap.ps.stats[STAT_CINEMATIC] & 1)) {
+        if (held[SDL_GAMEPAD_BUTTON_RIGHT_STICK]) DrawPadHints(pad, PAD_SAVE);
+        else if (held[SDL_GAMEPAD_BUTTON_LEFT_STICK]) DrawPadHints(pad, PAD_ASSIGN);
     }
 }
