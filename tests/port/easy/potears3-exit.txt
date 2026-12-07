@@ -1,0 +1,373 @@
+# Climb to the kitchen and collect the Jackbomb.
+3 down W
+3 move 20 0
+46 down Space
+46 move 110 0
+51 up Space
+51 move 290 0
+57 move -60 0
+68 move 200 0
+82 move -70 0
+105 move -100 0
+118 down Space
+118 move 160 0
+123 up Space
+123 move -260 0
+136 move 80 0
+141 down Space
+141 move -80 0
+146 up Space
+146 move 40 0
+159 sample kitchen
+
+# Let the Duchess spawn before skipping the rest of her entrance.
+160 up W
+164 down Escape
+166 up Escape
+223 down Escape
+225 up Escape
+290 down Escape
+292 up Escape
+318 sample arena
+
+# Select the first slot and circle the Duchess as she changes direction.
+320 down 1
+323 up 1
+332 press 3
+339 move 0 -10
+339 down A
+345 move 81 -11
+351 move 122 1
+357 move -21 2
+363 move 17 -3
+369 move 14 -3
+375 move 46 -7
+381 move 100 16
+387 move 121 3
+393 move 108 -2
+399 move 89 -13
+405 move 108 -20
+411 move 133 -5
+417 move 180 -4
+423 move 203 14
+429 move 237 -5
+435 move 158 -1
+441 move 134 11
+447 move 136 2
+453 move 151 -13
+459 move 165 -7
+459 up A
+459 down S
+465 move 49 4
+465 up S
+465 down A
+471 move 112 11
+477 move 113 14
+483 move 121 6
+489 move 135 16
+495 move 152 3
+495 up A
+495 down S
+501 move 76 2
+507 move 102 -1
+507 up S
+507 down A
+513 move 122 0
+519 move 119 -25
+525 move 136 -13
+531 move 153 -7
+531 up A
+531 down S
+537 move 44 4
+543 move 1 20
+543 up S
+543 down A
+549 move 122 11
+555 move 145 6
+561 move 139 0
+567 move 128 -11
+573 move 164 -5
+579 move 195 16
+585 move 233 -7
+591 move 181 -12
+597 move 181 -3
+603 move 171 9
+609 move 148 1
+615 move 179 -1
+621 move 234 7
+627 move 177 -2
+633 move 182 10
+639 move 157 -8
+645 move 171 -8
+651 move 210 36
+657 move 187 -32
+663 move 214 -1
+669 move 188 -2
+675 move 104 1
+681 move 103 0
+687 move 103 -14
+693 move 107 0
+699 move 104 14
+705 move 104 -6
+711 move 142 -17
+717 move 174 13
+723 move 175 0
+729 move 90 5
+735 move -32 -5
+741 move -24 -9
+747 move -16 2
+753 move 70 -5
+759 move 157 -11
+759 up A
+759 down S
+765 move 39 16
+765 up S
+765 down A
+771 move 103 14
+777 move 123 6
+783 move 135 2
+789 move 153 -8
+789 up A
+789 down S
+795 move 44 2
+795 up S
+795 down A
+800 sample west
+801 move 104 -6
+807 move 114 -9
+813 move 127 -10
+819 move 136 12
+825 move 152 8
+825 up A
+825 down S
+831 move 44 8
+831 up S
+831 down A
+837 move 101 19
+843 move 70 -6
+849 move 3 -4
+849 up A
+849 down S
+855 move -22 0
+861 move 1 -13
+861 up S
+861 down A
+867 move 97 2
+873 move 129 -1
+879 move 146 14
+885 move 167 0
+891 move 196 -14
+897 move 107 0
+903 move 107 1
+909 move 101 0
+915 move 101 0
+921 move 59 -1
+927 move 38 -18
+933 move 110 -6
+939 move 122 -5
+945 move 120 -7
+951 move 131 -16
+957 move 141 22
+957 up A
+957 down S
+963 move 42 9
+969 move -2 11
+969 up S
+969 down A
+975 move 115 16
+981 move 138 27
+987 move 146 3
+987 up A
+987 down S
+993 move 44 -10
+999 move -1 8
+999 up S
+999 down A
+1005 move 119 -5
+1011 move 137 -16
+1017 move 150 -20
+1017 up A
+1017 down S
+1023 move 46 0
+1029 move -2 20
+1029 up S
+1029 down A
+1035 move 99 -12
+1041 move 106 13
+1047 move 116 -15
+1053 move 127 -14
+1059 move 141 -11
+1065 move 137 -5
+1071 move 125 2
+1077 move 134 2
+1083 move 149 10
+1083 up A
+1083 down S
+1089 move 44 16
+1095 move -2 13
+1095 up S
+1095 down A
+1101 move 123 13
+1107 move 144 19
+1107 up A
+1107 down S
+1113 move 15 -6
+1119 move -63 0
+1119 up S
+1119 down A
+1125 move 114 1
+1131 move 164 -4
+1131 up A
+1131 down S
+1137 move 49 -8
+1143 move 97 -9
+1149 move -3 -3
+1149 up S
+1149 down A
+1155 move 105 -12
+1161 move 119 -15
+1167 move 129 -10
+1173 move 147 -13
+1173 up A
+1173 down S
+1179 move 42 5
+1179 up S
+1179 down A
+1185 move 124 -2
+1191 move 151 4
+1191 up A
+1191 down S
+1197 move 41 17
+1197 up S
+1197 down A
+1203 move 105 9
+1209 move 113 10
+1215 move 124 25
+1221 move 135 -1
+1227 move 159 -9
+1227 up A
+1227 down S
+1233 move 39 0
+1233 up S
+1233 down A
+1239 move 105 -3
+1245 move 130 -21
+1251 move 146 -19
+1251 up A
+1251 down S
+1257 move 42 -1
+1257 up S
+1257 down A
+1263 move 105 3
+1269 move 112 -6
+1275 move 120 -9
+1281 move 131 -2
+1287 move 148 8
+1287 up A
+1287 down S
+1293 move 39 21
+1293 up S
+1293 down A
+1299 move 102 11
+1305 move 112 3
+1311 move 118 17
+1317 move 83 1
+1323 move 153 12
+1323 up A
+1323 down S
+1329 move 85 -8
+1335 move 97 -7
+1341 move 65 -1
+1347 move -3 0
+1347 up S
+1347 down A
+1353 move 104 -5
+1359 move 121 -23
+1365 move 134 -10
+1371 move 142 -6
+1377 move 132 2
+1383 move 129 -3
+1389 move 144 -15
+1395 move 124 16
+1400 sample turn
+1401 move 130 13
+1407 move 150 16
+1407 up A
+1407 down S
+1413 move 46 32
+1419 move -1 -7
+1419 up S
+1419 down A
+1425 move 100 -1
+1431 move 107 -1
+1437 move 117 -6
+1443 move 126 -22
+1449 move 142 -14
+1455 move 157 -13
+1455 up A
+1455 down S
+1461 move 48 -2
+1467 move 1 16
+1467 up S
+1467 down A
+1473 move 115 4
+1479 move 120 -13
+1485 move 133 -5
+1491 move 150 0
+1491 up A
+1491 down S
+1497 move 43 6
+1503 move -1 7
+1503 up S
+1503 down A
+1509 move 119 4
+1515 move 142 3
+1521 move 149 20
+1521 up A
+1521 down S
+1527 move 44 -1
+1533 move -2 -21
+1533 up S
+1533 down A
+1539 move 123 -1
+1545 move 147 2
+1545 up A
+1545 down S
+1551 move 44 19
+1551 up S
+1551 down A
+1557 move 5 0
+1563 move 6 0
+1569 move 5 0
+1575 move 5 -17
+1581 move 4 1
+1587 move 3 1
+1593 move 121 15
+1599 move 133 1
+1605 move 172 0
+1611 move 186 2
+1617 move 150 -1
+1623 move 78 1
+1629 move 76 -1
+1635 move 31 -1
+1641 move -31 -7
+1647 move -20 -9
+1653 move 25 -12
+1659 move 95 -15
+1665 move 113 6
+1671 move 116 1
+1677 move 116 2
+1683 move 126 -3
+1689 move 126 1
+1695 move 133 15
+1701 move 147 0
+1701 up A
+1701 down S
+1707 up S
+1708 sample duchess-falls
+
+# Release the button and skip the farewell scene.
+1709 release 3
+1712 down Escape
+1715 up Escape
+1819 sample underwater
