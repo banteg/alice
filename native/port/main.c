@@ -70,12 +70,12 @@ static void report(int frame) {
 #endif
     printf("NATIVE frame=%d client=%d server=%d map=%s valid=%d entities=%d "
            "time=%d health=%d origin=%.3f,%.3f,%.3f angles=%.3f,%.3f,%.3f "
-           "cinematic=%d menu=%d gui=%d cursor=%d,%d intro=%d move=%d "
+           "cinematic=%d menu=%d title=%d gui=%d cursor=%d,%d intro=%d move=%d "
            "ground=%d velocity=%.3f,%.3f,%.3f skill=%d mana=%d held=",
            frame, cls.state, sv.state, cl.mapname, cl.snap.valid, sv.num_entities,
            cl.snap.serverTime, ps->stats[STAT_HEALTH], ps->origin[0], ps->origin[1],
            ps->origin[2], ps->viewangles[0], ps->viewangles[1], ps->viewangles[2],
-           ps->stats[STAT_CINEMATIC], UI_MenuUp(), in_guimouse, (int)cl.guiMouseX,
+           ps->stats[STAT_CINEMATIC], UI_MenuUp(), UI_TitleMenuActive(), in_guimouse, (int)cl.guiMouseX,
            (int)cl.guiMouseY, GetIntroStage(), ps->pm_type, ps->groundEntityNum,
            ps->velocity[0], ps->velocity[1], ps->velocity[2], Cvar_VariableIntegerValue("skill"),
            ps->stats[STAT_MANA]);

@@ -930,6 +930,39 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
         Com_Error(ERR_DROP, "Invalid snapshot area mask");
     MSG_ReadData(msg, &newSnap.areamask, len);""",
         )
+    if path == "qcommon/client.h":
+        s = replace(
+            s,
+            "void\tCL_PlayCinematic_f( void );",
+            "void\tCL_PlayCinematic_f( void );\n"
+            "void CL_PlayCinematic(const char *arg, const char *s);\n"
+            "qboolean UI_TitleMenuActive(void);",
+        )
+    if path == "qcommon/cl_keys.c":
+        # Consume the key-up too. Otherwise clicking through the title
+        # screen can activate a button under the pointer on the main menu.
+        anchor = "\tif ( key == K_ALT ) {"
+        s = replace(
+            s,
+            anchor,
+            """    static qboolean title_keys[MAX_KEYS];
+    if (title_keys[key]) {
+        if (!down) title_keys[key] = qfalse;
+        return;
+    }
+    if (down && UI_TitleMenuActive()) {
+        title_keys[key] = qtrue;
+        if (key == K_ESCAPE || key == K_ENTER || key == K_KP_ENTER ||
+            key == K_SPACE || key == K_MOUSE1) {
+            UI_ForceMenuOff(qtrue);
+            UI_ForceMenu("main");
+        }
+        return;
+    }
+
+"""
+            + anchor,
+        )
     if path == "qcommon/cl_cin.c":
         # A deliberately silent session can still play the video.
         s = replace(
@@ -1037,6 +1070,33 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
 qboolean Com_AddStartupCommands( void ) {""",
         )
     if path == "qcommon/cl_ui.cpp":
+        s = region(
+            s,
+            "void UI_DrawTitleBackground( void ) {",
+            'extern "C" char sv_worldmapName[];',
+            '#include "startup.inc"',
+        )
+        s = replace(
+            s,
+            "case 6:\n\tcase 100:\n\t\tUI_PushMenu( s_mainmenuname );",
+            """case 4:
+    case 5:
+        if (PlayStartupLogo(intro_stage.stage)) return;
+        break;
+    case 6:
+    case 100:
+        ShowStartupMenu();""",
+        )
+        s = replace(
+            s,
+            "void UI_StartIntro_f( void ) {",
+            "void UI_StartIntro_f( void ) {\n    title_pending = true;",
+        )
+        s = replace(
+            s,
+            "FS_FreeFileList( filelist );\n\tuWinMan.CreateMenus();",
+            "FS_FreeFileList( filelist );\n    LoadStartupMenus();\n    uWinMan.CreateMenus();",
+        )
         s = replace(
             s,
             'if ( !developer->integer ) {\n\t\tCbuf_AddText( "dointro',

@@ -46,6 +46,12 @@ Omit `+map gvillage` for the normal startup. The SDL3 host loads the native modu
 
 `just village` starts two fresh processes in hidden OpenGL windows and checks for a running server, a connected client, a live player and advancing snapshots on the requested map. It saves the log and last rendered frame to `build/evidence/<edition>/`. Use `just village --all` to exercise all 36 maps on both data sets. These runs disable sound and advance simulation at 33 ms per frame. A pass demonstrates level entry, not a playthrough.
 
+### Optional startup screens
+
+Use `just play +set ui_originalIntro 1` to play the EA and Rogue logos after the legal screen. Escape during a logo skips the rest of the sequence. Add `+set ui_consoleTitle 1` for the localized 2011 title artwork and prompt. Continue with Return, Space, Escape, a left click, or the controller’s Start or bottom face button.
+
+Both choices are off by default and saved in the active profile. Set either value to `0` to turn it off again. Missing artwork falls back to the main menu. A direct map or save launch bypasses the sequence. `just startup` checks the logos, skipping, the 2000 fallback, four languages and the centered artwork on 4:3 and ultrawide displays.
+
 ### Languages
 
 English is the default. With a complete 2011 installation, run `just play --language de`, `--language fr` or `--language es` for German, French or Spanish. You can also pass the option to the app executable before any `+map` or `+set` arguments. The French defaults use ZQSD and a separate `config_pc_fra.cfg`. The other languages share `config.cfg`. The launcher still needs the English base data.

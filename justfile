@@ -182,6 +182,10 @@ pacing *args: automation
 menu-timing *args: automation
     uv run --frozen tools/menu_timing.py {{args}}
 
+# Replay both studio logos, the optional 2011 title and a real New Game.
+startup *args: automation
+    uv run --frozen tools/startup.py {{args}}
+
 # Click all eight native options, cancel, apply and relaunch in every language.
 settings *args: automation
     uv run --frozen tools/check_settings.py {{args}}

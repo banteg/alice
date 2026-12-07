@@ -69,13 +69,6 @@ def widescreen(path, s, replace):
             "SetHighestFloat( pos[0], cls.glconfig.vidWidth );",
             "SetHighestFloat( pos[0], uii.vidWidth );",
         )
-        # The optional 2011 title background is itself a 16:9 image.
-        patch(
-            "re.DrawStretchPic( 0, 0, xscale * 853.33331f, yscale * 480.0, 0, 0, 1, 1, mat->hMat );",
-            """float width = uii.vidHeight * (16.0f / 9.0f);
-        re.DrawStretchPic((uii.screenWidth - width) * 0.5f, 0, width,
-                          uii.vidHeight, 0, 0, 1, 1, mat->hMat);""",
-        )
         for prefix in ("view3d->setFrame( UIRect2D(", "view3d->InitFrame( NULL,"):
             patch(
                 prefix + " 0, 0, cls.glconfig.vidWidth,",
