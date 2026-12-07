@@ -1,0 +1,321 @@
+# Swim down the tunnel, then rise through the gap after the first turn.
+1 down W
+92 move -210 -155
+117 move 70 -18
+145 move -400 -445
+149 down Space
+170 up Space
+170 move 370 236
+180 move 170 346
+202 sample first-corner
+204 move 429 171
+213 move 402 -87
+222 move 129 -59
+231 move -6 -13
+240 move 158 23
+249 move 154 10
+258 move 286 -2
+267 move 132 6
+276 move -247 75
+285 move -136 70
+294 move 52 78
+303 move 86 52
+312 move 6 -19
+321 move -5 -42
+330 move 54 -30
+339 move -67 -39
+348 move -181 -82
+357 move -237 -100
+366 move -204 -120
+375 move -104 -78
+384 move 7 73
+393 move 10 144
+402 move 8 115
+411 move 58 99
+420 move 63 55
+429 move 2 -55
+438 move 90 -245
+446 sample arch
+447 move 124 -44
+456 move 229 127
+465 move 310 165
+474 move 229 -82
+483 move 138 -131
+492 move 53 164
+501 move -9 225
+510 move -204 84
+519 move 174 -2
+528 move 800 -399
+537 move 462 -492
+546 move -1674 610
+555 move 3 164
+564 move 91 51
+573 move 118 -33
+582 move 51 -105
+591 move -43 -116
+600 move -66 -91
+609 move -56 -46
+618 move -109 -46
+627 move -22 5
+636 move 122 38
+645 move 29 24
+654 move -7 19
+663 move -10 19
+672 move -98 13
+681 move 58 24
+690 move 135 10
+699 move 5 -27
+708 move 102 -27
+717 move 142 -11
+726 move 145 8
+735 move 49 9
+744 move 144 39
+753 move 217 32
+762 move 149 22
+771 move 64 14
+780 move 12 -22
+789 move -10 -28
+798 move -12 -16
+807 move 82 -3
+816 move -14 2
+825 move -142 -12
+834 move -107 -23
+843 move -9 -18
+852 move 29 -61
+861 move 28 -136
+870 move 22 24
+879 move 13 66
+888 move 33 139
+897 move 42 129
+906 move 28 54
+915 move 33 -5
+924 move 97 -124
+933 move 171 -170
+942 move 206 60
+951 move 159 217
+960 move -42 322
+969 move -500 182
+978 move -486 -30
+987 move 358 -358
+996 move -17 -527
+1004 sample low-passage
+1005 move 47 20
+1014 move -41 46
+1023 move -4 24
+1032 move -55 -28
+1041 move -237 -114
+1050 move -380 12
+1059 move -62 110
+1068 move -51 78
+1077 move -62 39
+1086 move 161 -101
+1095 move 290 -206
+1104 move 238 74
+1113 move -110 157
+1122 move -187 111
+1131 move 10 102
+1140 move -288 172
+1149 move -55 55
+1158 move -81 -94
+1167 move -96 -420
+1176 move -72 -326
+1185 move -30 35
+1194 move 69 223
+1203 move -11 181
+1212 move -442 111
+1221 move -294 -2
+1230 move 119 -69
+1239 move 263 -68
+1248 move 251 55
+1257 move 84 -58
+1266 move 33 12
+1275 move -186 66
+1284 move -255 24
+1293 move -79 13
+1302 move 5 15
+1311 move -46 -26
+1320 move -95 -131
+1329 move -92 -97
+1338 move -39 -12
+1347 move 62 89
+1356 move 19 110
+1365 move -81 53
+1374 move -234 0
+1383 move -90 -16
+1392 move 74 -3
+1401 move 94 4
+1410 move 124 -3
+1419 move 136 -17
+1428 move 149 -36
+1436 sample cavern
+1437 move 314 -33
+1446 move 317 -10
+1455 move 90 5
+1464 move -67 4
+1473 move -124 20
+1482 move -68 55
+1491 move -1 30
+1501 move 28 0
+1511 move 18 -15
+1521 move 4 -10
+1531 move 11 -11
+1541 move 20 -26
+1551 move 13 -230
+1561 move 12 -256
+1571 move 1726 286
+1581 move 38 318
+1591 move 1368 169
+1601 move 429 -371
+1611 move 38 -207
+1621 move 27 11
+1631 move 438 218
+1641 move 332 84
+1651 move 169 13
+1661 move 15 -28
+1671 move -76 -22
+1681 move -168 1
+1691 move -311 28
+1701 move -222 5
+1711 move -121 -15
+1721 move -115 36
+1731 move 1593 -34
+1741 move 151 -31
+1751 move 338 9
+1761 move 455 80
+1771 move 260 66
+1781 move 160 18
+1791 move 101 -4
+1801 move 16 1
+1811 move -143 -26
+1821 move -6 -31
+1831 move 77 -7
+1841 move 103 2
+1851 move 147 17
+1861 move 262 23
+1871 move 254 -12
+1881 move 80 -15
+1891 move -132 -174
+1901 move -191 -42
+1911 move -164 -208
+1921 move -1696 -390
+1931 move -93 34
+1941 move -528 195
+1951 move -201 553
+1961 move -405 119
+1971 move -404 -102
+1981 move -196 -142
+1991 move -184 -64
+2001 move -45 -30
+2011 move -1774 224
+2021 move 188 1
+2031 move 315 -1
+2041 move 30 -88
+2051 move -214 -135
+2061 move -1778 -81
+2071 move -3 184
+2081 move 97 133
+2090 sample pillars
+2091 move 28 -57
+2101 move 19 -125
+2111 move 14 -234
+2121 move 2 -47
+2131 move -62 159
+2141 move -76 243
+
+# Stay near the Mock Turtle's bubbles before entering the flooded hall.
+2151 move -190 102
+2161 up W
+2176 move -510 0
+2180 down W
+2187 up W
+2202 down W
+2202 move 130 -145
+2223 move 750 45
+2239 move 650 -145
+2265 move 430 373
+2278 move 20 -73
+2287 sample health
+2288 move -1250 -409
+2294 move -80 182
+2319 move 50 63
+2327 sample panels
+
+# Wait for the turtle to come through the opening.
+2329 move -400 82
+2337 up W
+2524 down W
+2524 move -1360 -100
+2532 up W
+2593 sample turtle
+2594 down W
+2594 move -460 -627
+2599 down Space
+2609 up W
+2609 up Space
+2618 down W
+2618 move -1760 1309
+2628 move 190 127
+2636 move 170 -264
+2640 sample breath
+
+# Follow it into the lower channel.
+2641 move -590 -218
+2656 move -240 118
+2688 move -170 182
+2704 move -871 326
+2714 move -93 -49
+2724 move -90 -17
+2734 move -701 -105
+2744 move -167 -92
+2754 move 29 -97
+2764 move -272 -6
+2774 move -295 -18
+2784 move -193 -7
+2794 move 42 -212
+2803 sample descent
+2804 move 58 -9
+2814 move 20 -51
+2824 move 1608 -254
+2834 move 158 208
+2844 move 1728 97
+2854 move -29 210
+2864 move -139 -15
+2874 move -13 -94
+2884 move 27 -82
+2894 move 8 -4
+2904 move 68 33
+2914 move -43 68
+2924 move 82 69
+2934 move 98 32
+2944 move 156 3
+2954 move 482 -133
+2964 move 100 -109
+2974 move 137 72
+2984 move 15 -9
+2994 move 304 42
+3004 move 419 62
+3014 move 307 -3
+3024 move 230 81
+3037 move 0 -46
+3063 move 250 9
+3086 move 1690 237
+3091 up W
+3111 sample chamber
+3113 move -460 -591
+3116 down W
+3123 up W
+3138 move -670 472
+3142 down W
+3181 move 0 19
+3209 sample dive
+
+# Collect the large refill, then return to the wall as it opens.
+3211 move 220 63
+3221 move -730 -636
+3227 move -80 27
+3245 sample restored
+3247 move -190 164
+3269 move -120 36
+3285 up W
+3322 sample breakwall
+3541 sample garden

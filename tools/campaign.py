@@ -25,6 +25,7 @@ EASY = (
     "potears1-exit.txt",
     "potears2-exit.txt",
     "potears3-exit.txt",
+    "utemple-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -65,7 +66,7 @@ def check_handoff(target, section, previous, first):
     refills = re.findall(
         r"^FULL_STATS time=\d+ health=(\d+) mana=(\d+)$", startup, re.MULTILINE
     )
-    refill = level(target) in {"potears3", "utemple"}
+    refill = level(target) in {"potears3", "utemple", "garden1"}
     require(
         refills == ([("100", "100")] if refill else []),
         f"{target}: unexpected full_stats events {refills}",
@@ -87,12 +88,27 @@ ENCOUNTERS = {
 
 
 def check_encounter(name, section):
+    before_exit = section.partition("EXIT request ")[0]
+    if name == "utemple":
+        # ResetDrownTime can run several times in a tick, so count elapsed
+        # play between refills instead of counting bubble contacts.
+        refills = [
+            int(now)
+            for now, until in re.findall(
+                r"^AIR time=(\d+) until=(\d+)$", before_exit, re.MULTILINE
+            )
+            if int(until) - int(now) == 20_000
+        ]
+        require(
+            refills and refills[-1] - refills[0] > 20_000,
+            "Missing underwater air refills across the temple",
+        )
     if name not in ENCOUNTERS:
         return
     model, count = ENCOUNTERS[name]
     hits = re.findall(
         rf"^DAMAGE time=\d+ entity=(\d+) model=models/{model}\.tik amount=[\d.]+ health=(-?[\d.]+)$",
-        section.partition("EXIT request ")[0],
+        before_exit,
         re.MULTILINE,
     )
     defeated = {entity for entity, health in hits if float(health) <= 0}

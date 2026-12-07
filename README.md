@@ -145,7 +145,7 @@ Both original runs follow the same [39 visits to 36 maps](tests/port/campaign.ts
 | Command | What it verifies |
 |---|---|
 | `just campaign-reference` | Checks all 105 [original recordings](tools/README.md#recordings) against the native client and compares both routes with the fixture. Requires the two local ZIPs and 2000 media. |
-| `just campaign --difficulty easy` | Plays New Game on easy through the school, the river and [the Duchess encounter](tests/port/easy/potears3-exit.txt). |
+| `just campaign --difficulty easy` | Plays New Game on easy through the Duchess and [the underwater temple](tests/port/easy/utemple-exit.txt) into the garden. |
 | `just campaign --difficulty medium` | Plays New Game on medium through the village, [Pandemonium](tests/port/pandemonium-exit.txt) and the [splitting room](tests/port/fortress1-exit.txt) to `fortress2`. Uses keyboard and mouse events, including Escape to skip some scenes. |
 | `just campaign --mode probe --restore` | Exercises all 38 transitions in order and opens each automatic save in a fresh process. It invokes 28 level-change effects and ten script map commands directly, bypassing the puzzles, fights and trigger conditions that lead to them. |
 

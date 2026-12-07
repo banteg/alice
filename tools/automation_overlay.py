@@ -235,6 +235,11 @@ HOOKS = {
     ],
     "fgame/player.cpp": [
         (
+            "air_finished = level.time + 5.0 + mock_turtle_shell * 15.0;",
+            r"""    if (waterlevel == 3 && mock_turtle_shell)
+        printf("AIR time=%d until=%.0f\n", level.inttime, air_finished * 1000);""",
+        ),
+        (
             "void Player::FullStats( Event *ev ) {\n\tmana = max_mana;\n\thealth = max_health;",
             r"""    printf("FULL_STATS time=%d health=%d mana=%d\n",
             level.inttime, (int)health, (int)mana);""",
