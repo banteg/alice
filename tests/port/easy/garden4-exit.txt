@@ -1,0 +1,320 @@
+# Skirt the first ice shelves and steer down the curved ramp.
+4 down W
+4 move -100 0
+13 down Space
+13 move 10 0
+18 up Space
+18 move 420 0
+21 move -940 0
+24 move 800 0
+27 move -990 0
+30 move 860 0
+33 move -720 0
+38 move 200 0
+47 down Space
+47 move -20 0
+52 up Space
+52 move -340 0
+56 move 880 0
+60 move -740 0
+63 move 950 0
+67 move -680 0
+72 move 690 0
+82 move 130 0
+96 down Space
+96 move 70 0
+101 up Space
+101 move -350 0
+105 move 570 0
+109 move -890 0
+113 move 820 0
+119 move -650 0
+126 move 780 0
+136 move -340 0
+151 move -500 0
+167 move -240 0
+
+# Keep to the narrow ledge below the right wall.
+185 sample narrow-ledge
+187 move -780 0
+201 move 290 0
+218 move 470 0
+239 move 110 0
+
+# Jump to the snowy ridge, then cross both falling platforms without stopping.
+264 down Space
+264 move 170 0
+269 up Space
+269 move 360 0
+272 move -790 0
+275 move 910 0
+278 move -1100 0
+281 move 980 0
+284 move -320 0
+289 move -20 0
+299 down Space
+299 move 230 0
+304 up Space
+304 move -380 0
+307 move 960 0
+310 move -1000 0
+313 move 1050 0
+316 move -920 0
+319 move 1010 0
+323 move -530 0
+326 sample first-slab
+327 down Space
+327 move -180 0
+332 up Space
+332 move -420 0
+335 move 960 0
+338 move -970 0
+341 move 990 0
+344 move -1020 0
+347 move 1060 0
+351 move -620 0
+355 down Space
+355 move 810 0
+361 up Space
+361 move 550 0
+364 move -870 0
+367 move 970 0
+370 move -940 0
+373 move 900 0
+376 move -990 0
+379 move 810 0
+384 move -30 0
+400 down Space
+400 move -10 0
+406 up Space
+
+# Skip the first scene and take the long ice slide through the bend.
+417 down Escape
+419 up Escape
+553 move 10 0
+571 move -230 0
+585 move -380 0
+595 down Space
+595 move -220 0
+601 up Space
+601 move -90 0
+619 move -480 0
+630 move 210 0
+642 move -270 0
+654 move -190 0
+664 down Space
+664 move -200 0
+669 up Space
+669 move -120 0
+683 move 180 0
+690 move -120 0
+702 move -50 0
+712 move 390 0
+720 move -280 0
+730 move 190 0
+739 move 190 0
+747 move -330 0
+755 move 310 0
+766 move 240 0
+
+# Use the slope to clear the gap and line up the stepping stones.
+769 down Space
+769 move 70 0
+774 up Space
+774 move -130 0
+778 move 260 0
+783 move 170 0
+790 move 130 0
+798 move 50 0
+805 down Space
+805 move 130 0
+810 up Space
+810 move -190 0
+814 move 300 0
+817 move -530 0
+820 move 730 0
+824 move -120 0
+830 move 310 0
+837 move -430 0
+844 move 250 0
+852 down Space
+852 move 280 0
+858 up Space
+858 move 370 0
+864 move -700 0
+870 move 430 0
+878 move -270 0
+888 move 180 0
+899 move -20 0
+911 move 90 0
+923 move 130 0
+932 down Space
+932 move 80 0
+938 up Space
+938 move 420 0
+943 move -680 0
+947 move 520 0
+953 move -110 0
+961 move -530 0
+975 move 150 0
+990 move 220 0
+
+# Hop from shelf to shelf down the last stretch of ice.
+997 down Space
+997 move 90 0
+1002 up Space
+1002 move 370 0
+1006 move -720 0
+1010 move 860 0
+1014 move -750 0
+1019 move 420 0
+1025 move 150 0
+1029 down Space
+1029 move -10 0
+1035 up Space
+1035 move 480 0
+1039 move -880 0
+1042 move 920 0
+1045 move -1000 0
+1049 move 600 0
+1055 down Space
+1055 move -310 0
+1060 up Space
+1060 move 390 0
+1063 move -850 0
+1066 move 970 0
+1070 move -1060 0
+1074 move 660 0
+1078 move -520 0
+1084 move -110 0
+1092 down Space
+1092 move -60 0
+1098 up Space
+1098 move 460 0
+1102 move -970 0
+1106 move 1040 0
+1110 move -930 0
+1114 move 460 0
+1121 move -30 0
+1128 down Space
+1128 move -20 0
+1133 up Space
+1133 move 480 0
+1136 move -930 0
+1139 move 980 0
+1142 move -990 0
+1145 move 810 0
+1150 move -330 0
+1156 move 200 0
+1163 move 20 0
+1164 down Space
+1164 move 30 0
+1169 up Space
+1169 move 470 0
+1173 move -980 0
+1177 move 1000 0
+1181 move -970 0
+1185 move 470 0
+1190 move -130 0
+1200 move -40 0
+1208 down Space
+1208 move 20 0
+1213 up Space
+1213 move 460 0
+1216 move -940 0
+1219 move 1040 0
+1223 move -980 0
+1228 move 710 0
+1234 move -300 0
+1242 move 400 0
+1246 down Space
+1246 move 150 0
+1251 up Space
+1251 move 420 0
+1255 move -920 0
+1259 move 1030 0
+1262 move -1130 0
+1266 move 810 0
+1271 move -50 0
+1278 down Space
+1278 move 190 0
+1283 up Space
+1283 move 410 0
+1286 move -810 0
+1289 move 990 0
+1293 move -1140 0
+1297 move 750 0
+1302 move -150 0
+1307 down Space
+1312 up Space
+1312 move 350 0
+1315 move -910 0
+1318 move 1030 0
+1322 move -970 0
+1327 move 140 0
+1331 move -350 0
+
+# Jump into the updraft. Brake against the current and rise over the rim.
+1335 down Space
+1335 move -20 0
+1340 up Space
+1340 move -250 0
+1345 move -160 0
+1359 sample updraft
+1360 move 740 0
+1369 move 780 0
+1379 move 530 0
+1382 move 630 0
+1393 up W
+1393 move 1180 0
+
+# Leave the column, climb the steps and reach the Caterpillar.
+1437 down W
+1437 move 120 0
+1446 move -90 0
+1460 down Space
+1460 move -120 0
+1466 up Space
+1466 move -10 0
+1484 down Space
+1484 move -130 0
+1490 up Space
+1490 move 40 0
+1504 down Space
+1509 up Space
+1509 move 60 0
+1521 down Space
+1521 move -110 0
+1526 up Space
+1526 move 30 0
+1536 move -220 0
+1544 down Space
+1550 up Space
+1550 move 130 0
+1565 move -20 0
+1573 move -10 0
+1583 down Space
+1583 move 40 0
+1589 up Space
+1589 move -30 0
+1606 move -100 0
+1614 move 150 0
+1624 down Space
+1624 move -90 0
+1629 up Space
+1629 move -40 0
+1648 move 50 0
+
+# Skip the conversation. Face the path of the moving smoke ring.
+1657 up W
+1661 down Escape
+1663 up Escape
+1822 sample portal
+1823 move -1750 0
+
+# Jump through as it drifts past the ledge.
+1918 down W
+1918 down Space
+1924 up Space
+1935 up W
+2028 sample centipede1-arrival
