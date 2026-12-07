@@ -246,6 +246,22 @@ def adapt(path, s):
             "(int)((winding_t *)0)->p[w->numpoints]",
             "offsetof(winding_t, p) + sizeof(w->p[0]) * w->numpoints",
         )
+    if path == "qcommon/cm_patch.c":
+        # hedge2 contains cells where neither triangle defines a plane.
+        # Discard them before the edge code tries to use planes[-1]. A
+        # single good triangle still supplies the normal for either edge.
+        s = replace(
+            s,
+            "borders[EN_TOP] = -1;",
+            """if (gridPlanes[i][j][0] == -1 && gridPlanes[i][j][1] == -1)
+                continue;
+            borders[EN_TOP] = -1;""",
+        )
+        s = replace(
+            s,
+            "if ( gridPlanes[i][j][0] == -1 ) {\n\t\t\t\t\tcontinue;\t\t// degenrate\n\t\t\t\t}",
+            "",
+        )
     if path == "renderer/tr_bsp.c":
         s = replace(
             s,

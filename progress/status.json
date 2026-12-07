@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Trace the route through the village using ordinary controls. Verify that the exit starts Pandemonium and writes a usable automatic save.",
+  "focus": "Both editions now restore hedge2. Rechecking all 72 saves under AddressSanitizer and tracing the village exit into Pandemonium.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
@@ -12,7 +12,8 @@
     ["play", "Interactive play", "verified", "In both editions, SDL events skipped the conversation, jumped and landed, turned the camera, moved Alice, froze server time in the pause menu and resumed play.", "just session --scene session"],
     ["audio", "Audio and cinematics", "verified", "Menu music, opening movie audio and the first conversation produced non-silent stereo in both editions. Six dialogue samples played in each village run.", "just soundcheck && just soundcheck --edition disc-2000"],
     ["save", "Village save and restore", "verified", "F4 wrote a save and thumbnail. Two F1 reloads and a separate process restored position, angles, difficulty and health in both editions. Alice could move again. Also passed with LLVM 22 AddressSanitizer.", "just session --scene session"],
-    ["checkpoints", "Restore on each level", "active", "The restore grid follows a separate sanitizer run. Each green square means F4 wrote a new slot and another process loaded it, rendered the level and advanced server time.", "just checkpoints"],
+    ["patches", "Degenerate collision patches", "verified", "Both editions of hedge2 used an invalid plane before checking an empty patch cell. Skipping that cell before constructing borders passed both saves and fresh restores with LLVM 22 AddressSanitizer.", "just checkpoints hedge2"],
+    ["checkpoints", "Restore on each level", "active", "The restore grid follows a fresh sanitizer run after the hedge2 fix. Each green square means F4 wrote a new slot and another process loaded it, rendered the level and advanced server time.", "just checkpoints"],
     ["editions", "Both data profiles", "verified", "72 of 72 fresh launches passed at frame 120 on build 2bf49c8. Every map has a valid player in both English media sets.", "just village --all"],
     ["menu", "Start from the title screen", "verified", "Clicked New Game and medium difficulty in both original menus. The opening RoQ played with sound. Escape skipped the movie and village introduction, then W moved Alice.", "just session --scene title"],
     ["exit", "Campaign transitions", "active", "Use the village exit, check the destination and restore its automatic save. Record any shortcuts used.", ""],
@@ -21,7 +22,7 @@
     ["app", "Mac application", "queued", "Launch outside the checkout with a persistent profile, native modules and user-supplied game data.", ""]
   ],
   "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
-  "restore": {"run":"checkpoints-asan","build":"bb82107 · LLVM 22 AddressSanitizer","live":true},
+  "restore": {"run":"restore-sweep","build":"After the collision fix · LLVM 22 AddressSanitizer","live":true},
   "scenes": {"title":"After New Game","session":"Second quickload","continue":"After relaunch"},
   "measurements": [
     ["72 / 72", "Verified map launches", "36 maps × 2 retail data sets"],
