@@ -1,0 +1,212 @@
+# Wait through the opening scene with the marble.
+2 down Escape
+4 up Escape
+
+# Keep ahead of the marble through the spiral.
+439 down W
+439 move 88 0
+460 move 250 0
+477 move 320 0
+492 move 339 0
+499 move -20 0
+506 move -5 0
+513 down Space
+513 move -5 0
+518 up Space
+520 move -9 0
+527 move -23 0
+534 move -62 0
+541 move -133 0
+548 move 376 0
+555 move 200 0
+562 move 114 0
+569 move 96 0
+576 move 117 0
+583 move 85 0
+590 move 80 0
+597 move 39 0
+604 move -66 0
+611 move 22 0
+618 move 43 0
+625 move 50 0
+632 move 39 0
+639 move 140 0
+646 move 89 0
+653 move 63 0
+660 move 60 0
+667 move 95 0
+674 move 48 0
+681 move 46 0
+688 move 144 0
+695 move 86 0
+702 move 53 0
+709 move 53 0
+716 move 51 0
+723 move 56 0
+730 move 48 0
+737 move 70 0
+744 move 82 0
+751 move 36 0
+758 move 22 0
+765 move 43 0
+772 move 56 0
+779 move 59 0
+786 move 80 0
+793 move 66 0
+800 move 66 0
+807 move 59 0
+814 move 66 0
+821 move 82 0
+828 move 93 0
+835 move 50 0
+842 move 56 0
+849 move 54 0
+856 move 56 0
+863 move 96 0
+870 move 64 0
+877 move 41 0
+884 move 68 0
+891 move 101 0
+898 move 90 0
+905 move 20 0
+912 move -52 0
+919 move -137 0
+926 move -54 0
+933 move 64 0
+940 move 107 0
+947 move 36 0
+954 move -22 0
+961 move -154 0
+965 move -51 0
+973 move -151 0
+981 move 92 0
+989 move 100 0
+997 move 123 0
+1005 move 2 0
+1013 move 49 0
+1021 move 97 0
+1029 move 86 0
+1037 move -2 0
+1045 move 28 0
+1053 move 63 0
+1061 move 112 0
+1069 move 250 0
+1077 move 123 0
+1085 move -56 0
+1093 move -124 0
+1101 move -100 0
+1109 move -204 0
+1117 move -70 0
+1125 move 29 0
+1133 move 102 0
+1141 move 46 0
+1149 move 31 0
+1157 move -98 0
+
+# Jump from the edge onto the mushroom. Land on the pillar and spring across.
+1167 down Space
+1167 move -20 0
+1172 up Space
+1172 move -430 0
+1175 move 890 0
+1178 move -1020 0
+1181 move 1100 0
+1184 move -1210 0
+1187 move 1120 0
+1190 move -840 0
+1196 move 650 0
+1201 move -480 0
+1209 move -90 0
+1221 down Space
+1221 move -150 0
+1226 up Space
+1226 move 460 0
+1229 move -850 0
+1232 move 950 0
+1235 move -1080 0
+1238 move 1210 0
+1241 move -580 0
+1246 move 490 0
+1256 move -60 0
+
+# Follow the bend down to the frozen floor.
+1277 move -210 0
+1283 move 345 0
+1289 move 119 0
+1295 move 60 0
+1301 move 107 0
+1307 move 32 0
+1313 move 49 0
+1319 move 95 0
+1325 move 79 0
+1331 move 51 0
+1337 move 7 0
+1343 move -4 0
+1349 move -4 0
+1355 move -24 0
+1361 move -101 0
+1367 move -31 0
+1373 move -14 0
+1379 move 36 0
+1385 move 54 0
+1391 move 51 0
+1397 move -9 0
+1403 move 19 0
+1409 move -6 0
+1415 move 34 0
+1421 move 123 0
+1427 move 121 0
+1433 move 120 0
+1439 move 119 0
+1445 move 106 0
+1451 move 77 0
+1457 move 120 0
+1463 move 156 0
+1469 move 114 0
+1475 move 121 0
+1481 move -372 0
+
+# Leap across the breaking ice and clear the last slab as it falls.
+1506 down Space
+1506 move -70 0
+1511 up Space
+1511 move 500 0
+1514 move -1200 0
+1517 move 1240 0
+1520 move -1270 0
+1523 move 1320 0
+1526 move -1290 0
+1529 move 920 0
+
+# Follow the tunnel to the chute and slide into the next cavern.
+1539 down Space
+1539 move -60 0
+1544 up Space
+1544 move -390 0
+1547 move 970 0
+1550 move -1130 0
+1553 move 1140 0
+1556 move -1190 0
+1559 move 1190 0
+1564 move -484 0
+1571 move 36 0
+1578 move 98 0
+1585 move 148 0
+1592 move 170 0
+1599 move 172 0
+1606 move 147 0
+1613 move 70 0
+1620 move 61 0
+1627 move -167 0
+1634 move -203 0
+1641 move -139 0
+1648 move -139 0
+1655 move -142 0
+1662 move -169 0
+1669 move -103 0
+1676 move -233 0
+1683 move -309 0
+1690 move -585 0
+1697 move -56 0
+1707 up W
+1796 sample garden4-arrival
