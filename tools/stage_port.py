@@ -251,6 +251,100 @@ def adapt(path, s):
             + header
             + "->numBones",
         )
+    # CIK is a serialized Win32 structure. Repurpose its unused 32-bit pointer
+    # slot as an index and own the live alias list in the native cache entry.
+    if path == "qcommon/qfiles.h":
+        s = replace(s, "void  *alias_list;", "uint32_t cache_slot;")
+        s = replace(
+            s,
+            "} dtiki_t;",
+            "} dtiki_t;\ntypedef char check_cik_abi[offsetof(dtiki_t, ofs_animdefs) == 360 ? 1 : -1];",
+        )
+    if path == "qcommon/tiki_main.cpp":
+        s = replace(s, "} tikicache_t;", "    void *alias_list;\n} tikicache_t;")
+        s = replace(s, "tiki->alias_list = NULL;", "")
+        s = replace(s, "tiki->alias_list", "tikicache[tiki->cache_slot].alias_list", 23)
+        s = replace(
+            s,
+            "cache->tiki = tiki;",
+            "cache->tiki = tiki;\n\ttiki->cache_slot = (uint32_t)(cache - tikicache);",
+        )
+    # Inline BSP models allocate separate index arrays. Win32 encoded the
+    # difference of unrelated allocations as a signed int. Retain slices.
+    if path == "qcommon/cm_local.h":
+        for field in ("firstLeafBrush", "firstLeafSurface"):
+            s = replace(s, "int\t\t\t" + field + ";", "int *" + field + ";")
+    if path == "qcommon/cm_load.c":
+        for field, base in (
+            ("firstLeafBrush", "cm.leafbrushes"),
+            ("firstLeafSurface", "cm.leafsurfaces"),
+        ):
+            s = replace(s, "indexes - " + base + ";", "indexes;")
+            s = replace(s, field + " = -1;", field + " = NULL;")
+            s = replace(
+                s,
+                field + " = LittleLong( in->" + field + " );",
+                field + " = " + base + " + LittleLong( in->" + field + " );",
+            )
+        s = replace(
+            s,
+            "box_model.leaf.firstLeafBrush = cm.numLeafBrushes;",
+            "box_model.leaf.firstLeafBrush = cm.leafbrushes + cm.numLeafBrushes;",
+        )
+    if path in ("qcommon/cm_trace.c", "qcommon/cm_test.c"):
+        s = replace(
+            s,
+            "cm.leafbrushes[leaf->firstLeafBrush+k]",
+            "leaf->firstLeafBrush[k]",
+            2 if path.endswith("trace.c") else 3,
+        )
+        if path.endswith("trace.c"):
+            s = replace(
+                s,
+                "cm.leafsurfaces[ leaf->firstLeafSurface + k ]",
+                "leaf->firstLeafSurface[k]",
+                2,
+            )
+    if path == "qcommon/cm_marks.c":
+        s = replace(
+            s, "cm.leafbrushes[ leaf->firstLeafBrush + k ]", "leaf->firstLeafBrush[k]"
+        )
+    if path == "renderer/tr_main.c":
+        s = region(
+            s,
+            "#define\tSWAP_DRAW_SURF",
+            "/* this parameter",
+            """static inline void SWAP_DRAW_SURF(void *a, void *b) {
+    drawSurf_t *left = a, *right = b, temp = *left;
+    *left = *right;
+    *right = temp;
+}""",
+        )
+        s = region(
+            s,
+            "if ( sizeof(drawSurf_t) != 8 )",
+            "/* Note: the number of stack entries",
+            "",
+        )
+    # The 2000 media has the original UI and configuration inside pak0.
+    if path == "common/uilayout.cpp":
+        s = replace(
+            s,
+            "m_script->LoadFile( filename.c_str() );",
+            "if (uii.ReadFile(filename.c_str(), NULL, 1) <= 0) filename = name;\n\t\tm_script->LoadFile( filename.c_str() );",
+        )
+    if path == "qcommon/common.c":
+        s = replace(
+            s,
+            'Cbuf_AddText ("exec default_pc.cfg\\n");',
+            'Cbuf_AddText(FS_ReadFileEx("default_pc.cfg", NULL, qtrue) > 0 ? "exec default_pc.cfg\\n" : "exec default.cfg\\n");',
+        )
+    if path == "qcommon/cl_ui.cpp":
+        s = replace(
+            s,
+            'uWinMan.RegisterShader( "INT/legalplate.tga" )',
+            'uWinMan.RegisterShader(FS_ReadFileEx("INT/legalplate.tga", NULL, qtrue) > 0 ? "INT/legalplate.tga" : "gfx/2d/legalplate.tga")',
+        )
     return s
 
 

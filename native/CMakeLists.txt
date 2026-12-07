@@ -41,3 +41,18 @@ add_library(engine OBJECT ${engine_sources} port/math.c)
 recovered(engine)
 target_link_libraries(engine PUBLIC SDL3::SDL3 OpenGL::GL ZLIB::ZLIB)
 add_dependencies(engine game client)
+
+add_executable(alice port/main.c port/system.c port/input.c port/video.c port/audio.c)
+recovered(alice)
+add_dependencies(alice game client)
+target_link_libraries(alice PRIVATE engine)
+target_compile_definitions(alice PRIVATE GAME_MODULE="$<TARGET_FILE_NAME:game>"
+    CLIENT_MODULE="$<TARGET_FILE_NAME:client>")
+
+option(ALICE_ASAN "Instrument the host, engine and both modules with AddressSanitizer" OFF)
+if(ALICE_ASAN)
+  foreach(target IN ITEMS alice engine game client module_test)
+    target_compile_options(${target} PRIVATE -fsanitize=address -fno-omit-frame-pointer)
+    target_link_options(${target} PRIVATE -fsanitize=address)
+  endforeach()
+endif()

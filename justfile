@@ -62,3 +62,21 @@ objects: modules
 # Reconcile compiled units, the renderer comparison and both map inventories.
 scope: objects
     uv run --frozen tools/scope.py
+
+# Build the native client, local server, renderer and both game modules.
+port:
+    cmake -S native -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build/port --target alice module_test
+    ctest --test-dir build/port --output-on-failure
+
+# Use the 2011 media and a separate writable profile. Pass +map gvillage to jump in.
+play *args: port
+    build/port/alice --data "$PWD/.local/refs/win-2011/bin" --profile "$PWD/build/user/2011" {{args}}
+
+# Use the 2000 disc media with its own configuration, controls and saves.
+play2000 *args: port
+    build/port/alice --data "$PWD/.local/refs/disc-2000" --profile "$PWD/build/user/2000" {{args}}
+
+# Verify active snapshots and capture frames with both media sets. Pass --all for every map.
+village *args: port
+    uv run --frozen tools/playtest.py {{args}}

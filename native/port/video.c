@@ -1,0 +1,132 @@
+// The original renderer owns drawing, state, textures, shaders, and the HUD.
+// This boundary creates a compatibility context and presents the back buffer.
+#include "tr_local.h"
+#include "host.h"
+
+SDL_Window *window;
+static SDL_GLContext context;
+resolution_t g_ValidResolutions[MAX_VALID_RESOLUTIONS];
+int g_NumValidRes, g_bIsBigSuspended;
+
+static void add_mode(int w, int h) {
+    for (int i = 0; i < g_NumValidRes; ++i)
+        if (g_ValidResolutions[i].width == w && g_ValidResolutions[i].height == h) return;
+    if (g_NumValidRes < MAX_VALID_RESOLUTIONS)
+        g_ValidResolutions[g_NumValidRes++] = (resolution_t){w, h};
+}
+
+static void dimensions(void) {
+    if (!SDL_GetWindowSizeInPixels(window, &glConfig.vidWidth, &glConfig.vidHeight))
+        Sys_Error("Cannot read drawable size: %s", SDL_GetError());
+    glConfig.windowAspect = (float)glConfig.vidWidth / glConfig.vidHeight;
+    glConfig.wideScreen = glConfig.windowAspect > 1.5f;
+    glConfig.isFullscreen = (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) != 0;
+}
+
+qboolean GLimp_ChangeMode(int mode) {
+    if (mode < 0 || mode >= g_NumValidRes || !window) return qfalse;
+    resolution_t res = g_ValidResolutions[mode];
+    if (!SDL_SetWindowSize(window, res.width, res.height)) return qfalse;
+    SDL_SyncWindow(window);
+    dimensions();
+    return qtrue;
+}
+qboolean GLimp_ChangeFullscreen(qboolean fullscreen) {
+    if (!window || hidden || !SDL_SetWindowFullscreen(window, fullscreen)) return qfalse;
+    SDL_SyncWindow(window);
+    dimensions();
+    return qtrue;
+}
+
+void GLimp_Init(void) {
+    g_NumValidRes = 0;
+    add_mode(display_width, display_height);
+    add_mode(640, 480);
+    add_mode(800, 600);
+    add_mode(1024, 768);
+    add_mode(1280, 720);
+    add_mode(1440, 900);
+    add_mode(1920, 1080);
+    int index = r_mode->integer;
+    resolution_t mode = g_ValidResolutions[index >= 0 && index < g_NumValidRes ? index : 0];
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+    SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
+    SDL_WindowFlags flags = SDL_WINDOW_OPENGL;
+    if (hidden) flags |= SDL_WINDOW_HIDDEN;
+    else if (r_fullscreen->integer) flags |= SDL_WINDOW_FULLSCREEN;
+    window = SDL_CreateWindow("American McGee's Alice", mode.width, mode.height, flags);
+    if (!window) Sys_Error("Creating SDL window: %s", SDL_GetError());
+    context = SDL_GL_CreateContext(window);
+    if (!context) Sys_Error("Creating OpenGL context: %s", SDL_GetError());
+    SDL_GL_SetSwapInterval(hidden ? 0 : r_swapInterval->integer);
+    if (!hidden) SDL_StartTextInput(window);
+    dimensions();
+    glConfig.driverType = GLDRV_ICD;
+    glConfig.hardwareType = GLHW_GENERIC;
+    glConfig.colorBits = 24;
+    SDL_GL_GetAttribute(SDL_GL_DEPTH_SIZE, &glConfig.depthBits);
+    SDL_GL_GetAttribute(SDL_GL_STENCIL_SIZE, &glConfig.stencilBits);
+#define GL_STRING(member, what) Q_strncpyz(glConfig.member, (const char *)glGetString(what), sizeof(glConfig.member))
+    GL_STRING(renderer_string, GL_RENDERER);
+    GL_STRING(version_string, GL_VERSION);
+    GL_STRING(vendor_string, GL_VENDOR);
+    GL_STRING(extensions_string, GL_EXTENSIONS);
+#undef GL_STRING
+    glConfig.maxActiveTextures = 1;
+    if (r_allowExtensions->integer && r_ext_multitexture->integer) {
+        glGetIntegerv(GL_MAX_TEXTURE_UNITS, &glConfig.maxActiveTextures);
+        if (glConfig.maxActiveTextures > 1) {
+            qglActiveTextureARB = glActiveTexture;
+            qglClientActiveTextureARB = glClientActiveTexture;
+            qglMultiTexCoord2fARB = glMultiTexCoord2f;
+        }
+    }
+    glConfig.textureEnvAddAvailable = r_ext_texture_env_add->integer != 0;
+    qglTextureEnvCombineExists = qglActiveTextureARB && r_ext_texture_env_combine->integer;
+    printf("NATIVE GL %s | %s | %dx%d\n", glConfig.renderer_string, glConfig.version_string,
+           glConfig.vidWidth, glConfig.vidHeight);
+}
+
+static void capture(void) {
+    SDL_Surface *pixels = SDL_CreateSurface(glConfig.vidWidth, glConfig.vidHeight, SDL_PIXELFORMAT_RGBA32);
+    if (!pixels) Sys_Error("Allocating frame: %s", SDL_GetError());
+    glReadBuffer(GL_BACK);
+    glReadPixels(0, 0, pixels->w, pixels->h, GL_RGBA, GL_UNSIGNED_BYTE, pixels->pixels);
+    for (int i = 3; i < pixels->h * pixels->pitch; i += 4) ((byte *)pixels->pixels)[i] = 255;
+    if (!SDL_FlipSurface(pixels, SDL_FLIP_VERTICAL) || !SDL_SavePNG(pixels, capture_path))
+        Sys_Error("Saving %s: %s", capture_path, SDL_GetError());
+    SDL_DestroySurface(pixels);
+}
+
+void GLimp_EndFrame(void) {
+    if (frames_left == 1 && capture_path) capture();
+    if (r_swapInterval->modified) {
+        SDL_GL_SetSwapInterval(hidden ? 0 : r_swapInterval->integer);
+        r_swapInterval->modified = qfalse;
+    }
+    if (!SDL_GL_SwapWindow(window)) Sys_Error("Swap: %s", SDL_GetError());
+}
+
+void GLimp_Shutdown(void) {
+    qglActiveTextureARB = NULL;
+    qglClientActiveTextureARB = NULL;
+    qglMultiTexCoord2fARB = NULL;
+    if (context) SDL_GL_DestroyContext(context);
+    if (window) SDL_DestroyWindow(window);
+    context = NULL;
+    window = NULL;
+    memset(&glConfig, 0, sizeof(glConfig));
+}
+
+// The recovered renderer has a supported single-threaded command path.
+qboolean GLimp_SpawnRenderThread(void (*function)(void)) { return qfalse; }
+void GLimp_FrontEndSleep(void) {}
+void *GLimp_RendererSleep(void) { return NULL; }
+void GLimp_WakeRenderer(void *data) {}
+void GLimp_Suspend(void) { g_bIsBigSuspended = 1; }
+void GLimp_Resume(void) { g_bIsBigSuspended = 0; }
+void GLimp_LogComment(char *comment) {}
+void GLimp_SetGamma(unsigned char red[256], unsigned char green[256], unsigned char blue[256]) {}

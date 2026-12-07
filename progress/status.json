@@ -1,27 +1,27 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Connect the native engine to SDL3 and establish the first boot test. Track map coverage across all 36 shipped levels.",
+  "focus": "Run the full map inventory on both editions. Exercise the camera, controls, audio and saves in the original game.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
     ["modules", "Native game and client", "verified", "Both arm64 libraries load twice and expose the expected API 4 and client callbacks. Entity stride is 752 bytes.", "just modules"],
-    ["engine", "Portable engine", "active", "All 234 non-Win32 project entries compile. Wire 13 platform entries to portable services, then boot the engine.", "just objects"],
-    ["village", "Village startup", "queued", "Load gvillage through the engine, spawn the player and observe script activity.", ""],
-    ["render", "Original renderer", "queued", "Show a textured, animated level through the recovered renderer.", ""],
-    ["play", "Interactive play", "queued", "Exercise controls, camera, HUD, menus and level transitions.", ""],
+    ["engine", "Portable engine", "verified", "The arm64 executable mounts private media, initializes the real engine and loads the game and client libraries beside it.", "just village"],
+    ["village", "Village startup", "verified", "Both profiles returned advancing player snapshots, 80 health and 212 server entities in gvillage. The opening camera and dialogue advance.", "just village"],
+    ["render", "Original renderer", "verified", "The M1 Pro renders the village, animated Cheshire Cat and dialogue in the original OpenGL renderer. Captured after 1,150 frames.", "just play --hidden --frames 1150 --capture build/village.png +set s_initsound 0 +set fixedtime 50 +map gvillage"],
+    ["play", "Interactive play", "active", "Verify input through SDL, movement, camera, HUD, menus and a level transition.", ""],
     ["audio", "Audio and cinematics", "queued", "Exercise the opening, dialogue, music and positional effects.", ""],
     ["save", "Save and restore", "queued", "Save during gameplay and verify continuation after a fresh launch.", ""],
-    ["editions", "Both data profiles", "queued", "Test the same native implementation with 2000 and 2011 game data.", ""]
+    ["editions", "Both data profiles", "partial", "The village passes with original 2000 and 2011 English data. Sweep the other 35 maps on each.", "just village --all"]
   ],
-  "loaded": {"disc-2000":[],"win-2011":[]},
+  "loaded": {"disc-2000":["gvillage"],"win-2011":["gvillage"]},
   "measurements": [
     ["30", "Movement comparisons", "5 cases × 6 original DLLs"],
     ["977 / 985", "Renderer objects", "Equal named code sections and references"],
     ["3,020", "Paired DLL locations", "Cross-edition candidates, not certification"]
   ],
   "limits": [
-    "The modules load and the engine compiles. The host still needs to link and boot.",
-    "The wrapped 2000 retail engine has no usable static comparison yet."
+    "Level tests cover startup with audio disabled. They do not establish a full playthrough.",
+    "MP3, music, persistent saves and user input are unverified. Only macOS has run the port."
   ]
 }

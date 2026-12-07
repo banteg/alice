@@ -2,7 +2,21 @@
 
 A preservation project for American McGee’s Alice. We are recovering one implementation of the game, compiling it natively and replacing platform dependencies at their original boundaries. The 2011 Windows release is the first engine target. The 2000 Windows game and client DLLs are reference targets from the start.
 
-**What runs today** includes the recovered movement simulation and a native load test for both game modules. There is no playable client yet. The repository includes host code, measurement tools and comparison tables. Game files, compilers, the external reconstruction and generated source stay local.
+The native arm64 client runs the recovered engine, server, game module, client module, UI and OpenGL renderer on macOS. It can load the opening village with either set of English retail data. The [live ledger](progress/status.json) tracks the scope of gameplay, sound, saves and level tests. This is a development build. Game files, compilers, the external reconstruction and generated source stay local.
+
+## Launch on macOS
+
+Install the command line developer tools, CMake, Ninja, just, uv and SDL 3.4 or newer. Run `just setup` and [prepare the local references](#prepare-private-references). A build currently requires the 2011 executable for the embedded loading art. A 2000 run reads its game data and controls from the original disc archives.
+
+```sh
+just port
+just play +map gvillage
+just play2000 +map gvillage
+```
+
+Omit `+map gvillage` for the normal startup. The SDL3 host loads the native modules beside the executable. It uses the media as a read-only search path and puts configuration, navigation caches and saves under `build/user/2011` or `build/user/2000`. Keep those profiles if you remove build outputs. The executable also accepts explicit `--data` and `--profile` directories before any engine commands. Run `build/port/alice --help` for the window and capture options.
+
+`just village` starts two fresh processes in hidden OpenGL windows and checks for a running server, a connected client, a live player and advancing snapshots on the requested map. It saves the log and last rendered frame to `build/evidence/<edition>/`. Use `just village --all` to exercise all 36 maps on both data sets. These runs disable sound and advance simulation at 33 ms per frame. A pass demonstrates level entry, not a playthrough.
 
 ## Build the native simulation
 
@@ -71,4 +85,4 @@ The full survey expects the [recorded VC6 compilation gaps](analysis/units.tsv).
 - [Prior art, platform boundaries and source provenance](PRIOR_ART.md)
 - [Individual experiments and reproduction notes](tools/README.md)
 
-The next integration target is a headless `gvillage` startup with observable script events. The reconstructed source has an [unresolved provenance question](PRIOR_ART.md#what-to-take-from-existing-work). Keep upstream files and generated content out of commits while that review is open.
+The reconstructed source has an [unresolved provenance question](PRIOR_ART.md#what-to-take-from-existing-work). Keep upstream files and generated content out of commits while that review is open.

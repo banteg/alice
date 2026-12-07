@@ -1,0 +1,11 @@
+#pragma once
+#include <SDL3/SDL.h>
+
+// All command-line switches live outside the original +command parser.
+extern SDL_Window *window;
+extern bool hidden;
+extern const char *capture_path;
+extern int frames_left;
+extern int display_width, display_height;
+void SetRoots(const char *media, const char *profile);
+void InputFrame(void);
