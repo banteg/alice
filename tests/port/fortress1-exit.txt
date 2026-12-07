@@ -1,0 +1,103 @@
+# Continue on medium from the first Fortress entrance. Skip the introduction.
+1 down Escape
+3 up Escape
+
+# Turn around the wall and jump between the islands.
+43 down W
+67 move 900 0
+80 move 200 0
+86 down Space
+86 move 170 0
+93 up Space
+110 down Space
+110 move -40 0
+117 up Space
+129 down Space
+136 up Space
+148 down Space
+148 move -90 0
+155 up Space
+161 up W
+
+# Line up with the portal, then pass through to the splitting room.
+166 down W
+166 move 1500 0
+186 move -840 0
+196 up W
+200 sample split-room
+
+# Circle the pillar. There is a full health pickup behind it.
+201 down W
+201 move 800 0
+222 move -550 0
+232 move -300 0
+246 down Space
+251 up Space
+251 move -350 0
+267 move -580 0
+281 up W
+289 sample before-health
+290 down W
+290 move -820 0
+297 up W
+
+# Cross the lower floor and climb the spiral staircase.
+304 down W
+304 move -1070 0
+314 move 180 0
+349 move 170 0
+377 move 90 0
+391 up W
+396 move 390 0
+398 down W
+398 move 360 0
+409 move -70 0
+420 move -330 0
+432 move -410 0
+438 move -260 0
+446 up W
+
+# Follow the balcony to the near end of the moving walkway.
+450 down W
+450 move -790 0
+470 move -260 0
+480 up W
+489 move -660 118
+494 move -90 28
+498 down W
+498 move 720 0
+524 move -710 0
+540 up W
+
+# Cross the first gap and turn onto the narrow beam.
+545 down W
+545 move -140 0
+546 down Space
+553 up Space
+568 up W
+572 sample walkway
+573 down W
+573 move 90 0
+598 move -840 0
+646 up W
+
+# Round the corner and jump to the opposite balcony.
+654 move 880 18
+658 down W
+681 up W
+688 down W
+688 move -280 0
+699 move 160 0
+703 down Space
+710 up Space
+724 up W
+
+# Enter the door portal. Wait for the automatic save in fortress2.
+732 down W
+732 move 1420 -164
+750 up W
+754 down W
+754 move 620 0
+762 move -1083 0
+774 up W
+839 sample fortress2

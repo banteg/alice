@@ -14,7 +14,7 @@ from playtest import MEDIA, ROOT, check, snapshots
 from session import SCRIPTS, archive_sample, require, save_files, save_header, vector
 from session import drive as replay
 
-LEGS = ("village-exit.txt", "pandemonium-exit.txt")
+LEGS = ("village-exit.txt", "pandemonium-exit.txt", "fortress1-exit.txt")
 STATE = ("skill", "health", "mana", "held", "inventory")
 INTERVAL = 70  # 50 ms ticks, including the fade, reconnect and automatic save
 
@@ -186,7 +186,8 @@ def reopen(binary, media, profile, out, text, results):
 
 
 def play(edition, profile, out, binary, rows):
-    with drive(edition, profile, out, binary=binary, limit=6000) as game:
+    ticks = sum(max(n for n, _ in events(SCRIPTS / name)) for name in LEGS)
+    with drive(edition, profile, out, binary=binary, limit=ticks + 510) as game:
         for name, arrival in zip(LEGS, rows[1:], strict=True):
             game.replay(SCRIPTS / name)
             target = arrival["destination"]
@@ -194,10 +195,12 @@ def play(edition, profile, out, binary, rows):
                 game.state["map"] == f"maps/{target}.bsp",
                 f"Missed {target} after {name}: {game.state}",
             )
-        game.step(2, "down Escape")
-        game.step(1, "up Escape")
+        # Escape during live play opens a menu. Skip only an arrival scene.
+        if game.state["cinematic"] != "0":
+            game.step(2, "down Escape")
+            game.step(1, "up Escape")
         game.until(lambda s: s["cinematic"] == "0" and int(s["health"]) > 0, 500)
-        game.step(1, "sample control")
+        require(game.step(1, "sample control")["menu"] == "0", "Menu still open")
     text = (out / "game.log").read_text()
     check(text, rows[-1]["destination"], game.frame)
     # Re-read the emitted script with the restricted grammar too.

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Both editions reached the Fortress of Doors from New Game with keyboard and mouse input. All 38 transitions and their saves passed an assisted sweep. The remaining campaign needs live play.",
+  "focus": "Both editions crossed the splitting room and reached fortress2 from New Game with keyboard and mouse input. All 38 transitions and their saves passed an assisted sweep. The remaining campaign needs live play.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["original-objects", "Win32 comparison objects", "verified", "Both VC6 and VC9 compiled all 247 project entries with the comparison overlays. The 2011 renderer has 978 of 985 exact code and relocation matches. Candidate addresses require further verification.", "just match"],
@@ -33,7 +33,8 @@
     ["fullscreen", "Desktop fullscreen", "verified", "Both retail profiles switched from 640 × 480 to 1512 × 949 on the Mac. The menu click and live movement passed. Relaunches restored fullscreen and then windowed mode.", "just fullscreen-check"],
     ["textures", "Remastered textures", "verified", "All 30 replacements, including nine missing paths, matched their PK3 sizes and CRCs. Disc media and the 2011 opt-out returned original art. Corrected names, custom packs and long entries passed in Release and under AddressSanitizer.", "just remaster"],
     ["sound-aliases", "Weighted sound selection", "verified", "Three linked demo routines match all 752 bytes with 13 references. Native playback matched eight ranges and 1,280 selections. Both card impact variants reached the mixer on both editions.", "just match && just campaign --mode input && just aliases --gameplay build/campaign"],
-    ["playthrough", "Complete input-only campaign", "partial", "2 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
+    ["split-room", "Through the splitting room", "verified", "Both editions crossed three exits from New Game on medium. Alice collected full health, climbed the spiral staircase, crossed the moving walkway and arrived in fortress2 with 37 health. All three transition saves reopened in fresh processes.", "just campaign --mode input --restore"],
+    ["playthrough", "Complete input-only campaign", "partial", "3 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
   ],
   "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
   "restore": {"run":"restore-sweep","build":"32b2637 · LLVM 22 AddressSanitizer","live":false},
