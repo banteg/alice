@@ -18,6 +18,7 @@ void InputFrame(void);
 extern const char *audio_path;
 void AudioFrame(void);
 void ReplayOpen(const char *name);
+bool ReplayActive(void);
 bool ReplayFrame(int frame);
 #ifdef ALICE_AUTOMATION
 extern bool driving;

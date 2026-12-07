@@ -83,7 +83,7 @@ void InputFrame(void) {
     if (window && !hidden) update_display();
     bool focus = window && (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS);
     PadFrame(focus || hidden);
-    if (hidden || !window) return;
+    if (hidden || !window || ReplayActive()) return;
     if (focus != SDL_GetWindowRelativeMouseMode(window))
         SDL_SetWindowRelativeMouseMode(window, focus);
 }
@@ -100,6 +100,27 @@ sysEvent_t Sys_GetEvent(void) {
         return Event(SE_KEY, key, 0);
     }
     while (SDL_PollEvent(&e)) {
+        // Scripted events have no window ID. Keep live mouse motion (including
+        // Cocoa cursor warps during a Space switch) out of a fixed input run.
+        // Continue processing real window changes and close requests.
+        if (ReplayActive()) {
+            switch (e.type) {
+            case SDL_EVENT_KEY_DOWN: case SDL_EVENT_KEY_UP:
+                if (e.key.windowID) continue;
+                break;
+            case SDL_EVENT_MOUSE_MOTION:
+                if (e.motion.windowID) continue;
+                break;
+            case SDL_EVENT_MOUSE_BUTTON_DOWN: case SDL_EVENT_MOUSE_BUTTON_UP:
+                if (e.button.windowID) continue;
+                break;
+            case SDL_EVENT_MOUSE_WHEEL:
+                if (e.wheel.windowID) continue;
+                break;
+            case SDL_EVENT_TEXT_INPUT: case SDL_EVENT_WINDOW_FOCUS_LOST:
+                continue;
+            }
+        }
         PadEvent(&e);
         int code;
         switch (e.type) {

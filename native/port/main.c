@@ -176,7 +176,7 @@ int main(int argc, char **argv) {
     Loc_Init();
     g_eLanguage = language;
     Com_Init(commands);
-    if (!hidden) PadInit();
+    if (!hidden && !script) PadInit();
     RememberMedia();
     S_Init(qtrue);
     for (int frame = 1; ; ++frame) {

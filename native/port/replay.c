@@ -11,6 +11,13 @@ static FILE *file;
 static char action[32], arg[1024];
 static int due, line_number, last_frame;
 
+bool ReplayActive(void) {
+#ifdef ALICE_AUTOMATION
+    if (driving) return true;
+#endif
+    return last_frame != 0;
+}
+
 static long number(const char *text, char **end, long low, long high) {
     errno = 0;
     long value = strtol(text, end, 10);
