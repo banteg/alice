@@ -131,10 +131,11 @@ Both original runs follow the same [39 visits to 36 maps](tests/port/campaign.ts
 | Command | What it verifies |
 |---|---|
 | `just campaign-reference` | Checks all 105 [original recordings](tools/README.md#recordings) against the native client and compares both routes with the fixture. Requires the two local ZIPs and 2000 media. |
-| `just campaign --mode input` | Plays New Game on medium through the village, [Pandemonium](tests/port/pandemonium-exit.txt) and the [splitting room](tests/port/fortress1-exit.txt) to `fortress2`. Uses keyboard and mouse events, including Escape to skip some scenes. |
+| `just campaign --difficulty easy` | Plays New Game through [the moving steps and shuffling doors](tests/port/easy/fortress2-exit.txt), returns through the second fortress entrance and reaches `skool1`. |
+| `just campaign --difficulty medium` | Plays New Game on medium through the village, [Pandemonium](tests/port/pandemonium-exit.txt) and the [splitting room](tests/port/fortress1-exit.txt) to `fortress2`. Uses keyboard and mouse events, including Escape to skip some scenes. |
 | `just campaign --mode probe --restore` | Exercises all 38 transitions in order and opens each automatic save in a fresh process. It invokes 30 level-change effects and eight script map commands directly, bypassing the puzzles, fights and trigger conditions that lead to them. |
 
-`just campaign` runs both live checks against both editions using disposable profiles. Add `--restore` to reopen transition saves, or `--edition disc-2000` or `--edition win-2011` to select one edition. Each run leaves a log, a replay script and a verified visit table under `build/campaign/<edition>/<mode>/`. The [test driver](tools/README.md#campaign-driver) is built separately from the app. A complete input-only playthrough and the ending remain unverified.
+`just campaign` runs both difficulties and the assisted probe against both editions using disposable profiles. Use `--mode input` to play only the two input routes. Add `--restore` to reopen transition saves, or `--edition disc-2000` or `--edition win-2011` to select one edition. Each run leaves a log, a replay script and a verified visit table under `build/campaign/<edition>/` in `input/` (medium), `input/easy/` or `probe/`. The [test driver](tools/README.md#campaign-driver) is built separately from the app. A complete input-only playthrough and the ending remain unverified.
 
 ### Audio and movies
 

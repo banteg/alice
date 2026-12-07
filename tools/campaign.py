@@ -14,7 +14,10 @@ from playtest import MEDIA, ROOT, check, snapshots
 from session import SCRIPTS, archive_sample, require, save_files, save_header, vector
 from session import drive as replay
 
-LEGS = ("village-exit.txt", "pandemonium-exit.txt", "fortress1-exit.txt")
+MEDIUM = ("village-exit.txt", "pandemonium-exit.txt", "fortress1-exit.txt")
+EASY = (*MEDIUM, "fortress2-exit.txt", "fortress1-return-exit.txt")
+# The two recordings have the same inputs through these frames.
+SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
 STATE = ("skill", "health", "mana", "held", "inventory")
 INTERVAL = 70  # 50 ms ticks, including the fade, reconnect and automatic save
 
@@ -185,14 +188,33 @@ def reopen(binary, media, profile, out, text, results):
         )
 
 
-def play(edition, profile, out, binary, rows):
-    ticks = sum(max(n for n, _ in events(SCRIPTS / name)) for name in LEGS)
+def recording(name, difficulty):
+    if difficulty == "medium":
+        return list(events(SCRIPTS / name))
+    if name == "village-exit.txt":
+        sequence = list(events(SCRIPTS / name))
+        # Click the row above medium in the retail difficulty menu.
+        sequence[sequence.index((390, "move 160 131"))] = (390, "move 160 69")
+        return sequence
+    tail = list(events(SCRIPTS / "easy" / name))
+    if name not in SHARED:
+        return tail
+    last = SHARED[name]
+    head = [(n, op) for n, op in events(SCRIPTS / name) if n <= last]
+    require(head[-1][0] == last < tail[0][0], f"Changed common input for {name}")
+    return head + tail
+
+
+def play(edition, profile, out, binary, rows, difficulty, legs):
+    scripts = [(name, recording(name, difficulty)) for name in legs]
+    ticks = sum(script[-1][0] for _, script in scripts)
     with drive(edition, profile, out, binary=binary, limit=ticks + 510) as game:
-        for name, arrival in zip(LEGS, rows[1:], strict=True):
-            game.replay(SCRIPTS / name)
+        for (name, script), arrival in zip(scripts, rows[1:], strict=True):
+            game.replay_events(script)
             target = arrival["destination"]
             require(
-                game.state["map"] == f"maps/{target}.bsp",
+                game.state["map"] == f"maps/{target}.bsp"
+                and game.state["skill"] == ("0" if difficulty == "easy" else "1"),
                 f"Missed {target} after {name}: {game.state}",
             )
         # Escape during live play opens a menu. Skip only an arrival scene.
@@ -208,9 +230,11 @@ def play(edition, profile, out, binary, rows):
     return text
 
 
-def run(args, edition, mode):
+def run(args, edition, mode, difficulty=None):
     rows = route()
     out = args.out.resolve() / edition / mode
+    if difficulty == "easy":
+        out = out / "easy"
     out.mkdir(parents=True, exist_ok=True)
     table = out / "visits.tsv"
     table.unlink(missing_ok=True)
@@ -218,8 +242,9 @@ def run(args, edition, mode):
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         profile = Path(tmp)
         if mode == "input":
-            rows = rows[: len(LEGS) + 1]
-            text = play(edition, profile, out, args.binary, rows)
+            legs = EASY if difficulty == "easy" else MEDIUM
+            rows = rows[: len(legs) + 1]
+            text = play(edition, profile, out, args.binary, rows, difficulty, legs)
         else:
             script = out / "probe.txt"
             frames = probe_script(rows, media, script)
@@ -246,7 +271,7 @@ def run(args, edition, mode):
             writer.writeheader()
             writer.writerows(results)
     print(
-        f"PASS {edition} {mode}: {len(results) - 1} exits to {results[-1]['destination']}, "
+        f"PASS {edition} {difficulty or mode}: {len(results) - 1} exits to {results[-1]['destination']}, "
         f"{sum(bool(r['slot']) for r in results)} save slots"
         + (f", {len(results) - 1} fresh restores" if args.restore else ""),
         flush=True,
@@ -260,14 +285,26 @@ def main():
     p.add_argument("--out", type=Path, default=ROOT / "build/campaign")
     p.add_argument("--mode", choices=("input", "probe"))
     p.add_argument(
+        "--difficulty", choices=("easy", "medium"), help="Select an input-only route"
+    )
+    p.add_argument(
         "--restore",
         action="store_true",
         help="Reopen each transition autosave in a fresh process",
     )
     args = p.parse_args()
+    if args.mode == "probe" and args.difficulty:
+        p.error(
+            "--difficulty selects an input route and cannot be used with --mode probe"
+        )
     for edition in [args.edition] if args.edition else MEDIA:
-        for mode in [args.mode] if args.mode else ("input", "probe"):
-            run(args, edition, mode)
+        if args.mode != "probe":
+            for difficulty in (
+                [args.difficulty] if args.difficulty else ("medium", "easy")
+            ):
+                run(args, edition, "input", difficulty)
+        if args.mode != "input" and not args.difficulty:
+            run(args, edition, "probe")
 
 
 if __name__ == "__main__":

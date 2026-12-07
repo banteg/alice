@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from campaign import validate
+from campaign import EASY, MEDIUM, recording, validate
 from campaign_route import route
 from control import Game, check_action, events
 
@@ -18,6 +18,26 @@ BINARY = Path(sys.argv.pop(1)).resolve()
 
 
 class AutomationTests(unittest.TestCase):
+    def test_live_routes(self):
+        for skill, legs in (("easy", EASY), ("medium", MEDIUM)):
+            for name in legs:
+                with self.subTest(difficulty=skill, leg=name):
+                    keys = set()
+                    last = 0
+                    for n, action in recording(name, skill):
+                        self.assertGreaterEqual(n, max(1, last))
+                        last = n
+                        check_action(action)
+                        kind, arg = action.split(" ", 1)
+                        if kind in ("down", "press"):
+                            self.assertNotIn(arg, keys)
+                            keys.add(arg)
+                        if kind in ("up", "release"):
+                            self.assertIn(arg, keys)
+                            keys.remove(arg)
+                    self.assertGreater(last, 0)
+                    self.assertFalse(keys)
+
     def test_driver_guard(self):
         help_text = subprocess.check_output([BINARY, "--help"], text=True)
         self.assertIn("--drive", help_text)

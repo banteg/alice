@@ -1,0 +1,47 @@
+# Follow the outer ramp through the second entrance to Fortress of Doors.
+1 down W
+43 move -160 0
+62 move 170 0
+108 move -350 0
+135 move -710 0
+161 move 150 0
+197 move -30 0
+240 up W
+
+# Skip the scene and turn the corner onto the high walkway.
+245 down Escape
+247 up Escape
+279 down W
+279 move -60 0
+310 move 40 0
+358 move -80 0
+383 move -370 0
+399 sample ramp
+400 move -760 0
+424 move 290 0
+457 up W
+
+# Climb onto the parapet, recover from the hit and jump to the school entrance.
+478 down Space
+478 down W
+478 move -730 0
+483 up Space
+483 up W
+532 down W
+532 move 920 0
+540 up W
+540 move -910 0
+553 down W
+553 move -300 0
+560 up W
+560 move 290 0
+566 down Space
+566 down W
+572 up W
+572 up Space
+598 down W
+598 move -170 0
+604 down Space
+611 up Space
+632 up W
+704 sample school

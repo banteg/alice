@@ -1,0 +1,32 @@
+# Use the same approach through the mines as on medium up to the portal.
+# Cross the stream, swing from the rope and leave the boathouse.
+1244 move -150 0
+1248 down W
+1272 down Space
+1279 up Space
+1301 move -30 0
+1326 down Space
+1331 up Space
+1331 move 340 0
+1337 move -120 0
+1361 up W
+1377 down W
+1377 down Space
+1377 move -59 0
+1383 up Space
+1417 up W
+1429 sample boat
+1430 down W
+1430 move -109 0
+1430 press 1
+1450 move 229 0
+1454 release 1
+1454 down Space
+1461 up Space
+1488 up W
+1499 down W
+1499 move 210 0
+1527 up W
+1535 down Escape
+1537 up Escape
+1624 sample fortress1

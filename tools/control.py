@@ -126,8 +126,12 @@ class Game:
 
     def replay(self, path):
         """Play a normal input script relative to the current frame."""
+        return self.replay_events(events(path))
+
+    def replay_events(self, sequence):
+        """Apply ordered actions, preserving simultaneous button changes."""
         start = self.frame
-        for frame, group in groupby(events(path), lambda row: row[0]):
+        for frame, group in groupby(sequence, lambda row: row[0]):
             gap = start + frame - self.frame - 1
             if gap:
                 self.step(gap)

@@ -1,0 +1,190 @@
+# Follow the first corridor and turn through the rotating doors.
+1 down W
+19 move 650 0
+45 move -390 0
+63 move -330 0
+82 move 50 0
+93 move 920 0
+116 move -400 0
+125 move -500 0
+199 move 350 0
+221 move 300 0
+247 move -590 0
+293 sample doors
+294 move -80 0
+338 move 260 0
+350 move -250 0
+
+# Cross the walkway that appears on easy and jump to the health pickup.
+370 move -170 0
+394 move -50 0
+414 move 160 0
+424 down Space
+429 up Space
+446 move 210 0
+466 move -690 0
+469 down Space
+475 up Space
+492 up W
+496 down W
+496 move 930 0
+502 down Space
+507 up Space
+524 move -390 0
+546 move -30 0
+577 up W
+
+# Enter the portal and drop into the mirror room.
+587 down W
+587 move 160 0
+605 up W
+609 down Escape
+611 up Escape
+622 down W
+622 move 10 0
+664 move 40 0
+676 up W
+686 down Escape
+688 up Escape
+
+# Pull the three levers in the order shown by the doors. Return to the stairs.
+714 down W
+714 move 1580 0
+722 move -480 0
+735 up W
+735 move -890 0
+744 down Return
+751 up Return
+827 down W
+827 move -1240 0
+835 move 400 0
+842 up W
+842 move 840 0
+852 down Return
+857 up Return
+933 down W
+933 move 1170 0
+941 up W
+941 move -1170 0
+949 down Return
+954 up Return
+1026 down Escape
+1028 up Escape
+
+# Climb the winding stairs and approach the first moving step.
+1056 down W
+1056 move -1460 0
+1071 move 580 0
+1090 move 790 0
+1101 move -240 0
+1108 move -660 0
+1119 move -330 0
+1127 move -440 0
+1142 move -490 0
+1151 move -370 0
+1164 move -200 0
+1173 move 710 0
+1183 move -350 0
+1193 move -240 0
+1206 up W
+1206 move -920 0
+1214 down W
+1214 move -140 0
+1237 move 120 0
+1258 up W
+1263 sample bridge
+
+# Hold walk to let the steps move into place, then pull up on the far side.
+1264 down W
+1264 down Left Shift
+1264 move -150 0
+1354 move -10 0
+1453 move 20 0
+1542 up Left Shift
+1542 move 90 0
+1548 down Space
+1554 up Space
+1593 up W
+1599 down W
+1599 down Space
+1607 up Space
+1647 move -10 0
+
+# Cross all three open doors and enter the next portal.
+1671 move -10 0
+1713 move 20 0
+1804 up W
+1820 down Escape
+1822 up Escape
+2150 sample rising-steps
+
+# Approach the first platform. Recover at the foot of the stairs after a fall.
+2151 down W
+2163 down Space
+2168 up Space
+2188 move -310 0
+2191 down Space
+2197 up Space
+2212 up W
+2223 down W
+2223 move -20 0
+2228 down Space
+2234 up Space
+2246 up W
+2255 down Space
+2255 down W
+2255 move -20 0
+2260 up Space
+2276 up W
+2282 down S
+2300 up S
+
+# Ride the central platforms up. Wait for the next tile to descend before jumping.
+2317 down W
+2323 down Space
+2329 up Space
+2347 up W
+2383 down W
+2383 move 10 0
+2387 down Space
+2392 up Space
+2404 up W
+2412 down W
+2412 move 10 0
+2417 down Space
+2422 up Space
+2434 up W
+2458 down Space
+2464 down W
+2464 up Space
+2477 up W
+2485 sample high-step
+
+# Jump to the highest tile, then up to the portal.
+2556 down W
+2558 down Space
+2566 up Space
+2575 up W
+2628 down W
+2635 down Space
+2640 up Space
+2652 up W
+2662 down W
+2689 up W
+2698 sample shuffle
+
+# Cross the gap before the doors start to shuffle. Wait on the landing.
+2699 down W
+2699 move 550 0
+2709 down Space
+2709 move 110 0
+2716 up Space
+2736 up W
+
+# Run through the open door into the second entrance to fortress1.
+2979 down W
+2979 move -620 0
+3008 move -40 0
+3025 move -20 0
+3044 up W
+3116 sample fortress-return
