@@ -1,6 +1,7 @@
 #pragma once
 #include <SDL3/SDL.h>
 
+void PadRegisterSettings(void);
 void PadInit(void);
 void PadEvent(const SDL_Event *event);
 void PadFrame(bool focus);

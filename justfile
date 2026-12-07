@@ -182,6 +182,10 @@ pacing *args: automation
 menu-timing *args: automation
     uv run --frozen tools/menu_timing.py {{args}}
 
+# Click all eight native options, cancel, apply and relaunch in every language.
+settings *args: automation
+    uv run --frozen tools/check_settings.py {{args}}
+
 # Exercise the save menu across the 2038 boundary with real retail headers.
 save-dates *args: automation
     uv run --frozen tools/save_dates.py {{args}}

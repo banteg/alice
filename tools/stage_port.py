@@ -774,6 +774,28 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
         )
     # The 2000 media has the original UI and configuration inside pak0.
     if path == "common/uilayout.cpp":
+        s = "#include <string>\n" + s
+        s = replace(
+            s,
+            "UILayout::UILayout( const char *name ) {",
+            "UILayout::UILayout( const char *name ) {\n\tm_currentContainer = NULL;",
+        )
+        s = replace(
+            s,
+            "void UILayout::Load( const char *name ) {",
+            '#include "settings.inc"\nvoid UILayout::Load( const char *name ) {',
+        )
+        s = replace(
+            s,
+            "ProcessCommands();\n\t\tdelete m_script;",
+            """ProcessCommands();
+        if (!strcmp(name, "ui/controls.urc") && m_currentContainer) {
+            const std::string pane = NativeSettings(g_eLanguage);
+            m_script->Parse(pane.c_str(), (int)pane.size(), "native-settings");
+            ProcessCommands();
+        }
+        delete m_script;""",
+        )
         s = replace(
             s,
             "m_script->LoadFile( filename.c_str() );",

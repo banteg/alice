@@ -126,14 +126,17 @@ static void discover(void) {
     SDL_free(ids);
 }
 
-void PadInit(void) {
-    if (initialized) return;
+void PadRegisterSettings(void) {
     enabled = Cvar_Get("in_gamepad", "1", CVAR_ARCHIVE);
     prompts = Cvar_Get("joy_prompts", "1", CVAR_ARCHIVE);
     deadzone = Cvar_Get("joy_deadzone", "0.2", CVAR_ARCHIVE);
     look = Cvar_Get("joy_sensitivity", "1", CVAR_ARCHIVE);
     gyro = Cvar_Get("joy_gyro", "0", CVAR_ARCHIVE);
     gyro_scale = Cvar_Get("joy_gyroSensitivity", "1", CVAR_ARCHIVE);
+}
+
+void PadInit(void) {
+    if (initialized) return;
     if (hidden) SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) {
         Com_Printf("Gamepad input unavailable: %s\n", SDL_GetError());

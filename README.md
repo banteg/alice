@@ -52,6 +52,12 @@ English is the default. With a complete 2011 installation, run `just play --lang
 
 Alice loads the selected stock pack from `base/loc`, then any additional PK3 files in `base/loc/INT`, `DEU`, `FRA` or `ESN` for that language. Later filenames win within each directory. Profile packs take precedence over installed packs. Put your own translations in the profile to keep the installation untouched. `just localization` plays through the title screens, compares menus and dialogue against the original archives and tests pack priority.
 
+### Advanced settings
+
+Open **Settings → Advanced** below the illustrated head. The page controls MSAA, supersampling, vertical sync, gamepad prompts, stick sensitivity, the stick dead zone, gyro aiming and gyro sensitivity. Changes take effect while the menu is open. Choose **Apply** to keep them, or **Cancel** or Escape to restore the previous values. Fullscreen, window size and brightness are in **Settings → Video**.
+
+Run `just settings` to exercise all eight controls, check that play stays paused and verify the saved values in a fresh process. The test covers the 2000 disc and all four supported languages of the 2011 release.
+
 ### Controllers
 
 Plug in a controller before or during play. Alice uses the first SDL gamepad and falls back to another connected pad on disconnect. Keyboard and mouse remain available. Face buttons below refer to physical positions.

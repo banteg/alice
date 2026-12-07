@@ -176,6 +176,7 @@ int main(int argc, char **argv) {
     Loc_Init();
     g_eLanguage = language;
     Com_Init(commands);
+    PadRegisterSettings();
     if (!hidden && !script) PadInit();
     RememberMedia();
     S_Init(qtrue);
