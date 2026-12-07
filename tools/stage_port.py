@@ -334,17 +334,33 @@ def adapt(path, s):
             'Com_StartupVariable( "fs_cdpath" );',
             'Com_StartupVariable( "fs_cdpath" );\n\tCom_StartupVariable( "fs_remasteredModels" );',
         )
-        s = replace(
+        s = region(
             s,
-            "pakfile = FS_BuildOSPath( path, dir, sorted[i] );",
-            """bool remaster = !Q_stricmp(sorted[i], "pak5_mod.pk3") &&
-            !Q_stricmp(dir, BASEGAME) && !strcmp(path, Sys_DefaultCDPath());
-        if (remaster && !Cvar_Get("fs_remasteredModels", "1", CVAR_INIT)->integer)
-            continue;
-        pakfile = FS_BuildOSPath( path, dir, sorted[i] );""",
+            "static void FS_AddGameDirectory( const char *path, const char *dir ) {",
+            "\tQ_strncpyz( fs_gamedir, dir,",
+            """#include "packages.inc"
+static void FS_AddGameDirectory( const char *path, const char *dir ) {
+    searchpath_t *search;
+""",
+        )
+        s = region(
+            s,
+            "// find all pak files in this directory",
+            "\n}\n\n/*\n================\nFS_Shutdown",
+            "AliceMountPacks(path, dir);",
         )
         s = replace(
-            s, "FS_LoadZipFile( pakfile )", "FS_LoadZipFile( pakfile, remaster )"
+            s,
+            "// add search path elements in reverse priority order",
+            "languageMounted = false;",
+        )
+        s = replace(
+            s,
+            'fs_mapdir = Cvar_Get( "mapdir", "", 0 );',
+            """if (g_eLanguage != LANGUAGE_ENGLISH && !languageMounted)
+        Com_Error(ERR_FATAL, "Missing language data. Install %s or packs in %s under base.",
+                  Loc_GetLanguagePak(), localePaths[g_eLanguage]);
+    fs_mapdir = Cvar_Get( "mapdir", "", 0 );""",
         )
         # Some community PK3s contain paths longer than the original 79 bytes.
         # minizip leaves its output unterminated if a name does not fit.
@@ -370,12 +386,6 @@ def adapt(path, s):
             continue;
         }
         Q_strlwr( filename_inzip );""",
-        )
-        s = replace(s, "*sorted[MAX_PAKFILES]", "*sorted[MAX_PAKFILES + 1]")
-        s = replace(
-            s,
-            "qsort( sorted, numfiles, 4, paksort )",
-            "qsort( sorted, numfiles, sizeof(*sorted), paksort )",
         )
         # fs_cdpath is read-only media and fs_basepath is our writable profile.
         s = region(
@@ -708,6 +718,11 @@ def adapt(path, s):
             "if (uii.ReadFile(filename.c_str(), NULL, 1) <= 0) filename = name;\n\t\tm_script->LoadFile( filename.c_str() );",
         )
     if path == "qcommon/common.c":
+        s = replace(
+            s,
+            "if ( g_eLanguage == LANGUAGE_FRENCH ) {\n\t\tCbuf_AddText",
+            'if (g_eLanguage == LANGUAGE_FRENCH && FS_ReadFileEx("default_pc_fra.cfg", NULL, qtrue) > 0) {\n\t\tCbuf_AddText',
+        )
         s = replace(
             s,
             'Cbuf_AddText ("exec default_pc.cfg\\n");',

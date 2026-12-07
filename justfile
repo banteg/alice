@@ -190,6 +190,10 @@ save-io *args: automation
 fullscreen-check *args: port
     uv run --frozen tools/fullscreen.py {{args}}
 
+# Start all four 2011 localizations and check profile language pack priority.
+localization *args: automation
+    uv run --frozen tools/localization.py {{args}}
+
 # Read the original and updated character skins through the native filesystem.
 remaster *args: automation
     uv run --frozen tools/remaster.py {{args}}

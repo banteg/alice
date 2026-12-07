@@ -2,7 +2,7 @@
 
 A preservation project for American McGee’s Alice. We are recovering one implementation of the game, compiling it natively and replacing platform dependencies at their original boundaries. The 2011 Windows release is the first engine target. The 2000 Windows game and client DLLs are reference targets from the start.
 
-The native Apple silicon app runs the recovered engine, server, game, client, UI and OpenGL renderer. It plays either English retail edition with your own data. The Windows x64 build uses the same game and SDL host. [Progress and test evidence](progress/README.md) distinguish level coverage from campaign play. Retail files, compilers, the external reconstruction and generated source stay local.
+The native Apple silicon app runs the recovered engine, server, game, client, UI and OpenGL renderer. It plays both retail editions with your own data and supports four languages on the multilingual 2011 release. The Windows x64 build uses the same game and SDL host. [Progress and test evidence](progress/README.md) distinguish level coverage from campaign play. Retail files, compilers, the external reconstruction and generated source stay local.
 
 ## Play on macOS
 
@@ -45,6 +45,12 @@ The default on macOS is `~/Library/Application Support/Alice/Alice`. It contains
 Omit `+map gvillage` for the normal startup. The SDL3 host loads the native modules beside the executable. It uses the media as a read-only search path. The two play shortcuts put configuration, navigation caches and saves under `build/user/2011` or `build/user/2000`. Keep those profiles if you remove build outputs. The executable also accepts explicit `--data` and `--profile` directories before any engine commands. Run `build/port/alice --help` for the window and capture options.
 
 `just village` starts two fresh processes in hidden OpenGL windows and checks for a running server, a connected client, a live player and advancing snapshots on the requested map. It saves the log and last rendered frame to `build/evidence/<edition>/`. Use `just village --all` to exercise all 36 maps on both data sets. These runs disable sound and advance simulation at 33 ms per frame. A pass demonstrates level entry, not a playthrough.
+
+### Languages
+
+English is the default. With a complete 2011 installation, run `just play --language de`, `--language fr` or `--language es` for German, French or Spanish. You can also pass the option to the app executable before any `+map` or `+set` arguments. The French defaults use ZQSD and a separate `config_pc_fra.cfg`. The other languages share `config.cfg`. The launcher still needs the English base data.
+
+Alice loads the selected stock pack from `base/loc`, then any additional PK3 files in `base/loc/INT`, `DEU`, `FRA` or `ESN` for that language. Later filenames win within each directory. Profile packs take precedence over installed packs. Put your own translations in the profile to keep the installation untouched. `just localization` plays through the title screens, compares menus and dialogue against the original archives and tests pack priority.
 
 ### Controllers
 

@@ -93,6 +93,7 @@ def drive(
     step=50,
     audio=False,
     user_dir=None,
+    language=None,
 ):
     out.mkdir(parents=True, exist_ok=True)
     log = out / f"{scene}.log"
@@ -100,6 +101,8 @@ def drive(
     mix = out / f"{scene}.wav"
     image.unlink(missing_ok=True)
     args = [binary]
+    if language is not None:
+        args += ["--language", language]
     if media is not None:
         args += ["--data", media]
     if user_dir is not None:

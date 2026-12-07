@@ -16,7 +16,8 @@ const char *capture_path;
 
 static void usage(void) {
     puts("alice [--data DIR | --choose-data] [--profile DIR | --user-dir DIR]\n"
-         "      [--check-data] [--size WxH] [--fullscreen | --windowed] [--hidden] [--frames N]\n"
+         "      [--check-data] [--language en|de|fr|es] [--size WxH] [--fullscreen | --windowed]\n"
+         "      [--hidden] [--frames N]\n"
          "      [--step MS] [--script events.txt] [--capture frame.png] [--audio-dump mix.wav]\n"
 #ifdef ALICE_AUTOMATION
          "      [--drive [--draw-every N]]  read controls and bounded frame steps from stdin\n"
@@ -25,6 +26,7 @@ static void usage(void) {
          "F11 or Alt/Command-Return toggles desktop fullscreen. The profile remembers the mode.\n"
          "--step advances the engine clock once per frame (1 to 100 ms). Use with --frames.\n"
          "Choose an English Alice installation, its bin directory or base folder.\n"
+         "Use --language to select installed dialogue, menus and subtitles. English is the default.\n"
          "Without --data, use the last selection or ask for a folder. Hold Shift to change it.\n"
          "--user-dir stores the selection and separate 2000 and 2011 profiles.\n"
          "--profile uses one explicit profile without changing the saved selection.\n"
@@ -93,6 +95,7 @@ static void report(int frame) {
 int main(int argc, char **argv) {
     char commands[4096] = "";
     const char *data = NULL, *profile = NULL, *user_dir = NULL, *script = NULL;
+    language_t language = LANGUAGE_ENGLISH;
     bool choose = false, check = false;
     setvbuf(stdout, NULL, _IOLBF, 0);
     for (int i = 1; i < argc; ++i) {
@@ -123,6 +126,13 @@ int main(int argc, char **argv) {
         if (!strcmp(arg, "--check-data")) { check = true; continue; }
         if (++i == argc) Sys_Error("Missing value for %s", arg);
         if (!strcmp(arg, "--data")) data = argv[i];
+        else if (!strcmp(arg, "--language")) {
+            if (!SDL_strcasecmp(argv[i], "en")) language = LANGUAGE_ENGLISH;
+            else if (!SDL_strcasecmp(argv[i], "de")) language = LANGUAGE_GERMAN;
+            else if (!SDL_strcasecmp(argv[i], "fr")) language = LANGUAGE_FRENCH;
+            else if (!SDL_strcasecmp(argv[i], "es")) language = LANGUAGE_SPANISH;
+            else Sys_Error("Invalid language %s. Use en, de, fr or es.", argv[i]);
+        }
         else if (!strcmp(arg, "--profile")) profile = argv[i];
         else if (!strcmp(arg, "--user-dir")) user_dir = argv[i];
         else if (!strcmp(arg, "--capture")) capture_path = argv[i];
@@ -164,6 +174,7 @@ int main(int argc, char **argv) {
     }
     if (script) ReplayOpen(script);
     Loc_Init();
+    g_eLanguage = language;
     Com_Init(commands);
     if (!hidden) PadInit();
     RememberMedia();
