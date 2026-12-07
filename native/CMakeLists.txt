@@ -27,7 +27,7 @@ endforeach()
 target_compile_definitions(game PRIVATE GAME_DLL)
 target_compile_definitions(client PRIVATE CGAME_DLL)
 
-find_package(SDL3 CONFIG REQUIRED)
+include(cmake/Dependencies.cmake)
 enable_testing()
 add_executable(random_test port/random_test.c port/random.c)
 add_test(NAME crt_random COMMAND random_test)
@@ -38,19 +38,19 @@ add_dependencies(module_test game client)
 add_test(NAME module_api COMMAND module_test $<TARGET_FILE:game> $<TARGET_FILE:client>)
 
 find_package(OpenGL REQUIRED)
-find_package(ZLIB REQUIRED)
 add_library(engine OBJECT ${engine_sources} port/math.c port/random.c)
 recovered(engine)
-target_link_libraries(engine PUBLIC SDL3::SDL3 OpenGL::GL ZLIB::ZLIB)
+target_link_libraries(engine PUBLIC SDL3::SDL3 OpenGL::GL)
 add_dependencies(engine game client)
 
 add_executable(alice port/main.c port/replay.c port/system.c port/input.c port/video.c port/audio.c)
 recovered(alice)
 add_dependencies(alice game client)
-find_package(SDL3_mixer 3.2 CONFIG REQUIRED)
 target_link_libraries(alice PRIVATE engine SDL3_mixer::SDL3_mixer)
 target_compile_definitions(alice PRIVATE GAME_MODULE="$<TARGET_FILE_NAME:game>"
     CLIENT_MODULE="$<TARGET_FILE_NAME:client>")
+
+install(TARGETS alice game client RUNTIME DESTINATION bin LIBRARY DESTINATION bin)
 
 option(ALICE_ASAN "Instrument the host, engine and both modules with AddressSanitizer" OFF)
 if(ALICE_ASAN)

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Checking a relocated release build with both retail editions. Next up are a Mac app with a folder picker and a Windows cross-build from this Mac.",
+  "focus": "The relocated Mac release passed both campaigns through Pandemonium. Checking the Windows x64 link and the native modules’ exports on this Mac.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
@@ -19,9 +19,9 @@
     ["menu", "Start from the title screen", "verified", "Clicked New Game and medium difficulty in both original menus. The opening RoQ played with sound. Escape skipped the movie and village introduction, then W moved Alice.", "just session --scene title"],
     ["exit", "Village → Pandemonium", "verified", "Both editions reached the exit from New Game on medium using only keyboard and mouse events, skipping some scenes. A fresh process restored the automatic save, including inventory and the exact sampled server fields. After movement settled, positions differed by 0.202 units.", "just session --scene campaign"],
     ["media", "Independent retail data", "verified", "A clean build with no reference directory passed the module test. The village reached frame 120 with just the five original English PK3s and a fresh profile.", "just port && build/port/alice --data /path/to/discs --hidden --frames 120 +set s_initsound 0 +map gvillage"],
-    ["portable", "Portable host and install", "active", "Isolate operating system dependencies and test a relocated install on macOS.", ""],
+    ["portable", "Portable host and install", "verified", "The release loaded both modules from a temporary path outside the project. Both editions passed all three replays. The five installed files contain only the executable, two libraries and two SDL licenses. macOS dependencies resolve to system libraries.", "just relocate"],
     ["app", "Mac application", "queued", "Launch outside the checkout with a persistent profile, native modules and user-supplied game data.", ""],
-    ["cross", "Windows x64 cross-build", "partial", "The first Mac-hosted compile exposed a POSIX disk-space call and missing thread runtime symbols. Require linked binaries, exported module entry points and an import audit. Runtime testing is on Mac only.", ""],
+    ["cross", "Windows x64 cross-build", "active", "Moving disk space checks to the host, resolving OpenGL extensions from SDL and linking the MinGW thread runtime. Runtime testing stays on Mac.", ""],
     ["media-picker", "First launch and profiles", "queued", "Accept either retail installation, remember the selected folder, and keep each edition’s writable data separate.", ""],
     ["distribution", "Packaged gameplay", "queued", "Run the installed app from another directory. Verify both menus, the first level transition, audio, save restoration and the package contents.", ""]
   ],

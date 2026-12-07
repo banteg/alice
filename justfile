@@ -104,3 +104,14 @@ sanitize *args:
     cmake --build build/sanitize
     ctest --test-dir build/sanitize --output-on-failure
     uv run --frozen tools/session.py --binary build/sanitize/alice --out build/sessions-asan {{args}}
+
+# Build a directory install with pinned SDL and mixer. Set ALICE_SDL_ARCHIVES for offline use.
+standalone:
+    cmake -S native -B build/standalone -G Ninja -DCMAKE_BUILD_TYPE=Release -DALICE_BUNDLED_SDL=ON -DALICE_SDL_ARCHIVES="${ALICE_SDL_ARCHIVES:-}"
+    cmake --build build/standalone
+    ctest --test-dir build/standalone --output-on-failure
+    cmake --install build/standalone --prefix "$PWD/build/install"
+
+# Test the release from a different directory, including the full village replay.
+relocate: standalone
+    uv run --frozen tools/verify_install.py build/install

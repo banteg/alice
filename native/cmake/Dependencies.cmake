@@ -1,0 +1,50 @@
+option(ALICE_BUNDLED_SDL "Build pinned SDL and SDL_mixer into the executable" OFF)
+set(ALICE_SDL_ARCHIVES "" CACHE PATH "Offline directory with the two upstream release tarballs")
+
+if(NOT ALICE_BUNDLED_SDL)
+  find_package(SDL3 3.4 CONFIG REQUIRED)
+  find_package(SDL3_mixer 3.2 CONFIG REQUIRED)
+  return()
+endif()
+
+# Use the same static dependency graph for a directory install and a Mac app.
+# Only the host links SDL. The game and client retain their own image globals.
+include(FetchContent)
+if(POLICY CMP0135)
+  cmake_policy(SET CMP0135 NEW)
+endif()
+function(alice_release name repo version sha)
+  set(file "${name}-${version}.tar.gz")
+  if(ALICE_SDL_ARCHIVES)
+    set(url "${ALICE_SDL_ARCHIVES}/${file}")
+  else()
+    set(url "https://github.com/libsdl-org/${repo}/releases/download/release-${version}/${file}")
+  endif()
+  FetchContent_Declare(${name} URL "${url}" URL_HASH "SHA256=${sha}" TLS_VERIFY ON)
+endfunction()
+alice_release(SDL3 SDL 3.4.18 9c75cf16330322c217dedd2e0609f1124f1b54b8633e763467b4684d0f4334a3)
+alice_release(SDL3_mixer SDL_mixer 3.2.4 182a07c745375e113dc740d43964ff21b0be29f29f59876c4dbc4db3d32f6901)
+
+set(BUILD_SHARED_LIBS OFF)
+set(SDL_SHARED OFF)
+set(SDL_STATIC ON)
+set(SDL_TEST_LIBRARY OFF)
+set(SDL_TESTS OFF)
+set(SDL_INSTALL OFF)
+set(SDLMIXER_INSTALL OFF)
+set(SDLMIXER_TESTS OFF)
+set(SDLMIXER_EXAMPLES OFF)
+# The retail sound paths need raw PCM, WAV and MP3. Use the included dr_mp3
+# decoder so packaging never pulls in a system collection of optional codecs.
+foreach(codec IN ITEMS AIFF AU VOC FLAC GME MOD MIDI OPUS MP3_MPG123
+                       VORBIS_STB VORBIS_VORBISFILE VORBIS_TREMOR WAVPACK)
+  set(SDLMIXER_${codec} OFF)
+endforeach()
+set(SDLMIXER_MP3 ON)
+set(SDLMIXER_MP3_DRMP3 ON)
+set(SDLMIXER_WAVE ON)
+FetchContent_MakeAvailable(SDL3 SDL3_mixer)
+foreach(lib IN ITEMS sdl3 sdl3_mixer)
+  install(FILES "${${lib}_SOURCE_DIR}/LICENSE.txt" DESTINATION share/alice
+          RENAME "LICENSE-${lib}.txt")
+endforeach()

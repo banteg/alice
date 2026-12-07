@@ -20,6 +20,14 @@ Omit `+map gvillage` for the normal startup. The SDL3 host loads the native modu
 
 `just village` starts two fresh processes in hidden OpenGL windows and checks for a running server, a connected client, a live player and advancing snapshots on the requested map. It saves the log and last rendered frame to `build/evidence/<edition>/`. Use `just village --all` to exercise all 36 maps on both data sets. These runs disable sound and advance simulation at 33 ms per frame. A pass demonstrates level entry, not a playthrough.
 
+### Relocatable release
+
+Run `just standalone` to build a release under `build/install`. Copy the whole directory and launch `bin/alice --data "/path/to/Alice"`. Keep both native modules beside the executable. The build links the pinned SDL 3.4.18 and SDL3_mixer 3.2.4 archives statically and includes their licenses. No Homebrew runtime, retail files or Windows code are needed in the install. The player supplies the game data separately.
+
+For an offline build set `ALICE_SDL_ARCHIVES` to a directory containing `SDL3-3.4.18.tar.gz` and `SDL3_mixer-3.2.4.tar.gz` from their GitHub releases. [CMake](native/cmake/Dependencies.cmake) checks both SHA-256 digests. The normal `just port` developer build still uses system SDL packages.
+
+`just relocate` checks the file list and, on macOS, the linked libraries. It copies the install into a temporary path containing a space and runs both retail gameplay sessions from outside the project.
+
 ### Play and save checks
 
 `just session` exercises both English data sets with a disposable profile and an offline stereo mix. The [title replay](tests/port/title.txt) clicks through New Game and medium difficulty, starts the opening movie and walks in the village. The [control replay](tests/port/session.txt) jumps, looks, walks, pauses and saves with F4. It moves away and reloads with F1 twice. A new process opens the save and continues. The checks compare map, position, view angles, difficulty and health. The logs, final frames and WAV files stay in `build/sessions/<edition>`. Use `--edition disc-2000` or `--edition win-2011` for one installation. Use a separate profile for this port. Interchange with original Windows saves is unverified.
