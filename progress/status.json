@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "The relocated Mac release passed both campaigns through Pandemonium. Checking the Windows x64 link and the native modules’ exports on this Mac.",
+  "focus": "The Mac and Windows x64 builds link with bundled SDL. Preparing the Mac app and first-launch media selection.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
@@ -20,8 +20,8 @@
     ["exit", "Village → Pandemonium", "verified", "Both editions reached the exit from New Game on medium using only keyboard and mouse events, skipping some scenes. A fresh process restored the automatic save, including inventory and the exact sampled server fields. After movement settled, positions differed by 0.202 units.", "just session --scene campaign"],
     ["media", "Independent retail data", "verified", "A clean build with no reference directory passed the module test. The village reached frame 120 with just the five original English PK3s and a fresh profile.", "just port && build/port/alice --data /path/to/discs --hidden --frames 120 +set s_initsound 0 +map gvillage"],
     ["portable", "Portable host and install", "verified", "The release loaded both modules from a temporary path outside the project. Both editions passed all three replays. The five installed files contain only the executable, two libraries and two SDL licenses. macOS dependencies resolve to system libraries.", "just relocate"],
-    ["app", "Mac application", "queued", "Launch outside the checkout with a persistent profile, native modules and user-supplied game data.", ""],
-    ["cross", "Windows x64 cross-build", "active", "Moving disk space checks to the host, resolving OpenGL extensions from SDL and linking the MinGW thread runtime. Runtime testing stays on Mac.", ""],
+    ["app", "Mac application", "active", "Launch outside the checkout with a persistent profile, native modules and user-supplied game data.", ""],
+    ["cross", "Windows x64 cross-build", "verified", "Clang and MinGW produced an x64 executable and two DLLs with system-only imports on this Mac. The modules export GetGameAPI and GetCGameAPI. This is a build and import check.", "just win64"],
     ["media-picker", "First launch and profiles", "queued", "Accept either retail installation, remember the selected folder, and keep each edition’s writable data separate.", ""],
     ["distribution", "Packaged gameplay", "queued", "Run the installed app from another directory. Verify both menus, the first level transition, audio, save restoration and the package contents.", ""]
   ],
@@ -35,6 +35,6 @@
   ],
   "limits": [
     "The level grid verifies fresh startup. Campaign completion and interchange with Windows saves remain open.",
-    "macOS arm64 only. The stereo driver approximates spatial sound and omits EAX effects."
+    "Gameplay tested on macOS arm64. Windows x64 is cross-compiled only. The stereo driver approximates spatial sound and omits EAX effects."
   ]
 }

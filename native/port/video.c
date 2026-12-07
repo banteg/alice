@@ -79,9 +79,18 @@ void GLimp_Init(void) {
     if (r_allowExtensions->integer && r_ext_multitexture->integer) {
         glGetIntegerv(GL_MAX_TEXTURE_UNITS, &glConfig.maxActiveTextures);
         if (glConfig.maxActiveTextures > 1) {
-            qglActiveTextureARB = glActiveTexture;
-            qglClientActiveTextureARB = glClientActiveTexture;
-            qglMultiTexCoord2fARB = glMultiTexCoord2f;
+            // Windows links only OpenGL 1.1. Resolve newer entry points
+            // against the current context, and enable them as a group.
+            qglActiveTextureARB = (void (APIENTRY *)(GLenum))SDL_GL_GetProcAddress("glActiveTexture");
+            qglClientActiveTextureARB = (void (APIENTRY *)(GLenum))SDL_GL_GetProcAddress("glClientActiveTexture");
+            qglMultiTexCoord2fARB = (void (APIENTRY *)(GLenum, GLfloat, GLfloat))
+                SDL_GL_GetProcAddress("glMultiTexCoord2f");
+            if (!qglActiveTextureARB || !qglClientActiveTextureARB || !qglMultiTexCoord2fARB) {
+                qglActiveTextureARB = NULL;
+                qglClientActiveTextureARB = NULL;
+                qglMultiTexCoord2fARB = NULL;
+                glConfig.maxActiveTextures = 1;
+            }
         }
     }
     glConfig.textureEnvAddAvailable = r_ext_texture_env_add->integer != 0;

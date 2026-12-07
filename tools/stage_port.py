@@ -34,6 +34,8 @@ def adapt(path, s):
     s = re.sub(r"\bsrand(?=\s*\()", "AliceSeed", s)
     s = re.sub(r"\brand(?=\s*\()", "AliceRandom", s)
     s = re.sub(r"\bRAND_MAX\b", "ALICE_RAND_MAX", s)
+    if path == "fgame/bspline.cpp":
+        s = replace(s, '#include "BSpline.h"', '#include "bspline.h"')
     if path == "fgame/q_math.c":
         s = region(
             s,
@@ -147,9 +149,7 @@ def adapt(path, s):
             'Com_Printf("TIKI: %s\\n", text);',
         )
     if path == "qcommon/files.c":
-        s = region(
-            s, "#include <windows.h>", "#include <errno.h>", "#include <sys/statvfs.h>"
-        )
+        s = region(s, "#include <windows.h>", "#include <errno.h>", "")
         s = replace(
             s,
             "qsort( sorted, numfiles, 4, paksort )",
@@ -181,11 +181,9 @@ def adapt(path, s):
             s,
             "int FS_FreeDiskSpaceKB(",
             "void FS_CopyGameFile(",
-            """int FS_FreeDiskSpaceKB(void) {
-    struct statvfs info;
-    if (statvfs(fs_basepath->string, &info)) return 0;
-    uint64_t kb = (uint64_t)info.f_bavail * info.f_frsize / 1024;
-    return kb > INT32_MAX ? INT32_MAX : (int)kb;
+            """int NativeFreeSpaceKB(const char *directory);
+int FS_FreeDiskSpaceKB(void) {
+    return NativeFreeSpaceKB(fs_basepath->string);
 }""",
         )
     if path == "cgame/cg_public.h":

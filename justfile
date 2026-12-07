@@ -115,3 +115,10 @@ standalone:
 # Test the release from a different directory, including the full village replay.
 relocate: standalone
     uv run --frozen tools/verify_install.py build/install
+
+# Cross-compile and inspect a Win64 release. Set MINGW_ROOT and use Clang and LLD on PATH.
+win64:
+    cmake -S native -B build/win64 -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/native/cmake/mingw-clang.cmake" -DCMAKE_BUILD_TYPE=Release -DALICE_BUNDLED_SDL=ON -DALICE_SDL_ARCHIVES="${ALICE_SDL_ARCHIVES:-}"
+    cmake --build build/win64
+    cmake --install build/win64 --prefix "$PWD/build/windows"
+    uv run --frozen tools/verify_install.py build/windows --windows

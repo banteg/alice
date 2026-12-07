@@ -1,6 +1,7 @@
 """Audit a media-free installation and replay it after moving it away from the build."""
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -22,10 +23,49 @@ def check_dependencies(binary):
         raise ValueError(f"{binary.name} depends on {name}")
 
 
-def audit(directory):
-    if sys.platform == "darwin":
+WINDOWS_LIBS = {
+    name + ".dll"
+    for name in [
+        "advapi32",
+        "gdi32",
+        "imm32",
+        "kernel32",
+        "msvcrt",
+        "ole32",
+        "oleaut32",
+        "opengl32",
+        "setupapi",
+        "shell32",
+        "user32",
+        "version",
+        "winmm",
+    ]
+}
+
+
+def check_windows(binary, entry):
+    listing = subprocess.check_output(
+        ["llvm-readobj", "--coff-imports", "--coff-exports", binary], text=True
+    )
+    if "Format: COFF-x86-64" not in listing:
+        raise ValueError(f"Expected x64 binary: {binary}")
+    imports = set(re.findall(r"^Import \{\n  Name: (.+)$", listing, re.MULTILINE))
+    if not imports:
+        raise ValueError(f"Missing import table: {binary}")
+    for name in imports:
+        if name.lower() not in WINDOWS_LIBS and not re.fullmatch(
+            r"api-ms-win-crt-[a-z0-9-]+\.dll", name.lower()
+        ):
+            raise ValueError(f"{binary.name} depends on {name}")
+    if entry and f"  Name: {entry}\n" not in listing.partition("Export {")[2]:
+        raise ValueError(f"{binary.name} does not export {entry}")
+    print(f"{binary.name} · x64 · {len(imports)} system imports · {entry or 'host'}")
+
+
+def audit(directory, platform=sys.platform):
+    if platform == "darwin":
         names = ["alice", "libgame.dylib", "libclient.dylib"]
-    elif sys.platform == "win32":
+    elif platform == "win32":
         names = ["alice.exe", "libgame.dll", "libclient.dll"]
     else:
         names = ["alice", "libgame.so", "libclient.so"]
@@ -39,9 +79,12 @@ def audit(directory):
             actual.add(path.relative_to(directory).as_posix())
     if actual != files:
         raise ValueError(f"Unexpected install contents: {sorted(actual ^ files)}")
-    if sys.platform == "darwin":
+    if platform == "darwin":
         for name in names:
             check_dependencies(directory / "bin" / name)
+    if platform == "win32":
+        for name, entry in zip(names, (None, "GetGameAPI", "GetCGameAPI"), strict=True):
+            check_windows(directory / "bin" / name, entry)
     return Path("bin") / names[0]
 
 
@@ -67,5 +110,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--out", type=Path, default=ROOT / "build/relocated")
+    parser.add_argument(
+        "--windows",
+        action="store_true",
+        help="Inspect Win64 imports and exports without executing",
+    )
     args = parser.parse_args()
-    exercise(args.directory, audit(args.directory), args.out)
+    if args.windows:
+        audit(args.directory, "win32")
+    else:
+        exercise(args.directory, audit(args.directory), args.out)

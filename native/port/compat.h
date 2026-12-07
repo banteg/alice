@@ -10,7 +10,9 @@
 #include <ctype.h>
 #include <time.h>
 #include "random.h"
-#ifndef _MSC_VER
+#if defined(_WIN32)
+#define ALICE_EXPORT __declspec(dllexport)
+#else
 #define __cdecl
 #define __stdcall
 #define __declspec(x)
@@ -18,6 +20,6 @@
 #define _strnicmp strncasecmp
 #define _snprintf snprintf
 #define _vsnprintf vsnprintf
-#endif
 #define ALICE_EXPORT __attribute__((visibility("default")))
+#endif
 #endif

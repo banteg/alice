@@ -43,7 +43,7 @@ recovered(engine)
 target_link_libraries(engine PUBLIC SDL3::SDL3 OpenGL::GL)
 add_dependencies(engine game client)
 
-add_executable(alice port/main.c port/replay.c port/system.c port/input.c port/video.c port/audio.c)
+add_executable(alice port/main.c port/replay.c port/system.c port/disk.c port/input.c port/video.c port/audio.c)
 recovered(alice)
 add_dependencies(alice game client)
 target_link_libraries(alice PRIVATE engine SDL3_mixer::SDL3_mixer)

@@ -28,6 +28,18 @@ For an offline build set `ALICE_SDL_ARCHIVES` to a directory containing `SDL3-3.
 
 `just relocate` checks the file list and, on macOS, the linked libraries. It copies the install into a temporary path containing a space and runs both retail gameplay sessions from outside the project.
 
+### Cross-build Windows x64 from macOS
+
+Install LLVM and LLD 22, MinGW-w64 and Ninja. Use Clang for the recovered C++ sources. On this Mac the Homebrew setup is
+
+```sh
+export PATH="$(brew --prefix llvm@22)/bin:$(brew --prefix lld@22)/bin:$PATH"
+export MINGW_ROOT="$(brew --prefix mingw-w64)/toolchain-x86_64"
+just win64
+```
+
+This uses the same staging, engine, modules and SDL releases as the Mac install. [The toolchain](native/cmake/mingw-clang.cmake) selects the MinGW C++ runtime and static thread support. The [audit](tools/verify_install.py) checks the x64 file format, system imports and both exported entry points under `build/windows/bin`. Windows gameplay has not been tested.
+
 ### Play and save checks
 
 `just session` exercises both English data sets with a disposable profile and an offline stereo mix. The [title replay](tests/port/title.txt) clicks through New Game and medium difficulty, starts the opening movie and walks in the village. The [control replay](tests/port/session.txt) jumps, looks, walks, pauses and saves with F4. It moves away and reloads with F1 twice. A new process opens the save and continues. The checks compare map, position, view angles, difficulty and health. The logs, final frames and WAV files stay in `build/sessions/<edition>`. Use `--edition disc-2000` or `--edition win-2011` for one installation. Use a separate profile for this port. Interchange with original Windows saves is unverified.
