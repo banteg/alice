@@ -13,3 +13,5 @@ Run `just dashboard` and open <http://127.0.0.1:4186/>. The server reads the led
 The level grid reads `loaded` from the ledger. Only record a map after the native server and client enter the map with a live player. Selecting a cell highlights the same map in both editions. These are startup observations. Full playthroughs, transitions, cinematics and save restoration require separate checks.
 
 Select a map square to view its latest local framebuffer capture. The year buttons switch media. Click the frame to enlarge it. The PNGs stay under `build/evidence` and are never checked in. The captures are independent runs with different timing and do not establish pixel equality.
+
+The [first complete sweep](launches.tsv) records the final active snapshot from all 72 fresh processes running build `2bf49c8`. Reproduce the procedure with `just village --all` and add `--record` to refresh the grid. Each log includes the map, entity count, server time in milliseconds, health, player origin and view angles. Only the startup state was sampled. Entity allocation and script timing may vary between runs.

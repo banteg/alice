@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Run the full map inventory on both editions. Exercise the camera, controls, audio and saves in the original game.",
+  "focus": "All 72 map starts passed. Restore sound and cinematic playback, then test input and saves during live gameplay.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
@@ -10,18 +10,18 @@
     ["village", "Village startup", "verified", "Both profiles returned advancing player snapshots, 80 health and 212 server entities in gvillage. The opening camera and dialogue advance.", "just village"],
     ["render", "Original renderer", "verified", "The M1 Pro renders the village, animated Cheshire Cat and dialogue in the original OpenGL renderer. Captured after 1,150 frames.", "just play --hidden --frames 1150 --capture build/village.png +set s_initsound 0 +set fixedtime 50 +map gvillage"],
     ["play", "Interactive play", "active", "Verify input through SDL, movement, camera, HUD, menus and a level transition.", ""],
-    ["audio", "Audio and cinematics", "queued", "Exercise the opening, dialogue, music and positional effects.", ""],
+    ["audio", "Audio and cinematics", "active", "Retain the recovered channel selection, looping and music policy. Map device voices to SDL3_mixer.", ""],
     ["save", "Save and restore", "queued", "Save during gameplay and verify continuation after a fresh launch.", ""],
-    ["editions", "Both data profiles", "partial", "The village passes with original 2000 and 2011 English data. Sweep the other 35 maps on each.", "just village --all"]
+    ["editions", "Both data profiles", "verified", "72 of 72 fresh launches passed at frame 120 on build 2bf49c8. Every map has a valid player in both English media sets.", "just village --all"]
   ],
-  "loaded": {"disc-2000":["gvillage"],"win-2011":["gvillage"]},
+  "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
   "measurements": [
-    ["30", "Movement comparisons", "5 cases × 6 original DLLs"],
-    ["977 / 985", "Renderer objects", "Equal named code sections and references"],
-    ["3,020", "Paired DLL locations", "Cross-edition candidates, not certification"]
+    ["72 / 72", "Verified map launches", "36 maps × 2 retail data sets"],
+    ["30 / 30", "Movement comparisons", "5 cases × 6 original DLLs"],
+    ["3,020", "Paired DLL locations", "Candidates across Windows builds"]
   ],
   "limits": [
-    "Level tests cover startup with audio disabled. They do not establish a full playthrough.",
-    "MP3, music, persistent saves and user input are unverified. Only macOS has run the port."
+    "A launch is a smoke test. Sound was disabled for this sweep and no full playthrough has been done.",
+    "macOS on Apple silicon is the only tested platform."
   ]
 }
