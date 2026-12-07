@@ -31,6 +31,8 @@ def clicks(path, height, step):
     ]
     with path.open("w") as f:
         for tick, action in actions:
+            # Select medium 700 ms after opening New Game, while it fades in.
+            tick = {390: 366, 420: 367, 423: 369}.get(tick, tick)
             if action.startswith("move "):
                 x, y = (round(int(v) * height / 480) for v in action.split()[1:])
                 action = f"move {x} {y}"
@@ -106,6 +108,12 @@ def main():
                     size=f"{w}x{h}",
                 )
             require(f" | {w}x{h}\n" in log, "Wrong drawable size")
+            require(
+                rows["movie"]["client"] == "9"
+                and rows["movie"]["menu"] == rows["movie"]["gui"] == "0"
+                and rows["control"]["skill"] == "1",
+                "A fast difficulty click left a menu over the movie",
+            )
             require(
                 rows["settings"]["menu"] == rows["back"]["menu"] == "1"
                 and rows["settings"]["time"] == rows["back"]["time"]

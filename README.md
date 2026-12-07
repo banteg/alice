@@ -75,7 +75,7 @@ Widescreen is automatic. Try `just play --size 1920x1080 +set r_mode 0` to use a
 
 The HUD vials follow the screen edges. Menus, the cursor and the opening movie share a centered 4:3 area. Save thumbnails use the central 4:3 view. Ordinary screenshots retain the full frame. See the [display changes and references](PRIOR_ART.md#widescreen).
 
-The pause button slides into place in half a second at every window size. Alice blinks on the original 20 Hz clock in Settings. `just menu-timing` checks both animations at 20 and 50 frames per second using the original menu files.
+The pause button slides into place in half a second at every window size. Alice blinks on the original 20 Hz clock in Settings. `just menu-timing` checks both animations at 20 and 50 frames per second using the original menu files. It also chooses a difficulty during the fade and checks that the menu clears before the opening movie.
 
 With ImageMagick installed, `just widescreen` plays the opening on both editions and compares real frames against 4:3 at the same height. It checks 16:10, 16:9, 21:9 and 1366 × 768, including menu clicks, the movie, a scripted camera, gameplay, both vials, a quicksave and the pause menu. Inspect `build/widescreen/<edition>/<size>/` for the captures.
 

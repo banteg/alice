@@ -55,6 +55,13 @@ def widescreen(path, s, replace):
         patch(imports, UI_WINDOWS + imports)
         patch("uii.Scissor = re.Scissor;", "uii.Scissor = UI_Scissor;")
         patch("uii.Set2DWindow = re.Set2DWindow;", "uii.Set2DWindow = UI_Window;")
+        # The difficulty buttons can start the movie while the menu is
+        # still sliding in. Finish that dismissal even with input locked.
+        patch(
+            "if ( currentMenu->m_name == name ) {\n\t\t\tUI_ForceMenuOff( qfalse );",
+            "if ( currentMenu->m_name == name ) {\n"
+            "\t\t\tUI_ForceMenuOff( cls.state == CA_CINEMATIC ? qtrue : qfalse );",
+        )
         # Dialogs and the console are children of the same centered window.
         patch("( cls.glconfig.vidWidth - width ) >> 1", "( uii.vidWidth - width ) >> 1")
         patch("w = cls.glconfig.vidWidth - 50;", "w = uii.vidWidth - 50;")
