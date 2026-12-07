@@ -23,3 +23,7 @@ The **Restore** grid is independent of startup. Run `just checkpoints` for all l
 Set `restore.live` to true to read successful rows as the run writes `build/<run>/results.tsv`. Pass the same directory as `--out` to the runner. A blank cell has no passing observation for this run. Inspect the log for failures. After reviewing the results, copy the table to `progress/checkpoints.tsv`, set `restore.live` to false and identify the tested revision and instrumentation in `restore.build`. The checked table then works without local media. Frame previews still come from the named build directory.
 
 The capture selector also lists named gameplay scenes from `build/sessions/<edition>`. Reproduce them with `just session`. The server rejects paths outside the named captures, including symlinks.
+
+The [first complete restore sweep](checkpoints.tsv) used `32b2637` on Apple silicon with Clang 22 and AddressSanitizer. All 144 save and restore processes exited cleanly. The preceding run on `bb82107` failed on both copies of `hedge2`. Each reached `planes[-1]` in `CM_EdgePlaneNum` before the original code discarded a cell with two degenerate triangles. The repair moves that rejection ahead of edge construction. Cells with one valid triangle retain the original fallback.
+
+The campaign check runs independently of these sweeps. Select **Arrival in Pandemonium** or **After the automatic save** in the capture menu for the two sides of the first transition. Run `just session --scene campaign` to regenerate both sets of local frames.
