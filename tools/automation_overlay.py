@@ -224,7 +224,19 @@ HOOKS = {
             level.mapname.c_str(), ev->GetString(1));""",
         ),
     ],
+    "fgame/sentient.cpp": [
+        (
+            "health -= damage;",
+            r"""    printf("DAMAGE time=%d entity=%d model=%s amount=%.3f health=%.3f\n",
+            level.inttime, entnum, model.c_str(), damage, health);""",
+        ),
+    ],
     "fgame/player.cpp": [
+        (
+            "void Player::FullStats( Event *ev ) {\n\tmana = max_mana;\n\thealth = max_health;",
+            r"""    printf("FULL_STATS time=%d health=%d mana=%d\n",
+            level.inttime, (int)health, (int)mana);""",
+        ),
         (
             "last_ucmd = *current_ucmd;",
             r"""    printf("CONTROL time=%d move=%d,%d,%d angles=%d,%d,%d buttons=%u\n",

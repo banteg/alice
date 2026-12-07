@@ -23,6 +23,7 @@ EASY = (
     "skool2-exit.txt",
     "skool1-return-exit.txt",
     "potears1-exit.txt",
+    "potears2-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -53,6 +54,51 @@ def probe_script(rows, media, path):
     lines.append(f"{frames} sample end")
     path.write_text("\n".join(lines) + "\n")
     return frames
+
+
+def check_handoff(target, section, previous, first):
+    # Some level scripts refill both stats before publishing the first
+    # snapshot. Require the corresponding Player::FullStats event.
+    expected = {key: previous[key] for key in STATE}
+    startup = section.partition(f"NATIVE frame={first['frame']} ")[0]
+    refills = re.findall(
+        r"^FULL_STATS time=\d+ health=(\d+) mana=(\d+)$", startup, re.MULTILINE
+    )
+    refill = level(target) in {"potears3", "utemple"}
+    require(
+        refills == ([("100", "100")] if refill else []),
+        f"{target}: unexpected full_stats events {refills}",
+    )
+    if refill:
+        expected.update(health="100", mana="100")
+    for key, value in expected.items():
+        require(
+            first[key] == value,
+            f"{target}: expected {key}={value}, got {first[key]}",
+        )
+
+
+# Only count distinct actors on the current map and before the actual exit.
+ENCOUNTERS = {
+    "potears2": ("c_armyant", 2),
+    "potears3": ("c_duchess", 1),
+}
+
+
+def check_encounter(name, section):
+    if name not in ENCOUNTERS:
+        return
+    model, count = ENCOUNTERS[name]
+    hits = re.findall(
+        rf"^DAMAGE time=\d+ entity=(\d+) model=models/{model}\.tik amount=[\d.]+ health=(-?[\d.]+)$",
+        section.partition("EXIT request ")[0],
+        re.MULTILINE,
+    )
+    defeated = {entity for entity, health in hits if float(health) <= 0}
+    require(
+        len(defeated) >= count,
+        f"{name}: expected {count} defeated {model} actors, got {defeated}",
+    )
 
 
 def validate(text, rows, assisted):
@@ -96,10 +142,7 @@ def validate(text, rows, assisted):
             f"{target}: expected advancing play from {row['origin']}, got {first['origin']}",
         )
         if not assisted and previous:
-            for key in STATE:
-                require(
-                    first[key] == previous[key], f"{target}: lost {key} across exit"
-                )
+            check_handoff(target, section, previous, first)
         previous = last
 
         # Constrain the event source as well as the requested map and spawn.
@@ -116,6 +159,7 @@ def validate(text, rows, assisted):
                 want.append(f"SCRIPT map {pair}")
             want += [f"EXIT request {pair}", f"EXIT commit {pair}"]
             if not assisted:
+                check_encounter(level(target), section)
                 require(
                     re.search(
                         r"^CONTROL time=\d+ move=(?!0,0,0 )", section, re.MULTILINE

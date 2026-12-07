@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from campaign import EASY, MEDIUM, recording, validate
+from campaign import EASY, MEDIUM, check_encounter, check_handoff, recording, validate
 from campaign_route import route
 from control import Game, check_action, events
 
@@ -123,6 +123,40 @@ class AutomationTests(unittest.TestCase):
         for action in ("cmd map gvillage", "step 5", "down W\ncmd god", "stop", "up "):
             with self.subTest(action=action), self.assertRaises(ValueError):
                 check_action(action)
+
+    def test_scripted_refill(self):
+        before = {
+            "health": "20",
+            "mana": "12",
+            "held": "Knife",
+            "inventory": "Knife,cards",
+            "skill": "0",
+        }
+        after = dict(before, frame="9", health="100", mana="100")
+        event = "FULL_STATS time=400 health=100 mana=100\n"
+        start = "NATIVE frame=9 client=8\n"
+        check_handoff("potears3", event + start, before, after)
+        for log in (start, start + event, event * 2 + start):
+            with self.assertRaises(ValueError):
+                check_handoff("potears3", log, before, after)
+        for change in ({"mana": "12"}, {"health": "20"}, {"inventory": "Knife"}):
+            with self.assertRaises(ValueError):
+                check_handoff("potears3", event + start, before, after | change)
+        with self.assertRaises(ValueError):
+            check_handoff("potears2", event + start, before, after)
+
+    def test_encounter_requires_distinct_defeated_actors_before_exit(self):
+        hit = "DAMAGE time=500 entity=1 model=models/c_armyant.tik amount=8.750 health=0.000\n"
+        other = hit.replace("entity=1", "entity=2")
+        check_encounter("potears2", hit + other)
+        for second in (
+            hit,
+            other.replace("health=0", "health=1"),
+            other.replace("c_armyant", "c_duchess"),
+            "EXIT request source=potears2\n" + other,
+        ):
+            with self.assertRaises(ValueError):
+                check_encounter("potears2", hit + second)
 
     def test_transition_evidence(self):
         rows = route()[:2]
