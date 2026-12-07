@@ -1,0 +1,36 @@
+cmake_minimum_required(VERSION 3.22)
+project(AliceNative LANGUAGES C CXX)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_CXX_STANDARD 98)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(src "${CMAKE_CURRENT_BINARY_DIR}/source")
+find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
+set(stager "${CMAKE_CURRENT_SOURCE_DIR}/../tools/stage_port.py")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${stager}")
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${stager}" "${src}" COMMAND_ERROR_IS_FATAL ANY)
+include("${src}/projects.cmake")
+function(recovered target)
+  target_include_directories(${target} PRIVATE port "${src}" "${src}/cgame" "${src}/common"
+    "${src}/fgame" "${src}/qcommon" "${src}/renderer" "${src}/win32")
+  target_compile_definitions(${target} PRIVATE NDEBUG _LIB)
+  target_compile_options(${target} PRIVATE
+    -include "${CMAKE_CURRENT_SOURCE_DIR}/port/compat.h" -fno-strict-aliasing -fwrapv
+    -ffp-contract=off -fno-fast-math -fvisibility=hidden $<$<COMPILE_LANGUAGE:CXX>:-fno-operator-names> $<$<COMPILE_LANGUAGE:CXX>:-fdelayed-template-parsing> -Wno-unknown-pragmas
+    -Wno-writable-strings -Wno-deprecated-declarations -Wno-missing-braces
+    -Wno-unused-value -Wno-invalid-source-encoding -Wno-parentheses)
+endfunction()
+foreach(module IN ITEMS game client)
+  add_library(${module} SHARED ${${module}_sources} port/math.c)
+  recovered(${module})
+endforeach()
+target_compile_definitions(game PRIVATE GAME_DLL)
+target_compile_definitions(client PRIVATE CGAME_DLL)
+
+find_package(SDL3 CONFIG REQUIRED)
+enable_testing()
+add_executable(module_test port/module_test.c)
+recovered(module_test)
+target_link_libraries(module_test PRIVATE SDL3::SDL3)
+add_dependencies(module_test game client)
+add_test(NAME module_api COMMAND module_test $<TARGET_FILE:game> $<TARGET_FILE:client>)

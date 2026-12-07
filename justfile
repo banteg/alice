@@ -48,3 +48,9 @@ renderer unit *args:
 # Follow live recovery progress on http://127.0.0.1:4186/.
 dashboard:
     uv run --frozen tools/dashboard.py
+
+# Stage the recovered source and verify the native game and client entry points.
+modules:
+    cmake -S native -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build/port --target module_test
+    ctest --test-dir build/port -R module_api --output-on-failure
