@@ -36,6 +36,7 @@ EASY = (
     "wforest-exit.txt",
     "wchess1-exit.txt",
     "wchess2-exit.txt",
+    "rchess1-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -76,7 +77,7 @@ def check_handoff(target, section, previous, first):
     refills = re.findall(
         r"^FULL_STATS time=\d+ health=(\d+) mana=(\d+)$", startup, re.MULTILINE
     )
-    refill = level(target) in {"potears3", "utemple", "garden1", "wforest"}
+    refill = level(target) in {"potears3", "utemple", "garden1", "wforest", "funhouse"}
     require(
         refills == ([("100", "100")] if refill else []),
         f"{target}: unexpected full_stats events {refills}",
@@ -94,6 +95,7 @@ def check_handoff(target, section, previous, first):
 ENCOUNTERS = {
     "potears2": ("c_armyant", 2),
     "potears3": ("c_duchess", 1),
+    "rchess1": ("c_chess_red_king", 1),
 }
 
 
@@ -229,16 +231,16 @@ def validate(text, rows, assisted, media=None):
                 check_encounter(level(target), section)
                 if level(target) == "wchess1":
                     check_boards(section, active, path_nodes(media))
+                pickup = {
+                    "wforest$wforest_start1": "Eyestaff_staff",
+                    "wchess1$wchess1_start1": "mallet",
+                    "rchess1$rchess1_start1": "demondice",
+                }.get(target)
+                if pickup:
                     require(
-                        "mallet" not in first["inventory"].split(",")
-                        and "mallet" in last["inventory"].split(","),
-                        "Did not pick up the mallet after the bishop board",
-                    )
-                if target == "wforest$wforest_start1":
-                    require(
-                        "Eyestaff_staff" not in first["inventory"].split(",")
-                        and "Eyestaff_staff" in last["inventory"].split(","),
-                        "Did not collect the staff on the first forest visit",
+                        pickup not in first["inventory"].split(",")
+                        and pickup in last["inventory"].split(","),
+                        f"Missing pickup of {pickup} on {target}",
                     )
                 require(
                     re.search(

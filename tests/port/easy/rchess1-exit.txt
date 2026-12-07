@@ -1,0 +1,499 @@
+# Cross the first bridge and dive into the canal.
+1 down W
+7 move -460 0
+12 down Space
+12 move -510 0
+17 up Space
+17 move 480 0
+21 move -900 0
+25 move 1000 0
+30 move -890 0
+38 move -170 0
+41 down Space
+46 up Space
+46 move 410 0
+52 move -800 0
+58 move 570 0
+66 move -500 0
+72 down Space
+72 move 490 0
+78 up Space
+78 move 440 0
+83 move -800 0
+88 move 740 0
+92 move -610 0
+101 move -290 0
+106 move -230 0
+113 down Space
+113 move 200 0
+116 up Space
+116 move 210 0
+120 move -640 0
+124 move 860 0
+128 move -850 0
+132 move 680 0
+138 move 200 0
+147 move 170 0
+154 down Space
+154 move -80 0
+160 up Space
+160 move -360 0
+166 move 480 0
+171 move -750 0
+177 move 270 0
+183 up W
+183 move -1040 0
+190 sample canal
+209 move -20 0
+219 down W
+219 move -750 0
+305 move -520 -127
+317 move 450 127
+343 move 220 0
+350 move 910 0
+366 move -280 0
+382 move -30 0
+
+# Swim under the bridge for two small essences and surface by the tower rope.
+394 move -570 0
+400 move 600 0
+408 move 30 0
+420 move -30 -18
+431 move 430 -691
+438 up W
+438 down Space
+445 up Space
+457 press 3
+479 release 3
+480 down W
+480 move 1790 709
+486 down Space
+492 up Space
+503 press 3
+504 up W
+519 release 3
+520 down W
+520 move -1800 -555
+527 up W
+
+# Hold secondary to climb the rope to the upper gallery.
+544 press 3
+606 move 1350 537
+867 release 3
+869 down W
+869 down Space
+874 up Space
+890 up W
+892 sample gallery
+
+# Clear the bishop and pawn and recover the dropped essence.
+894 down 1
+894 move -60 0
+899 up 1
+914 press 3
+952 release 3
+956 press 3
+1009 release 3
+1013 down 2
+1013 move 0 27
+1017 up 2
+1033 press 1
+1034 down W
+1082 release 1
+1083 up W
+1092 down W
+1092 move -1780 -9
+1117 up W
+1120 move 1780 9
+1122 press 1
+1146 release 1
+1147 down W
+1187 up W
+1191 down W
+1191 move 100 -9
+1212 move -930 0
+1240 up W
+1240 move 80 9
+1245 down W
+1245 move -30 0
+1260 up W
+1265 move -10 9
+
+# Approach the guard outside the dining room from the walkway.
+1266 press 1
+1307 release 1
+1309 down 1
+1309 move -70 0
+1314 up 1
+1327 press 3
+1346 release 3
+1349 down W
+1349 move -10 0
+1380 up W
+1380 move 860 18
+1385 move -150 28
+1388 press 3
+1410 release 3
+1411 move 40 54
+1412 press 1
+1445 release 1
+1448 move 230 -54
+1449 press 1
+1450 down W
+1472 move -60 0
+1490 release 1
+
+# Jump on the table to take the Demon Dice.
+1497 down Space
+1497 move -20 -64
+1502 up Space
+1518 move -210 0
+1527 move -180 0
+1537 move -70 0
+1546 move 525 0
+1578 move -240 0
+1585 move -660 0
+1599 move -60 0
+1611 up W
+1621 down W
+1621 move -630 0
+1628 move 700 0
+1649 up W
+
+# Pause and resume at the doorway, then turn toward the window.
+1659 down Escape
+1661 up Escape
+1672 down Escape
+1674 up Escape
+1689 down W
+1689 move 820 0
+1694 move -800 0
+1714 up W
+
+# Skip the White Queen scene.
+1721 down Escape
+1723 up Escape
+
+# Pass the bishop, climb the stairs and turn past the lamp.
+1816 down 2
+1816 move -900 0
+1820 up 2
+1820 down W
+1836 down Space
+1836 move 700 0
+1842 up Space
+1842 move -150 0
+1849 move 340 0
+1856 move -490 0
+1865 move -220 0
+1875 move 680 0
+1887 move -850 0
+1896 down Space
+1896 move 40 0
+1902 up Space
+1902 move 860 0
+1910 move 410 0
+1922 move 70 0
+1933 move -70 0
+1949 move 360 0
+1962 move -740 0
+1979 move -230 0
+1987 move -360 0
+2002 move 520 0
+2014 move -760 0
+2029 move 770 0
+2041 move 460 0
+2051 move 280 0
+2069 move -220 0
+2076 sample stairwell
+2077 move 970 0
+2089 move -580 0
+2101 down Space
+2101 move -570 0
+2106 up Space
+2106 move -290 0
+2114 move 420 0
+2122 move 240 0
+2132 move -160 0
+2144 move -580 0
+2152 down Space
+2152 move 140 0
+2158 up Space
+2158 move 590 0
+2164 move 290 0
+2171 move -120 0
+2181 move 70 0
+
+# Jump clear of the knights and run past the pawns and rooks.
+2195 down Space
+2195 move -650 0
+2201 up Space
+2201 move -430 0
+2209 move 610 0
+2228 move 920 0
+2236 down Space
+2236 move -240 0
+2241 up Space
+2241 move 430 0
+2245 move -780 0
+2249 move 860 0
+2253 move -900 0
+2257 move 440 0
+2264 move -280 0
+2272 move 350 0
+2280 down Space
+2280 move -140 0
+2285 up Space
+2285 move -460 0
+2289 move 940 0
+2293 move -1040 0
+2297 move 1100 0
+2301 move -900 0
+2305 down Space
+2305 move 130 0
+2310 up Space
+2310 move -240 0
+2315 move 370 0
+2322 move -120 0
+2333 move 460 0
+2342 move 470 0
+2352 down Space
+2352 move 90 0
+2357 up Space
+2357 move -440 0
+2362 move 600 0
+2367 move -450 0
+2372 move 900 0
+2377 move -770 0
+2383 move 250 0
+2391 down Space
+2391 move -140 0
+2396 up Space
+2396 move 270 0
+2401 move -670 0
+2405 move 500 0
+2413 move -570 0
+2425 move -60 0
+2436 sample upper-doors
+2437 move 890 0
+2450 down Space
+2450 move 110 0
+2456 up Space
+2456 move 260 0
+2461 move -690 0
+2465 move 790 0
+2471 move -650 0
+2479 move 350 0
+2488 move -280 0
+
+# Drop down the stairwell and cross the drawbridge.
+2499 move -460 0
+2505 move -640 0
+2518 move 320 0
+2530 move 60 0
+2550 down 2
+2550 move -40 0
+2552 up 2
+2622 up W
+
+# Skip the Red King's entrance and head for the first essence.
+2629 down Escape
+2631 up Escape
+2640 press 1
+2665 release 1
+2667 down A
+2667 down Space
+2674 up Space
+2705 up A
+2713 down W
+2713 move -810 0
+2730 up W
+2734 sample first-essence
+2735 down W
+2735 move 930 -18
+2739 down Space
+2739 move -30 0
+2744 up Space
+2744 move 150 0
+2755 move 410 0
+2769 move 250 0
+2788 move 240 0
+2797 down Space
+2797 move 210 0
+2802 up Space
+2802 move -160 0
+2812 move 270 0
+2823 move -20 0
+2834 up W
+2839 down W
+2839 move -400 18
+2844 up W
+2844 move -1590 0
+
+# Circle the King and follow the next two pickups.
+2850 press 1
+2869 release 1
+2872 down W
+2872 down Space
+2872 move 410 0
+2878 up Space
+2878 move -280 0
+2887 move 320 0
+2898 move -370 0
+2910 move -250 0
+2921 move -240 0
+2930 up W
+2930 move -1010 -36
+2931 press 3
+2985 release 3
+2987 down 1
+2991 up 1
+3004 press 3
+3006 release 3
+
+# Switch to the mallet and circle close to the King.
+3008 down 3
+3012 up 3
+3027 press 1
+3030 move 59 19
+3030 down W
+3030 down A
+3036 move 89 -4
+3042 move 175 -10
+3048 move 244 -9
+3054 move 362 -5
+3060 move 355 -6
+3066 move 449 -15
+3072 move 384 38
+3078 move 301 -22
+3084 move 492 -31
+3090 move 513 9
+3096 move 604 -29
+3102 move 580 28
+3108 move 397 -2
+3114 move 464 11
+3120 move 373 14
+3126 move 408 -17
+3132 move 498 -20
+3138 move 539 -19
+3144 move -206 6
+3150 move 415 18
+3156 move 440 22
+3162 move 420 0
+3168 move 358 -9
+3174 move 368 -28
+3180 move 588 26
+3186 move 548 -14
+3192 move 444 53
+3198 move 320 -22
+3204 move 542 -35
+3210 move 545 13
+3216 move 625 -28
+3222 move 370 14
+3228 move 419 -20
+3234 move 197 57
+3240 move 484 -9
+3246 move 686 -55
+3252 move 567 44
+3258 up W
+3258 up A
+
+# Retreat for another circuit of the three essences.
+3260 release 1
+3261 down W
+3265 move 7 0
+3268 move 10 0
+3271 move 31 0
+3274 move 30 0
+3277 move 6 0
+3280 move 3 0
+3286 move 1 0
+3310 move 1 0
+3313 move -1 0
+3315 up W
+3319 down W
+3320 move -1602 0
+3323 move -1 0
+3389 move 1 0
+3395 up W
+3399 down W
+3400 move -1363 0
+3403 move -1 0
+3406 move -1 0
+3448 move -1 0
+3454 up W
+3461 move -1586 55
+
+# Keep moving around the King until the final scene starts.
+3463 press 1
+3466 move 6 -3
+3466 down W
+3466 down A
+3472 move 115 -5
+3478 move 255 -18
+3484 move 473 -27
+3490 move 371 45
+3496 move 352 -25
+3502 move 425 -15
+3508 move 339 -8
+3514 move 452 -31
+3520 move 642 27
+3526 move 563 -14
+3532 move 410 33
+3538 move 312 3
+3544 move 622 -53
+3550 move 283 31
+3556 move 530 -34
+3562 move 655 8
+3568 move 176 -1
+3574 move 392 46
+3580 move 374 5
+3586 move 406 -14
+3592 move 650 -30
+3598 move 476 -5
+3604 move 589 13
+3610 move 421 66
+3616 move 301 -20
+3622 move 349 -11
+3628 move 282 -5
+3634 move 369 -36
+3640 move 577 17
+3646 move 342 -11
+3652 move 488 31
+3658 move 485 -3
+3664 move 699 -59
+3670 move 399 47
+3676 move 618 -35
+3682 move -104 27
+3688 move 585 3
+3694 move 401 27
+3700 move 440 -12
+3706 move 509 -31
+3712 move 731 -9
+3718 move 58 8
+3724 move 616 -27
+3730 move 360 94
+3736 move 352 -21
+3742 move 414 -14
+3748 move 329 -7
+3754 move 647 -47
+3760 move 370 51
+3766 move 533 -21
+3772 move 139 37
+3778 move 328 3
+3784 move 497 -36
+3790 move 310 10
+3796 move 618 -30
+3802 move 234 12
+3808 move 474 -11
+3814 move 493 37
+3820 move 397 10
+3826 move 423 -14
+3832 up W
+3832 up A
+3834 release 1
+
+# Skip to the Funhouse.
+3838 down Escape
+3840 up Escape
+3946 sample funhouse-arrival
