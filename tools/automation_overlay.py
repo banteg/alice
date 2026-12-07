@@ -234,6 +234,13 @@ HOOKS = {
             level.mapname.c_str(), ev->GetString(1));""",
         ),
     ],
+    "fgame/trigger.cpp": [
+        (
+            "void Trigger::StartThread( Event *ev ) {\n\tif ( thread.length() ) {",
+            r"""        printf("TRIGGER time=%d entity=%d model=%s thread=%s\n",
+            level.inttime, entnum, model.c_str(), thread.c_str());""",
+        ),
+    ],
     "fgame/sentient.cpp": [
         (
             "health -= damage;",

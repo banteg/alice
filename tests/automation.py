@@ -189,6 +189,38 @@ class AutomationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_encounter("potears2", hit + second)
 
+    def test_funhouse_requires_clock_scripts_and_both_twins(self):
+        def trigger(model, name):
+            return f"TRIGGER time=100 entity=19 model=*{model} thread={name}\n"
+
+        entrance = trigger(23, "MirrorTrigger") + trigger(49, "Funhouse_Rotate_Tuber")
+        cells = [
+            trigger(model, f"cell{cell}")
+            for model, cell in [
+                (21, 1),
+                (181, 3),
+                (180, 4),
+                (182, 5),
+                (183, 6),
+                (184, 7),
+                (185, 8),
+            ]
+        ]
+        dee = "DAMAGE time=200 entity=8 model=models/c_tweedle_dee.tik amount=30.000 health=-1.000\n"
+        dum = dee.replace("dee", "dum").replace("entity=8", "entity=9")
+        clocks = "".join(cells)
+        check_encounter("funhouse", entrance + clocks + dee + dum)
+        check_encounter("funhouse", entrance + "".join(reversed(cells)) + dum + dee)
+        for bad in (
+            clocks + dum + dee,
+            entrance + clocks.replace("cell5", "cell2") + dum + dee,
+            entrance + clocks + cells[0] + dum + dee,
+            entrance + clocks + dee + dee,
+            entrance + clocks + dum + "EXIT request source=funhouse\n" + dee,
+        ):
+            with self.assertRaises(ValueError):
+                check_encounter("funhouse", bad)
+
     def test_transition_evidence(self):
         rows = route()[:2]
 

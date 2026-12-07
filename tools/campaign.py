@@ -37,6 +37,7 @@ EASY = (
     "wchess1-exit.txt",
     "wchess2-exit.txt",
     "rchess1-exit.txt",
+    "funhouse-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -77,7 +78,14 @@ def check_handoff(target, section, previous, first):
     refills = re.findall(
         r"^FULL_STATS time=\d+ health=(\d+) mana=(\d+)$", startup, re.MULTILINE
     )
-    refill = level(target) in {"potears3", "utemple", "garden1", "wforest", "funhouse"}
+    refill = level(target) in {
+        "potears3",
+        "utemple",
+        "garden1",
+        "wforest",
+        "funhouse",
+        "hatter1",
+    }
     require(
         refills == ([("100", "100")] if refill else []),
         f"{target}: unexpected full_stats events {refills}",
@@ -93,14 +101,37 @@ def check_handoff(target, section, previous, first):
 
 # Only count distinct actors on the current map and before the actual exit.
 ENCOUNTERS = {
-    "potears2": ("c_armyant", 2),
-    "potears3": ("c_duchess", 1),
-    "rchess1": ("c_chess_red_king", 1),
+    "potears2": {"c_armyant": 2},
+    "potears3": {"c_duchess": 1},
+    "rchess1": {"c_chess_red_king": 1},
+    "funhouse": {"c_tweedle_dee": 1, "c_tweedle_dum": 1},
 }
 
 
 def check_encounter(name, section):
     before_exit = section.partition("EXIT request ")[0]
+    if name == "funhouse":
+        # The opening cinematic frees cell 2. The other seven clocks can
+        # be hit in any order, but each must run its own cell's script.
+        clocks = re.findall(
+            r"^TRIGGER time=\d+ entity=\d+ model=(\*\d+) thread=(MirrorTrigger|Funhouse_Rotate_Tuber|cell[1-8])$",
+            before_exit,
+            re.MULTILINE,
+        )
+        require(
+            clocks[:2] == [("*23", "MirrorTrigger"), ("*49", "Funhouse_Rotate_Tuber")]
+            and sorted(clocks[2:])
+            == [
+                ("*180", "cell4"),
+                ("*181", "cell3"),
+                ("*182", "cell5"),
+                ("*183", "cell6"),
+                ("*184", "cell7"),
+                ("*185", "cell8"),
+                ("*21", "cell1"),
+            ],
+            f"Unexpected Funhouse triggers: {clocks}",
+        )
     if name == "potears3":
         # The stand-in turns toward the Jackbomb before its first animation.
         # Uninitialized speed made this turn NaN and changed later random draws.
@@ -155,19 +186,17 @@ def check_encounter(name, section):
             refills and refills[-1] - refills[0] > 20_000,
             "Missing underwater air refills across the temple",
         )
-    if name not in ENCOUNTERS:
-        return
-    model, count = ENCOUNTERS[name]
-    hits = re.findall(
-        rf"^DAMAGE time=\d+ entity=(\d+) model=models/{model}\.tik amount=[\d.]+ health=(-?[\d.]+)$",
-        before_exit,
-        re.MULTILINE,
-    )
-    defeated = {entity for entity, health in hits if float(health) <= 0}
-    require(
-        len(defeated) >= count,
-        f"{name}: expected {count} defeated {model} actors, got {defeated}",
-    )
+    for model, count in ENCOUNTERS.get(name, {}).items():
+        hits = re.findall(
+            rf"^DAMAGE time=\d+ entity=(\d+) model=models/{model}\.tik amount=[\d.]+ health=(-?[\d.]+)$",
+            before_exit,
+            re.MULTILINE,
+        )
+        defeated = {entity for entity, health in hits if float(health) <= 0}
+        require(
+            len(defeated) >= count,
+            f"{name}: expected {count} defeated {model} actors, got {defeated}",
+        )
 
 
 def validate(text, rows, assisted, media=None):
@@ -235,6 +264,7 @@ def validate(text, rows, assisted, media=None):
                     "wforest$wforest_start1": "Eyestaff_staff",
                     "wchess1$wchess1_start1": "mallet",
                     "rchess1$rchess1_start1": "demondice",
+                    "funhouse$funhouse_start1": "jacks",
                 }.get(target)
                 if pickup:
                     require(

@@ -1,0 +1,652 @@
+# Dismiss the gas chamber introduction. Follow the hall into the mirror room.
+1 down Escape
+3 up Escape
+22 down W
+22 move 900 0
+38 move 328 0
+44 move -178 0
+50 move -88 0
+56 move -8 0
+62 move -52 0
+68 move -62 0
+74 move -163 0
+80 move 27 0
+86 move 186 0
+92 move 97 0
+98 move 15 0
+104 move -68 0
+110 move -123 0
+116 move -82 0
+122 move 92 0
+128 move 126 0
+134 move 81 0
+140 move 11 0
+152 move 510 0
+158 move 383 0
+164 move -144 0
+170 move -182 0
+176 move -31 0
+182 move 49 0
+188 move 277 0
+194 move 235 0
+200 move 176 0
+206 move 35 0
+212 move -31 0
+218 move -84 0
+224 move -161 0
+230 move -173 0
+236 move -91 0
+242 move 17 0
+248 move 28 0
+254 move -26 0
+260 move -129 0
+266 move -261 0
+272 move -41 0
+278 move 134 0
+284 move 87 0
+290 move 3 0
+296 move -45 0
+302 move -210 0
+308 move -88 0
+314 move 384 0
+
+# Aim through the opening to strike the real clock.
+319 down 2
+320 move 274 0
+323 up 2
+326 move 198 0
+332 move 154 0
+338 move 306 0
+344 move 184 0
+350 move -14 0
+356 move -157 0
+362 move -110 0
+368 move -40 0
+374 move -152 -87
+375 press 1
+393 release 1
+394 move 512 87
+398 move 656 0
+405 sample mirror-open
+410 move 63 0
+416 move 66 0
+422 move 20 0
+428 move -8 0
+434 move -187 0
+440 move -48 0
+446 move -167 0
+452 move 118 0
+458 move 9 0
+464 move -25 0
+470 move 15 0
+476 move 8 0
+482 move 6 0
+488 down Space
+488 move 4 0
+493 up Space
+494 move 5 0
+500 move 8 0
+506 move 8 0
+512 down Space
+512 move -81 0
+517 up Space
+518 move -5 0
+527 move 1088 0
+543 move -590 0
+566 move -220 0
+583 down Space
+583 move -600 0
+589 up Space
+589 move -210 0
+605 move -700 0
+619 move -190 0
+661 down Space
+661 move -140 0
+667 up Space
+667 move 140 0
+682 move 70 0
+712 move 160 0
+733 move 440 0
+755 move 280 0
+772 move 620 0
+
+# Take the Jacks and double back past the phantasm.
+795 move 280 0
+837 move -20 0
+881 move 550 0
+893 move -460 0
+904 up W
+911 down W
+911 move -700 0
+921 up W
+921 move -1060 0
+928 down W
+928 move -130 0
+934 down Space
+934 move 270 0
+939 up Space
+939 move -480 0
+942 move 400 0
+947 move -260 0
+954 sample jacks
+955 move -40 0
+978 move 50 0
+1009 move 10 0
+1059 move -170 0
+1085 move 330 0
+1104 down Space
+1104 move 90 0
+1109 up Space
+1109 move 430 0
+1112 move -1290 0
+1115 move 970 0
+1118 move -1090 0
+1122 move 1150 0
+1126 move -1200 0
+1132 move 550 0
+1142 down 2
+1147 up 2
+
+# Cross the rotating tube as it turns. Recover on the far side.
+1161 move -1508 0
+1167 move -494 0
+1183 move 744 0
+1221 up W
+1266 down W
+1266 move -147 0
+1278 move 93 0
+1286 move 965 0
+1297 move -682 0
+1303 sample tube-exit
+1305 move -214 0
+1347 move -10 0
+1414 up W
+1414 move 1710 0
+
+# Strike the clocks for cells 7 and 8. Clear the spiders with the Jackbomb.
+1422 move -1610 -264
+1429 down W
+1429 move 520 273
+1454 move -580 0
+1479 move 390 0
+1487 up W
+1487 move -1280 -409
+1499 move -100 -9
+1502 press 1
+1513 release 1
+1522 down W
+1522 move -760 409
+1553 move -790 0
+1572 move -20 0
+1604 down 6
+1608 up 6
+1624 move 190 0
+1642 up W
+1642 move 1650 18
+1647 press 1
+1686 move -1550 28
+1708 move -140 -28
+1717 release 1
+1723 down 4
+1727 up 4
+1738 move -30 37
+1742 press 3
+1758 release 3
+1765 down W
+1765 move -460 -73
+1780 move -400 0
+1789 move -70 0
+1796 down 2
+1801 up 2
+1810 up W
+1810 move -1020 -564
+1817 move -130 91
+1821 press 1
+1834 release 1
+1840 sample east-cells
+1842 move -780 500
+1848 down 4
+1853 up 4
+1871 press 1
+1887 release 1
+1890 down S
+1896 up S
+1903 down 2
+1907 up 2
+1921 move 0 9
+1924 press 1
+1959 release 1
+1968 move 230 0
+1970 press 1
+1982 release 1
+1988 down W
+1988 move -60 -36
+2009 move 580 0
+2021 move -1780 0
+2028 move 890 0
+2039 move 680 0
+2055 move 280 0
+2061 up W
+2061 move -1740 0
+2067 down W
+2067 move 20 0
+2108 move 20 0
+
+# Return to the gallery for cells 6 and 5.
+2165 move -570 0
+2219 move 50 0
+2234 move -450 0
+2259 move -360 0
+2294 move -870 0
+2309 move 800 0
+2336 move 350 0
+2348 move 470 0
+2374 move 740 0
+2384 move -760 0
+2398 up W
+2398 move 1040 -427
+2407 move -20 -100
+2411 press 1
+2422 release 1
+2430 down W
+2430 move 900 527
+2459 move 440 0
+2489 move -360 0
+2504 move 380 0
+2510 move -520 0
+2524 up W
+2524 move 920 -491
+2535 move 160 -91
+2539 press 1
+2550 release 1
+2557 sample middle-cells
+2559 down W
+2559 move 900 582
+2581 move -40 0
+2604 move -690 0
+2619 up W
+2619 move -480 0
+
+# Clear the returning phantasm and run west for cells 4, 3 and 1.
+2631 press 1
+2845 move -70 -27
+2887 release 1
+2894 down W
+2894 move -550 27
+2900 down Space
+2900 move 520 0
+2905 up Space
+2905 move -150 0
+2925 move -280 0
+2942 move 330 0
+2972 move -100 0
+3013 move -30 0
+3025 down Space
+3025 move 40 0
+3030 up Space
+3052 move 30 0
+3076 move 490 0
+3084 down 2
+3089 up 2
+3107 move 690 0
+3123 move -710 0
+3133 up W
+3133 move 1220 -436
+3144 move 30 -55
+3147 press 1
+3159 release 1
+3168 down W
+3168 move 1730 491
+3176 down Space
+3176 move 970 0
+3181 up Space
+3181 move 90 0
+3201 move 930 0
+3235 move 460 0
+3257 move -820 -491
+3271 move 480 0
+3287 move 780 0
+3314 move 180 0
+3319 up W
+3319 move -1100 -464
+3330 move -20 -27
+3334 press 1
+3345 release 1
+3353 down W
+3353 move -880 491
+3374 move 160 0
+3400 move -250 0
+3426 move 1360 0
+3435 move 70 0
+3444 move 730 0
+3450 up W
+3456 down W
+3456 move -340 0
+3463 up W
+3470 down W
+3470 down Space
+3470 move -390 0
+3476 up Space
+3476 move 570 0
+3481 move 1590 0
+3494 move -30 0
+3539 move 170 0
+3551 move -460 0
+3577 move -760 0
+3589 move 310 0
+3601 move -280 0
+3606 up W
+3606 move 1170 -500
+3617 move -70 -45
+3621 press 1
+3632 release 1
+3655 sample gas-door
+3656 down Escape
+3658 up Escape
+3835 move 1040 545
+3843 down W
+3866 move -370 0
+3882 move -480 0
+
+# Escape through the broken pipe room. Jump from the last seesaw.
+3910 down Space
+3910 move 650 0
+3916 up Space
+3916 move -340 0
+3930 move -450 0
+3953 move 10 0
+3981 move -10 0
+4078 move 40 0
+4100 up W
+4126 down W
+4126 move -30 0
+4147 down Space
+4147 move -20 0
+4152 up Space
+4166 down Space
+4171 up Space
+4190 sample seesaw
+4191 move 40 0
+
+# Pass the flying heads, follow the winding ramp and jump the gap at its end.
+4229 move -870 0
+4267 move 110 0
+4291 move 110 0
+4307 move -160 0
+4321 move -130 0
+4337 move -90 0
+4363 move -80 0
+4377 move -110 0
+4385 down Space
+4385 move -120 0
+4390 up Space
+4390 move -100 0
+4395 move -150 0
+4399 move -160 0
+4405 move -110 0
+4411 move 860 0
+4420 move -600 0
+4430 move -430 0
+4437 move -110 0
+4452 down Space
+4452 move -20 0
+4457 up Space
+4457 move 30 0
+4465 move 270 0
+4471 move 160 0
+4477 move -350 0
+4488 move 180 0
+4500 move 110 0
+4508 down Space
+4508 move 50 0
+4511 up Space
+4511 move -260 0
+4512 move 580 0
+4513 move -720 0
+4514 move 820 0
+4515 move -890 0
+4516 move 940 0
+4517 move -990 0
+4518 move 1030 0
+4519 move -1060 0
+4520 move 1090 0
+4521 move -1120 0
+4522 move 1150 0
+4523 move -1170 0
+4524 move 1190 0
+4525 move -1210 0
+4526 move 1220 0
+4527 move -1230 0
+4528 move 1250 0
+4529 move -1270 0
+4530 move 1280 0
+4531 move -1290 0
+4532 move 1300 0
+4533 move -1310 0
+4534 move 1160 0
+4538 down Space
+4538 move 40 0
+4543 up Space
+4543 move -10 0
+4552 move -170 0
+4561 move -970 0
+4567 move 440 0
+4575 up W
+4577 sample twins-door
+4579 down Escape
+4581 up Escape
+
+# Send the Jacks after the twins while circling the arena.
+4592 down 6
+4596 up 6
+4596 move -210 0
+4608 press 1
+4714 down D
+4735 move -280 0
+4751 move -270 0
+4772 move -549 16
+4779 move -337 -1
+4779 down S
+4786 move -191 -1
+4786 up D
+4793 move -17 -3
+4793 down D
+4800 move -104 -2
+4807 move -99 -1
+4814 move -88 -1
+4821 move -74 -1
+4828 move -76 0
+4835 move 97 -57
+4842 move -140 -45
+4842 up S
+4849 move -177 -21
+4849 down S
+4856 move -125 -11
+4863 move -102 -6
+4870 move -91 -6
+4870 up S
+4877 move -131 -15
+4877 down S
+4884 move -95 -18
+4891 move -87 -13
+4898 move -90 -8
+4898 up S
+4905 move -147 -6
+4905 down S
+4912 move -115 0
+4919 move -94 0
+4926 move -110 0
+4933 move -112 0
+4940 move -116 0
+4947 move -119 0
+4954 move -126 0
+4961 move -131 0
+4968 move -130 0
+4975 move -135 0
+4982 move -133 0
+4989 move -170 0
+4996 move -147 0
+4996 up D
+5003 move 923 207
+5003 up S
+5003 down W
+5003 down D
+5010 move -185 1
+5017 move -202 1
+5017 up W
+5024 move -282 -1
+5031 move -176 -1
+5038 move -136 0
+5045 move -131 0
+5045 down S
+5052 move -80 -1
+5052 up S
+5059 move -106 -1
+5066 move -108 0
+5073 move -152 0
+5080 move -115 0
+5080 down S
+5087 move -79 0
+5087 up S
+5094 move -81 0
+5101 move -106 -1
+5108 move 197 1
+5115 move -92 0
+5115 down W
+5122 move -83 0
+5129 move -80 1
+5136 move -92 1
+5143 move -111 1
+5143 up W
+5150 move -161 0
+5150 down W
+5157 move -163 -1
+5157 up W
+5164 move -273 -58
+5171 move -247 3
+5178 move -153 60
+5185 move -107 -2
+5192 move -86 -1
+5199 move -110 0
+5206 move -143 0
+5206 down S
+5213 move 227 -1
+5213 up S
+5220 move -117 0
+5220 down W
+5227 move -112 0
+5234 move -130 2
+5234 up W
+5241 move -170 1
+5248 move -189 0
+5255 move -232 0
+5262 move -221 0
+5269 move -214 0
+5269 down S
+5276 move -129 -1
+5283 move -110 -1
+5290 move -118 0
+5297 move -106 -2
+5304 move -159 0
+5311 move -99 -1
+5318 move -70 0
+5325 move -88 -1
+5325 up S
+5332 move -111 0
+5332 down S
+5339 move -63 -1
+5346 move -54 0
+5353 move -56 0
+5353 up S
+5360 move -74 0
+5367 move -68 0
+5367 down S
+5374 move -50 -1
+5374 up S
+5381 move -67 0
+5388 move -62 0
+5394 sample first-refill-visible
+5395 move -60 0
+5402 move -61 0
+5409 move -59 0
+5416 move -59 0
+5423 move -60 0
+5423 down W
+5430 move -52 0
+
+# Collect the refill dropped by Tweedledee and finish Tweedledum.
+5437 up D
+5439 move 146 0
+5442 move 4 0
+5445 move -2 0
+5448 move -1 0
+5451 move -1 0
+5454 move -2 0
+5457 up W
+5461 move -330 4
+5461 down W
+5461 down D
+5468 move -109 1
+5475 move -135 1
+5482 move -37 2
+5482 up D
+5489 move 103 3
+5496 move 84 13
+5496 down A
+5503 move 780 14
+5503 up W
+5510 move 352 -18
+5510 up A
+5510 down S
+5517 move -21 -9
+5524 move -32 -4
+5531 move -2 -3
+5531 down D
+5538 move -73 -1
+5545 move -68 -1
+5545 up D
+5552 move -6 -1
+5552 down D
+5559 move -50 0
+5566 move -48 0
+5573 move -44 0
+5573 up S
+5580 move -7 0
+5580 down S
+5587 move -74 0
+5594 move -43 -1
+5594 up S
+5601 move -66 0
+5608 move -59 0
+5615 move -54 0
+5622 move -15 -1
+5629 move -29 1
+5629 down W
+5636 move -38 0
+5643 move -36 0
+5650 move -41 0
+5657 move -42 0
+5664 move -46 0
+5671 move -52 1
+5671 up D
+5678 move -6 1
+5685 move 3 0
+5692 move -3 2
+5692 down A
+5699 move 139 2
+5706 move 170 1
+5706 up W
+5713 move 249 2
+5720 move 227 -1
+5720 up A
+5720 down S
+5727 up S
+5729 release 1
+5729 down A
+5757 up A
+5838 sample hatter-arrives
+
+# Skip the conversation and wait for the floor to open.
+5840 down Escape
+5842 up Escape
+5989 sample hatter1-arrival
