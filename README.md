@@ -6,13 +6,15 @@ The native arm64 client runs the recovered engine, server, game module, client m
 
 ## Launch on macOS
 
-Install the command line developer tools, CMake, Ninja, just, uv SDL 3.4 or newer and SDL3_mixer 3.2 or newer. Run `just setup` and [prepare the local references](#prepare-private-references). A build currently requires the 2011 executable for the embedded loading art. A 2000 run reads its game data and controls from the original disc archives.
+Install the command line developer tools, CMake, Ninja, just, uv, SDL 3.4 or newer and SDL3_mixer 3.2 or newer. Run `just setup` to fetch the pinned source. The native build needs no Windows executables, DLLs or game data. To play, supply one English retail installation. The shortcuts below use the [local reference directories](#prepare-private-references).
 
 ```sh
 just port
 just play +map gvillage
 just play2000 +map gvillage
 ```
+
+For an existing installation elsewhere, run `build/port/alice --data "/path/to/Alice"`. Select the parent of `base`. For the original discs, put `pak0.pk3`, one of `pak1_large.pk3` or `pak1_small.pk3`, `pak2.pk3`, `pak3.pk3` and `pak4_english.pk3` together in `base`. For 2011, keep the full `bin/base` tree including loose files and point `--data` at `bin`.
 
 Omit `+map gvillage` for the normal startup. The SDL3 host loads the native modules beside the executable. It uses the media as a read-only search path and puts configuration, navigation caches and saves under `build/user/2011` or `build/user/2000`. Keep those profiles if you remove build outputs. The executable also accepts explicit `--data` and `--profile` directories before any engine commands. Run `build/port/alice --help` for the window and capture options.
 
@@ -39,7 +41,7 @@ The [stager](tools/stage_native.py) checks five source hashes and generates both
 
 ## Build the recovered modules
 
-With the 2011 reference files below and SDL3 installed, run `just modules`. [The port stager](tools/stage_port.py) checks out the pinned source into a temporary directory, extracts the loading images locally, and applies checked source transformations under `build/port/source`. The two shared libraries retain separate globals. A native C host loads both twice and verifies the API tables, callbacks and shared entity size. Gameplay initialization is a separate milestone.
+Run `just modules` with the native build dependencies installed. [The port stager](tools/stage_port.py) exports the pinned source to a temporary directory and applies checked transformations under `build/port/source`. It omits an unused splash routine that embeds art from the Windows executable. In-game loading screens read the mounted media. The two shared libraries retain separate globals. A native C host loads both twice and verifies the API tables, callbacks and shared entity size.
 
 Run `just dashboard` to follow the [checked progress ledger](progress/README.md) at <http://127.0.0.1:4186/>.
 

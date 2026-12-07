@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 
 from audio_policy import policy
-from survey import ROOT, loading_headers, project, stage_sources
+from survey import ROOT, project, stage_sources
 
 
 def write(dest, data):
@@ -206,9 +206,12 @@ def adapt(path, s):
     if path == "common/uifakkloadgameclass.cpp":
         s = replace(s, '\\n", timestring );', '\\n", timestring.c_str() );')
     if path == "renderer/tr_draw.c":
-        s = "#include <SDL3/SDL_timer.h>\n" + replace(
-            s, "Sleep( 16 );", "SDL_Delay( 16 );"
-        )
+        # The unreferenced Windows splash is the sole consumer of five images
+        # embedded in alice.exe. Normal loading screens use the mounted media.
+        s, splash = s.split('#include "loading_image.h"')
+        if "void DrawInitialLoadingScreen(" not in splash:
+            raise ValueError("Unexpected loading screen source")
+        s = s.rstrip() + "\n"
     if path in ("common/menu.cpp", "common/fakkinventory.cpp"):
         s = replace(
             s,
@@ -395,12 +398,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
     p.add_argument("--source", type=Path, default=ROOT / ".local/upstream")
-    p.add_argument("--remaster", type=Path, default=ROOT / ".local/refs/win-2011")
     args = p.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
         stage_sources(args.source, stage, True)
-        loading_headers(args.source, stage, args.remaster)
         for path in (stage / "src").rglob("*"):
             if not path.is_file() or path.suffix.lower() not in (
                 ".c",

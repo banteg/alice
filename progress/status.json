@@ -15,7 +15,7 @@
     ["editions", "Both data profiles", "verified", "72 of 72 fresh launches passed at frame 120 on build 2bf49c8. Every map has a valid player in both English media sets.", "just village --all"],
     ["menu", "Start from the title screen", "queued", "Start a new game using the original menu and reach a controllable player with each media set.", ""],
     ["exit", "Campaign transitions", "queued", "Use the village exit, check the destination and restore its automatic save. Record any shortcuts used.", ""],
-    ["media", "Independent retail data", "queued", "Build without a Windows executable or embedded game artwork. Run using either installed retail data set.", ""],
+    ["media", "Independent retail data", "verified", "A clean build with no reference directory passed the module test. The village reached frame 120 with just the five original English PK3s and a fresh profile.", "just port && build/port/alice --data /path/to/discs --hidden --frames 120 +set s_initsound 0 +map gvillage"],
     ["portable", "Portable host and install", "queued", "Isolate operating system dependencies and test a relocated install on macOS.", ""],
     ["app", "Mac application", "queued", "Launch outside the checkout with a persistent profile, native modules and user-supplied game data.", ""]
   ],
