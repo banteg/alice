@@ -1,0 +1,192 @@
+# Enter the courtyard and collect three small essences before the arch.
+1 down W
+1 move 280 0
+22 move 680 0
+38 move 30 0
+58 move -30 0
+128 move 1030 0
+138 move 10 0
+151 move 50 0
+156 move 1070 0
+166 move -440 0
+169 move -1570 0
+187 move -170 0
+204 sample courtyard-refill
+206 move 440 0
+212 move 660 0
+238 move -180 0
+260 move -80 0
+268 up W
+
+# Skip the queen scene and run past the red knights into the lower hall.
+272 down Escape
+274 up Escape
+283 down W
+292 down Space
+297 up Space
+318 down Space
+323 up Space
+347 down Space
+352 up Space
+413 down Space
+418 up Space
+440 down Space
+440 move -70 0
+445 up Space
+445 move -40 0
+
+# Take the west staircase and cross the gallery.
+465 move -290 0
+482 move 110 0
+495 down Space
+495 move -280 0
+500 up Space
+500 move 110 0
+514 move -10 0
+526 move 70 0
+541 move -70 0
+561 move -220 0
+576 move -10 0
+585 move 660 0
+608 down Space
+608 move 10 0
+614 up Space
+636 move 540 0
+646 move 150 0
+658 move 170 0
+675 move 190 0
+683 move -80 0
+704 down Space
+704 move -130 0
+710 up Space
+
+# Ascend the central stairs and pass the white guards to reach the king.
+732 move 150 0
+759 down Space
+759 move -70 0
+765 up Space
+765 move -60 0
+787 move -320 0
+798 down Space
+798 move -360 0
+803 up Space
+803 move -150 0
+825 move -690 0
+835 down Space
+835 move 340 0
+841 up Space
+841 move 300 0
+859 move 120 0
+876 move -80 0
+891 move 20 0
+923 down Space
+923 move -20 0
+928 up Space
+952 move 30 0
+976 up W
+
+# Skip the audience and turn back towards the moving portal.
+984 down Escape
+986 up Escape
+995 move -1800 0
+998 down W
+1016 down Space
+1021 up Space
+1039 down Space
+1044 up Space
+1084 down D
+1092 down Space
+1097 up Space
+1097 up D
+1111 move -80 0
+1150 move -220 0
+1168 move 290 0
+1197 move 110 0
+
+# Cross the lower hall to the east staircase and climb to the upper gallery.
+1221 down Space
+1221 move -470 0
+1226 up Space
+1226 move -50 0
+1241 move 200 0
+1255 down Space
+1255 move -370 0
+1260 up Space
+1260 move 200 0
+1283 down Space
+1283 move -490 0
+1289 up Space
+1289 move -260 0
+1308 move 1040 0
+1317 move 990 0
+1336 move 1370 0
+1361 move 190 0
+1375 move 200 0
+1400 move 290 0
+1412 move 660 0
+1445 move 10 0
+1481 move 330 0
+1486 move 580 0
+1505 move -40 0
+1515 move -120 0
+1527 move -540 0
+1534 move -210 0
+1565 move -540 0
+1578 move 570 0
+1602 move -370 0
+1607 move -580 0
+1631 move -500 0
+1639 move 540 0
+1656 move 420 0
+1667 move 470 0
+1697 move -20 0
+
+# Round the spiral ramp above the captured court.
+1711 move 510 0
+1719 move -480 0
+1735 move 150 0
+1746 move 360 0
+1759 move 300 0
+1778 move 140 0
+1793 move 480 0
+1804 move 350 0
+1812 move -40 0
+1823 move 30 0
+1845 move -40 0
+
+# Clear the pawn on the upper walkway with the cards.
+1862 up W
+1862 down 2
+1867 up 2
+1867 move 460 36
+1882 move 230 -9
+1886 press 1
+1911 move 280 28
+1934 move 30 -19
+1945 move 150 9
+1959 release 1
+
+# Follow the balcony through both doors to the east portal ledge.
+1964 down W
+1964 move -100 0
+1979 move 520 -45
+1985 move 360 0
+1988 move 1570 0
+2001 move 150 0
+2037 move -10 0
+2063 move -640 0
+2076 move 190 0
+2082 move 480 0
+2111 move -30 0
+2182 move -130 0
+2192 move -350 0
+2202 move -310 0
+
+# Jump from the gallery through the moving portal to the Red Realm.
+2216 down Space
+2216 move -280 0
+2221 up Space
+2221 move 60 0
+2227 move 120 0
+2236 up W
+2302 sample rchess1-arrival

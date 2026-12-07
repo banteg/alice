@@ -35,6 +35,7 @@ EASY = (
     "centipede2-exit.txt",
     "wforest-exit.txt",
     "wchess1-exit.txt",
+    "wchess2-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
