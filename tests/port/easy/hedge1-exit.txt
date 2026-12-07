@@ -1,0 +1,244 @@
+# Run west from the fountain and climb beneath the arch.
+1 down W
+1 move -1550 0
+7 move 290 0
+18 move 300 0
+46 move 120 0
+70 move 420 0
+77 move 340 0
+92 move 150 0
+112 move -80 0
+154 move 60 0
+180 move 770 0
+
+# Equip the Blunderbuss before rounding the corner.
+185 down 9
+189 up 9
+209 move 180 0
+221 move 790 0
+234 move 0 27
+
+# Clear the two Spades in the ambush and collect their Meta-Essence.
+246 press 1
+259 up W
+266 release 1
+301 down W
+301 move 90 37
+323 move 400 0
+334 move 50 0
+346 move 420 0
+360 move -40 0
+
+# Cross the bridge and turn north across the puffs of steam.
+372 down Space
+372 move -289 0
+376 up Space
+379 move 294 0
+386 move 258 0
+393 down Space
+393 move 35 0
+397 up Space
+400 move -314 0
+407 move -74 0
+414 move 21 0
+421 down Space
+421 move 228 0
+425 up Space
+428 move 302 0
+435 move 320 0
+442 move 252 0
+449 down Space
+449 move 78 0
+453 up Space
+456 move -66 0
+463 move 9 0
+470 move 45 0
+477 move 73 0
+484 move -125 0
+491 down Space
+491 move -105 0
+495 up Space
+498 move -65 0
+505 move -101 0
+512 move -193 0
+519 move -127 0
+526 move 102 0
+533 down Space
+533 move 207 0
+537 up Space
+540 move 94 0
+547 move 151 0
+554 move 248 0
+561 move 93 0
+568 down Space
+568 move -274 0
+572 up Space
+575 move -210 0
+582 move -157 0
+589 move -108 0
+596 move 208 0
+603 move 523 0
+610 down Space
+610 move 151 0
+614 up Space
+617 move 134 0
+624 move 225 0
+631 move 223 0
+638 down Space
+638 move 65 0
+642 up Space
+645 move -327 0
+651 move -54 0
+657 move -58 0
+663 move -54 0
+669 down Space
+669 move -67 0
+673 up Space
+675 move 75 0
+681 move 24 0
+687 move 20 0
+693 move 23 0
+699 down Space
+699 move 21 0
+703 up Space
+
+# Run down the slope and dodge the guards at the bottom.
+705 move 4 0
+711 move 4 0
+717 move 1 0
+723 move 1 0
+729 down Space
+729 move -6 0
+733 up Space
+735 move -7 0
+741 move -18 0
+747 move -14 0
+753 move -17 0
+759 down Space
+759 move -14 0
+763 up Space
+765 move -64 0
+771 move -80 0
+777 move -141 0
+783 move -91 0
+789 move -4 0
+795 move -262 0
+801 move -260 0
+807 down Space
+807 move -17 0
+811 up Space
+813 move -46 0
+819 move -242 0
+825 move -254 0
+831 move -163 0
+837 down Space
+837 move 622 0
+841 up Space
+843 move 323 0
+849 move 200 0
+855 move 64 0
+861 move -97 0
+867 down Space
+867 move -281 0
+871 up Space
+873 move -58 0
+879 move -181 0
+885 move -372 0
+891 down Space
+891 move 42 0
+895 up Space
+897 move 163 0
+903 move -126 0
+909 move -23 0
+
+# Follow the bends past the changing sky and the fleeing child.
+915 down Space
+915 move 115 0
+919 up Space
+921 move 12 0
+927 move -153 0
+933 move -168 0
+939 move -104 0
+945 down Space
+945 move 44 0
+949 up Space
+951 move 28 0
+957 move -673 0
+963 down Space
+963 move -58 0
+967 up Space
+969 move 32 0
+975 move -24 0
+981 move 13 0
+987 move 15 0
+993 down Space
+993 move 32 0
+997 up Space
+999 move 397 0
+1005 move 373 0
+1011 down Space
+1011 move -118 0
+1015 up Space
+1017 move -432 0
+1023 down Space
+1023 move -42 0
+1027 up Space
+1029 move -172 0
+1035 move 36 0
+1041 move 275 0
+1047 move 520 0
+1053 down Space
+1053 move 419 0
+1057 up Space
+1059 move 278 0
+1065 move 74 0
+1071 move -319 0
+1077 move -354 0
+1083 down Space
+1083 move -207 0
+1087 up Space
+1089 move -288 0
+1095 move -357 0
+1101 move 75 0
+1107 down Space
+1107 move 192 0
+1111 up Space
+1113 move 183 0
+1119 move 89 0
+1125 move 51 0
+1131 down Space
+1131 move 115 0
+1135 up Space
+1137 move -105 0
+1143 move -24 0
+1149 move -48 0
+1155 move -241 0
+1161 move 139 -64
+1199 up W
+
+# Double back from the shut gate. Stand on its pressure plate.
+1274 move -1320 173
+1278 down W
+1295 up W
+1301 down W
+1301 move 60 -100
+1308 up W
+1308 move 1750 0
+
+# Keep the plate down while arming the Watch. Freeze the doors open.
+1319 down 0
+1323 up 0
+1338 down W
+1338 move 1780 18
+1342 up W
+1342 move 1770 0
+1354 press 1
+1359 release 1
+
+# Run between the gates into the tower portal.
+1384 down W
+1384 move 40 -73
+1407 move -330 0
+1417 move -90 0
+1440 up W
+1512 sample tower1-arrival

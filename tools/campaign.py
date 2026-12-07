@@ -43,6 +43,7 @@ EASY = (
     "jlair1-exit.txt",
     "jlair2-exit.txt",
     "wforest-return-exit.txt",
+    "hedge1-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -114,6 +115,7 @@ ENCOUNTERS = {
     "rchess1": {"c_chess_red_king": 1},
     "funhouse": {"c_tweedle_dee": 1, "c_tweedle_dum": 1},
     "hatter2": {"c_madhatter": 1},
+    "hedge1": {"cardguard_spade": 2},
 }
 
 
@@ -268,9 +270,7 @@ def check_encounter(name, section):
         )
 
 
-def check_lair(section, active):
-    """Check the Watch and the two stepping stones beyond the Caterpillar."""
-    before_exit = section.partition("EXIT request ")[0]
+def watch_time(before_exit):
     stops = re.findall(
         r"^DEAD_TIME time=(\d+) seconds=([\d.]+) events=(\d+) animations=(\d+)$",
         before_exit,
@@ -285,13 +285,20 @@ def check_lair(section, active):
         and "EFFECT sound/item/watch/use_watch.wav\n" in before_exit,
         f"Missing Watch effects: {stops}",
     )
+    return int(start)
+
+
+def check_lair(section, active):
+    """Check the Watch and the two stepping stones beyond the Caterpillar."""
+    before_exit = section.partition("EXIT request ")[0]
+    start = watch_time(before_exit)
     cat = re.search(
         r"^TRIGGER time=(\d+) entity=\d+ model=\*10 thread=JLair1_Caterpillar_Cinema1$",
         before_exit,
         re.MULTILINE,
     )
     require(
-        cat and int(cat[1]) > int(start) + 20_000,
+        cat and int(cat[1]) > start + 20_000,
         "Expected the Caterpillar scene after the Watch expires",
     )
     # Bounds of triggers *18 and *2. The retail demos use knockback to
@@ -350,6 +357,37 @@ def check_forest_return(section):
             ("TRIGGER", "*37", "Hedge_Maze_Entrance", ""),
         ],
         f"Unexpected forest return sequence: {events}",
+    )
+
+
+def check_maze(section, active):
+    # The child opens the doors briefly. Our route steps on the same
+    # moving plate (*18) and stops time to hold them open for the walk.
+    before_exit = section.partition("EXIT request ")[0]
+    start = watch_time(before_exit)
+    require(
+        "EFFECT sound/weapon/blunderbuss/bb_explode.wav\n" in before_exit
+        and "model=*37 thread=SeekStart\n" in before_exit,
+        "Missing corner ambush or chase",
+    )
+    plate = next((s for s in active if int(s["time"]) == start), None)
+    require(
+        plate is not None
+        and int(plate["ground"]) < 1022
+        and all(
+            abs(p - c) <= r
+            for p, c, r in zip(
+                vector(plate), (3136, 4096, 1940), (32, 32, 4), strict=True
+            )
+        ),
+        "Expected the Watch to start on the maze pressure plate",
+    )
+    require(
+        any(
+            start < int(s["time"]) < start + 20_000 and vector(s)[0] < 2896
+            for s in active
+        ),
+        "Did not pass the gate before time resumed",
     )
 
 
@@ -420,6 +458,8 @@ def validate(text, rows, assisted, media=None):
                     check_arena(section, active)
                 if target == "wforest$wforest_start2":
                     check_forest_return(section)
+                if level(target) == "hedge1":
+                    check_maze(section, active)
                 pickups = {
                     "wforest$wforest_start1": ("Eyestaff_staff",),
                     "wchess1$wchess1_start1": ("mallet",),

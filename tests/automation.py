@@ -18,6 +18,7 @@ from campaign import (
     check_forest_return,
     check_handoff,
     check_lair,
+    check_maze,
     recording,
     validate,
 )
@@ -288,6 +289,24 @@ class AutomationTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_forest_return(bad)
+
+    def test_watch_must_hold_the_pressure_plate(self):
+        section = (
+            "EFFECT sound/weapon/blunderbuss/bb_explode.wav\n"
+            "TRIGGER time=1500 entity=103 model=*37 thread=SeekStart\n"
+            "EFFECT sound/item/watch/use_watch.wav\n"
+            "DEAD_TIME time=2000 seconds=20.000 events=182 animations=143\n"
+        )
+        plate = {"origin": "3114,4118,1938", "time": "2000", "ground": "48"}
+        through = {"origin": "2609,4309,1920", "time": "5100"}
+        check_maze(section, [plate, through])
+        for bad in (
+            [plate | {"ground": "1022"}, through],
+            [plate | {"origin": "3201,4096,1940"}, through],
+            [plate, through | {"time": "22000"}],
+        ):
+            with self.assertRaises(ValueError):
+                check_maze(section, bad)
 
     def test_lever_scripts_and_tea_party(self):
         def lever(name):
