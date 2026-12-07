@@ -153,6 +153,7 @@ void GLimp_Init(void) {
     }
     glConfig.textureEnvAddAvailable = r_ext_texture_env_add->integer != 0;
     qglTextureEnvCombineExists = qglActiveTextureARB && r_ext_texture_env_combine->integer;
+    Targets_Init();
     printf("NATIVE GL %s | %s | %dx%d\n", glConfig.renderer_string, glConfig.version_string,
            glConfig.vidWidth, glConfig.vidHeight);
 }
@@ -188,6 +189,7 @@ static void capture(const char *path) {
 }
 
 void GLimp_EndFrame(void) {
+    Targets_Present();
     if (pending_capture[0]) {
         capture(pending_capture);
         pending_capture[0] = 0;
@@ -201,6 +203,7 @@ void GLimp_EndFrame(void) {
 }
 
 void GLimp_Shutdown(void) {
+    Targets_Shutdown();
     qglActiveTextureARB = NULL;
     qglClientActiveTextureARB = NULL;
     qglMultiTexCoord2fARB = NULL;

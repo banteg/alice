@@ -205,3 +205,7 @@ rendering *args: automation
 # Exercise the animated camera with all prop slots full and ride three tower platforms.
 scenes *args: automation
     uv run --frozen tools/scenes.py {{args}}
+
+# Change GL sampling modes during play and inspect resolved pixels and captures.
+antialias *args: automation
+    uv run --frozen tools/antialias.py {{args}}

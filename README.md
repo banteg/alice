@@ -99,6 +99,10 @@ The renderer [samples nearby light](native/port/lighting.h) when a model lies in
 
 Fog, cinematics, lightmaps, projected lights and sky textures sample the edge texel at their borders. Fresh profiles use trilinear filtering, round texture sizes up and keep distant particles visible. To restore the earlier quality settings, add `+set r_textureMode GL_LINEAR_MIPMAP_NEAREST +set r_roundImagesDown 1 +set cg_particledistanceratio 150`. Existing saved preferences take precedence over defaults.
 
+For smoother edges, add `+set r_multisamples 4` (MSAA) or `+set r_ssaa 1.5` (supersampling). Both are optional and can be combined or changed in the console during play. The defaults are `0` and `1`. The port limits MSAA to the GPU's supported sample count and caps each dimension at twice the window size. Large displays may use fewer samples or a smaller scale to keep the scene buffers within 384 MiB. The console reports the resulting settings.
+
+`just antialias` checks edge coverage, clipping, depth, stencil, screenshots, save thumbnails and fallback with GL extensions disabled. `just fullscreen-check --antialias` exercises both filters across desktop and windowed sizes using a temporary profile.
+
 On fresh profiles, the renderer submits indexed batches (`r_primitives 2`), keeps more geometry at a distance (`r_lodbias -2`, `r_lodCurveError 4096`, `r_subdivisions 1`) and requests vertical sync (`r_swapInterval 1`). Hidden tests disable the swap interval. Mipmapped textures request 16× anisotropic filtering, capped at the driver maximum. Use `+set r_ext_max_anisotropy 1` to turn it off. `just rendering` checks the active filters and the original settings on both editions.
 
 ### Moving platforms and cinematic cameras

@@ -61,7 +61,7 @@ target_link_libraries(engine PUBLIC SDL3::SDL3 OpenGL::GL)
 add_dependencies(engine game client)
 
 add_executable(alice port/main.c port/replay.c port/system.c port/disk.c port/media.c
-    port/input.c port/gamepad.c port/video.c port/audio.c)
+    port/input.c port/gamepad.c port/video.c port/targets.c port/audio.c)
 recovered(alice)
 if(ALICE_AUTOMATION)
   target_sources(alice PRIVATE port/virtual_pad.c port/alias_test.c)

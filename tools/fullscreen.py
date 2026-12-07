@@ -76,7 +76,22 @@ def display(text, states):
     return sizes
 
 
-def verify(binary, edition, out):
+def verify_targets(text, sizes):
+    targets = re.findall(
+        r"^Antialiasing: (\d+)x(\d+) with (\d+) samples for (\d+)x(\d+)",
+        text,
+        re.MULTILINE,
+    )
+    actual = [(int(w), int(h)) for _, _, _, w, h in targets]
+    require(actual == sizes, f"Scene resize history {actual}, expected {sizes}")
+    for sw, sh, samples, w, h in targets:
+        require(
+            int(samples) >= 2 and int(sw) > int(w) and int(sh) > int(h),
+            f"Missing filtering at {w}x{h}",
+        )
+
+
+def verify(binary, edition, out, antialias):
     media = ROOT / ".local/refs" / MEDIA[edition]
     out.mkdir(parents=True, exist_ok=True)
     menu = out / "menu.png"
@@ -94,9 +109,24 @@ def verify(binary, edition, out):
     script += f"700 capture {game}\n"
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         profile = Path(tmp)
-        text = trial(binary, media, profile, out, "toggle", 720, ["--windowed"], script)
+        args = ["--windowed"]
+        if antialias:
+            args += [
+                "+set",
+                "r_multisamples",
+                "4",
+                "+set",
+                "r_ssaa",
+                "1.5",
+                "+set",
+                "r_ignoreGLErrors",
+                "0",
+            ]
+        text = trial(binary, media, profile, out, "toggle", 720, args, script)
         check(text, "gvillage", 720)
         sizes = display(text, "0101")
+        if antialias:
+            verify_targets(text, sizes)
         require(sizes[1] == sizes[3], "Fullscreen bounds changed")
         r = {int(s["frame"]): s for s in snapshots(text)}
         w, h = sizes[1]
@@ -131,7 +161,9 @@ def verify(binary, edition, out):
         text = trial(
             binary, media, profile, out, "window", 30, [], "20 sample window\n"
         )
-        display(text, "0")
+        bounds = display(text, "0")
+        if antialias:
+            verify_targets(text, bounds)
     print(
         f"PASS {edition} 640x480 ↔ {w}x{h}, menu click, live movement and both relaunches",
         flush=True,
@@ -142,10 +174,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--binary", type=Path, default=ROOT / "build/port/alice")
     p.add_argument("--edition", choices=MEDIA)
+    p.add_argument(
+        "--antialias",
+        action="store_true",
+        help="Exercise MSAA and SSAA during each resize",
+    )
     p.add_argument("--out", type=Path, default=ROOT / "build/fullscreen")
     args = p.parse_args()
     for edition in [args.edition] if args.edition else MEDIA:
-        verify(args.binary, edition, args.out.resolve() / edition)
+        verify(args.binary, edition, args.out.resolve() / edition, args.antialias)
 
 
 if __name__ == "__main__":

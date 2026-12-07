@@ -1,0 +1,12 @@
+12 cmd set r_ssaa 2
+26 cmd set r_multisamples 16
+44 cmd set r_ssaa 1
+52 cmd set r_multisamples 0
+60 down Escape
+62 up Escape
+73 cmd set r_ssaa 1.5
+82 cmd set r_multisamples 4
+100 down F4
+102 up F4
+115 cmd screenshot check
+128 sample after

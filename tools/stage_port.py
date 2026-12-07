@@ -202,7 +202,13 @@ def adapt(path, s):
         )
         assert len(functions) > 300
         s = "#pragma once\n#include <SDL3/SDL_opengl.h>\n" + ext
-        s += "\n".join(f"#define {name} {name[1:]}" for name in functions) + "\n"
+        s += '#include "targets.h"\n'
+        for name in functions:
+            call = name[3:]
+            if call in ("DrawBuffer", "Viewport", "Scissor", "ReadPixels"):
+                s += f"#define {name} Targets_{call}\n"
+            else:
+                s += f"#define {name} {name[1:]}\n"
     if path == "renderer/tr_shade_calc.c":
         s = region(
             s,
