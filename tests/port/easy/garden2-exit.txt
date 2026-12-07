@@ -1,0 +1,316 @@
+# Watch the Hatter and the White Rabbit. The opening cannot be skipped.
+
+# Run downhill past the ants into the steam tunnels.
+1356 down W
+1356 move 410 0
+1364 down Space
+1364 move 40 0
+1369 up Space
+1369 move 70 0
+1380 move 10 0
+1387 move -70 0
+1401 down Space
+1401 move -260 0
+1407 up Space
+1407 move 40 0
+1424 move 80 0
+1430 down Space
+1430 move 90 0
+1435 up Space
+1435 move 90 0
+1452 move -90 0
+1464 down Space
+1464 move 70 0
+1469 up Space
+1469 move 30 0
+1487 move -40 0
+1493 move -230 0
+1499 down Space
+1499 move 90 0
+1504 up Space
+1504 move 190 0
+1518 move 180 0
+1538 move 250 0
+1554 down Space
+1554 move 190 0
+1559 up Space
+1559 move 60 0
+1585 move 30 0
+1604 down Space
+1604 move -70 0
+1609 up Space
+1609 move 110 0
+1629 move 210 0
+1641 move 130 0
+1659 move 220 0
+
+# Jump the gap over the vents and follow the passage south.
+1668 down Space
+1673 up Space
+1673 move 420 0
+1677 move -930 0
+1681 move 1050 0
+1685 move -1090 0
+1689 move 920 0
+1693 move -660 0
+1699 move 450 0
+1706 move 110 0
+1707 move 410 0
+1717 move -140 0
+1726 move -10 0
+1736 move -230 0
+1759 move 100 0
+1779 move 40 0
+1802 move 250 0
+1812 move 320 0
+1827 move 110 0
+1845 move 140 0
+1870 move -50 0
+1884 move 150 0
+
+# Cross the planks, jumping from the last one to the lower bridge.
+1903 move -350 0
+1913 move 360 0
+1928 move 240 0
+1933 down Space
+1933 move -590 0
+1938 up Space
+1938 move -450 0
+1941 move 980 0
+1944 move -1130 0
+1947 move 1190 0
+1950 move -1250 0
+1953 move 1180 0
+1956 move -970 0
+1960 move 120 0
+1966 move -210 0
+1977 down Space
+1977 move 190 0
+1982 up Space
+1982 move -10 0
+1999 move 450 0
+
+# Follow the slope to the Hatter's next appearance.
+2009 move 20 0
+2030 move -290 0
+2057 move -110 0
+2086 move -70 0
+2109 move -320 0
+2125 move 260 0
+2136 move 140 0
+2163 move 210 0
+2182 move 390 0
+2200 move 200 0
+2215 move 240 0
+2230 move -410 0
+2234 down Space
+2234 move 30 0
+2239 up Space
+2239 move -80 0
+2259 up W
+
+# Skip the stomp. Cross the broken bridge and drop to the lower ledge.
+2261 down Escape
+2263 up Escape
+2273 down W
+2273 move 90 0
+2278 down Space
+2278 move 60 0
+2283 up Space
+2283 move 450 0
+2286 move -900 0
+2289 move 1060 0
+2292 move -1130 0
+2295 move 1080 0
+2298 move -880 0
+2301 move 820 0
+2306 move 310 0
+2317 move -180 0
+2336 move 110 0
+2356 move 110 0
+
+# Jump onto the vent and let the steam lift Alice.
+2359 move 140 0
+2361 down Space
+2361 move 10 0
+2366 up Space
+2366 move -450 0
+2369 move 910 0
+2372 move -990 0
+2375 move 1070 0
+2378 move -1120 0
+2381 move 1190 0
+2384 move -770 0
+2389 move -40 0
+2399 up W
+2399 move -950 0
+2449 down W
+2449 move -720 0
+2455 up W
+2455 move 710 0
+
+# Catch the hanging vine, climb and jump to the next one.
+2497 down W
+2497 move -180 0
+2509 move -20 0
+2519 up W
+2519 press 3
+2705 release 3
+2705 move -140 0
+2712 down W
+2712 down Space
+2712 move 20 0
+2717 up Space
+2717 move -400 0
+2720 move 870 0
+2723 move -1020 0
+2726 move 1130 0
+2729 move -1160 0
+2732 move 1180 0
+2735 move -700 0
+2742 move 160 0
+2746 down Space
+2746 move -40 0
+2751 up Space
+2760 up W
+
+# Use the narrow wall ledges to reach the passage above the pit.
+2773 down W
+2773 move -380 0
+2782 move 190 0
+2785 down Space
+2785 move -40 0
+2790 up Space
+2790 move -480 0
+2793 move 760 0
+2796 move -890 0
+2799 move 980 0
+2802 move -800 0
+2810 down Space
+2810 move -100 0
+2815 up Space
+2815 move 30 0
+2834 move 160 0
+2842 move 300 0
+2856 move 100 0
+2876 move 100 0
+2903 move 170 0
+2923 move -210 0
+2930 down Space
+2930 move -10 0
+2935 up Space
+2984 down Space
+2989 up Space
+
+# Back up for a running jump. Tap forward again at each ledge to pull up.
+3036 up W
+3036 down S
+3044 up S
+3044 down W
+3050 down Space
+3056 up Space
+3080 down Space
+3086 up Space
+3124 up W
+3129 down W
+3174 down Space
+3179 up Space
+3193 up W
+3197 down W
+3246 down Space
+3252 up Space
+3266 up W
+3270 down W
+3323 down Space
+3328 up Space
+3342 up W
+3346 down W
+
+# Dodge the flowers above the pit.
+3395 move 707 0
+3401 down Space
+3401 move 320 0
+3406 up Space
+3406 move 170 0
+3427 move -150 0
+3438 down Space
+3438 move -70 0
+3443 up Space
+3443 move 420 0
+3446 move -930 0
+3449 move 1120 0
+3452 move -1110 0
+3455 move 1170 0
+3458 move -1220 0
+3461 move 710 0
+3467 move -150 0
+3474 move 30 0
+3483 down Space
+3483 move 20 0
+3488 up Space
+3488 move 440 0
+3491 move -900 0
+3494 move 1020 0
+3497 move -1150 0
+3500 move 1140 0
+3503 move -1230 0
+3506 move 820 0
+3514 move -100 0
+
+# Jump down past the last rope and run around the Ant Lions.
+3521 move -100 0
+3532 down Space
+3532 move 220 0
+3537 up Space
+3537 move 450 0
+3540 move -930 0
+3543 move 1020 0
+3546 move -1140 0
+3549 move 1150 0
+3552 move -1180 0
+3555 move 1300 0
+3558 move -1320 0
+3561 move 550 0
+3568 move 120 0
+3577 down Space
+3577 move 70 0
+3582 up Space
+3582 move 10 0
+3599 move 190 0
+3613 move -70 0
+3635 down Space
+3635 move 150 0
+3640 up Space
+3640 move 410 0
+3643 move -920 0
+3646 move 1040 0
+3649 move -1140 0
+3652 move 1230 0
+3655 move -1280 0
+3658 move 1240 0
+3661 move -540 0
+3666 move -520 0
+3670 down Space
+3670 move 10 0
+3675 up Space
+3675 move 480 0
+3678 move -900 0
+3681 move 1000 0
+3684 move -1190 0
+3687 move 1260 0
+3690 move -1280 0
+3693 move 540 0
+
+# Collect the Meta-Essence, drop through the hole and enter the tunnel.
+3700 move -200 0
+3713 move 570 0
+3718 move 440 0
+3726 move 800 0
+3740 move -160 0
+3751 move -250 0
+3761 move -1490 0
+3776 move -150 0
+3787 move 380 0
+3800 move 240 0
+3809 up W
+3890 sample garden3-arrival
