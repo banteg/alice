@@ -2,6 +2,7 @@
 // This boundary creates a compatibility context and presents the back buffer.
 #include "tr_local.h"
 #include "host.h"
+#include "window_gamma.h"
 #include "aspect.h"
 
 SDL_Window *window;
@@ -154,6 +155,7 @@ void GLimp_Init(void) {
     glConfig.textureEnvAddAvailable = r_ext_texture_env_add->integer != 0;
     qglTextureEnvCombineExists = qglActiveTextureARB && r_ext_texture_env_combine->integer;
     Targets_Init();
+    glConfig.deviceSupportsGamma = WindowGamma_Init() ? qtrue : qfalse;
     printf("NATIVE GL %s | %s | %dx%d\n", glConfig.renderer_string, glConfig.version_string,
            glConfig.vidWidth, glConfig.vidHeight);
 }
@@ -190,6 +192,7 @@ static void capture(const char *path) {
 
 void GLimp_EndFrame(void) {
     Targets_Present();
+    WindowGamma_Present();
     if (pending_capture[0]) {
         capture(pending_capture);
         pending_capture[0] = 0;
@@ -203,6 +206,7 @@ void GLimp_EndFrame(void) {
 }
 
 void GLimp_Shutdown(void) {
+    WindowGamma_Shutdown();
     Targets_Shutdown();
     qglActiveTextureARB = NULL;
     qglClientActiveTextureARB = NULL;
@@ -222,4 +226,3 @@ void GLimp_WakeRenderer(void *data) {}
 void GLimp_Suspend(void) { g_bIsBigSuspended = 1; }
 void GLimp_Resume(void) { g_bIsBigSuspended = 0; }
 void GLimp_LogComment(char *comment) {}
-void GLimp_SetGamma(unsigned char red[256], unsigned char green[256], unsigned char blue[256]) {}

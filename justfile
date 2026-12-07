@@ -209,3 +209,7 @@ scenes *args: automation
 # Change GL sampling modes during play and inspect resolved pixels and captures.
 antialias *args: automation
     uv run --frozen tools/antialias.py {{args}}
+
+# Compare the game window with its gamma curve before and after antialiasing.
+gamma *args: automation
+    uv run --frozen tools/check_gamma.py {{args}}

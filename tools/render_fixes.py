@@ -14,6 +14,18 @@ def renderer(path, s, replace, region):
         menu = r'Cbuf_AddText ("exec menu.cfg\n");'
         patch(menu, r'Cbuf_AddText ("seta r_subdivisions 1\n");' + "\n\t" + menu)
     if path == "renderer/tr_init.c":
+        patch("GAMMA: hardware w/", "GAMMA: window w/")
+        # Targets_ReadPixels handles RGB grabs both before and after the
+        # window-local presentation pass, including overbright compensation.
+        for size in (
+            "glConfig.vidWidth * glConfig.vidHeight",
+            "destwidth * destheight",
+        ):
+            patch(
+                "// gamma correct\n\tif ( ( tr.overbrightBits > 0 ) && glConfig.deviceSupportsGamma ) {\n"
+                f"\t\tR_GammaCorrect( buffer + 18, {size} * 3 );\n\t}}",
+                "",
+            )
         patch('"r_roundImagesDown", "1"', '"r_roundImagesDown", "0"')
         patch('"GL_LINEAR_MIPMAP_NEAREST"', '"GL_LINEAR_MIPMAP_LINEAR"', 3)
         patch('"r_primitives", "0"', '"r_primitives", "2"')

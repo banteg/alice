@@ -99,6 +99,8 @@ The renderer [samples nearby light](native/port/lighting.h) when a model lies in
 
 Fog, cinematics, lightmaps, projected lights and sky textures sample the edge texel at their borders. Fresh profiles use trilinear filtering, round texture sizes up and keep distant particles visible. To restore the earlier quality settings, add `+set r_textureMode GL_LINEAR_MIPMAP_NEAREST +set r_roundImagesDown 1 +set cg_particledistanceratio 150`. Existing saved preferences take precedence over defaults.
 
+Brightness in Settings → Video updates only the game window. The renderer applies the original 256-entry gamma ramp after antialiasing and includes it in captures. Set `+set r_gamma 1` for an identity ramp with the default overbright setting. `+set r_ignorehwgamma 1` keeps the older texture-only path. Neither path changes the system display calibration. `just gamma` uses ImageMagick to compare the rendered pixels with the expected curve and checks the retail slider and saved preference.
+
 For smoother edges, add `+set r_multisamples 4` (MSAA) or `+set r_ssaa 1.5` (supersampling). Both are optional and can be combined or changed in the console during play. The defaults are `0` and `1`. The port limits MSAA to the GPU's supported sample count and caps each dimension at twice the window size. Large displays may use fewer samples or a smaller scale to keep the scene buffers within 384 MiB. The console reports the resulting settings.
 
 `just antialias` checks edge coverage, clipping, depth, stencil, screenshots, save thumbnails and fallback with GL extensions disabled. `just fullscreen-check --antialias` exercises both filters across desktop and windowed sizes using a temporary profile.

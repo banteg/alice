@@ -1,0 +1,28 @@
+# Skip the village scene and click Settings on the pause menu.
+58 down Escape
+61 up Escape
+100 down Escape
+103 up Escape
+125 move -1200 -1200
+129 move 136 185
+135 press 1
+138 release 1
+# Click Video, move the brightness slider to the right and apply.
+163 move 15 -23
+166 press 1
+169 release 1
+196 move 104 49
+199 press 1
+201 release 1
+209 sample slider
+219 move -161 204
+223 press 1
+226 release 1
+252 sample applied
+255 sample settings
+# Return to play with the new value.
+265 down Escape
+267 up Escape
+306 down Escape
+308 up Escape
+337 sample resumed

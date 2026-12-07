@@ -2,6 +2,7 @@
 // resolves must preserve dimensions. Supersampling is a second, filtered blit.
 #include "tr_local.h"
 #include "host.h"
+#include "window_gamma.h"
 #include "targets.h"
 
 typedef struct {
@@ -163,6 +164,7 @@ static bool configure(void) {
 void Targets_DrawBuffer(GLenum buffer) {
     if (aa.active) fb.bind(GL_FRAMEBUFFER, 0);
     aa.active = false;
+    WindowGamma_Begin();
     if (buffer == GL_BACK) {
         bool changed = configure();
         if (aa.scene.id) {
@@ -233,5 +235,6 @@ void Targets_ReadPixels(GLint x, GLint y, GLsizei w, GLsizei h,
         copy_to_back(mask);
     }
     glReadPixels(x, y, w, h, format, type, pixels);
+    if (format == GL_RGB && type == GL_UNSIGNED_BYTE) WindowGamma_ReadRGB(pixels, w, h);
     if (aa.active) fb.bind(GL_FRAMEBUFFER, aa.scene.id);
 }
