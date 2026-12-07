@@ -21,6 +21,7 @@ from functools import lru_cache
 from pathlib import Path
 from struct import unpack_from as get
 
+from alias_evidence import compare_aliases
 from match_overlays import renderer_source, vc6_compatibility
 from probe_pmove import ROOT, coff, image, sections, u32, verify
 
@@ -455,10 +456,13 @@ def main():
                             if mod == "alice"
                             else prefix + mod + ".dll"
                         )
+                        data = load(path, build, name)
+                        if build == "demo-2000" and mod == "alice":
+                            compare_aliases(data, dict(objects)["alias.c"])
                         scan(
                             build,
                             mod,
-                            load(path, build, name),
+                            data,
                             objects,
                             ledger,
                             details,

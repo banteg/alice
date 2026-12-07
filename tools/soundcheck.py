@@ -12,6 +12,7 @@ from playtest import MEDIA, ROOT, check
 SCENES = {
     "menu": (360, [], ["music"]),
     "opening": (215, ["+cinematic", "opening.roq"], ["cinematic"]),
+    "muted": (215, ["+cinematic", "opening.roq"], []),
     "village": (1360, ["+map", "gvillage"], ["effects", "music", "dialog"]),
 }
 
@@ -62,11 +63,10 @@ def run(binary, edition, scene):
             "800x600",
             "--capture",
             image,
-            "--audio-dump",
-            audio,
+            *(["--audio-dump", audio] if voices else []),
             "+set",
             "s_initsound",
-            "1",
+            "1" if voices else "0",
             "+set",
             "fixedtime",
             "50",
@@ -93,13 +93,18 @@ def run(binary, edition, scene):
             raise ValueError(f"{marker} in {log}")
     if scene == "village":
         check(text, "gvillage", frames)
-    if scene == "opening" and (
+    if scene in ("opening", "muted") and (
         "playing opening.roq" not in text or "client=9 " not in text
     ):
         raise ValueError(f"Opening did not start. See {log}")
     if not image.is_file() or image.stat().st_size < 4096:
         raise ValueError(f"Missing frame for {scene}")
-    print(edition, scene, inspect_mix(audio, text, voices), flush=True)
+    if not voices and ("NATIVE audio " in text or audio.exists()):
+        raise ValueError(f"Unexpected mix for disabled sound in {log}")
+    report = (
+        inspect_mix(audio, text, voices) if voices else "movie played without audio"
+    )
+    print(edition, scene, report, flush=True)
 
 
 if __name__ == "__main__":

@@ -3285,6 +3285,8 @@ demo-2000	alice	0x00423120	0x00401590	29	1	alias.c	_Alias_IsGlobal
 demo-2000	alice	0x004231f0	0x00401c80	101	1	alias.c	_Alias_ListUpdateDialog
 demo-2000	alice	0x00423260	0x00401cf0	102	1	alias.c	_Alias_ListAddActorDialog
 demo-2000	alice	0x004235c0	0x00401640	192	1	alias.c	_Alias_ListFindNode
+demo-2000	alice	0x004236b0	0x00401ff0	162	1	alias.c	_Alias_ListFindRandom
+demo-2000	alice	0x00423760	0x00401730	406	1	alias.c	_Alias_ListFindRandomRange
 demo-2000	alice	0x00423980	0x004018e0	90	1	alias.c	_Alias_ListDump
 demo-2000	alice	0x00423a30	0x004020d0	32	1	alias.c	_Alias_Add
 demo-2000	alice	0x00423b50	0x00402180	60	1	cl_cgame.c	_CL_GetUserCmd

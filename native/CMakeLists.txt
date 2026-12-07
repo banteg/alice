@@ -56,8 +56,9 @@ add_executable(alice port/main.c port/replay.c port/system.c port/disk.c port/me
     port/input.c port/gamepad.c port/video.c port/audio.c)
 recovered(alice)
 if(ALICE_AUTOMATION)
-  target_sources(alice PRIVATE port/virtual_pad.c)
+  target_sources(alice PRIVATE port/virtual_pad.c port/alias_test.c)
   target_compile_definitions(alice PRIVATE ALICE_AUTOMATION)
+  add_test(NAME sound_aliases COMMAND alice --alias-vectors)
   add_test(NAME automation COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/../tests/automation.py" $<TARGET_FILE:alice>)
 endif()

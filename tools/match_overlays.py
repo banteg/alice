@@ -43,6 +43,7 @@ def constructors(root):
 def vc6_compatibility(stage, sdk):
     root = stage / "src"
     constructors(root)
+    demo_aliases(root)
     change(
         root,
         "common/uiwidget3d.h",
@@ -85,6 +86,30 @@ def vc6_compatibility(stage, sdk):
         change(
             root, "win32/win_input.c", b"#include <xinput.h>", b'#include "xinput.h"'
         )
+
+
+def demo_aliases(root):
+    # Unlike the remaster, the demo counted up to 64 matching names and
+    # recorded their pointers in a scratch array during both prefix scans.
+    path = "qcommon/alias.c"
+    change(root, path, b"/ 32768.0;", b"/ 32768.0f;")
+    change(root, path, b"weight > random_weight", b"random_weight < weight")
+    change(root, path, b"numfound = 0;", b"numfound;")
+    change(root, path, b"totalweight = 0;", b"numfound = 0;\n\ttotalweight = 0;")
+    change(
+        root,
+        path,
+        b"void Alias_ListFindRandomRange(",
+        b"AliasListNode_t *found[64];\nvoid Alias_ListFindRandomRange(",
+    )
+    change(
+        root,
+        path,
+        b"if ( ( *ptr )->alias_name[len] != '_' ) {",
+        b"if ( numfound < 64 && ( *ptr )->alias_name[len] != '_' ) {\n"
+        b"\t\t\tfound[numfound++] = *ptr;",
+        2,
+    )
 
 
 def renderer_source(stage):

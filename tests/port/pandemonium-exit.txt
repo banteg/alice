@@ -105,22 +105,46 @@
 1228 up Escape
 1243 sample portal
 
-# Jump across the stream. Jump off the rope to reach the upper path.
-1244 move -177 0
+# Jump across the stream and swing from the rope to the ledge.
+1244 move -140 0
 1248 down W
 1275 down Space
 1281 up Space
-1301 move 17 0
-1325 down Space
-1330 up Space
-1330 move 320 0
-1336 move -120 0
-1361 up W
-1386 sample landed
+1301 move -30 0
+1327 down Space
+1332 up Space
+1332 move 330 0
+1338 move -120 0
+1374 up W
 
-# Walk onto the ship and skip the scene that requests the next map.
-1392 down W
-1429 up W
-1434 down Escape
-1436 up Escape
-1523 sample fortress
+# Pull up, collect health and jump the second gap.
+1385 down W
+1385 down Space
+1385 move -59 0
+1391 up Space
+1425 up W
+1437 sample pulled-up
+1438 down W
+1438 move -109 0
+1438 press 1
+1456 move 249 0
+1457 release 1
+1457 down Space
+1465 up Space
+
+# Run down the pier and go around the post to board the ship.
+1482 move 90 0
+1513 up W
+1520 down W
+1520 move 700 0
+1530 up W
+1541 down W
+1541 move 850 0
+1551 move -700 0
+1558 move -870 0
+1576 up W
+
+# Skip the departure scene. The script requests the next map.
+1580 down Escape
+1582 up Escape
+1669 sample fortress

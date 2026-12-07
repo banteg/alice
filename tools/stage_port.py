@@ -169,6 +169,29 @@ def adapt(path, s):
             'MessageBox( NULL, text, "TIKI_Error.", MB_OK );',
             'Com_Printf("TIKI: %s\\n", text);',
         )
+    if path == "qcommon/alias.c":
+        # Restore the demo's bounded prefix scan. The 2011 routine tests
+        # numfound without ever updating it. The unused 64-pointer scratch
+        # array is needed only for the VC6 comparison in match_overlays.py.
+        s = replace(
+            s,
+            "if ( ( *ptr )->alias_name[len] != '_' ) {",
+            "if ( numfound < 64 && ( *ptr )->alias_name[len] != '_' ) {\n\t\t\tnumfound++;",
+            2,
+        )
+        s = replace(
+            s,
+            "\t\tptr--;\n\t}\n\n\ti = index + 1;",
+            "\t\tif (i) ptr--;\n\t}\n\n\ti = index + 1;",
+        )
+        # The demo advances the engine PRNG even for a miss.
+        s = replace(
+            s,
+            "\t*min_index = -1;\n\t*max_index = -1;",
+            "\t*total_weight = 0;\n\t*min_index = -1;\n\t*max_index = -1;",
+        )
+        s = replace(s, "/ 32768.0;", "/ 32768.0f;")
+        s = replace(s, "weight > random_weight", "random_weight < weight")
     if path == "qcommon/files.c":
         s = region(s, "#include <windows.h>", "#include <errno.h>", "")
         # The 2011 pack has nine skins under names absent from the models.
@@ -578,6 +601,12 @@ def adapt(path, s):
     MSG_ReadData(msg, &newSnap.areamask, len);""",
         )
     if path == "qcommon/cl_cin.c":
+        # A deliberately silent session can still play the video.
+        s = replace(
+            s, '#include "cdapfn.h"', '#include "cdapfn.h"\nextern int s_soundStarted;'
+        )
+        for call in ("S_MILES_Preload_MP3File", "S_MILES_Play_LoadedMP3"):
+            s = replace(s, f"if ( !{call}(", f"if ( s_soundStarted && !{call}(")
         # Decode frame zero when the movie opens. The original waits for
         # a wall-clock tick before it can return and start the soundtrack.
         s = replace(

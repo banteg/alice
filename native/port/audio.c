@@ -16,6 +16,9 @@ struct _SAMPLE {
     Sint64 start, loop_start, loop_end, frames;
     int frame_size, rate, loops;
     bool spatial, dialogue;
+#ifdef ALICE_AUTOMATION
+    char sound[MAX_QPATH];
+#endif
 };
 
 static MIX_Mixer *mixer;
@@ -96,6 +99,9 @@ static int AttachEffect(HSAMPLE h, sfx_t *sfx) {
     h->rate = spec.freq;
     h->frames = sfx->soundLength;
     h->dialogue = strstr(sfx->soundName, "/vo/") != NULL;
+#ifdef ALICE_AUTOMATION
+    SDL_strlcpy(h->sound, sfx->soundName, sizeof(h->sound));
+#endif
     bool ok = MIX_SetTrackAudio(h->track, clip);
     MIX_DestroyAudio(clip);
     return ok;
@@ -196,7 +202,12 @@ static void AIL_start_sample(HSAMPLE h) {
     if (!MIX_PlayTrack(h->track, props)) Com_Printf("Audio play failed: %s\n", SDL_GetError());
     else if (h == s_mp3Sample) ++movies;
     else if (h == s_musicChannels[0].handle || h == s_musicChannels[1].handle) ++music;
-    else if (h->spatial && !h->dialogue) ++effects;
+    else if (h->spatial && !h->dialogue) {
+        ++effects;
+#ifdef ALICE_AUTOMATION
+        printf("EFFECT %s\n", h->sound);
+#endif
+    }
     else ++speech;
     SDL_DestroyProperties(props);
 }

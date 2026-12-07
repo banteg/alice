@@ -5,6 +5,13 @@ straight to stdout. Only the assisted probe calls the local test_exit command.
 """
 
 HOOKS = {
+    "qcommon/alias.c": [
+        (
+            "if ( random_weight < weight ) {",
+            r"""            if (number_of_aliases > 1)
+                printf("ALIAS %s %s\n", alias, list->sorted_list[min_index + i]->real_name);""",
+        ),
+    ],
     "qcommon/files.c": [
         ('#include "disk.h"', '#include <SDL3/SDL_stdinc.h>'),
         (

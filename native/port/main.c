@@ -113,6 +113,7 @@ int main(int argc, char **argv) {
             continue;
         }
 #ifdef ALICE_AUTOMATION
+        if (argc == 2 && !strcmp(arg, "--alias-vectors")) return AliasVectors();
         if (!strcmp(arg, "--drive")) { driving = true; continue; }
 #endif
         if (!strcmp(arg, "--choose-data")) { choose = true; continue; }

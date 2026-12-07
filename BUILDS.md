@@ -13,7 +13,7 @@ I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-dec
 | 2000 disc game | VC6 SP3 | 83/83 | 2,835 | 867,950 / 1,673,525 B · 51.9% |
 | 2000 disc client | VC6 SP3 | 30/30 | 549 | 154,590 / 311,785 B · 49.6% |
 | 2000 disc engine | VC6 SP3 | 134/134 | 0 on disk | **Unknown** |
-| 2000 demo engine | VC6 SP3 | 134/134 | 1,730 | 377,249 / 1,037,570 B · 36.4% |
+| 2000 demo engine | VC6 SP3 | 134/134 | 1,733 | 378,001 / 1,037,570 B · 36.4% |
 | 2011 game | VC9 SP1 | 83/83 | 3,161 | 942,005 / 1,411,966 B · 66.7% |
 | 2011 client | VC9 SP1 | 30/30 | 591 | 185,048 / 402,318 B · 46.0% |
 | 2011 engine | VC9 SP1 | 134/134 | 2,625 | 744,556 / 1,123,470 B · 66.3% |
@@ -24,7 +24,7 @@ All 247 entries now compile in both profiles. The [VC6 accommodations](tools/mat
 
 * The scan takes a complete COFF `.text` contribution with one function symbol at offset zero. It requires at least 24 fixed bytes and a contiguous anchor of five. It compares every fixed byte, including local branch displacements. It excludes only the four bytes of each `DIR32` or `REL32` reference. The x86 SEH slot `__except_list` is a fixed zero at `FS:[0]` and stays in the comparison.
 * Each candidate must occur exactly once in that PE’s `.text`. In DLLs its absolute relocation sites must also equal the PE’s `HIGHLOW` fixups within the span. Duplicate starts are counted once and overlapping spans are unioned. Short functions, repeated bodies and inlined code limit coverage. A unique byte pattern still needs independent bounds, symbol and reference checks.
-* The 2000 CD engine has extra executable sections, an entry point outside ordinary `.text` and unrecognizable code at the expected client call site. The same objects give 1,730 candidates in the demo. Treat the CD result as a limitation of static comparison against this particular wrapped image. The demo cannot establish retail engine parity.
+* The 2000 CD engine has extra executable sections, an entry point outside ordinary `.text` and unrecognizable code at the expected client call site. The same objects give 1,733 candidates in the demo. Treat the CD result as a limitation of static comparison against this particular wrapped image. The demo cannot establish retail engine parity.
 
 ## How much source can be shared?
 
@@ -34,11 +34,17 @@ I joined candidates by **module, source filename and decorated COFF name**, then
 |---|---:|---:|---:|---:|
 | Retail game ↔ 2011 game | 2,590 | 91.4% | 81.9% | 1,084 |
 | Retail client ↔ 2011 client | 492 | 89.6% | 83.2% | 199 |
-| Demo engine ↔ 2011 engine | 1,531 | 88.5% | 58.3% | 560 |
+| Demo engine ↔ 2011 engine | 1,533 | 88.5% | 58.4% | 562 |
 
 The first two rows yield **3,082 paired DLL locations**. This is a conditional overlap among the candidates we could locate. It cannot establish that 91% of the game is identical. It does justify sharing translation units and isolating differences when measurements require them. The overlap reaches actors, player state, cameras, script compilation, the interpreter and event dispatch.
 
 The [address pairs](analysis/pairs.tsv) include a conservative byte count and one representative symbol per pair. The [per-unit table](analysis/units.tsv) includes short, ambiguous and absent cases. Inline/template copies can recur across units, so summing unit rows double-counts some code.
+
+### Randomized sound in the demo engine
+
+The 2011 alias range routine initializes a match count to zero and never increments it. That makes every weighted group look empty. The [comparison overlay](tools/match_overlays.py) restores the demo's two bounded prefix scans, 64-entry scratch list, single-precision scale and comparison order. The [linked check](tools/alias_evidence.py) resolves each COFF operand to its pinned target, including references to the end of the scratch array. It compares 752 bytes across `randweight` at `0x423690`, `Alias_ListFindRandom` at `0x4236b0` and `Alias_ListFindRandomRange` at `0x423760`, with 13 references. The demo executable has no PE base relocation directory. Run `just match` to repeat this check.
+
+The native build counts eligible sounds without storing the unused scratch pointers. It initializes the weight on a miss and still consumes one random draw. The [execution check](tools/replay_aliases.py) compares eight ranges and 1,280 selections on five seeds with the original demo instructions. It supplies sorted lists and CRT thread storage. Cases include uppercase names, a weighted group, an underscore suffix, singleton groups, missing keys and an overlong query. These observations cover the demo engine and native picker. They do not establish the disc engine's implementation or every sound event.
 
 ### Stronger test of movement
 

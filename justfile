@@ -73,6 +73,10 @@ port:
 random: port
     uv run --frozen tools/replay_random.py
 
+# Compare the restored weighted sound picker with the original demo engine.
+aliases *args: automation
+    uv run --frozen tools/replay_aliases.py {{args}}
+
 # Use the 2011 media and a separate writable profile. Pass +map gvillage to jump in.
 play *args: port
     build/port/alice --data "$PWD/.local/refs/win-2011/bin" --profile "$PWD/build/user/2011" {{args}}
