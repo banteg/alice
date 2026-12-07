@@ -1,0 +1,293 @@
+# Skip the introduction. Jump the lava channel and land on the staff pedestal.
+1 down Escape
+3 up Escape
+15 down W
+15 move 400 0
+53 move -310 0
+57 down Space
+57 move -30 0
+62 up Space
+62 move 430 0
+65 move -900 0
+68 move 940 0
+71 move -1020 0
+74 move 1060 0
+77 move -1080 0
+81 move 1120 0
+86 move -970 0
+90 down Space
+90 move -40 0
+95 up Space
+95 move -420 0
+98 move 840 0
+101 move -930 0
+104 move 1020 0
+107 move -1110 0
+110 move 1200 0
+113 move -1200 0
+116 move 600 0
+123 move 1270 0
+127 up W
+
+# Skip the conversation and leap from the pedestal to the far side.
+138 down Escape
+140 up Escape
+151 down W
+153 down Space
+158 up Space
+158 move 430 0
+161 move -860 0
+164 move 950 0
+167 move -1040 0
+170 move 1110 0
+173 move -1180 0
+176 move 1220 0
+179 move -1260 0
+182 move 630 0
+196 down Space
+201 up Space
+216 down Space
+222 up Space
+
+# Follow the tunnel. Climb to the Cat beyond the lava.
+240 move -149 0
+248 move 182 0
+256 move 171 0
+264 move 132 0
+272 move -43 0
+280 move -77 0
+288 move -99 0
+296 move -192 0
+304 move -138 0
+312 move 66 0
+320 move 114 0
+328 move 29 0
+336 move -19 0
+344 move -52 0
+352 move 13 0
+354 move -88 0
+384 move 310 0
+409 move -90 0
+427 down Space
+427 move -100 0
+432 up Space
+460 move -490 0
+467 move 243 0
+474 move -114 0
+481 move -96 0
+488 move 178 0
+495 move -34 0
+502 move -28 0
+509 move -160 0
+516 move -25 0
+523 move 207 0
+530 move 181 0
+537 move 192 0
+544 move 227 0
+551 move 262 0
+558 move 204 0
+565 move -212 0
+572 move -193 0
+579 move -162 0
+586 move -162 0
+593 move -156 0
+600 move -95 0
+607 move -79 0
+614 move -94 0
+621 move -55 0
+628 move -483 0
+635 move 145 0
+642 move 75 0
+649 move 39 0
+688 move 270 0
+696 down Space
+696 move -40 0
+702 up Space
+718 up W
+724 down W
+724 move -820 0
+733 up W
+
+# End the conversation to lift the chess gate, then retrace the tunnel.
+742 down Escape
+744 up Escape
+756 down W
+756 move -640 0
+762 down Space
+762 move -320 0
+768 up Space
+768 move -240 0
+787 move -556 0
+794 move -57 0
+801 move 178 0
+808 move 128 0
+815 move 27 0
+822 move 81 0
+829 move 123 0
+836 move -116 0
+843 move -42 0
+850 move 14 0
+878 down Space
+883 up Space
+885 move -64 0
+892 move 5 0
+899 move 166 0
+906 move 203 0
+913 move 138 0
+920 move -44 0
+927 move 155 0
+934 move 92 0
+941 move 139 0
+948 move 90 0
+955 move -185 0
+962 move -21 0
+969 move -5 0
+976 move 86 0
+983 move -15 0
+990 move -53 0
+997 move -7 0
+1004 down Space
+1004 move -8 0
+1009 up Space
+1011 move -91 0
+1018 move -197 0
+1025 move -97 0
+1032 move -249 0
+1039 move -5 0
+1046 move -20 0
+1053 move -58 0
+1060 move 71 0
+1067 move -48 0
+1074 move 23 0
+1081 move 37 0
+1088 move 23 0
+1095 move 38 0
+1102 move 53 0
+1109 move 24 0
+1116 move -1 0
+1123 move 45 0
+1130 move 43 0
+1137 move 42 0
+1144 move 63 0
+1151 move 76 0
+1158 move 117 0
+1165 move 115 0
+1172 move -248 0
+1179 move 87 0
+1186 move 183 0
+1193 move -44 0
+1200 move -18 0
+1207 move -80 0
+1214 move -112 0
+1221 move -3 0
+1228 move 98 0
+1235 move -64 0
+1242 move 20 0
+1249 move 24 0
+1256 move 16 0
+1263 move 53 0
+1270 move -24 0
+1277 move -24 0
+1284 move -24 0
+1291 move -24 0
+1298 down Space
+1298 move -24 0
+1303 up Space
+1305 move -24 0
+1312 move -24 0
+1319 move -24 0
+1326 down Space
+1326 move -24 0
+1331 up Space
+1333 move -31 0
+1342 move -42 0
+
+# Cross the ridge and turn through the open gate.
+1378 down Space
+1378 move -290 0
+1384 up Space
+1405 down Space
+1405 move -400 0
+1410 up Space
+1433 move -81 0
+1441 move 31 0
+1449 move -92 0
+1457 move -153 0
+1465 move -70 0
+1473 move -66 0
+1481 move -116 0
+1489 move -202 0
+1497 move -164 0
+1505 move -145 0
+1513 move -32 0
+1521 move 33 0
+1529 move 37 0
+1537 move 41 0
+1545 move -80 0
+1553 move -30 0
+1561 move 110 0
+1569 move 118 0
+1577 move 146 0
+1585 move 58 0
+1593 move 470 0
+1601 move 29 0
+1609 move 94 0
+1617 move 106 0
+1625 move 22 0
+1633 move 31 0
+1641 move 57 0
+1649 move -108 0
+1657 move -32 0
+1665 move 44 0
+1673 move -223 0
+1681 move -157 0
+1689 move 2 0
+1697 move -8 0
+1705 move -43 0
+1713 move -13 0
+1721 move 5 0
+1729 move 188 0
+
+# Jump onto the first chess squares, then climb past the pawns.
+1731 down Space
+1731 move 273 0
+1737 up Space
+1752 move 170 0
+1759 move -430 0
+1767 down Space
+1767 move -80 0
+1773 up Space
+1790 move -270 0
+1799 up W
+
+# Skip the conversation. Follow the rising squares to the portal.
+1805 down Escape
+1807 up Escape
+1817 down W
+1817 move 90 0
+1828 down Space
+1828 move -40 0
+1833 up Space
+1833 move -170 0
+1852 move -400 0
+1856 down Space
+1856 move 10 0
+1861 up Space
+1877 move -80 0
+1884 down Space
+1884 move -40 0
+1890 up Space
+1909 move -220 0
+1921 down Space
+1921 move -130 0
+1926 up Space
+1926 move 190 0
+1945 move 470 0
+1958 down Space
+1958 move -200 0
+1963 up Space
+1983 down Space
+1988 up Space
+2007 move 30 0
+2030 up W
+2126 sample wchess1-arrival

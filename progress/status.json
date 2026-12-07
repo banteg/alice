@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Both editions reached Caterpillar’s Plot on easy. The chess boards and the rest of the campaign still need input checks.",
+  "focus": "Both editions reached Pale Realm from New Game on easy. The chess puzzles and the rest of the campaign still need input checks.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["original-objects", "Win32 comparison objects", "verified", "Both VC6 and VC9 compiled all 247 project entries with the comparison overlays. The 2011 renderer has 978 of 985 exact code and relocation matches. Candidate addresses require further verification.", "just match"],
@@ -62,7 +62,8 @@
     ["garden-ice", "Through the smoke ring", "verified", "Cleared the falling ice, rode the updraft and jumped through the Caterpillar’s moving portal. Both editions reached centipede1 on easy with 85 health and reopened all 16 transition saves in fresh processes.", "just campaign --difficulty easy --restore"],
     ["centipede-approach", "Into the lair", "verified", "Both editions traversed Fungiferous Flora from New Game, reached the Centipede’s Sanctum with 10 health and reopened all 17 arrival saves in separate processes.", "just campaign --difficulty easy --restore"],
     ["centipede-fight", "Centipede’s Sanctum", "verified", "The easy route hits the same Centipede in six openings and checks all three death sounds. Alice climbs the shelves, eats the mushroom and grows. Both editions reached Caterpillar’s Plot from New Game and restored all 18 arrivals in fresh processes.", "just campaign --difficulty easy --restore"],
-    ["playthrough", "Complete input-only campaign", "partial", "18 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
+    ["chess-approach", "Caterpillar’s Plot", "verified", "Both editions crossed the lava, collected the staff, opened the chess gate and climbed past the pawns. Each reached Pale Realm with 21 health and restored all 19 arrival saves in fresh processes.", "just campaign --difficulty easy --restore"],
+    ["playthrough", "Complete input-only campaign", "partial", "19 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
   ],
   "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
   "restore": {"run":"restore-sweep","build":"32b2637 · LLVM 22 AddressSanitizer","live":false},

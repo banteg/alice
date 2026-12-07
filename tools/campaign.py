@@ -32,6 +32,7 @@ EASY = (
     "garden4-exit.txt",
     "centipede1-exit.txt",
     "centipede2-exit.txt",
+    "wforest-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -223,6 +224,12 @@ def validate(text, rows, assisted):
             want += [f"EXIT request {pair}", f"EXIT commit {pair}"]
             if not assisted:
                 check_encounter(level(target), section)
+                if target == "wforest$wforest_start1":
+                    require(
+                        "Eyestaff_staff" not in first["inventory"].split(",")
+                        and "Eyestaff_staff" in last["inventory"].split(","),
+                        "Did not collect the staff on the first forest visit",
+                    )
                 require(
                     re.search(
                         r"^CONTROL time=\d+ move=(?!0,0,0 )", section, re.MULTILINE
