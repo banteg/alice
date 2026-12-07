@@ -25,18 +25,52 @@ static int positive(const char *text, int limit, const char *option) {
     return (int)n;
 }
 
+// Compare inventory by configstring. The same item can have a different
+// numeric index after a level change or a fresh-process restore.
+static void report_item(int index) {
+    if (index <= 0 || index >= MAX_ITEMS) return;
+    const char *name = CL_ConfigString(CS_ITEMS + index);
+    for (; name && *name; ++name)
+        putchar(isspace((unsigned char)*name) || *name == ',' ? '_' : *name);
+}
+
+// Observe the server on either side of serialization, before the next
+// physics step. In particular, the Pandemonium autosave is made in motion.
+void NativeArchiveSample(const char *action) {
+    if (frames_left < 1 || !sv.gentities || !sv.gentities->client) return;
+    const playerState_t *ps = &sv.gentities->client->ps;
+    printf("ARCHIVE %s slot=%s time=%d health=%d mana=%d "
+           "origin=%.9g,%.9g,%.9g velocity=%.9g,%.9g,%.9g angles=%.9g,%.9g,%.9g\n",
+           action, svs.gameName, svs.time, ps->stats[STAT_HEALTH], ps->stats[STAT_MANA],
+           ps->origin[0], ps->origin[1], ps->origin[2],
+           ps->velocity[0], ps->velocity[1], ps->velocity[2],
+           ps->viewangles[0], ps->viewangles[1], ps->viewangles[2]);
+}
+
 static void report(int frame) {
     const playerState_t *ps = &cl.snap.ps;
     printf("NATIVE frame=%d client=%d server=%d map=%s valid=%d entities=%d "
            "time=%d health=%d origin=%.3f,%.3f,%.3f angles=%.3f,%.3f,%.3f "
            "cinematic=%d menu=%d gui=%d cursor=%d,%d intro=%d move=%d "
-           "ground=%d velocity=%.3f,%.3f,%.3f skill=%d\n",
+           "ground=%d velocity=%.3f,%.3f,%.3f skill=%d mana=%d held=",
            frame, cls.state, sv.state, cl.mapname, cl.snap.valid, sv.num_entities,
            cl.snap.serverTime, ps->stats[STAT_HEALTH], ps->origin[0], ps->origin[1],
            ps->origin[2], ps->viewangles[0], ps->viewangles[1], ps->viewangles[2],
            ps->stats[STAT_CINEMATIC], UI_MenuUp(), in_guimouse, (int)cl.guiMouseX,
            (int)cl.guiMouseY, GetIntroStage(), ps->pm_type, ps->groundEntityNum,
-           ps->velocity[0], ps->velocity[1], ps->velocity[2], Cvar_VariableIntegerValue("skill"));
+           ps->velocity[0], ps->velocity[1], ps->velocity[2], Cvar_VariableIntegerValue("skill"),
+           ps->stats[STAT_MANA]);
+    if (cl.snap.valid) report_item(ps->activeItems[ITEM_NAME_WEAPON_RIGHT]);
+    fputs(" inventory=", stdout);
+    bool first = true;
+    for (int i = 0; cl.snap.valid && i < MAX_INVENTORY; ++i) {
+        int index = ps->inventory_name_index[i];
+        if (index <= 0) continue;
+        if (!first) putchar(',');
+        report_item(index);
+        first = false;
+    }
+    putchar('\n');
 }
 
 int main(int argc, char **argv) {

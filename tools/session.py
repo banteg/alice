@@ -39,6 +39,28 @@ def same_player(saved, loaded):
         )
 
 
+def save_header(profile, slot):
+    header = (profile / "base/save" / f"{slot}.ssv").read_bytes()
+    _, saved, comment, level, label = struct.unpack_from("<ii64s64s64s", header)
+    require(label.split(b"\0")[0].decode() == slot, "Wrong save slot")
+    return saved, level.split(b"\0")[0].decode(), comment.split(b"\0")[0]
+
+
+def archive_sample(text, action, slot):
+    rows = [
+        dict(pair.split("=", 1) for pair in line.split()[2:])
+        for line in text.splitlines()
+        if line.startswith(f"ARCHIVE {action} slot={slot} ")
+    ]
+    require(len(rows) == 1, f"Expected one {action} of {slot}")
+    row = rows[0]
+    for field in ("origin", "velocity", "angles"):
+        vector(row, field)
+    for field in ("time", "health", "mana"):
+        int(row[field])
+    return row
+
+
 def save_files(profile, slot):
     base = profile / "base/save"
     for ext in ("sav", "ssv", "tga"):
@@ -234,7 +256,132 @@ def session(binary, media, profile, out):
     return f"jump, camera, walk, pause, two quickloads and relaunch at {r['saved']['origin']}"
 
 
-SCENES = {"title": title, "session": session}
+def input_route(source, target, captures):
+    """Only controls and observations are allowed in a campaign traversal."""
+    lines = []
+    missing = set(captures)
+    for line in source.read_text().splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        frame, action, arg = line.split(maxsplit=2)
+        require(
+            action in {"down", "up", "press", "release", "wheel", "move", "sample"},
+            f"Non-input action in {source.name}: {line}",
+        )
+        lines.append(line)
+        if action == "sample" and arg in missing:
+            missing.remove(arg)
+            captures[arg].unlink(missing_ok=True)
+            lines.append(f"{frame} capture {captures[arg]}")
+    require(not missing, f"Missing route markers {missing}")
+    target.write_text("\n".join(lines) + "\n")
+    return target
+
+
+def campaign(binary, media, profile, out):
+    images = {
+        label: out / f"{label}.png" for label in ("descent", "courtyard", "crossing")
+    }
+    script = input_route(SCRIPTS / "village-exit.txt", profile / "route.txt", images)
+    r, text = drive(
+        binary,
+        media,
+        profile,
+        out,
+        "village-exit",
+        2410,
+        ["+set", "sensitivity", "5", "+set", "m_yaw", "0.02"],
+        "pandemonium$player_start",
+        ("music", "cinematic", "effects", "dialog"),
+        script=script,
+    )
+    require(
+        r["title"]["menu"] == "1"
+        and r["movie"]["client"] == "9"
+        and "playing opening.roq" in text,
+        "Did not start from New Game",
+    )
+    require(
+        re.findall(r"^Server: (.*)$", text, re.MULTILINE)
+        == ["gvillage", "pandemonium$player_start"],
+        "Unexpected map sequence",
+    )
+    require(
+        all(p.stat().st_size > 4096 for p in images.values()), "Missing route capture"
+    )
+    require(
+        r["arrival"]["inventory"] == "" and r["courtyard"]["inventory"] == "Knife",
+        "Missing village pickup",
+    )
+    for label in ("arrival", "inside", "descent", "ledge"):
+        require(
+            r[label]["map"] == "maps/gvillage.bsp" and r[label]["cinematic"] == "1",
+            f"Missed village scene {label}",
+        )
+    leaving, arrived = r["leaving"], r["arrived"]
+    for field in ("skill", "health", "mana", "inventory", "held"):
+        require(leaving[field] == arrived[field], f"Lost {field} on map change")
+    require(
+        arrived["skill"] == "1" and arrived["held"] == "Knife",
+        "Unexpected arrival state",
+    )
+    slot = "pandemonium0000"
+    save_files(profile, slot)
+    saved, level, comment = save_header(profile, slot)
+    require(
+        level == "pandemonium"
+        and comment.startswith(b"Starting ")
+        and 0 < saved < int(arrived["time"]),
+        "Missing automatic save",
+    )
+    folder = profile / "base/save"
+    persistent = (folder / f"{slot}.spv").read_bytes()
+    require(persistent, "Empty campaign state")
+    # Make the fresh process recover its own copy from the slot.
+    (folder / "current.spv").unlink()
+    resumed, log = drive(
+        binary,
+        media,
+        profile,
+        out,
+        "autosave",
+        140,
+        ["+loadgame", slot],
+        level,
+        ("effects",),
+        script=SCRIPTS / "continue.txt",
+    )
+    restored = resumed["restored"]
+    require(
+        f"Loading game...{slot}" in log and int(restored["time"]) > saved,
+        "Did not reopen the automatic save",
+    )
+    require(
+        (folder / "current.spv").read_bytes() == persistent,
+        "Campaign state was not restored",
+    )
+    # The live map includes the requested spawn point. The save stores the BSP name.
+    require(arrived["map"] == "maps/pandemonium$player_start.bsp", "Wrong entry")
+    written = archive_sample(text, "write", slot)
+    loaded = archive_sample(log, "read", slot)
+    require(
+        int(written["time"]) == saved and written == loaded,
+        f"Archive state changed from {written} to {loaded}",
+    )
+    # The save is taken while Alice is still sliding. Reconnecting changes
+    # subsequent friction steps. Measure the difference after she settles.
+    drift = distance(arrived, restored)
+    require(
+        drift < 0.25 and vector(arrived, "angles") == vector(restored, "angles"),
+        f"Unexpected settled position or view after restore ({drift:g} units)",
+    )
+    for field in ("skill", "health", "mana", "inventory", "held"):
+        require(arrived[field] == restored[field], f"Lost {field} on restore")
+    require(distance(restored, resumed["continued"]) > 50, "No movement after restore")
+    return f"New Game → village exit → {slot} → relaunch, {restored['health']} health, settled delta {drift:.3f}"
+
+
+SCENES = {"title": title, "session": session, "campaign": campaign}
 
 
 def main():

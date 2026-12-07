@@ -1,0 +1,96 @@
+# Stock title screen at 640 x 480. Click New Game, then medium difficulty.
+300 sample title
+330 move -800 -800
+340 move 160 43
+350 press 1
+353 release 1
+390 move 160 131
+420 press 1
+423 release 1
+450 sample movie
+490 down Escape
+493 up Escape
+550 sample arrival
+
+# Skip the opening conversation. Follow the path into the village.
+580 down Escape
+582 up Escape
+620 down W
+700 move 900 0
+790 up W
+800 sample inside
+
+# Skip the next two scenes and follow the narrow passage.
+806 down Escape
+808 up Escape
+828 down W
+837 move -900 0
+902 up W
+920 down Escape
+922 up Escape
+
+# Approach the scripted descent. Let the sequence finish.
+950 move -1800 0
+955 down W
+1043 move 900 0
+1120 sample descent
+1122 up W
+
+# Turn into the courtyard and skip the encounter introduction.
+1660 move -900 0
+1665 down D
+1672 down W
+1672 up D
+1735 up W
+1770 down Escape
+1772 up Escape
+
+# Move past the guards and climb onto the ledge.
+1790 press 1
+1800 down W
+1818 sample courtyard
+1850 down Space
+1860 up Space
+1868 move 900 0
+1875 down D
+1888 up D
+1908 down A
+1921 up A
+1930 release 1
+1940 up W
+1960 move -900 0
+1965 down W
+1966 down Space
+1985 up W
+1986 up Space
+1996 down W
+2005 up W
+2028 down W
+2041 up W
+
+# Line up the jump across the gap.
+2070 move 900 0
+2072 down W
+2081 up W
+2094 move 900 0
+2096 down W
+2097 down Space
+2107 sample crossing
+2113 up Space
+2118 up W
+2124 down W
+2130 up W
+2140 sample ledge
+
+# Skip the last scene and run through the exit.
+2160 down Escape
+2162 up Escape
+2195 move -900 0
+2200 down W
+2230 move 420 0
+2232 down Space
+2246 up Space
+2260 sample leaving
+2264 move 480 0
+2292 up W
+2380 sample arrived

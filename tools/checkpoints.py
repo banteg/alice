@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 from playtest import MAPS, MEDIA, ROOT
-from session import SCRIPTS, drive, require
+from session import SCRIPTS, drive, require, save_header
 
 FIELDS = [
     "edition",
@@ -42,13 +42,8 @@ def exercise(binary, edition, name, out):
         )
         slot = "quicksave"
         savedir = profile / "base/save"
-        header = (savedir / f"{slot}.ssv").read_bytes()
-        _, saved, _, level, label = struct.unpack_from("<ii64s64s64s", header)
-        require(
-            level.split(b"\0")[0].decode() == name
-            and label.split(b"\0")[0].decode() == slot,
-            "Wrong save header",
-        )
+        saved, level, _ = save_header(profile, slot)
+        require(level == name, "Wrong save map")
         require(
             int(before["before"]["time"]) <= saved <= int(before["after"]["time"]),
             "Wrong save time",

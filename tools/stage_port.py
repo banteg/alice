@@ -242,6 +242,23 @@ def adapt(path, s):
     if path == "qcommon/msg.c":
         for ty in ("playerState_t", "entityState_t"):
             s = replace(s, "(int)&((" + ty + "*)0)->x", "(int)offsetof(" + ty + ", x)")
+    if path == "qcommon/sv_ccmds.c":
+        s = replace(
+            s,
+            "qboolean SV_ArchiveLevelFile( qboolean loading ) {",
+            "void NativeArchiveSample(const char *action);\n"
+            "qboolean SV_ArchiveLevelFile( qboolean loading ) {",
+        )
+        s = replace(
+            s,
+            "ge->WriteLevel( filename, qfalse );",
+            'NativeArchiveSample("write");\n\tge->WriteLevel( filename, qfalse );',
+        )
+        s = replace(
+            s,
+            "success = ge->ReadLevel( filename );",
+            'success = ge->ReadLevel( filename );\n\t\tif (success) NativeArchiveSample("read");',
+        )
     if path == "qcommon/sv_snapshot.c":
         s = replace(s, "( qboolean )portal, sky", "portal != NULL, sky", 4)
     if path == "qcommon/cm_polylib.c":

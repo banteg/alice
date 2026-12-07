@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Both editions now restore hedge2. Rechecking all 72 saves under AddressSanitizer and tracing the village exit into Pandemonium.",
+  "focus": "Both editions reached Pandemonium from New Game and reopened its autosave. Building a relocatable client and a Mac app that can find your own game data.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
@@ -17,14 +17,14 @@
     ["checkpoints", "Restore on each level", "active", "The restore grid follows a fresh sanitizer run after the hedge2 fix. Each green square means F4 wrote a new slot and another process loaded it, rendered the level and advanced server time.", "just checkpoints"],
     ["editions", "Both data profiles", "verified", "72 of 72 fresh launches passed at frame 120 on build 2bf49c8. Every map has a valid player in both English media sets.", "just village --all"],
     ["menu", "Start from the title screen", "verified", "Clicked New Game and medium difficulty in both original menus. The opening RoQ played with sound. Escape skipped the movie and village introduction, then W moved Alice.", "just session --scene title"],
-    ["exit", "Campaign transitions", "active", "Use the village exit, check the destination and restore its automatic save. Record any shortcuts used.", ""],
+    ["exit", "Village → Pandemonium", "verified", "Both editions reached the exit from New Game on medium using only keyboard and mouse events, skipping some scenes. A fresh process restored the automatic save, including inventory and the exact sampled server fields. After movement settled, positions differed by 0.202 units.", "just session --scene campaign"],
     ["media", "Independent retail data", "verified", "A clean build with no reference directory passed the module test. The village reached frame 120 with just the five original English PK3s and a fresh profile.", "just port && build/port/alice --data /path/to/discs --hidden --frames 120 +set s_initsound 0 +map gvillage"],
-    ["portable", "Portable host and install", "queued", "Isolate operating system dependencies and test a relocated install on macOS.", ""],
+    ["portable", "Portable host and install", "active", "Isolate operating system dependencies and test a relocated install on macOS.", ""],
     ["app", "Mac application", "queued", "Launch outside the checkout with a persistent profile, native modules and user-supplied game data.", ""]
   ],
   "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
   "restore": {"run":"restore-sweep","build":"32b2637 · LLVM 22 AddressSanitizer","live":true},
-  "scenes": {"title":"After New Game","session":"Second quickload","continue":"After relaunch"},
+  "scenes": {"title":"After New Game","session":"Second quickload","continue":"After relaunch","descent":"Village dialogue","courtyard":"In the courtyard","crossing":"Crossing the gap","village-exit":"Arrival in Pandemonium","autosave":"After the automatic save"},
   "measurements": [
     ["72 / 72", "Verified map launches", "36 maps × 2 retail data sets"],
     ["30 / 30", "Movement comparisons", "5 cases × 6 original DLLs"],

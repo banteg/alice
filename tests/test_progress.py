@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import dashboard
-from session import same_player
+from session import archive_sample, input_route, same_player
 
 HEADER = "edition\tmap\tslot\tsaved_ms\trestored_ms\thealth\torigin\tcinematic\n"
 ROW = "win-2011\tgvillage\tquicksave\t4250\t10250\t80\t1,2,3\t1\n"
@@ -93,6 +93,33 @@ class ProgressTests(unittest.TestCase):
         ):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 same_player(row, dict(row, **{field: value}))
+
+    def test_campaign_requires_controls_and_capture_markers(self):
+        source, output = self.root / "input", self.root / "output"
+        frames = {"exit": self.root / "at exit.png"}
+        for invalid in ("1 cmd map keep\n2 sample exit", "1 down W", "1 capture foo"):
+            source.write_text(invalid)
+            with self.assertRaises(ValueError):
+                input_route(source, output, frames)
+        source.write_text("# play\n1 down W\n2 sample exit\n")
+        input_route(source, output, frames)
+        self.assertEqual(
+            output.read_text(), f"1 down W\n2 sample exit\n2 capture {frames['exit']}\n"
+        )
+
+    def test_archive_observation_must_be_unique_and_finite(self):
+        row = (
+            "ARCHIVE read slot=test time=100 health=80 mana=100 "
+            "origin=1,2,3 velocity=0,0,0 angles=0,90,0\n"
+        )
+        self.assertEqual(archive_sample(row, "read", "test")["time"], "100")
+        for bad in (
+            row + row,
+            row.replace("1,2,3", "inf,0,0"),
+            row.replace("test", "test2"),
+        ):
+            with self.assertRaises(ValueError):
+                archive_sample(bad, "read", "test")
 
 
 if __name__ == "__main__":
