@@ -9,6 +9,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from campaign_route import level, route
+from chess_course import check_boards, path_nodes
 from control import BINARY, drive, events
 from playtest import MEDIA, ROOT, check, snapshots
 from session import SCRIPTS, archive_sample, require, save_files, save_header, vector
@@ -33,6 +34,7 @@ EASY = (
     "centipede1-exit.txt",
     "centipede2-exit.txt",
     "wforest-exit.txt",
+    "wchess1-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -165,7 +167,7 @@ def check_encounter(name, section):
     )
 
 
-def validate(text, rows, assisted):
+def validate(text, rows, assisted, media=None):
     """Check the ordered handoffs and first active snapshot of each visit."""
     sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
     require(len(sections) == len(rows) + 1, "Unexpected number of server starts")
@@ -224,6 +226,13 @@ def validate(text, rows, assisted):
             want += [f"EXIT request {pair}", f"EXIT commit {pair}"]
             if not assisted:
                 check_encounter(level(target), section)
+                if level(target) == "wchess1":
+                    check_boards(section, active, path_nodes(media))
+                    require(
+                        "mallet" not in first["inventory"].split(",")
+                        and "mallet" in last["inventory"].split(","),
+                        "Did not pick up the mallet after the bishop board",
+                    )
                 if target == "wforest$wforest_start1":
                     require(
                         "Eyestaff_staff" not in first["inventory"].split(",")
@@ -389,7 +398,7 @@ def run(args, edition, mode, difficulty=None):
                 script=script,
                 audio=True,
             )
-        results = validate(text, rows, mode == "probe")
+        results = validate(text, rows, mode == "probe", media)
         check_slots(profile, results)
         if args.restore:
             reopen(args.binary, media, profile, out, text, results)

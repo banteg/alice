@@ -1,0 +1,536 @@
+# Enter Pale Realm and follow the white pawns to the bishop.
+1 down Escape
+3 up Escape
+43 down W
+75 move 100 0
+121 move -120 0
+138 move 410 0
+148 move -1350 0
+153 down Space
+153 move 20 0
+158 up Space
+171 move -140 0
+178 down Space
+178 move 160 0
+184 up Space
+214 move -670 0
+232 down Space
+232 move -450 0
+238 up Space
+238 move 160 0
+264 up W
+270 down S
+276 up S
+290 down W
+290 move 280 0
+308 up W
+
+# Skip the explanation and solve the bishop board with 20 diagonal moves.
+318 down Escape
+320 up Escape
+349 sample bishop-start
+350 down W
+350 move -450 0
+362 up W
+399 down W
+399 move 900 0
+411 up W
+448 down W
+460 up W
+497 down W
+497 move -900 0
+509 up W
+546 down W
+558 up W
+595 down W
+607 up W
+644 down W
+644 move 900 0
+656 up W
+693 down W
+705 up W
+742 down W
+742 move 900 0
+754 up W
+791 down W
+791 move -900 0
+803 up W
+840 down W
+840 move 900 0
+852 up W
+889 down W
+901 up W
+938 down W
+938 move 900 0
+950 up W
+987 down W
+987 move -900 0
+999 up W
+1036 down W
+1048 up W
+1085 down W
+1085 move -900 0
+1097 up W
+1134 down W
+1146 up W
+1183 down W
+1183 move -900 0
+1195 up W
+1232 down W
+1232 move 900 0
+1244 up W
+1281 down W
+1293 up W
+
+# Leave the board and climb to the mallet. Pull up onto its platform.
+1331 down W
+1331 move 560 18
+1346 move 640 0
+1355 move 150 0
+1432 move -380 0
+1448 move 50 0
+1465 move -710 0
+1477 down Space
+1477 move -110 0
+1483 up Space
+1507 move 290 0
+1535 move 780 0
+1549 down Space
+1549 move 80 0
+1555 up Space
+1572 up W
+1577 down W
+1582 up W
+1639 down W
+1639 move 490 0
+1645 up W
+
+# Recover health in the courtyard and take the lift inside the west door.
+1653 down W
+1653 move -240 27
+1657 down Space
+1662 up Space
+1683 move 20 0
+1720 down Space
+1720 move -690 0
+1726 up Space
+1743 move 620 0
+1756 move 380 0
+1765 move -220 0
+1776 move 560 0
+1783 move -460 0
+1794 move 130 0
+1801 move 1770 0
+1817 move -70 0
+1827 move -190 0
+1838 down Space
+1838 move -970 0
+1844 up Space
+1844 move -120 0
+1863 move -100 0
+1887 move -630 0
+1902 move 30 0
+1914 move 600 0
+1943 up W
+
+# Pass the spikes and jump across the bridge between the bishops.
+2049 down W
+2049 move 1180 0
+2064 move -70 0
+2073 move 70 0
+2084 move -310 0
+2113 move 30 0
+2135 up W
+2144 down W
+2144 move -550 0
+2150 move -340 0
+2199 move 1170 -45
+2222 move -580 0
+2227 down Space
+2227 move 100 0
+2232 up Space
+2232 move 460 0
+2235 move -880 0
+2238 move 970 0
+2241 move -1040 0
+2244 move 1120 0
+2247 move -1190 0
+2250 move 640 0
+2257 move -500 0
+2268 move 450 0
+2276 move 190 0
+2297 down Space
+2297 move -310 0
+2303 up Space
+2303 move 420 0
+2306 move -880 0
+2309 move 890 0
+2312 move -990 0
+2315 move 1100 0
+2318 move -1130 0
+2321 move 220 0
+2332 move -210 0
+2341 move -920 0
+2349 move -960 0
+2352 move -90 0
+2367 down Space
+2367 move 90 0
+2372 up Space
+2372 move -440 0
+2375 move 860 0
+2378 move -960 0
+2381 move 1050 0
+2384 move -1100 0
+2388 move 1180 0
+2391 move 1190 0
+2394 move 630 0
+2429 move 910 0
+2436 move -880 0
+2483 move -590 0
+2503 move 870 0
+2521 move -1020 0
+2543 move 1080 0
+2554 move -270 0
+2590 move 420 0
+2599 down Space
+2599 move 360 0
+2605 up Space
+2605 move 40 0
+2625 sample bell-tower
+
+# Hold off both pawns with the cards and collect the essence they drop.
+2626 down 2
+2626 move -620 0
+2633 up 2
+2633 down Space
+2633 move 340 0
+2639 up Space
+2655 move 90 -136
+2661 up W
+2665 down W
+2665 move -20 81
+2670 press 1
+2675 up W
+2675 move -40 73
+2686 move 260 27
+2701 move -310 -18
+2715 move 270 9
+2733 move -40 -9
+2742 move -200 0
+2754 release 1
+2762 down W
+2762 move 20 -27
+2795 move -60 0
+2805 move 1000 0
+2818 move 30 0
+2825 move 1740 0
+2841 move -90 0
+2846 move -1020 0
+2870 move -160 0
+2883 move -970 0
+2894 move 200 0
+2899 move 270 0
+2913 move -40 0
+2920 move -1610 0
+2931 up W
+2931 move -240 0
+
+# Approach the bell lever and use it to open the courtyard gate.
+2936 down Return
+2936 move -1750 0
+2942 up Return
+2966 down W
+2971 down Return
+2974 up W
+2979 up Return
+
+# Jump from the balcony and skip the gate scene.
+3046 down W
+3046 move -650 0
+3054 down Space
+3054 move -680 0
+3059 up Space
+3059 move 350 0
+3063 move -610 0
+3068 move 580 0
+3076 down Escape
+3078 up Escape
+3087 move 190 0
+3099 move -20 0
+3110 sample courtyard
+3111 move -560 0
+3118 move 10 0
+3153 move 20 0
+3164 move -500 0
+3172 move 420 0
+3190 move 500 0
+3199 move 550 0
+3225 down Space
+3225 move -190 0
+3231 up Space
+3231 move -310 0
+3248 move 620 0
+3255 down Space
+3255 move -110 0
+3261 up Space
+3261 move -230 0
+3279 move 10 0
+3301 move -210 0
+
+# The rook fights the bishop. Cross the bridge to draw out the knights.
+3312 move -250 0
+3322 down Space
+3322 move -210 0
+3328 up Space
+3328 move 300 0
+3332 move -740 0
+3337 move 630 0
+3343 move -370 0
+3354 move -90 0
+3367 move -440 0
+3376 move -300 0
+3395 move -220 0
+3409 move 320 0
+3431 move 150 0
+3443 move 250 0
+3460 move 290 0
+3472 move 50 0
+3493 move -30 0
+3514 move 80 0
+3534 move 60 0
+3548 down 4
+3557 up 4
+3557 move -190 0
+3566 up W
+3569 move -1740 36
+
+# Use the Jackbomb on the bridge and defend the approach to the knight gate.
+3575 press 3
+3585 release 3
+3597 down S
+3597 down 1
+3597 move -110 0
+3611 up 1
+3623 move 40 0
+3636 up S
+3636 down W
+3636 move -1480 0
+3646 move 190 0
+3665 down Space
+3665 move 140 0
+3671 up Space
+3671 move 160 0
+3691 move 1330 0
+3703 move 240 0
+3714 move 370 0
+3747 move 60 0
+3773 up W
+3778 move -1780 -27
+3784 press 3
+3804 move 60 -36
+3822 down S
+3827 move 30 -46
+3843 up S
+3843 move -20 100
+3871 release 3
+3874 press 1
+3874 down W
+3882 move -10 -27
+3898 release 1
+3898 up W
+3908 down 2
+3916 down S
+3916 up 2
+3934 up S
+3938 move -130 27
+3943 press 1
+3962 down S
+3962 move 20 0
+3968 up S
+4003 move 110 -9
+4032 move -20 0
+4050 release 1
+4052 down W
+4052 move 620 -18
+4061 move 300 0
+4069 up W
+
+# Skip the introduction and follow the knight arrows, including the return to square 16.
+4078 down Escape
+4080 up Escape
+4119 down W
+4131 up W
+4207 down W
+4207 move -977 0
+4219 up W
+4293 down W
+4293 move -825 0
+4305 up W
+4379 down W
+4379 move 900 0
+4391 up W
+4465 down W
+4465 move 1 0
+4477 up W
+4551 down W
+4551 move -167 0
+4563 up W
+4638 down W
+4650 up W
+4715 down W
+4715 move -900 0
+4727 up W
+4793 down W
+4793 move -1800 0
+4805 up W
+4881 down W
+4881 move -900 0
+4893 up W
+4969 down W
+4969 move 900 0
+4981 up W
+5057 down W
+5069 up W
+5145 down W
+5145 move -900 0
+5157 up W
+5233 down W
+5233 move 900 0
+5245 up W
+5321 sample knight-finish
+
+# Climb the spiral staircase and cross the upper walkway.
+5322 down W
+5322 move 900 0
+5351 move -340 0
+5374 move -380 0
+5391 move -240 0
+5403 move 850 0
+5420 move 750 0
+5433 move 280 0
+5451 move 490 0
+5459 move -250 0
+5465 move -250 0
+5487 move -830 0
+5507 move 610 0
+5519 move 280 0
+5531 move 640 0
+5545 move 210 0
+5559 move 910 0
+5577 move -130 0
+5584 move -930 0
+5606 move -570 0
+5627 move 1140 0
+5637 move -70 0
+5641 move -300 0
+5666 sample upper-walkway
+5667 move -1310 0
+5683 move 130 0
+5694 move 190 0
+5708 move 70 0
+5720 move -30 0
+5730 move -40 0
+5745 move 380 0
+5757 move 340 0
+5773 move 220 0
+5792 move -1470 0
+5798 move 560 0
+5813 move 190 0
+5821 move 470 0
+5836 move 240 0
+5853 move 500 0
+5859 move -500 0
+5880 move -100 18
+5892 up W
+5896 move -30 0
+
+# Clear the pawns on the bridge to the water wheel.
+5900 press 1
+5945 release 1
+5951 move 73 -5
+5955 press 1
+5998 release 1
+6014 down W
+6014 move -123 -13
+6030 move 150 0
+6042 press 3
+6045 up W
+6053 move 30 27
+6060 down W
+6060 move -100 0
+6074 move 120 0
+6080 release 3
+6083 move 150 9
+6086 press 1
+6096 move 60 0
+6111 move -1400 46
+6116 move 220 0
+6131 release 1
+6131 up W
+6133 move 630 -82
+6133 down W
+6138 move -390 0
+
+# Pull the lever and watch the water rise.
+6143 move -200 0
+6143 down Return
+6148 up W
+6154 up Return
+
+# Double back, jump the railing and swim under the board.
+6416 down W
+6416 move 60 0
+6426 move -920 0
+6435 move -200 0
+6447 move -80 0
+6461 down Space
+6461 move 340 0
+6467 up Space
+6467 move 60 0
+6474 move 60 0
+6486 move -220 0
+6497 move 20 0
+6510 move -540 0
+6516 down Space
+6516 move -420 0
+6522 up Space
+6522 move -250 136
+6534 move 210 0
+6556 move 70 -245
+6576 move -20 -55
+6610 move 40 109
+6642 move -980 -127
+6661 move 1010 -82
+6672 down Space
+6672 move 50 -18
+6682 up Space
+6682 move 10 409
+6696 move 680 -82
+6721 move -440 -154
+6736 move -160 54
+
+# Leave the water, take the super essence and pass the last two guards.
+6758 move 740 182
+6766 move 60 0
+6789 down Space
+6789 move -40 0
+6794 up Space
+6794 move 100 0
+6814 move -100 0
+6830 down Space
+6830 move -450 0
+6835 up Space
+6835 move 50 0
+6844 move -200 0
+6855 move -200 0
+6864 move 820 0
+6876 move -350 0
+6883 move -500 0
+6908 move -60 0
+6918 move -550 0
+6927 move 500 0
+6951 move -550 0
+6960 move -290 0
+6978 move 20 0
+6988 up W
+7047 sample wchess2-arrival

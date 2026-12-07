@@ -243,6 +243,10 @@ HOOKS = {
     ],
     "fgame/player.cpp": [
         (
+            "void Player::SetChessPuzzle( Event *ev ) {",
+            r"""    printf("CHESS time=%d active=%d\n", level.inttime, !!ev->GetInteger(1));""",
+        ),
+        (
             "air_finished = level.time + 5.0 + mock_turtle_shell * 15.0;",
             r"""    if (waterlevel == 3 && mock_turtle_shell)
         printf("AIR time=%d until=%.0f\n", level.inttime, air_finished * 1000);""",

@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from campaign import EASY, MEDIUM, check_encounter, check_handoff, recording, validate
 from campaign_route import route
+from chess_course import COURSES, check_boards
 from control import Game, check_action, events
 
 BINARY = Path(sys.argv.pop(1)).resolve()
@@ -144,6 +145,36 @@ class AutomationTests(unittest.TestCase):
                 check_handoff("potears3", event + start, before, after | change)
         with self.assertRaises(ValueError):
             check_handoff("potears2", event + start, before, after)
+
+    def test_chess_requires_both_complete_paths(self):
+        nodes = {}
+        events = []
+        states = []
+        for piece, path in COURSES.items():
+            nodes[piece] = {index: (index * 128, 0, -128) for index in path}
+            events.append(f"CHESS time={len(states)} active=1")
+            for index in path:
+                for step in (0, 14):
+                    states.append(
+                        {
+                            "time": str(len(states)),
+                            "origin": f"{128 * index + step},0,-128",
+                        }
+                    )
+            events.append(f"CHESS time={len(states) - 1} active=0")
+        log = "\n".join(events)
+        check_boards(log, states, nodes)
+        for bad in (
+            events[1:],
+            events[:2],
+            [*events[:3], "EXIT request ignored", events[3]],
+        ):
+            with self.assertRaises(ValueError):
+                check_boards("\n".join(bad), states, nodes)
+        # Bypassing a board or jumping over a single intermediate square fails.
+        for short in (states[2:], states[:-2], states[:6] + states[8:]):
+            with self.assertRaises(ValueError):
+                check_boards(log, short, nodes)
 
     def test_encounter_requires_distinct_defeated_actors_before_exit(self):
         hit = "DAMAGE time=500 entity=1 model=models/c_armyant.tik amount=8.750 health=0.000\n"
