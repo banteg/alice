@@ -215,12 +215,13 @@
 3138 move 50 0
 3144 up W
 3144 move -1710 0
-3157 down W
-3157 move 160 0
-3169 up W
+3154 down W
+3154 move 20 0
+3167 up W
+3176 move 370 0
 
 # Wait for the scene, then take Jumbogrow from the cabinet.
-3202 release 1
+3194 release 1
 3208 down Escape
 3210 up Escape
 3233 down W
@@ -242,82 +243,115 @@
 3413 move -40 0
 3423 move -1360 0
 3437 move 420 0
-3481 up W
-3486 sample third-floor
+3467 up W
+3477 sample third-floor
 
 # Reach the garden and grow the Lollypop.
-3488 down W
-3488 move -980 0
-3497 down Space
-3503 up Space
-3503 move 20 0
-3525 move 40 0
-3561 move 40 0
-3587 move 10 0
-3612 down Space
-3612 move -20 0
-3618 up Space
-3645 move -70 0
-3672 up W
-3675 down Escape
-3677 up Escape
-3696 sample garden
-3698 down W
-3698 press 1
-3698 move -10 0
-3716 up W
+3478 down W
+3478 move -1090 0
+3487 down Space
+3493 up Space
+3493 move -90 0
+3525 move -40 0
+3561 move 1110 0
+3566 down Space
+3566 move -260 0
+3571 up Space
+3571 move -210 0
+3576 move -300 0
+3589 move -100 0
+3602 move 40 0
+3617 move 50 0
+3635 move -40 0
+3656 down Space
+3656 move 40 0
+3661 up Space
+3682 move -60 0
+3708 up W
+3711 down Escape
+3713 up Escape
+3722 sample garden
 3725 down W
 3725 down Space
-3725 release 1
-3725 move 120 0
+3725 move 40 0
 3731 up Space
-3739 up W
-3751 down W
-3751 move -1450 0
-3760 move -410 0
-3769 sample lollypop
+3737 up W
+3743 down W
+3743 move 1790 0
+3751 sample lollypop
 
 # Jump out of the planter. Return through the portal at the end of the hall.
-3771 down Space
-3771 move -80 0
-3776 up Space
-3776 move 100 0
-3791 down Space
-3791 move 50 0
-3797 up Space
-3817 move 50 0
-3842 move -150 0
-3895 move 190 0
-3907 down Space
-3907 move -80 0
-3912 up Space
-3912 move -30 0
-3929 move 220 0
-3935 move 490 0
-3960 sample second-floor
-3961 move 700 0
-3964 down Space
-3964 move 130 0
-3970 up Space
-3970 move 70 0
-3986 move -60 0
-4011 move 350 0
-4029 up W
-4037 sample final-conversation
-4038 down Escape
-4040 up Escape
-4065 down W
-4065 move 480 0
-4079 move -130 0
-4088 up W
-4095 sample star-and-potion
-4097 down W
-4097 move 1330 0
-4106 down Space
-4106 move 1400 0
-4112 up Space
-4112 move -210 0
-4128 move -100 0
-4150 move -50 0
-4163 up W
-4247 sample school-return
+3753 down Space
+3753 move -750 0
+3758 up Space
+3758 move 40 0
+3765 move 460 0
+3773 move 230 0
+3782 move 950 0
+3791 move -100 0
+3798 move -280 0
+3806 move 870 0
+3813 move -610 0
+3821 move -160 0
+3829 down Space
+3829 move -290 0
+3834 up Space
+3834 move -140 0
+3839 move 80 0
+3847 move -330 0
+3859 move -160 0
+3869 down Space
+3869 move 50 0
+3873 up Space
+3873 move 370 0
+3875 move -810 0
+3878 move 910 0
+3881 move -970 0
+3884 move 1040 0
+3887 move -920 0
+3892 move 450 0
+3904 down Space
+3904 move 110 0
+3909 up Space
+3909 move -80 0
+3915 move -130 0
+3925 move 40 0
+3937 move -80 0
+3956 move 90 0
+3967 down Space
+3967 move 110 0
+3972 up Space
+3972 move 60 0
+3979 move -20 0
+3990 move 210 0
+4001 move 390 0
+4013 move 220 0
+4024 move 570 0
+4030 move -590 0
+4040 move -65 0
+4051 sample second-floor
+4052 move 900 0
+4059 down Space
+4059 move -10 0
+4064 up Space
+4064 move -20 0
+4101 move 270 0
+4119 up W
+4127 sample final-conversation
+4128 down Escape
+4130 up Escape
+4155 down W
+4155 move 480 0
+4169 move -130 0
+4178 up W
+4185 sample star-and-potion
+4187 down W
+4187 move 1330 0
+4196 down Space
+4196 move 1400 0
+4202 up Space
+4202 move -210 0
+4218 move -100 0
+4240 move -50 0
+4253 up W
+4337 sample school-return

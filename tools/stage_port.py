@@ -36,6 +36,28 @@ def adapt(path, s):
     s = re.sub(r"\bsrand(?=\s*\()", "AliceSeed", s)
     s = re.sub(r"\brand(?=\s*\()", "AliceRandom", s)
     s = re.sub(r"\bRAND_MAX\b", "ALICE_RAND_MAX", s)
+    if path == "common/vector.h":
+        # Retail scripts can supply blank or partial strings. sscanf leaves
+        # the remaining fields untouched, so initialize all three first.
+        s = region(
+            s,
+            "inline Vector::Vector( const char *text ) {",
+            "inline Vector::operator float *( void )",
+            """inline Vector::Vector( const char *text ) : x(0), y(0), z(0) {
+    if (text) sscanf(text, "%f %f %f", &x, &y, &z);
+}
+""",
+        )
+    if path == "fgame/actor.cpp":
+        # The old gnome supplies an empty optional vector so that he can
+        # specify the later knockback and pitch arguments. Keep the same
+        # defaults as an omitted argument. An explicit "0 0 0" still wins.
+        s = replace(
+            s,
+            "if ( ev->NumArgs() > 3 ) {\n\t\tattack_vector = ev->GetVector( 4 );",
+            "if ( ev->NumArgs() > 3 && ev->GetString( 4 )[0] ) {\n"
+            "\t\tattack_vector = ev->GetVector( 4 );",
+        )
     if path == "fgame/bspline.cpp":
         s = replace(s, '#include "BSpline.h"', '#include "bspline.h"')
     if path == "fgame/q_math.c":
