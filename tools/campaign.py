@@ -42,6 +42,7 @@ EASY = (
     "hatter2-exit.txt",
     "jlair1-exit.txt",
     "jlair2-exit.txt",
+    "wforest-return-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -330,6 +331,28 @@ def check_arena(section, active):
     )
 
 
+def check_forest_return(section):
+    # Check the real secret-door script and the wall's damage handler.
+    # Simply reaching the map-change volume skips both interactions.
+    events = re.findall(
+        r"^(TRIGGER|WALL_BREAK) time=\d+ entity=\d+ model=(\*\d+) "
+        r"thread=(Open_Humpty_Door|Alice_Destroy_Wall|wallkilled|Hedge_Maze_Entrance)"
+        r"(?: eyebeam=(\d))?$",
+        section.partition("EXIT request ")[0],
+        re.MULTILINE,
+    )
+    require(
+        events
+        == [
+            ("TRIGGER", "*30", "Open_Humpty_Door", ""),
+            ("TRIGGER", "*11", "Alice_Destroy_Wall", ""),
+            ("WALL_BREAK", "*36", "wallkilled", "1"),
+            ("TRIGGER", "*37", "Hedge_Maze_Entrance", ""),
+        ],
+        f"Unexpected forest return sequence: {events}",
+    )
+
+
 def validate(text, rows, assisted, media=None):
     """Check the ordered handoffs and first active snapshot of each visit."""
     sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
@@ -395,6 +418,8 @@ def validate(text, rows, assisted, media=None):
                     check_lair(section, active)
                 if level(target) == "jlair2":
                     check_arena(section, active)
+                if target == "wforest$wforest_start2":
+                    check_forest_return(section)
                 pickups = {
                     "wforest$wforest_start1": ("Eyestaff_staff",),
                     "wchess1$wchess1_start1": ("mallet",),
@@ -402,6 +427,7 @@ def validate(text, rows, assisted, media=None):
                     "funhouse$funhouse_start1": ("jacks",),
                     "hatter2": ("Eyestaff_blade", "watch"),
                     "jlair2$jlair2_start1": ("eyestaff",),
+                    "wforest$wforest_start2": ("blunderbuss",),
                 }.get(target, ())
                 for pickup in pickups:
                     require(

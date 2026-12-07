@@ -1,0 +1,221 @@
+# Equip the completed Eyestaff. Cross the lava toward the wall with Humpty Dumpty.
+1 down 8
+5 up 8
+20 down W
+20 move -670 109
+23 down Space
+29 up Space
+49 move -30 -109
+73 down Space
+78 up Space
+78 move 100 0
+99 move -20 0
+132 down Space
+132 move 140 0
+137 up Space
+163 move -110 0
+171 up W
+
+# Jump onto the shelf and press the hidden button beside him.
+178 down W
+178 move -320 36
+182 down Space
+188 up Space
+205 up W
+
+# Follow the slope down into the tunnel. Turn into the newly opened passage.
+212 down W
+212 move 980 128
+232 move -910 0
+256 up W
+263 down W
+263 move -60 -91
+310 move -340 0
+314 up W
+314 move -560 -55
+322 down W
+322 move 860 -9
+328 move -710 0
+340 move -150 0
+367 move 920 0
+375 move -920 36
+405 move -420 -27
+414 move 400 0
+433 up W
+433 move 940 0
+
+# Collect the Blunderbuss and listen for the Cat.
+444 down W
+444 move 30 0
+459 up W
+467 move 1740 0
+
+# Retrace the tunnel past the Phantasm.
+472 down W
+488 move -830 0
+494 move -270 0
+506 move 120 0
+528 move 30 0
+556 move 710 0
+563 move 170 0
+576 move 140 -18
+596 down Space
+602 up Space
+
+# Use the Watch on the way out. Switch back to the Eyestaff.
+623 down 0
+627 up 0
+640 press 1
+643 release 1
+664 move -390 55
+695 down 8
+700 up 8
+700 move -80 0
+725 down Space
+725 move -40 0
+730 up Space
+756 move -60 0
+793 down Space
+798 up Space
+822 move 200 0
+838 move 100 -19
+
+# Follow the winding trail under the arches and turn uphill.
+866 down 8
+871 up 8
+897 move -370 0
+904 move -390 0
+939 move 7 0
+946 move -89 0
+953 down Space
+953 move -127 0
+957 up Space
+960 move -143 0
+967 move -134 0
+974 move -329 0
+981 down Space
+981 move -246 0
+985 up Space
+988 move 115 0
+995 move 293 0
+1002 down Space
+1002 move 122 0
+1006 up Space
+1009 move -122 0
+1016 move 74 0
+1023 move 124 0
+1030 down Space
+1030 move 324 0
+1034 up Space
+1037 move 223 0
+1044 move 239 0
+1051 down Space
+1051 move 242 0
+1055 up Space
+1058 move -303 0
+1065 move 14 0
+1072 move 190 0
+1079 down Space
+1079 move 268 0
+1083 up Space
+1086 move -104 0
+1093 move -86 0
+1100 move 32 0
+1107 down Space
+1107 move 76 0
+1111 up Space
+1114 move -1 0
+1121 move -174 0
+1128 move -136 0
+1135 move -25 0
+1142 down Space
+1142 move 65 0
+1146 up Space
+1149 move -190 0
+1156 move -406 0
+1163 move -241 0
+1170 move -214 0
+1177 move 15 0
+1191 move 65 0
+1198 down Space
+1198 move 580 0
+1202 up Space
+1205 move 288 0
+1212 move 173 0
+1219 move -1 0
+1226 down Space
+1226 move 111 0
+1230 up Space
+1233 move -202 0
+1240 move -264 0
+1247 move -361 0
+1254 down Space
+1254 move 78 0
+1258 up Space
+1261 move 192 0
+1268 move 18 -36
+1291 up W
+
+# Jump past the guards to trigger the Gryphon’s instructions.
+1298 down W
+1298 down Space
+1298 move 230 -136
+1302 up Space
+1302 move -250 0
+1320 up W
+1327 down Space
+1327 down W
+1327 move 70 -55
+1333 up Space
+1350 move -10 0
+1359 up W
+
+# Run uphill as the scene ends. Keep the beam on the wall until it shatters.
+1574 down W
+1574 move -180 -82
+1584 down Space
+1588 up Space
+1601 move 0 -227
+1604 press 1
+1615 up W
+1623 move 0 -118
+1644 move 0 254
+
+# Turn around and collect all three sizes of Meta-Essence from the guards.
+1669 release 1
+1677 move -1790 200
+1697 down W
+1697 move -370 -36
+1713 move 520 0
+1734 up W
+1744 move -990 9
+1749 down W
+1750 move 4 0
+1753 move -4 0
+1756 move -19 0
+1759 move -21 0
+1762 move -33 0
+1765 move -49 0
+1768 move -27 0
+1771 move -60 0
+1773 up W
+1776 down W
+1776 move 429 9
+1787 move 20 0
+1810 move -40 0
+1824 up W
+
+# Follow the opened path into the first hedge maze.
+1830 move 1720 -182
+1836 down W
+1842 down Space
+1847 up Space
+1863 move 210 0
+1872 down Space
+1872 move -70 73
+1877 up Space
+1896 move 60 0
+1913 down Space
+1918 up Space
+1943 up W
+2004 sample hedge1-arrival

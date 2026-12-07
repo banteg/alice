@@ -234,6 +234,14 @@ HOOKS = {
             level.mapname.c_str(), ev->GetString(1));""",
         ),
     ],
+    "fgame/dialog.cpp": [
+        (
+            "BreakingEffect( Vector( 0, 0, 100 ), world );",
+            r"""    printf("WALL_BREAK time=%d entity=%d model=%s thread=%s eyebeam=%d\n",
+        level.inttime, entnum, model.c_str(), killThread.c_str(),
+        ev->NumArgs() >= 9 && ev->GetInteger(9) == MOD_EYEBEAM);""",
+        ),
+    ],
     "fgame/level.cpp": [
         (
             "level.dead_time_end = level.time + time;",

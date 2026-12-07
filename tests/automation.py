@@ -15,6 +15,7 @@ from campaign import (
     MEDIUM,
     check_arena,
     check_encounter,
+    check_forest_return,
     check_handoff,
     check_lair,
     recording,
@@ -272,6 +273,21 @@ class AutomationTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_arena(bad, states)
+
+    def test_forest_return_requires_secret_and_eyestaff(self):
+        secret = "TRIGGER time=5000 entity=88 model=*30 thread=Open_Humpty_Door\n"
+        scene = "TRIGGER time=6000 entity=49 model=*11 thread=Alice_Destroy_Wall\n"
+        wall = "WALL_BREAK time=20000 entity=97 model=*36 thread=wallkilled eyebeam=1\n"
+        gate = "TRIGGER time=24000 entity=98 model=*37 thread=Hedge_Maze_Entrance\n"
+        check_forest_return(secret + scene + wall + gate)
+        for bad in (
+            scene + wall + gate,
+            secret + scene + gate,
+            secret + scene + gate + wall,
+            secret + scene + wall.replace("eyebeam=1", "eyebeam=0") + gate,
+        ):
+            with self.assertRaises(ValueError):
+                check_forest_return(bad)
 
     def test_lever_scripts_and_tea_party(self):
         def lever(name):
