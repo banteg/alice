@@ -199,6 +199,11 @@ def adapt(path, s):
         s = replace(s, "const char *(*CM_EntityString)", "char *(*CM_EntityString)")
     if path == "common/ulist.h":
         s = replace(s, "AddTail( T &tail", "AddTail( const T &tail", 2)
+    if path == "common/uilistctrl.cpp":
+        # Use the float overload explicitly, including when the SDK math.h
+        # precedes libc++ on the renderer's include path.
+        s = replace(s, "#include <cmath>", "#include <math.h>")
+        s = replace(s, "abs( ", "fabsf( ", 3)
     if path == "qcommon/cl_ui.cpp":
         s = replace(
             s, "mapname[strchr( s, '$' ) - s]", "mapname[(int)(strchr( s, '$' ) - s)]"
@@ -228,6 +233,7 @@ def adapt(path, s):
     if path == "renderer/tr_shade_calc.c":
         s = replace(s, "unsigned char invModulate[3];", "unsigned char invModulate[4];")
     if path == "renderer/tr_init.c":
+        s = replace(s, "cvar_t\t*fps;", "extern cvar_t *fps;")
         s = replace(s, "(int)tess.xyz", "(uintptr_t)tess.xyz")
     if path == "qcommon/msg.c":
         for ty in ("playerState_t", "entityState_t"):
@@ -362,6 +368,8 @@ def adapt(path, s):
             "void\t\t\t*data;",
             "void *data;\n    int encoded_bytes, pcm_start, pcm_rate;",
         )
+    if path == "qcommon/snd_music.c":
+        s = replace(s, "char         *buffer;", "void         *buffer;")
     if path == "qcommon/snd_mem.c":
         s = replace(
             s,
