@@ -7,7 +7,7 @@ fortress1$fortress1_start2	-4564,2244,545	easy4	nightmare5	*19
 skool1$skool1_start1	-1888,1752,-503	easy5	nightmare6	*16
 skool2$skool2_start1	-64,-3440,-23	easy6	nightmare7	maps/cinematics/skool1_cinematics.scr
 skool1$skool1_start2	-1888,3552,-703	easy7	nightmare9	*9
-potears1$potears1_start1	-3728,2912,281	easy8	nightmare10	*42
+potears1$potears1_start1	-3728,2912,281	easy8	nightmare10	maps/cinematics/skool1_cinematics.scr
 potears2$potears2_start1	-4592,1792,225	easy10	nightmare12	*32
 potears3$potears3_start1	-832,-1360,201	easy11	nightmare14	*14
 utemple	-64,-5592,1481	easy12	nightmare15	*7

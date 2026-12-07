@@ -1,0 +1,173 @@
+# Leave the cellar and reach the health pickup before the library.
+3 down W
+35 move -240 0
+50 move 130 0
+64 move 600 0
+80 move -850 0
+83 down Space
+83 move 260 0
+89 up Space
+89 move 510 0
+99 move 390 0
+110 move 420 0
+122 move -20 0
+129 move 340 0
+137 move 330 0
+143 down Space
+148 up Space
+148 move -50 0
+162 move 350 0
+169 move 660 0
+193 move 10 0
+206 up W
+213 down W
+213 move -1300 0
+231 move -610 0
+278 move -80 0
+303 move -900 0
+341 up W
+349 down W
+349 move 20 0
+355 down Space
+360 up Space
+360 move 380 0
+363 move -780 0
+366 move 830 0
+369 move -850 0
+372 move 420 0
+384 up W
+396 down S
+396 move 90 0
+399 up S
+399 move -90 0
+408 sample full-health
+
+# Jump the gap and return through the open bookcase.
+412 down W
+412 move -1770 0
+421 down Space
+427 up Space
+449 up W
+459 down W
+459 move 10 0
+502 move 920 0
+521 down Space
+526 up Space
+526 move -380 0
+529 move 780 0
+533 move -810 0
+536 move 750 0
+540 move -350 0
+547 up W
+547 press 1
+547 move -110 0
+595 release 1
+610 down W
+610 move -140 0
+621 move 240 0
+659 move 270 0
+666 move 410 0
+687 move -440 0
+697 move -205 0
+714 move 75 0
+760 move -110 0
+803 move -10 0
+808 move -810 0
+891 move -40 0
+899 move 660 0
+916 move 30 0
+925 move -210 0
+933 up W
+941 sample spiral
+
+# Ride the rotating platform to the upper gallery.
+942 down W
+942 move -490 0
+949 up W
+1069 sample gallery
+
+# Follow the right-hand aisle to the fallen bookcase.
+1081 down W
+1081 move 363 0
+1103 up W
+1110 down W
+1110 move -1100 0
+1135 move 920 0
+1147 move 50 0
+1159 move 20 0
+1196 up W
+1205 down W
+1205 move 110 0
+1212 up W
+
+# Climb its sloping back. Jump across to the next floor.
+1219 down W
+1219 down Space
+1219 move -1040 0
+1225 up Space
+1251 move -10 0
+1264 down Space
+1264 move -700 0
+1269 up Space
+1269 move -200 0
+1275 move 50 0
+1292 move -40 0
+1300 move -50 0
+1317 move -670 0
+1338 move 590 0
+1354 up W
+1362 down W
+1362 move 1030 0
+1385 move -850 0
+1406 sample landing
+
+# Go through the star doors and ride the observatory lift.
+1407 move -830 0
+1429 move 680 0
+1445 up W
+1452 down W
+1452 move 980 0
+1463 move -900 0
+1479 up W
+1717 sample observatory
+
+# Walk past the globe to the stairs on the far side.
+1718 down W
+1750 up W
+1759 down W
+1759 move 1120 0
+1787 up W
+1795 down W
+1795 move -700 0
+1804 move 320 0
+1828 move -50 0
+1841 move -440 0
+1870 up W
+1876 down W
+1876 move 710 0
+1891 move 850 0
+1911 up W
+
+# Jump over the broken steps. Climb to the telescope.
+1915 down W
+1915 down Space
+1915 move 50 0
+1920 up Space
+1920 move -70 0
+1945 up W
+1953 down W
+1953 move 850 0
+1991 move -250 0
+1996 down Space
+1996 move 30 0
+2002 up Space
+2002 move 190 0
+2017 move 150 0
+2027 up W
+2035 sample telescope
+
+# Start the Drink Me scene and let it finish.
+2036 down W
+2036 move 260 0
+2049 up W
+2442 sample pool-of-tears
