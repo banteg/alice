@@ -66,8 +66,12 @@ scope: objects
 # Build the native client, local server, renderer and both game modules.
 port:
     cmake -S native -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Debug
-    cmake --build build/port --target alice module_test
+    cmake --build build/port
     ctest --test-dir build/port --output-on-failure
+
+# Compare the native random stream against eight original x86 images.
+random: port
+    uv run --frozen tools/replay_random.py
 
 # Use the 2011 media and a separate writable profile. Pass +map gvillage to jump in.
 play *args: port

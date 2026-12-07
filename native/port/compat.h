@@ -9,6 +9,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <time.h>
+#include "random.h"
 #ifndef _MSC_VER
 #define __cdecl
 #define __stdcall

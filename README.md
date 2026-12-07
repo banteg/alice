@@ -86,6 +86,8 @@ The 2000 profile contains the disc 1 executable and DLLs, both texture packs and
 
 The five fixtures cover noclip, walking, falling, landing and swimming. The test requires exact command time, water level, walking state, ground entity, callback counts and a hash of callback kinds in order. Positions and velocities use a 0.0001 absolute tolerance after rounding the text report back to float32. The x87 control word is set to 0x027f for this experiment. These are synthetic inputs with a simple collision surface. They do not establish equality of every field, original startup settings or full-level behavior.
 
+`just random` compares the native pseudo-random generator with the actual seed and draw routines in eight hash-checked x86 images. The [probe](tools/replay_random.py) supplies a private thread storage block to the runtime helper. Five seeds, including the renderer's 1001 and two high-bit values, gave 256 identical successive draws per image. The protected disc executable is excluded. The port uses separate state for the single-threaded callers in the engine, game and client, with 1 as the initial seed. The check covers explicit seeding. Runtime call order and initial state can still differ from Windows.
+
 ## Work on matching
 
 The Windows comparison builds use Wibo and the sibling [Crimson compiler wrapper](../crimson/tools/match/cl.sh) with its `msvc6.3` profile. Set `ALICE_CL` for a compatible wrapper elsewhere. The VC9 root is `.local/vc9`, with `VC/bin/cl.exe` and `WinSDK/Include`. To extract it locally, install `msiextract` from msitools and run `just vc9`. This checks the [MSI fingerprint](https://phab.mercurial-scm.org/D8466?id=21168) before extraction.

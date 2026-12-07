@@ -5,6 +5,7 @@
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
+    ["random", "Original random streams", "verified", "The engine and each module now have separate 15-bit streams. All 10,240 sampled draws matched original x86 routines across the demo, disc libraries and 2011 release. Call order during play can still differ.", "just random"],
     ["modules", "Native game and client", "verified", "Both arm64 libraries load twice and expose the expected API 4 and client callbacks. Entity stride is 752 bytes.", "just modules"],
     ["engine", "Portable engine", "verified", "The arm64 executable mounts private media, initializes the real engine and loads the game and client libraries beside it.", "just village"],
     ["village", "Village startup", "verified", "Both profiles returned advancing player snapshots, 80 health and 212 server entities in gvillage. The opening camera and dialogue advance.", "just village"],
@@ -22,7 +23,7 @@
     ["app", "Mac application", "queued", "Launch outside the checkout with a persistent profile, native modules and user-supplied game data.", ""]
   ],
   "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
-  "restore": {"run":"restore-sweep","build":"After the collision fix · LLVM 22 AddressSanitizer","live":true},
+  "restore": {"run":"restore-sweep","build":"32b2637 · LLVM 22 AddressSanitizer","live":true},
   "scenes": {"title":"After New Game","session":"Second quickload","continue":"After relaunch"},
   "measurements": [
     ["72 / 72", "Verified map launches", "36 maps × 2 retail data sets"],

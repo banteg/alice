@@ -1,6 +1,7 @@
 """Reproduce a native working tree from the pinned, unmodified reconstruction."""
 
 import argparse
+import re
 import tempfile
 from pathlib import Path
 
@@ -28,6 +29,11 @@ def region(text, start, end, new):
 
 
 def adapt(path, s):
+    # Redirect only recovered CRT call sites, leaving system headers and
+    # the independent Q_rand(seed) generator alone.
+    s = re.sub(r"\bsrand(?=\s*\()", "AliceSeed", s)
+    s = re.sub(r"\brand(?=\s*\()", "AliceRandom", s)
+    s = re.sub(r"\bRAND_MAX\b", "ALICE_RAND_MAX", s)
     if path == "fgame/q_math.c":
         s = region(
             s,
@@ -99,8 +105,6 @@ def adapt(path, s):
         s = replace(s, "p = ( (int *)ptr ) - 1;", "p = ( (int *)ptr ) - 4;")
     if path == "renderer/qgl.h":
         # Bind core GL 1.1 at link time. Optional extensions remain nullable.
-        import re
-
         ext = s[s.index("// extensions will") : s.index("// windows systems")]
         functions = re.findall(
             r"\*\s*(qgl\w+)\s*\)", s[s.index("// windows systems") :]
