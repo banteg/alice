@@ -41,7 +41,7 @@ def same_player(saved, loaded):
 
 def save_header(profile, slot):
     header = (profile / "base/save" / f"{slot}.ssv").read_bytes()
-    _, saved, comment, level, label = struct.unpack_from("<ii64s64s64s", header)
+    _, saved, comment, level, label = struct.unpack_from("<Ii64s64s64s", header)
     require(label.split(b"\0")[0].decode() == slot, "Wrong save slot")
     return saved, level.split(b"\0")[0].decode(), comment.split(b"\0")[0]
 

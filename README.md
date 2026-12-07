@@ -8,6 +8,8 @@ The native Apple silicon app runs the recovered engine, server, game, client, UI
 
 Open `build/Alice.app` and choose your game folder. If you have the local reference sets, press Command-Shift-G in the picker and enter the full path to `.local/refs/win-2011` or `.local/refs/disc-2000`. Hold Shift when starting Alice to change the selection. Press **F11** or **Command-Return** to toggle fullscreen. F4 saves the current game and F1 reloads it.
 
+Open **Load/Save** from the pause menu to browse automatic and manual saves. The newest slot is selected when you open the menu. F4 and F1 use a separate quicksave. Run `just save-dates` to click the Save and Load buttons and verify six timestamps spanning 1970 to 2106, including two slots saved in the same second.
+
 ### Build the Mac app
 
 Install Apple's command line developer tools, CMake, Ninja, just, uv and librsvg. The last dependency renders the original [app icon](native/macos/Alice.svg) at build time. You can build the app without retail data or Windows executables.

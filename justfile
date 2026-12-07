@@ -178,6 +178,10 @@ pacing *args: automation
 menu-timing *args: automation
     uv run --frozen tools/menu_timing.py {{args}}
 
+# Exercise the save menu across the 2038 boundary with real retail headers.
+save-dates *args: automation
+    uv run --frozen tools/save_dates.py {{args}}
+
 # Visible test. Toggle fullscreen in the menu and in play, then check both relaunches.
 fullscreen-check *args: port
     uv run --frozen tools/fullscreen.py {{args}}

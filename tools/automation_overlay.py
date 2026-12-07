@@ -5,6 +5,13 @@ straight to stdout. Scene and exit probes require explicit test commands.
 """
 
 HOOKS = {
+    "common/uifakkloadgameclass.cpp": [
+        (
+            "datestr = GetItem( index )->getListItemString( 2 );",
+            r"""                printf("SAVE_DATE index=%d slot=%s utc=%s\n", index,
+                    GetItem( index )->getListItemString( 3 ).c_str(), datestr.c_str());""",
+        ),
+    ],
     "common/uiwidget3d.cpp": [
         (
             "ent.surfaces[surfnum] &= ~MDL_SURFACE_SKINOFFSET_BIT0;\n\t}",

@@ -70,6 +70,13 @@ def adapt(path, s):
         s = region(s, "static const float ONE_HALF", "float Q_fabs", "")
     if path == "qcommon/q_shared.h":
         s = replace(s, '#define\tCPUSTRING\t"win-x86"', '#define CPUSTRING "native"')
+        # The first field of a retail .ssv is a four-byte Unix timestamp.
+        # Preserve its wire size and zero-extend it through February 2106.
+        s = replace(
+            s,
+            "int  time;                // real time of day",
+            "uint32_t time;            // real time of day",
+        )
         # Keep network and archive paths at 64 bytes. Only host paths grow.
         s = replace(s, "MAX_OSPATH\t\t\t260", "MAX_OSPATH\t\t\t1024")
         s = replace(s, r"#define" + "\t" + r"PATH_SEP '\\'", "#define PATH_SEP '/'")
@@ -397,7 +404,79 @@ def adapt(path, s):
             s, "mapname[strchr( s, '$' ) - s]", "mapname[(int)(strchr( s, '$' ) - s)]"
         )
     if path == "common/uifakkloadgameclass.cpp":
-        s = replace(s, '\\n", timestring );', '\\n", timestring.c_str() );')
+        # The old _findfirst backend accepted "save/*.ssv" as a directory.
+        # SDL and the pack index both take the directory and suffix separately.
+        s = region(
+            s,
+            "\tconst char  *path;\n\n\tpath = Com_GetArchiveFileName(",
+            "\tfor ( i = 0; i < numFiles; i++ ) {",
+            """
+    DeleteAllItems();
+    files = FS_ListFiles( SAVEGAME_DIRECTORY, "." SAVEGAME_SERVER_EXTENSION, &numFiles );
+""",
+        )
+        s = replace(
+            s,
+            "FS_Read( &save, sizeof( save ), f );\n\t\tFS_FCloseFile( f );",
+            """int bytes = FS_Read( &save, sizeof( save ), f );
+        FS_FCloseFile( f );
+        if ( bytes != sizeof( save ) ) {
+            continue;
+        }
+        save.mapName[sizeof( save.mapName ) - 1] = 0;
+        save.saveName[sizeof( save.saveName ) - 1] = 0;""",
+        )
+        s = replace(
+            s, "number = str( save.time );", 'number = va( "%u", (unsigned)save.time );'
+        )
+        # A manual save and the preceding autosave can share a second.
+        # Break ties by slot name (the game appends a four-digit counter),
+        # so the default selection is independent of directory iteration.
+        setup = "void UIFAKKLoadGameClass::SetupFiles( void ) {"
+        s = replace(
+            s,
+            setup,
+            """static int CompareSaves( const void *a, const void *b ) {
+    UIListCtrlItem *left = *(UIListCtrlItem *const *)a;
+    UIListCtrlItem *right = *(UIListCtrlItem *const *)b;
+    int order = UIListCtrl::StringNumberCompareFunction( left, right, 2 );
+    if ( order ) return order;
+    return Q_stricmp( left->getListItemString( 3 ).c_str(),
+                      right->getListItemString( 3 ).c_str() );
+}
+
+"""
+            + setup,
+        )
+        s = replace(s, "SortByColumn( 2 );", "m_itemlist.Sort( CompareSaves );")
+        # UIListCtrl compares signed ints. Move the unsigned epoch into
+        # signed order without changing the timestamp used for display.
+        s = replace(
+            s,
+            "return atol( m_strings[index].c_str() );",
+            """if ( index == 2 ) {
+        return (int)((int64_t)strtoul( m_strings[2].c_str(), NULL, 10 ) - 2147483648LL);
+    }
+    return atol( m_strings[index].c_str() );""",
+        )
+        s = region(
+            s,
+            "\tconst char *oldlocale;",
+            "\tchar        buffer[128];",
+            "\tstruct tm   utc;",
+        )
+        # The Windows locale names fail on macOS. Use the active time
+        # locale, without changing it for every other thread on each draw.
+        s = region(
+            s,
+            "\t\tt = atol( m_strings[2].c_str() );",
+            "\t\tif ( timestring.length() > 1 ) {",
+            """        t = (time_t)strtoul( m_strings[2].c_str(), NULL, 10 );
+        if ( !gmtime_r( &t, &utc ) || !strftime( buffer, sizeof( buffer ), "%c", &utc ) ) {
+            break;
+        }
+        timestring = buffer;""",
+        )
     if path == "renderer/tr_draw.c":
         # The unreferenced Windows splash is the sole consumer of five images
         # embedded in alice.exe. Normal loading screens use the mounted media.

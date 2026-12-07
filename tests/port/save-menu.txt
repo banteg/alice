@@ -1,0 +1,22 @@
+# Skip the introduction and settle before opening Load/Save.
+60 down Escape
+62 up Escape
+110 sample before
+115 cmd pushmenu loadsave
+136 move -1000 -1000
+140 move 497 418
+150 press 1
+153 release 1
+183 sample saved
+
+# Leave the save point and use the selected thumbnail's Load button.
+185 down W
+206 up W
+225 sample changed
+230 cmd pushmenu loadsave
+250 move -1000 -1000
+254 move 401 421
+264 sample selected
+265 press 1
+268 release 1
+330 sample restored
