@@ -8,9 +8,24 @@ def renderer(path, s, replace, region):
 
     if path in ("qcommon/common.c", "cgame/cg_main.c"):
         patch('"cg_particledistanceratio", "150"', '"cg_particledistanceratio", "0"')
+    if path == "qcommon/common.c":
+        # The disc's default.cfg sets this explicitly. Queue the new default
+        # after the retail defaults but before the player's config and +set.
+        menu = r'Cbuf_AddText ("exec menu.cfg\n");'
+        patch(menu, r'Cbuf_AddText ("seta r_subdivisions 1\n");' + "\n\t" + menu)
     if path == "renderer/tr_init.c":
         patch('"r_roundImagesDown", "1"', '"r_roundImagesDown", "0"')
         patch('"GL_LINEAR_MIPMAP_NEAREST"', '"GL_LINEAR_MIPMAP_LINEAR"', 3)
+        patch('"r_primitives", "0"', '"r_primitives", "2"')
+        patch('"r_swapInterval", "0"', '"r_swapInterval", "1"')
+        patch('"r_lodCurveError", "250"', '"r_lodCurveError", "4096"')
+        patch('"r_lodbias", "0"', '"r_lodbias", "-2"')
+        patch('"r_subdivisions", va( "%d", 4 )', '"r_subdivisions", "1"')
+    if path == "renderer/tr_local.h":
+        patch(
+            "void GLimp_SetGamma(",
+            "void GLimp_SetAnisotropy( int filter );\nvoid GLimp_SetGamma(",
+        )
     # Avoid filtering across the border of the fog ramp, cinematics,
     # light projection, both sky layers and lightmaps.
     clamps = {
@@ -21,6 +36,14 @@ def renderer(path, s, replace, region):
     if path in clamps:
         patch("GL_CLAMP );", "GL_CLAMP_TO_EDGE );", clamps[path])
     if path == "renderer/tr_image.c":
+        # Mipmapped uploads and live texture-mode changes bind the target
+        # before setting its minification filter.
+        mode = "qglTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_filter_min);"
+        for depth in (3, 2):
+            line = "\n" + "\t" * depth + mode
+            patch(
+                line, line + "\n" + "\t" * depth + "GLimp_SetAnisotropy(gl_filter_min);"
+            )
         patch("case GL_CLAMP:", "case GL_CLAMP_TO_EDGE:")
         # Rounding up can exceed the old 1024-column limit. Keep the
         # original four-tap filter and free scratch in reverse hunk order.

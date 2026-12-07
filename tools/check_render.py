@@ -113,6 +113,24 @@ def textures(binary, media, out, original):
                 "+set",
                 "cg_particledistanceratio",
                 "150",
+                "+set",
+                "r_ext_max_anisotropy",
+                "1",
+                "+set",
+                "r_primitives",
+                "0",
+                "+set",
+                "r_lodbias",
+                "0",
+                "+set",
+                "r_lodCurveError",
+                "250",
+                "+set",
+                "r_subdivisions",
+                "4",
+                "+set",
+                "r_swapInterval",
+                "0",
             ]
         _, text = drive(
             binary,
@@ -131,10 +149,29 @@ def textures(binary, media, out, original):
                 f"Wrong edge mode on {image}",
             )
         size, filtering, ratio = (1024, "2701", 150) if original else (2048, "2703", 0)
+        defaults = (
+            "primitives=0 bias=0 curve=250 subdivisions=4 vsync=0"
+            if original
+            else "primitives=2 bias=-2 curve=4096 subdivisions=1 vsync=1"
+        )
+        sampling = re.search(
+            rf"QUALITY {defaults} anisotropy=([\d.]+) max=([\d.]+)", text
+        )
+        require(sampling, "Missing renderer quality settings")
+        actual, maximum = map(float, sampling.groups())
+        expected = 1.0 if original else min(16.0, maximum)
+        require(
+            maximum >= 1 and (actual == expected or (not actual and maximum == 1)),
+            f"Unexpected anisotropy {actual}, device maximum {maximum}",
+        )
+        require(
+            re.search(r"TEXTURE \*scratch .* anisotropy=1\.00\n", text),
+            "Anisotropy applied to a non-mipmapped texture",
+        )
         require(
             re.search(
                 r"TEXTURE models/alice/body\.\w+ wrap=\S+ "
-                rf"size={size}x32 filter={filtering}",
+                rf"size={size}x32 filter={filtering} anisotropy={expected:.2f}\n",
                 text,
             ),
             "Unexpected texture dimensions or filtering",

@@ -6,8 +6,42 @@
 
 SDL_Window *window;
 static SDL_GLContext context;
+static float anisotropy;
+#ifndef GL_TEXTURE_MAX_ANISOTROPY_EXT
+#define GL_TEXTURE_MAX_ANISOTROPY_EXT 0x84FE
+#define GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT 0x84FF
+#endif
 resolution_t g_ValidResolutions[MAX_VALID_RESOLUTIONS];
 int g_NumValidRes, g_bIsBigSuspended;
+
+static void init_filtering(void) {
+    cvar_t *limit = ri.Cvar_Get("r_ext_max_anisotropy", "16", CVAR_ARCHIVE | CVAR_LATCH);
+    float maximum = 1.0f;
+    anisotropy = 0;
+    if (r_allowExtensions->integer && SDL_GL_ExtensionSupported("GL_EXT_texture_filter_anisotropic")) {
+        glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &maximum);
+        anisotropy = fminf(maximum, fmaxf(1.0f, limit->value));
+    }
+#ifdef ALICE_AUTOMATION
+    printf("QUALITY primitives=%d bias=%d curve=%d subdivisions=%d vsync=%d anisotropy=%.2f max=%.2f\n",
+           r_primitives->integer, r_lodbias->integer, r_lodCurveError->integer,
+           r_subdivisions->integer, r_swapInterval->integer, anisotropy, maximum);
+#endif
+}
+
+void GLimp_SetAnisotropy(int filter) {
+    if (!anisotropy) return;
+    bool mipmap = filter >= GL_NEAREST_MIPMAP_NEAREST && filter <= GL_LINEAR_MIPMAP_LINEAR;
+    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, mipmap ? anisotropy : 1.0f);
+}
+
+#ifdef ALICE_AUTOMATION
+float BoundAnisotropy(void) {
+    float value = 1.0f;
+    if (anisotropy) glGetTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, &value);
+    return value;
+}
+#endif
 
 static void add_mode(int w, int h) {
     for (int i = 0; i < g_NumValidRes; ++i)
@@ -79,6 +113,7 @@ void GLimp_Init(void) {
     }
     // The recovered RGB screenshot and save buffers have no row padding.
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    init_filtering();
     SDL_GL_SetSwapInterval(hidden ? 0 : r_swapInterval->integer);
     if (!hidden) SDL_StartTextInput(window);
     dimensions();

@@ -46,7 +46,9 @@ HOOKS = {
         glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, &filter);
         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w);
         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
-        printf("TEXTURE %s wrap=%x,%x size=%dx%d filter=%x\n", name, s, t, w, h, filter);
+        extern float BoundAnisotropy(void);
+        printf("TEXTURE %s wrap=%x,%x size=%dx%d filter=%x anisotropy=%.2f\n",
+            name, s, t, w, h, filter, BoundAnisotropy());
     }""",
         ),
     ],
