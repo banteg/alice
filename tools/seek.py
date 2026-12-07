@@ -20,6 +20,7 @@ def observations(text):
                 "CONTROL ",
                 "EFFECT ",
                 "ALIAS ",
+                "TURN ",
                 "ARCHIVE ",
                 "EXIT ",
                 "SCRIPT map ",

@@ -92,6 +92,24 @@ ENCOUNTERS = {
 
 def check_encounter(name, section):
     before_exit = section.partition("EXIT request ")[0]
+    if name == "potears3":
+        # The stand-in turns toward the Jackbomb before its first animation.
+        # Uninitialized speed made this turn NaN and changed later random draws.
+        turns = [
+            tuple(map(float, row))
+            for row in re.findall(
+                r"^TURN time=\d+ speed=(\S+) yaw=(\S+) offset=(\S+)$",
+                before_exit,
+                re.MULTILINE,
+            )
+        ]
+        require(
+            turns
+            and turns[0][0] == 1
+            and 20 < turns[0][2] < 30
+            and all(math.isfinite(value) for turn in turns for value in turn),
+            f"Invalid scripted turn on the kitchen ledge: {turns[:2]}",
+        )
     if name == "utemple":
         # ResetDrownTime can run several times in a tick, so count elapsed
         # play between refills instead of counting bubble contacts.

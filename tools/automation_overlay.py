@@ -175,6 +175,14 @@ HOOKS = {
     }""",
         ),
     ],
+    "fgame/behavior.cpp": [
+        (
+            "//seek.SetDir( self.movedir );\n\n\tseek.SetMaxSpeed( self.movespeed );\n\tseek.Evaluate( self );",
+            r"""    if (!strcmp(self.model.c_str(), "models/alice.tik"))
+        printf("TURN time=%d speed=%.4f yaw=%.4f offset=%.4f\n",
+               level.inttime, self.movespeed, self.angles[YAW], seek.steeringforce[YAW]);""",
+        ),
+    ],
     "fgame/g_phys.cpp": [
         (
             "move = AlicePusherStep(*part, level.frametime);",

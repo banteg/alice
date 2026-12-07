@@ -49,6 +49,11 @@ def adapt(path, s):
 """,
         )
     if path == "fgame/actor.cpp":
+        # A scripted actor can turn before ChangeAnim has run even once.
+        # Use ChangeAnim's idle speed until the first animation takes over.
+        s = replace(
+            s, "forwardspeed = 0; //FIXME", "forwardspeed = 0;\n\tmovespeed = 1;"
+        )
         # The old gnome supplies an empty optional vector so that he can
         # specify the later knockback and pitch arguments. Keep the same
         # defaults as an omitted argument. An explicit "0 0 0" still wins.
@@ -57,6 +62,19 @@ def adapt(path, s):
             "if ( ev->NumArgs() > 3 ) {\n\t\tattack_vector = ev->GetVector( 4 );",
             "if ( ev->NumArgs() > 3 && ev->GetString( 4 )[0] ) {\n"
             "\t\tattack_vector = ev->GetVector( 4 );",
+        )
+    if path == "fgame/steering.cpp":
+        # A stationary actor has no time-to-target estimate. Aim at the
+        # current target instead of multiplying zero velocity by infinity.
+        s = replace(
+            s, '#include "steering.h"', '#include "steering.h"\n#include <cmath>'
+        )
+        s = replace(
+            s,
+            "predictedposition = targetposition + targetvelocity * ( dist / maxspeed );",
+            """float travel = maxspeed > 0 ? dist / maxspeed : 0;
+    predictedposition = targetposition;
+    if (std::isfinite(travel)) predictedposition += targetvelocity * travel;""",
         )
     if path == "fgame/bspline.cpp":
         s = replace(s, '#include "BSpline.h"', '#include "bspline.h"')
