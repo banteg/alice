@@ -40,6 +40,7 @@ EASY = (
     "funhouse-exit.txt",
     "hatter1-exit.txt",
     "hatter2-exit.txt",
+    "jlair1-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -89,6 +90,7 @@ def check_handoff(target, section, previous, first):
         "hatter1",
         "hatter2",
         "jlair1",
+        "jlair2",
     }
     require(
         refills == ([("100", "100")] if refill else []),
@@ -264,6 +266,51 @@ def check_encounter(name, section):
         )
 
 
+def check_lair(section, active):
+    """Check the Watch and the two stepping stones beyond the Caterpillar."""
+    before_exit = section.partition("EXIT request ")[0]
+    stops = re.findall(
+        r"^DEAD_TIME time=(\d+) seconds=([\d.]+) events=(\d+) animations=(\d+)$",
+        before_exit,
+        re.MULTILINE,
+    )
+    require(len(stops) == 1, f"Expected one Deadtime Watch activation, got {stops}")
+    start, duration, events, animations = stops[0]
+    require(
+        duration == "20.000"
+        and int(events) > 0
+        and int(animations) > 0
+        and "EFFECT sound/item/watch/use_watch.wav\n" in before_exit,
+        f"Missing Watch effects: {stops}",
+    )
+    cat = re.search(
+        r"^TRIGGER time=(\d+) entity=\d+ model=\*10 thread=JLair1_Caterpillar_Cinema1$",
+        before_exit,
+        re.MULTILINE,
+    )
+    require(
+        cat and int(cat[1]) > int(start) + 20_000,
+        "Expected the Caterpillar scene after the Watch expires",
+    )
+    # Bounds of triggers *18 and *2. The retail demos use knockback to
+    # bypass this part of the climb. Check player positions in order.
+    path = (vector(s) for s in active if int(s["time"]) > int(cat[1]))
+    for center, extent in [
+        ((-2656, 3360, 2432), (96, 32, 128)),
+        ((-2688, 3872, 2816), (64, 96, 64)),
+    ]:
+        require(
+            any(
+                all(
+                    abs(p - c) <= r
+                    for p, c, r in zip(point, center, extent, strict=True)
+                )
+                for point in path
+            ),
+            f"Missed lava ledge at {center}",
+        )
+
+
 def validate(text, rows, assisted, media=None):
     """Check the ordered handoffs and first active snapshot of each visit."""
     sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
@@ -325,6 +372,8 @@ def validate(text, rows, assisted, media=None):
                 check_encounter(level(target), section)
                 if level(target) == "wchess1":
                     check_boards(section, active, path_nodes(media))
+                if level(target) == "jlair1":
+                    check_lair(section, active)
                 pickups = {
                     "wforest$wforest_start1": ("Eyestaff_staff",),
                     "wchess1$wchess1_start1": ("mallet",),

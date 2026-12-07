@@ -234,6 +234,22 @@ HOOKS = {
             level.mapname.c_str(), ev->GetString(1));""",
         ),
     ],
+    "fgame/level.cpp": [
+        (
+            "level.dead_time_end = level.time + time;",
+            "    int delayed = 0, frozen = 0;",
+        ),
+        ("event->time += time;", "            ++delayed;"),
+        (
+            "animate->PostEvent( EV_EndDeadTime_Legs, 0 );",
+            "                ++frozen;",
+        ),
+        (
+            "animate->PostEvent( EV_EndDeadTime_Torso, 0 );\n\t\t\t}\n\t\t}\n\t}",
+            r"""    printf("DEAD_TIME time=%d seconds=%.3f events=%d animations=%d\n",
+        level.inttime, time, delayed, frozen);""",
+        ),
+    ],
     "fgame/misc.cpp": [
         (
             'warning( "Start", "Null game script" );\n\t\t}',

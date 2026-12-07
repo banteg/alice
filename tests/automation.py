@@ -10,7 +10,15 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from campaign import EASY, MEDIUM, check_encounter, check_handoff, recording, validate
+from campaign import (
+    EASY,
+    MEDIUM,
+    check_encounter,
+    check_handoff,
+    check_lair,
+    recording,
+    validate,
+)
 from campaign_route import route
 from chess_course import COURSES, check_boards
 from control import Game, check_action, events
@@ -220,6 +228,29 @@ class AutomationTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_encounter("funhouse", bad)
+
+    def test_deadtime_watch_and_lava_climb(self):
+        effects = (
+            "EFFECT sound/item/watch/use_watch.wav\n"
+            "DEAD_TIME time=1000 seconds=20.000 events=19 animations=5\n"
+            "TRIGGER time=21200 entity=13 model=*10 thread=JLair1_Caterpillar_Cinema1\n"
+        )
+        steps = [
+            {"time": "26000", "origin": "-2656,3360,2456"},
+            {"time": "30900", "origin": "-2688,3872,2816"},
+        ]
+        check_lair(effects, steps)
+        for bad in (
+            effects.replace("events=19", "events=0"),
+            effects.replace("animations=5", "animations=0"),
+            effects.replace("seconds=20", "seconds=10"),
+            effects.replace("21200", "20800"),
+            effects.replace("TRIGGER", "EXIT request source=jlair1\nTRIGGER"),
+        ):
+            with self.assertRaises(ValueError):
+                check_lair(bad, steps)
+        with self.assertRaises(ValueError):
+            check_lair(effects, steps[::-1])
 
     def test_lever_scripts_and_tea_party(self):
         def lever(name):

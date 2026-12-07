@@ -1,0 +1,781 @@
+# Skip the arrival scene. Run east and climb the rocky switchbacks.
+1 down Escape
+3 up Escape
+20 down W
+20 move -110 0
+24 move -85 0
+33 move -61 0
+42 move 208 0
+51 move 9 0
+60 move -188 0
+69 move 7 0
+78 move 98 0
+87 move -68 0
+96 move -182 0
+105 move 116 0
+114 move 94 0
+123 move -90 0
+132 move -352 0
+141 move -81 0
+150 move 175 0
+159 move 180 0
+168 move 352 0
+177 move -99 0
+186 move -229 0
+195 move -84 0
+204 move -255 0
+213 down Space
+213 move -187 0
+217 up Space
+220 move -85 0
+227 move 35 0
+234 down Space
+234 move 354 0
+238 up Space
+241 move -122 0
+248 down Space
+248 move 39 0
+252 up Space
+255 move 21 0
+262 move -97 0
+269 down Space
+269 move -205 0
+273 up Space
+276 move -47 0
+283 move -1 0
+290 down Space
+290 move -33 0
+294 up Space
+297 move 240 0
+304 move 193 0
+311 down Space
+311 move 24 0
+315 up Space
+318 move -322 0
+325 move -349 0
+332 down Space
+332 move 104 0
+336 up Space
+339 move 208 0
+346 move 300 0
+353 down Space
+353 move 245 0
+357 up Space
+360 move -227 0
+367 move -390 0
+374 down Space
+374 move -579 0
+378 up Space
+381 move -81 0
+388 move -54 0
+395 down Space
+395 move 118 0
+399 up Space
+402 move 355 0
+409 move -49 0
+416 move -76 0
+423 down Space
+423 move 129 0
+427 up Space
+430 move -253 0
+437 down Space
+437 move -573 0
+441 up Space
+444 move 50 0
+451 move 185 0
+458 down Space
+458 move 186 0
+462 up Space
+465 move -102 0
+472 move -176 0
+479 move -16 0
+486 down Space
+486 move 248 0
+490 up Space
+493 move 41 0
+500 move 63 0
+507 move 224 0
+514 down Space
+514 move 255 0
+518 up Space
+521 move -9 0
+528 move 79 0
+535 down Space
+535 move 121 0
+539 up Space
+542 move -167 0
+549 move -8 0
+556 down Space
+556 move 109 0
+560 up Space
+563 move -4 0
+570 move -15 0
+577 move 119 0
+584 down Space
+584 move -123 0
+588 up Space
+591 move 304 0
+598 down Space
+598 move 383 0
+602 up Space
+605 move 467 0
+612 move 395 0
+619 move 276 0
+626 down Space
+626 move -256 0
+630 up Space
+633 move -207 0
+640 move -171 0
+647 move 208 0
+654 down Space
+654 move 129 0
+658 up Space
+661 move 20 0
+668 move -125 0
+675 move -252 0
+682 move -223 0
+689 down Space
+689 move -93 0
+693 up Space
+696 move -55 0
+703 move -52 0
+710 move -52 0
+717 move 8 0
+724 move 117 0
+731 move 19 0
+738 move -56 0
+745 move -27 0
+752 move -36 0
+759 move -47 0
+766 move -109 0
+773 move -18 0
+780 move -73 0
+
+# Start the Deadtime Watch by the lava river. Pass the Boojum while time stands still.
+784 press 1
+812 release 1
+830 down Space
+830 move -668 0
+834 up Space
+837 move 62 0
+844 move 143 0
+851 move 199 0
+858 down Space
+858 move 94 0
+862 up Space
+865 move -175 0
+872 move -201 0
+879 move -144 0
+886 down Space
+886 move 175 0
+890 up Space
+893 move 41 0
+900 move -111 0
+907 move -211 0
+914 down Space
+914 move -133 0
+918 up Space
+921 move 13 0
+928 move -83 0
+935 move -304 0
+942 move -240 0
+949 down Space
+949 move 64 0
+953 up Space
+956 move 35 0
+963 move -59 0
+970 move -267 0
+977 down Space
+977 move -193 0
+981 up Space
+984 move 85 0
+991 move 82 0
+998 move 130 0
+1005 down Space
+1005 move 399 0
+1009 up Space
+1012 move 159 0
+1019 move 208 0
+1026 move 126 0
+1033 move -164 0
+1040 down Space
+1040 move -156 0
+1044 up Space
+1047 move -76 0
+1054 move -1 0
+1061 move 122 0
+1068 down Space
+1068 move -86 0
+1072 up Space
+1075 move 247 0
+1082 down Space
+1082 move 160 0
+1086 up Space
+1089 move 222 0
+1096 move 228 0
+1103 down Space
+1103 move 83 0
+1107 up Space
+1110 move 142 0
+1117 move 350 0
+1124 move 315 0
+1131 down Space
+1131 move -129 0
+1135 up Space
+1138 move -397 0
+1145 move -236 0
+1152 down Space
+1152 move 39 0
+1156 up Space
+1159 move 32 0
+1166 move -180 0
+1173 move -143 0
+1180 move -42 0
+
+# Leave the ledge and jump across the pillars above the lava.
+1196 down Space
+1196 move -180 0
+1201 up Space
+1201 move -140 0
+1210 move -270 0
+1222 move -260 0
+1269 down Space
+1269 move 110 0
+1272 up Space
+1272 move -260 0
+1273 move 580 0
+1274 move -720 0
+1275 move 820 0
+1276 move -890 0
+1277 move 940 0
+1278 move -990 0
+1279 move 1030 0
+1280 move -1060 0
+1281 move 1090 0
+1282 move -1120 0
+1283 move 1150 0
+1284 move -1170 0
+1285 move 1190 0
+1286 move -1210 0
+1289 move 630 0
+1292 down Space
+1292 move -130 0
+1297 up Space
+1297 move 270 0
+1305 move -660 0
+1312 move 20 0
+1315 down Space
+1320 up Space
+1320 move -140 0
+1331 move 310 0
+1340 move -30 0
+1346 down Space
+1349 up Space
+1349 move 260 0
+1350 move -580 0
+1351 move 720 0
+1352 move -820 0
+1353 move 890 0
+1354 move -940 0
+1355 move 990 0
+1356 move -1030 0
+1357 move 1060 0
+1358 move -1090 0
+1359 move 1120 0
+1360 move -1150 0
+1361 move 1170 0
+1362 move -1190 0
+1363 move 1210 0
+1364 move -1220 0
+1365 move 1230 0
+1366 move -1250 0
+1367 move 1270 0
+1370 move -350 0
+1372 down Space
+1372 move -80 0
+1375 up Space
+1375 move -260 0
+1376 move 4180 0
+1377 move -4320 0
+1378 move 4420 0
+1379 move -4490 0
+1380 move 4540 0
+1381 move -4590 0
+1382 move 4630 0
+1383 move -4660 0
+1384 move 4690 0
+1385 move -4720 0
+1386 move 4750 0
+1387 move -4770 0
+1388 move 4790 0
+1389 move -4810 0
+1392 move 350 0
+1405 move 150 0
+1414 move -150 0
+1432 move 610 0
+1438 move 850 0
+1441 down Space
+1441 move -60 0
+1446 up Space
+1446 move 210 0
+1460 down Space
+1460 move -70 0
+1465 up Space
+1465 move -410 0
+1476 move -150 0
+1482 move -170 0
+1485 down Space
+1485 move -130 0
+1488 up Space
+1488 move -260 0
+1489 move 580 0
+1490 move -720 0
+1491 move 820 0
+1492 move -890 0
+1493 move 940 0
+1494 move -990 0
+1495 move 1030 0
+1496 move -1060 0
+1497 move 1090 0
+1498 move -1120 0
+1499 move 1150 0
+1500 move -1170 0
+1501 move 1190 0
+1502 move -1210 0
+1505 move 419 0
+1512 down Space
+1512 move -11 0
+1516 up Space
+1519 move 222 0
+1526 move 321 0
+1533 move 378 0
+1540 down Space
+1540 move 1 0
+1544 up Space
+1547 move -293 0
+1554 move -244 0
+1562 move -253 0
+1579 move 1040 0
+1586 move -630 0
+1592 move 1280 0
+1601 up W
+1609 down W
+1609 move 1700 0
+
+# Cross the small stepping stones to the sleeping Jabberspawn.
+1614 down Space
+1614 move -10 0
+1617 up Space
+1617 move 260 0
+1618 move -580 0
+1619 move 720 0
+1620 move -820 0
+1621 move 890 0
+1622 move -940 0
+1623 move 990 0
+1624 move -1030 0
+1625 move 1060 0
+1626 move -1090 0
+1627 move 1120 0
+1628 move -1150 0
+1629 move 1170 0
+1630 move -1190 0
+1631 move 1210 0
+1632 move -1220 0
+1633 move 1230 0
+1634 move -1250 0
+1637 move 1130 0
+1642 move 210 0
+1649 move -30 0
+1651 down Space
+1651 move -20 0
+1654 up Space
+1654 move -260 0
+1655 move 580 0
+1656 move -720 0
+1657 move 820 0
+1658 move -890 0
+1659 move 940 0
+1660 move -990 0
+1661 move 1030 0
+1662 move -1060 0
+1663 move 1090 0
+1664 move -1120 0
+1665 move 1150 0
+1666 move -1170 0
+1667 move 1190 0
+1668 move -1210 0
+1669 move 1220 0
+1670 move -1230 0
+1673 move 230 0
+1682 down Space
+1682 move -180 0
+1685 up Space
+1685 move -260 0
+1686 move 580 0
+1687 move -720 0
+1688 move 820 0
+1689 move -890 0
+1690 move 940 0
+1691 move -990 0
+1692 move 1030 0
+1693 move -1060 0
+1694 move 1090 0
+1695 move -1120 0
+1696 move 1150 0
+1697 move -1170 0
+1698 move 1190 0
+1699 move -1210 0
+1700 move 1220 0
+1701 move -1230 0
+1702 move 1250 0
+1705 move -60 0
+1708 down Space
+1708 move -140 0
+1713 up Space
+1713 move 310 0
+1727 down Space
+1727 move -450 0
+1731 up Space
+1731 move -310 0
+1738 move -420 0
+1744 move 820 0
+1748 move -1400 0
+1755 down Space
+1755 move 1310 0
+1761 up Space
+1761 move 790 0
+1775 move 460 0
+1789 move -90 0
+1798 down Space
+1798 move 60 0
+1803 up Space
+1837 move -40 0
+1841 down Space
+1841 move 40 0
+1844 up Space
+1844 move 260 0
+1845 move -580 0
+1846 move 720 0
+1847 move -820 0
+1848 move 890 0
+1849 move -940 0
+1850 move 990 0
+1851 move -1030 0
+1852 move 1060 0
+1853 move -1090 0
+1854 move 1120 0
+1855 move 160 0
+1862 move -1060 0
+1869 down Space
+1869 move -260 0
+1872 up Space
+1872 move -260 0
+1873 move 580 0
+1874 move -720 0
+1875 move 820 0
+1876 move -890 0
+1877 move 940 0
+1878 move -990 0
+1879 move 1030 0
+1880 move -1060 0
+1881 move 1090 0
+1882 move -1120 0
+1883 move 1150 0
+1884 move -1170 0
+1885 move 1190 0
+1886 move -1210 0
+1887 move 1220 0
+1888 move -1230 0
+1889 move 1250 0
+1892 move -90 0
+1908 move -760 0
+
+# Jump past the awakening creature and climb the ramp.
+1910 down Space
+1910 move -50 0
+1913 up Space
+1913 move -260 0
+1914 move 580 0
+1915 move -720 0
+1916 move 820 0
+1917 move -890 0
+1918 move 940 0
+1919 move -990 0
+1920 move 1030 0
+1921 move -1060 0
+1922 move 1090 0
+1923 move -1120 0
+1924 move 1150 0
+1925 move -1170 0
+1926 move 1190 0
+1927 move -1210 0
+1928 move 1220 0
+1929 move -1230 0
+1936 move 660 0
+1947 down Space
+1947 move 450 0
+1950 up Space
+1950 move -260 0
+1951 move 580 0
+1952 move -720 0
+1953 move 820 0
+1954 move -890 0
+1955 move 940 0
+1956 move -990 0
+1957 move 1030 0
+1958 move -1060 0
+1959 move 1090 0
+1960 move -1120 0
+1961 move 1150 0
+1962 move -1170 0
+1963 move 1190 0
+1967 down Space
+1967 move -690 0
+1970 up Space
+1970 move 260 0
+1971 move -580 0
+1972 move 720 0
+1973 move -820 0
+1974 move 890 0
+1975 move -940 0
+1976 move 990 0
+1977 move -1030 0
+1978 move 1060 0
+1979 move -1090 0
+1980 move 1120 0
+1981 move -1150 0
+1982 move 1170 0
+1983 move -1190 0
+1984 move 1210 0
+1985 move -1220 0
+1986 move 1230 0
+1989 move -990 0
+1996 down Space
+1996 move 160 0
+2001 up Space
+2001 move 190 0
+2010 move -50 0
+2018 down Space
+2018 move 210 0
+2023 up Space
+2023 move 180 0
+2035 move 140 0
+
+# Ride out the knockback on the ridge and turn south through the burning ruins.
+2053 down Space
+2053 move 10 0
+2056 up Space
+2056 move -260 0
+2057 move 580 0
+2058 move -720 0
+2059 move 820 0
+2060 move -890 0
+2061 move 940 0
+2062 move -990 0
+2063 move 1030 0
+2064 move -1060 0
+2065 move 1090 0
+2066 move -1120 0
+2067 move 1150 0
+2068 move -1170 0
+2069 move 1190 0
+2070 move -1210 0
+2071 move 1220 0
+2072 move -1230 0
+2075 move 840 0
+2084 move -260 0
+2091 move 1700 0
+2104 move 130 0
+2113 move 90 0
+2119 down Space
+2119 move 120 0
+2122 up Space
+2122 move -260 0
+2123 move 580 0
+2124 move -720 0
+2125 move 820 0
+2126 move -890 0
+2127 move 940 0
+2128 move -990 0
+2129 move 1030 0
+2130 move -1060 0
+2131 move 1090 0
+2132 move -1120 0
+2133 move 1150 0
+2134 move -1170 0
+2135 move 1190 0
+2136 move -1210 0
+2137 move 1220 0
+2138 move -1230 0
+2141 move 420 0
+2145 down Space
+2145 move -60 0
+2150 up Space
+2150 move 300 0
+2164 move 350 0
+2179 move -210 0
+2202 move 240 0
+2229 move -420 0
+2252 move -440 0
+2262 move 730 0
+2279 move -500 0
+
+# Jump the channel, then skip the Caterpillar conversation.
+2293 down Space
+2293 move -440 0
+2299 up Space
+2316 up W
+2321 down Escape
+2323 up Escape
+2350 down W
+2350 move -680 0
+
+# Climb back up the far bank and collect the health pickups.
+2360 down Space
+2360 move -250 0
+2366 up Space
+2366 move -160 0
+2383 move -50 0
+2397 move -180 0
+2407 down Space
+2407 move 50 0
+2412 up Space
+2412 move -40 0
+2422 move -450 0
+2430 move -640 0
+2434 down Space
+2434 move 20 0
+2439 up Space
+2439 move 50 0
+2452 move -340 0
+2456 up W
+2462 down W
+2462 move 1670 0
+2464 down Space
+2469 up Space
+2482 move -110 0
+2485 down Space
+2485 move -410 0
+2489 up Space
+2489 move -430 0
+2505 move 970 0
+2519 down Space
+2519 move -1130 0
+2522 up Space
+2522 move -260 0
+2523 move 580 0
+2524 move -720 0
+2525 move 820 0
+2526 move -890 0
+2527 move 940 0
+2528 move -990 0
+2529 move 1030 0
+2530 move -1060 0
+2531 move 1090 0
+2532 move -1120 0
+2533 move 1150 0
+2534 move -1170 0
+2535 move 1190 0
+2536 move -1210 0
+2537 move 1220 0
+2538 move -1230 0
+2539 move 1250 0
+2540 move 710 0
+2545 move -1020 0
+2549 down Space
+2549 move 220 0
+2555 up Space
+2555 move 170 0
+2566 move -300 0
+2570 down Space
+2570 move 130 0
+2575 up Space
+2575 move 170 0
+2584 move 310 0
+2588 down Space
+2588 move -330 0
+2593 up Space
+2593 move -140 0
+2603 down Space
+2603 move 30 0
+2607 up Space
+2607 move 110 0
+2619 move -860 0
+2623 up W
+2635 move 920 164
+
+# Take the long route around the tower via the lava ledges.
+2641 down W
+2641 down Space
+2641 move 410 0
+2645 up Space
+2667 up W
+2673 down Space
+2673 move -320 -55
+2674 down W
+2681 up W
+2681 up Space
+2701 down Space
+2701 move -10 0
+2704 down W
+2710 up Space
+2710 up W
+2728 down W
+2736 up W
+2743 down W
+2743 move -80 0
+2746 down Space
+2751 up Space
+2767 up W
+
+# Jump to the shelf beneath the overhang.
+2773 down W
+2773 move 80 -91
+2775 down Space
+2780 up Space
+2780 move -240 0
+2793 up W
+
+# Start the jump in place. Move forward near its peak to catch the lip.
+2799 down Space
+2799 move -350 -36
+2803 up Space
+2811 down W
+2849 up W
+2885 down W
+2885 move -10 18
+2889 down Space
+2894 up Space
+2908 up W
+
+# Land by the essence and round the brick tower.
+2914 down W
+2914 move -130 -55
+2916 down Space
+2920 up Space
+2932 up W
+2940 down W
+2940 move 140 -18
+2945 up W
+2945 move -900 0
+2952 down Space
+2957 up Space
+2963 down W
+2985 move -270 137
+2997 move -320 -9
+
+# Jump the last lava channel. Turn over the stair rail into the portal.
+3014 move 330 -55
+3016 down Space
+3016 move 80 0
+3022 up Space
+3044 move 140 9
+3063 down Space
+3063 move -20 0
+3068 up Space
+3068 move 240 0
+3077 move 690 0
+3089 move -160 0
+3108 up W
+3177 sample jlair2-arrival
