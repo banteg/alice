@@ -131,7 +131,7 @@ Both original runs follow the same [39 visits to 36 maps](tests/port/campaign.ts
 | Command | What it verifies |
 |---|---|
 | `just campaign-reference` | Checks all 105 [original recordings](tools/README.md#recordings) against the native client and compares both routes with the fixture. Requires the two local ZIPs and 2000 media. |
-| `just campaign --difficulty easy` | Plays New Game through the Fortress of Doors, returns through the second entrance and [crosses the library](tests/port/easy/skool1-exit.txt) to reach `skool2`. |
+| `just campaign --difficulty easy` | Plays New Game on easy through the Fortress of Doors, the library and [the school laboratory](tests/port/easy/skool2-exit.txt), returning to `skool1` through its second entrance. |
 | `just campaign --difficulty medium` | Plays New Game on medium through the village, [Pandemonium](tests/port/pandemonium-exit.txt) and the [splitting room](tests/port/fortress1-exit.txt) to `fortress2`. Uses keyboard and mouse events, including Escape to skip some scenes. |
 | `just campaign --mode probe --restore` | Exercises all 38 transitions in order and opens each automatic save in a fresh process. It invokes 29 level-change effects and nine script map commands directly, bypassing the puzzles, fights and trigger conditions that lead to them. |
 

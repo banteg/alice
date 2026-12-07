@@ -1,0 +1,323 @@
+# Cross the hall into the gym and pull the lever at the far end.
+1 down W
+35 move 480 0
+110 move 420 0
+131 move -390 0
+156 move -10 0
+172 move 290 0
+210 move -190 0
+241 down Space
+241 move -110 0
+247 up Space
+247 move 290 0
+266 move 50 0
+284 up W
+293 down Return
+297 up Return
+316 down Escape
+318 up Escape
+
+# Climb the extended bleachers and follow the sloping beam to the rafters.
+573 down W
+573 move -1800 0
+588 move -600 0
+594 move -450 0
+609 move -580 0
+617 down Space
+617 move -170 0
+623 up Space
+623 move -10 0
+641 up W
+647 down W
+647 move -1180 0
+654 down Space
+654 move -460 0
+660 up Space
+660 move -110 0
+674 move -40 0
+683 up W
+688 down W
+688 move 40 0
+704 up W
+721 down W
+721 move 390 0
+734 down Space
+734 move -410 0
+740 up Space
+750 up W
+773 down W
+773 move -880 0
+776 down Space
+782 up Space
+798 up W
+808 down W
+814 up W
+862 sample first-beam
+
+# Cross the rafters. Collect full health and reach the old gnome.
+884 down W
+888 down Space
+894 up Space
+910 up W
+933 down W
+933 move 900 0
+950 up W
+978 down W
+978 move -1800 0
+996 up W
+1018 down W
+1018 move 900 0
+1021 down Space
+1026 up Space
+1043 up W
+1054 down W
+1054 move -240 0
+1073 up W
+1084 down Escape
+1086 up Escape
+1099 move -1530 -164
+1105 sample mushroom
+
+# Drop to the floor and clear all three Boojums to reopen the doors.
+1106 down W
+1106 move 180 491
+1124 up W
+1139 down D
+1139 move -440 -245
+1145 down S
+1153 up D
+1153 press 1
+1171 up S
+1171 move -20 -82
+1213 move 120 -36
+1273 move -260 -37
+1316 release 1
+1329 down W
+1329 move -280 73
+1383 up W
+1383 move 930 -164
+1389 down W
+1389 move -800 164
+1422 up W
+1422 move 1240 -91
+1429 press 3
+1429 move 340 -45
+1480 move -160 90
+1536 release 3
+1536 down W
+1536 move -70 91
+1552 up W
+1552 move -800 -164
+1562 move -670 82
+1569 move 150 -73
+1569 press 3
+1625 move 230 101
+1664 down 2
+1664 release 3
+1664 move -200 -28
+1674 up 2
+1674 press 1
+1722 down W
+1722 release 1
+1722 move -390 119
+1745 up W
+1745 move 1150 -73
+1751 move 640 36
+1758 move 610 -27
+1763 down 1
+1763 move -800 18
+1766 up 1
+1766 press 3
+1797 move 780 -27
+1831 move -610 -91
+1861 move -240 18
+1908 move 520 46
+1942 move 360 -73
+1989 release 3
+1989 down 2
+1989 move -670 46
+1994 up 2
+1994 press 1
+2029 move 50 0
+2051 release 1
+2144 down Escape
+2146 up Escape
+2256 move -40 136
+
+# Collect health and return to the central stairs.
+2263 down W
+2263 move 0 -136
+2295 up W
+2303 down W
+2303 move -1690 0
+2332 move 590 0
+2361 move 30 0
+2382 move 560 0
+2399 move -630 0
+2431 move -70 0
+2449 move 480 0
+2475 move -90 0
+2499 sample stairwell
+
+# Follow the spiral and jump to the upper landing.
+2500 move -380 0
+2519 move -570 0
+2545 move -770 0
+2557 move -610 0
+2567 move -640 0
+2583 move 530 0
+2592 move 970 0
+2608 down Space
+2608 move -70 0
+2614 up Space
+2614 move -570 0
+2627 sample upper-floor
+2629 move -1530 0
+2668 move 320 0
+
+# Retreat through the second-grade doorway while clearing the hall.
+2677 press 1
+2677 move 170 0
+2689 up W
+2689 move -230 9
+2710 down S
+2734 up S
+2742 release 1
+2742 press 3
+2742 move 80 -9
+
+# Collect the dropped health. Enter the laboratory and protect the gnome.
+2888 release 3
+2888 down W
+2888 move -20 0
+2920 move -140 0
+2945 move 340 0
+2967 up W
+2976 down W
+2976 move -1540 0
+2989 up W
+2997 down W
+2997 move 1580 0
+3009 move -60 0
+3019 up W
+3025 sample laboratory
+3027 down W
+3027 move 780 0
+3035 move -770 0
+3044 move 180 0
+3044 press 3
+3059 move -70 0
+3071 up W
+3071 release 3
+3071 press 1
+3091 move 110 0
+3138 down W
+3138 move 50 0
+3144 up W
+3144 move -1710 0
+3157 down W
+3157 move 160 0
+3169 up W
+
+# Wait for the scene, then take Jumbogrow from the cabinet.
+3202 release 1
+3208 down Escape
+3210 up Escape
+3233 down W
+3233 move 360 0
+3249 move 520 0
+3273 move 170 0
+3281 up W
+3289 down W
+3289 move -530 0
+3295 up W
+3305 sample jumbogrow
+
+# Head back through the hall and enter the side portal.
+3307 down W
+3307 move -1400 0
+3343 move 40 0
+3350 move 110 0
+3376 move -170 0
+3413 move -40 0
+3423 move -1360 0
+3437 move 420 0
+3481 up W
+3486 sample third-floor
+
+# Reach the garden and grow the Lollypop.
+3488 down W
+3488 move -980 0
+3497 down Space
+3503 up Space
+3503 move 20 0
+3525 move 40 0
+3561 move 40 0
+3587 move 10 0
+3612 down Space
+3612 move -20 0
+3618 up Space
+3645 move -70 0
+3672 up W
+3675 down Escape
+3677 up Escape
+3696 sample garden
+3698 down W
+3698 press 1
+3698 move -10 0
+3716 up W
+3725 down W
+3725 down Space
+3725 release 1
+3725 move 120 0
+3731 up Space
+3739 up W
+3751 down W
+3751 move -1450 0
+3760 move -410 0
+3769 sample lollypop
+
+# Jump out of the planter. Return through the portal at the end of the hall.
+3771 down Space
+3771 move -80 0
+3776 up Space
+3776 move 100 0
+3791 down Space
+3791 move 50 0
+3797 up Space
+3817 move 50 0
+3842 move -150 0
+3895 move 190 0
+3907 down Space
+3907 move -80 0
+3912 up Space
+3912 move -30 0
+3929 move 220 0
+3935 move 490 0
+3960 sample second-floor
+3961 move 700 0
+3964 down Space
+3964 move 130 0
+3970 up Space
+3970 move 70 0
+3986 move -60 0
+4011 move 350 0
+4029 up W
+4037 sample final-conversation
+4038 down Escape
+4040 up Escape
+4065 down W
+4065 move 480 0
+4079 move -130 0
+4088 up W
+4095 sample star-and-potion
+4097 down W
+4097 move 1330 0
+4106 down Space
+4106 move 1400 0
+4112 up Space
+4112 move -210 0
+4128 move -100 0
+4150 move -50 0
+4163 up W
+4247 sample school-return
