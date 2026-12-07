@@ -111,7 +111,7 @@ sanitize *args:
 
 # Build a directory install with pinned SDL and mixer. Set ALICE_SDL_ARCHIVES for offline use.
 standalone:
-    cmake -S native -B build/standalone -G Ninja -DCMAKE_BUILD_TYPE=Release -DALICE_BUNDLED_SDL=ON -DALICE_SDL_ARCHIVES="${ALICE_SDL_ARCHIVES:-}"
+    cmake -S native -B build/standalone -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-12.0}" -DALICE_BUNDLED_SDL=ON -DALICE_SDL_ARCHIVES="${ALICE_SDL_ARCHIVES:-}"
     cmake --build build/standalone
     ctest --test-dir build/standalone --output-on-failure
     cmake --install build/standalone --prefix "$PWD/build/install"
@@ -126,3 +126,11 @@ win64:
     cmake --build build/win64
     cmake --install build/win64 --prefix "$PWD/build/windows"
     uv run --frozen tools/verify_install.py build/windows --windows
+
+# Assemble an ad-hoc signed Mac app and a media-free zip. Requires librsvg for the icon.
+app: standalone
+    uv run --frozen tools/package_app.py build/install
+
+# Unpack the Mac zip outside the project and verify gameplay and profile switching.
+app-check: app
+    uv run --frozen tools/verify_install.py build/Alice-macOS.zip --app-zip --out build/packaged

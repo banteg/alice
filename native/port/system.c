@@ -1,4 +1,7 @@
 // Local single-player platform services. The original netchan handles loopback.
+#ifdef __APPLE__
+#include <CoreFoundation/CoreFoundation.h>
+#endif
 #include "q_shared.h"
 #include "qcommon.h"
 #include "host.h"
@@ -75,12 +78,28 @@ int Sys_StreamedRead(void *data, int size, int count, fileHandle_t f) {
     return FS_Read(data, size * count, f);
 }
 
-// Load exactly the modules shipped next to our executable. Game media is data only.
+// Apps carry code in Contents/Frameworks. In a directory install both
+// modules live beside the executable. Never look in the working or media tree.
+static void module_path(char *path, size_t size, const char *name) {
+#ifdef __APPLE__
+    CFBundleRef bundle = CFBundleGetMainBundle();
+    if (bundle && CFBundleGetIdentifier(bundle)) {
+        CFURLRef dir = CFBundleCopyPrivateFrameworksURL(bundle);
+        bool ok = dir && CFURLGetFileSystemRepresentation(dir, true, (UInt8 *)path, size);
+        if (dir) CFRelease(dir);
+        if (!ok || SDL_strlcat(path, "/", size) >= size || SDL_strlcat(path, name, size) >= size)
+            Sys_Error("Cannot resolve bundled module %s", name);
+        return;
+    }
+#endif
+    const char *base = SDL_GetBasePath();
+    if (!base || SDL_snprintf(path, size, "%s%s", base, name) >= size)
+        Sys_Error("Cannot resolve native module %s", name);
+}
+
 static SDL_FunctionPointer entry(SDL_SharedObject **module, const char *name, const char *symbol) {
     char path[2048];
-    const char *base = SDL_GetBasePath();
-    if (!base || SDL_snprintf(path, sizeof(path), "%s%s", base, name) >= sizeof(path))
-        Sys_Error("Cannot resolve native module %s", name);
+    module_path(path, sizeof(path), name);
     if (!*module) *module = SDL_LoadObject(path);
     if (!*module) Sys_Error("Cannot load %s: %s", path, SDL_GetError());
     SDL_FunctionPointer f = SDL_LoadFunction(*module, symbol);

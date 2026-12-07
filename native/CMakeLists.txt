@@ -49,7 +49,7 @@ recovered(alice)
 add_dependencies(alice game client)
 target_link_libraries(alice PRIVATE engine SDL3_mixer::SDL3_mixer)
 if(APPLE)
-  target_link_libraries(alice PRIVATE "-framework CoreGraphics")
+  target_link_libraries(alice PRIVATE "-framework CoreFoundation" "-framework CoreGraphics")
 endif()
 target_compile_definitions(alice PRIVATE GAME_MODULE="$<TARGET_FILE_NAME:game>"
     CLIENT_MODULE="$<TARGET_FILE_NAME:client>")

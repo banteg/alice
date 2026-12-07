@@ -2,11 +2,29 @@
 
 A preservation project for American McGee’s Alice. We are recovering one implementation of the game, compiling it natively and replacing platform dependencies at their original boundaries. The 2011 Windows release is the first engine target. The 2000 Windows game and client DLLs are reference targets from the start.
 
-The native arm64 client runs the recovered engine, server, game module, client module, UI and OpenGL renderer on macOS. It can load the opening village with either set of English retail data. The [live ledger](progress/status.json) tracks the scope of gameplay, sound, saves and level tests. This is a development build. Game files, compilers, the external reconstruction and generated source stay local.
+The native Apple silicon app runs the recovered engine, server, game, client, UI and OpenGL renderer. It plays either English retail edition with your own data. The Windows x64 build uses the same game and SDL host. [Progress and test evidence](progress/README.md) distinguish level coverage from campaign play. Retail files, compilers, the external reconstruction and generated source stay local.
 
-## Launch on macOS
+## Play on macOS
 
-Install the command line developer tools, CMake, Ninja, just, uv, SDL 3.4 or newer and SDL3_mixer 3.2 or newer. Run `just setup` to fetch the pinned source. The native build needs no Windows executables, DLLs or game data. To play, supply one English retail installation. The shortcuts below use the [local reference directories](#prepare-private-references).
+Open `build/Alice.app` and choose your game folder. If you have the local reference sets, press Command-Shift-G in the picker and enter the full path to `.local/refs/win-2011` or `.local/refs/disc-2000`. Hold Shift when starting Alice to change the selection. F4 saves the current game and F1 reloads it.
+
+### Build the Mac app
+
+Install Apple's command line developer tools, CMake, Ninja, just, uv and librsvg. The last dependency renders the original [app icon](native/macos/Alice.svg) at build time. You can build the app without retail data or Windows executables.
+
+```sh
+just setup
+just app
+open build/Alice.app
+```
+
+The [packager](tools/package_app.py) creates a movable `build/Alice.app` and `build/Alice-macOS.zip` with the native executable, two modules under `Contents/Frameworks`, two SDL licenses, icon, metadata and an ad-hoc signature. The default deployment target is macOS 12. Set `MACOSX_DEPLOYMENT_TARGET` to override it. Testing used Apple silicon on macOS 27.2.1. This is a local build without a Developer ID or notarization. Keep it private while the [source provenance review](PRIOR_ART.md#what-to-take-from-existing-work) remains open.
+
+Run `just app-check` with both local data sets to extract the zip to a temporary path containing spaces and Unicode. It checks the exact file list, native library dependencies, exported callbacks, application identity and signature. It then plays both editions through the first level change, tests saving, reloading and profile switching, and verifies the bundle again after play.
+
+### Developer launch
+
+For an incremental build with system libraries, also install SDL 3.4 or newer and SDL3_mixer 3.2 or newer. The shortcuts use the [local reference directories](#prepare-private-references).
 
 ```sh
 just port

@@ -1,10 +1,12 @@
 """Release audits should catch leaked project files and non-system dependencies."""
 
+import plistlib
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import verify_install as install
@@ -62,3 +64,56 @@ class InstallTests(unittest.TestCase):
             run.return_value = bad
             with self.assertRaises(ValueError):
                 install.check_windows(binary, "GetGameAPI")
+
+    @patch("verify_install.subprocess.run")
+    @patch("verify_install.subprocess.check_output")
+    def test_app_layout(self, output, run):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "Alice.app"
+            for name in install.APP_FILES:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            info = root / "Contents/Info.plist"
+            metadata = {
+                "CFBundleExecutable": "Alice",
+                "CFBundleIconFile": "Alice.icns",
+                "CFBundleIdentifier": "dev.banteg.alice",
+                "CFBundlePackageType": "APPL",
+            }
+            info.write_bytes(plistlib.dumps(metadata))
+
+            def listing(command, **kwargs):
+                if command[0] == "otool":
+                    return "file:\n\t/usr/lib/libSystem.B.dylib\n"
+                return (
+                    install.APP_MODULES[command[-1].relative_to(root).as_posix()] + "\n"
+                )
+
+            output.side_effect = listing
+            self.assertEqual(install.audit_app(root), Path("Contents/MacOS/Alice"))
+            run.assert_called_once_with(
+                ["codesign", "--verify", "--deep", "--strict", root], check=True
+            )
+            info.write_bytes(plistlib.dumps(dict(metadata, CFBundleExecutable="other")))
+            with self.assertRaisesRegex(ValueError, "metadata"):
+                install.audit_app(root)
+            info.write_bytes(plistlib.dumps(metadata))
+            output.side_effect = lambda *a, **kw: "_Unrelated\n"
+            with self.assertRaisesRegex(ValueError, "Missing _GetGameAPI"):
+                install.audit_app(root)
+            (root / "Contents/Resources/pak0.pk3").touch()
+            with self.assertRaisesRegex(ValueError, "Unexpected install"):
+                install.audit_app(root)
+
+    @patch("verify_install.subprocess.run")
+    def test_app_archive_rejects_extra_files_before_extracting(self, run):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "mac.zip"
+            with ZipFile(archive, "w") as z:
+                for name in install.APP_FILES:
+                    z.writestr(f"Alice.app/{name}", "")
+                z.writestr("Alice.app/Contents/Resources/pak0.pk3", "")
+            with self.assertRaisesRegex(ValueError, "archive contents"):
+                install.check_app_archive(archive, Path(tmp))
+            run.assert_not_called()

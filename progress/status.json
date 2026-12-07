@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Both editions reopened separate settings and saves after switching installations. Preparing and testing the Finder application.",
+  "focus": "The extracted Mac app passed both retail sessions and profile switching. Investigating playback of the original 2000 network recordings.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
@@ -20,10 +20,11 @@
     ["exit", "Village → Pandemonium", "verified", "Both editions reached the exit from New Game on medium using only keyboard and mouse events, skipping some scenes. A fresh process restored the automatic save, including inventory and the exact sampled server fields. After movement settled, positions differed by 0.202 units.", "just session --scene campaign"],
     ["media", "Independent retail data", "verified", "A clean build with no reference directory passed the module test. The village reached frame 120 with just the five original English PK3s and a fresh profile.", "just port && build/port/alice --data /path/to/discs --hidden --frames 120 +set s_initsound 0 +map gvillage"],
     ["portable", "Portable host and install", "verified", "The release loaded both modules from a temporary path outside the project. Both editions passed all three replays. The five installed files contain only the executable, two libraries and two SDL licenses. macOS dependencies resolve to system libraries.", "just relocate"],
-    ["app", "Mac application", "active", "Launch outside the checkout with a persistent profile, native modules and user-supplied game data.", ""],
+    ["app", "Mac application", "verified", "Alice.app contains the signed executable, both private modules, licenses and original icon. The native folder picker accepted the 2011 root and the village rendered with a live player. Tested on Apple silicon, macOS 27.2.1.", "just app"],
     ["cross", "Windows x64 cross-build", "verified", "Clang and MinGW produced an x64 executable and two DLLs with system-only imports on this Mac. The modules export GetGameAPI and GetCGameAPI. This is a build and import check.", "just win64"],
-    ["media-picker", "First launch and profiles", "verified", "The launcher recognizes the game folder, bin and base. Six processes selected 2011, 2000 and 2011 again, restored the expected maps and kept both sets of saves and settings separate. Automated tests supply the selection by path.", "just profiles"],
-    ["distribution", "Packaged gameplay", "queued", "Run the installed app from another directory. Verify both menus, the first level transition, audio, save restoration and the package contents.", ""]
+    ["media-picker", "First launch and profiles", "verified", "The launcher recognizes the game folder, bin and base. Six processes selected 2011, 2000 and 2011 again, restored the expected maps and kept both sets of saves and settings separate. The picker was also exercised in the Mac app.", "just profiles"],
+    ["distribution", "Packaged gameplay", "verified", "The zip unpacked outside the checkout. Both editions passed New Game, cinematics, stereo audio, the first level transition, F4/F1 and relaunch. Six more processes checked separate profiles. The signature still verified after play.", "just app-check"],
+    ["recordings", "Original retail recordings", "active", "The original easy1.dm3 reaches the village, then tries to query server collision data during client-only playback.", ""]
   ],
   "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
   "restore": {"run":"restore-sweep","build":"32b2637 · LLVM 22 AddressSanitizer","live":false},
