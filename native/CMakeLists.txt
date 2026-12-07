@@ -53,9 +53,10 @@ target_link_libraries(engine PUBLIC SDL3::SDL3 OpenGL::GL)
 add_dependencies(engine game client)
 
 add_executable(alice port/main.c port/replay.c port/system.c port/disk.c port/media.c
-    port/input.c port/video.c port/audio.c)
+    port/input.c port/gamepad.c port/video.c port/audio.c)
 recovered(alice)
 if(ALICE_AUTOMATION)
+  target_sources(alice PRIVATE port/virtual_pad.c)
   target_compile_definitions(alice PRIVATE ALICE_AUTOMATION)
   add_test(NAME automation COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/../tests/automation.py" $<TARGET_FILE:alice>)

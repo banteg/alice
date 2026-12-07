@@ -3,6 +3,7 @@
 #include "q_shared.h"
 #include "client.h"
 #include "host.h"
+#include "gamepad.h"
 #include "disk.h"
 #include <errno.h>
 
@@ -112,6 +113,11 @@ bool ReplayFrame(int frame) {
             event.button.button = (Uint8)number(arg, &end, 1, 5);
             event.button.down = down;
             if (*end) Sys_Error("Invalid mouse button at line %d", line_number);
+#ifdef ALICE_AUTOMATION
+        } else if (!strcmp(action, "pad")) {
+            if (!hidden) Sys_Error("Virtual controllers need --hidden");
+            VirtualPad(arg);
+#endif
         } else if (!strcmp(action, "capture")) {
             CaptureNextFrame(arg);
         } else if (!strcmp(action, "cmd")) {

@@ -1,0 +1,162 @@
+"""Play the original menus and village with an SDL virtual gamepad."""
+
+import argparse
+import math
+import re
+import tempfile
+from pathlib import Path
+
+from control import BINARY
+from playtest import MEDIA, ROOT
+from session import SCRIPTS, distance, drive, require, same_player, save_files, vector
+
+
+def exercise(binary, media, profile, out):
+    rows, log = drive(
+        binary,
+        media,
+        profile,
+        out,
+        "controller",
+        1120,
+        ["+set", "joy_gyro", "1", "+set", "sensitivity", "5"],
+        audio=True,
+    )
+    require(
+        log.count("Gamepad connected: Alice test controller") == 2
+        and log.count("Gamepad disconnected") == 2
+        and not re.search(r"^INPUT frame=\d+ (?!pad |sample )", log, re.MULTILINE),
+        "Expected only virtual controller input and two hotplugs",
+    )
+    require(rows["title"]["menu"] == rows["title"]["gui"] == "1", "Missing menu")
+    require(
+        rows["movie"]["client"] == "9"
+        and "playing opening.roq" in log
+        and rows["arrival"]["cinematic"] == "1"
+        and rows["control"]["cinematic"] == "0"
+        and rows["control"]["skill"] == "1",
+        "Could not start and skip with the controller",
+    )
+    same_player(rows["control"], rows["quiet"])
+    require(
+        rows["airborne"]["ground"] == "1023" and rows["landed"]["ground"] == "1022",
+        "Jump missed",
+    )
+    require(
+        distance(rows["landed"], rows["moved"]) > 50
+        and "move=63,0,0" in log
+        and "move=127,0,0" in log,
+        "Missing analog movement",
+    )
+    turned = vector(rows["turned"], "angles")
+    aimed = vector(rows["aimed"], "angles")
+    require(
+        turned[0] > 10
+        and turned[1] < -100
+        and abs(vector(rows["centered"], "angles")[0]) < 0.1,
+        "Right stick turn or recenter failed",
+    )
+    for i, rate in enumerate((-0.23, 0.5)):
+        require(
+            abs(aimed[i] - turned[i] - math.degrees(rate * 0.4)) < 0.1,
+            "Wrong gyro integration",
+        )
+    require(
+        rows["paused"]["menu"] == "1" and rows["resumed"]["menu"] == "0", "Pause failed"
+    )
+    require(
+        "ARCHIVE write slot=quicksave " in log
+        and "ARCHIVE read slot=quicksave " in log
+        and distance(rows["saved"], rows["changed"]) > 100,
+        "Missing quicksave or quickload",
+    )
+    save_files(profile, "quicksave")
+    same_player(rows["saved"], rows["restored"])
+    before, after = log.split("INPUT frame=1012 pad detach")
+    require(
+        "buttons=137" in before.split("INPUT frame=995 pad righttrigger")[1],
+        "No trigger press",
+    )
+    idle = after.split("INPUT frame=1040 sample stopped")[1].split(
+        "INPUT frame=1060 pad attach"
+    )[0]
+    commands = re.findall(
+        r"^CONTROL .*?move=(\S+) .*?buttons=(\d+)", idle, re.MULTILINE
+    )
+    require(
+        commands and set(commands) == {("0,0,0", "8")}, "Stuck controls on disconnect"
+    )
+    same_player(rows["stopped"], rows["still"])
+    require(
+        distance(rows["still"], rows["reconnected"]) > 50, "No movement after reconnect"
+    )
+
+
+def shortcut(binary, media, profile, out):
+    # Use an existing input recording to collect the knife before assigning it.
+    script = out / "shortcut.txt"
+    prefix = [
+        line
+        for line in (SCRIPTS / "village-exit.txt").read_text().splitlines()
+        if line and line[0].isdigit() and int(line.split()[0]) <= 1200
+    ]
+    script.write_text(
+        "\n".join(prefix)
+        + """
+1210 pad attach
+1215 pad leftstick 1
+1217 pad dpright 1
+1220 pad dpright 0
+1223 pad leftstick 0
+1230 sample bound
+1240 pad detach
+"""
+    )
+    r, log = drive(
+        binary,
+        media,
+        profile,
+        out,
+        "shortcut",
+        1260,
+        [
+            "+set",
+            "sensitivity",
+            "5",
+            "+set",
+            "m_yaw",
+            "0.02",
+        ],
+        script=script,
+        audio=True,
+    )
+    cfg = (profile / "base/config.cfg").read_text()
+    require(
+        r["bound"]["held"] == "Knife"
+        and "Gamepad: JOY6 selects Knife" in log
+        and 'bind JOY6 "use Knife"' in cfg,
+        "Could not bind the current inventory item",
+    )
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--binary", type=Path, default=BINARY)
+    p.add_argument("--edition", choices=MEDIA)
+    p.add_argument("--out", type=Path, default=ROOT / "build/controller")
+    args = p.parse_args()
+    for edition in [args.edition] if args.edition else MEDIA:
+        folder = args.out.resolve() / edition
+        folder.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=folder) as tmp:
+            media = ROOT / ".local/refs" / MEDIA[edition]
+            exercise(args.binary, media, Path(tmp), folder)
+            shortcut(args.binary, media, Path(tmp), folder)
+        print(
+            f"PASS {edition} virtual gamepad, menu, sticks, gyro, pause, save, load, hotplug, D-pad",
+            flush=True,
+        )
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,253 @@
+// Translate SDL's positional gamepad layout at the original JOY/axis boundary.
+// Use button events for short taps, but sample held axes on every frame:
+// a level change clears cl.joystickAxis even if the sticks haven't moved.
+#include "q_shared.h"
+#include "client.h"
+#include "bg_public.h"
+#include "keys.h"
+#include "keycodes.h"
+#include "host.h"
+#include "gamepad.h"
+
+static SDL_Gamepad *pad;
+static SDL_JoystickID device;
+static bool initialized, focused, menu, navigating, gyro_on;
+static int held[SDL_GAMEPAD_BUTTON_COUNT + 2];
+static cvar_t *enabled, *deadzone, *look, *gyro, *gyro_scale;
+static float cursor_x, cursor_y;
+static int last_time;
+enum { LT = SDL_GAMEPAD_BUTTON_COUNT, RT };
+
+static const int buttons[] = {
+    [SDL_GAMEPAD_BUTTON_SOUTH] = K_JOY15, [SDL_GAMEPAD_BUTTON_EAST] = K_JOY14,
+    [SDL_GAMEPAD_BUTTON_WEST] = K_JOY16, [SDL_GAMEPAD_BUTTON_NORTH] = K_JOY13,
+    [SDL_GAMEPAD_BUTTON_BACK] = K_JOY1, [SDL_GAMEPAD_BUTTON_START] = K_ESCAPE,
+    [SDL_GAMEPAD_BUTTON_LEFT_STICK] = K_JOY2, [SDL_GAMEPAD_BUTTON_RIGHT_STICK] = K_JOY3,
+    [SDL_GAMEPAD_BUTTON_LEFT_SHOULDER] = K_JOY11, [SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER] = K_JOY12,
+    [SDL_GAMEPAD_BUTTON_DPAD_UP] = K_JOY5, [SDL_GAMEPAD_BUTTON_DPAD_RIGHT] = K_JOY6,
+    [SDL_GAMEPAD_BUTTON_DPAD_DOWN] = K_JOY7, [SDL_GAMEPAD_BUTTON_DPAD_LEFT] = K_JOY8,
+    [LT] = K_JOY9, [RT] = K_JOY10,
+};
+
+static void defaults(void) {
+    // The disc doesn't ship JOY bindings. Install missing defaults only on
+    // first use, then respect unbinds and remaps in the player's own profile.
+    cvar_t *installed = Cvar_Get("joy_defaults", "0", CVAR_ARCHIVE);
+    if (installed->integer) return;
+    const char *bindings[] = {
+        "cheshire", NULL, "centerview", NULL, "use knife", "use cards", "use mallet",
+        "use icewand", "+attackleft", "+attackright", "prevweapon", "nextweapon",
+        "+attackleft", "+UseAndDown", "+moveup", "+attackright"
+    };
+    for (int i = 0; i < SDL_arraysize(bindings); ++i) {
+        const char *old = Key_GetBinding(K_JOY1 + i);
+        if (!bindings[i] || (old && *old)) continue;
+        if (K_JOY1 + i == K_JOY14)
+            Cbuf_AddText("alias +UseAndDown \"+use; +movedown\"\nalias -UseAndDown \"-use; -movedown\"\n");
+        Key_SetBinding(K_JOY1 + i, bindings[i]);
+    }
+    Cvar_Set("joy_defaults", "1");
+}
+
+static void bind_item(int key) {
+    int index = cl.snap.ps.activeItems[ITEM_NAME_WEAPON_RIGHT];
+    if (!cl.snap.valid || index <= 0 || index >= MAX_ITEMS) return;
+    const char *name = CL_ConfigString(CS_ITEMS + index);
+    if (!name || !*name || strlen(name) >= MAX_QPATH) return;
+    for (const char *p = name; *p; ++p)
+        if (!isalnum((unsigned char)*p) && *p != '_') return;
+    Key_SetBinding(key, va("use %s", name));
+    Com_Printf("Gamepad: %s selects %s\n", Key_KeynumToString(key), name);
+}
+
+static void button(int b, bool down) {
+    if (b < 0 || b >= SDL_arraysize(buttons)) return;
+    int key = buttons[b];
+    if (!down) {
+        // Always release the key chosen on press, even across menu changes.
+        key = held[b];
+        held[b] = 0;
+        if (key && keys[key].down) CL_KeyEvent(key, qfalse, Sys_Milliseconds());
+        return;
+    }
+    if (!focused || !key || held[b]) return;
+    if (menu && !UI_BindActive()) {
+        switch (b) {
+        case SDL_GAMEPAD_BUTTON_DPAD_UP:    key = K_UPARROW; break;
+        case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: key = K_RIGHTARROW; break;
+        case SDL_GAMEPAD_BUTTON_DPAD_DOWN:  key = K_DOWNARROW; break;
+        case SDL_GAMEPAD_BUTTON_DPAD_LEFT:  key = K_LEFTARROW; break;
+        case SDL_GAMEPAD_BUTTON_SOUTH: key = navigating || !in_guimouse ? K_ENTER : K_MOUSE1; break;
+        case SDL_GAMEPAD_BUTTON_EAST:
+        case SDL_GAMEPAD_BUTTON_START: key = K_ESCAPE; break;
+        default: return;
+        }
+        if (key >= K_UPARROW && key <= K_RIGHTARROW) navigating = true;
+    } else if (!menu && cls.state == CA_ACTIVE) {
+        if (key >= K_JOY5 && key <= K_JOY8 && held[SDL_GAMEPAD_BUTTON_LEFT_STICK]) {
+            bind_item(key);
+            return;
+        }
+        if (held[SDL_GAMEPAD_BUTTON_RIGHT_STICK] && (key == K_JOY15 || key == K_JOY14)) {
+            Cbuf_AddText(key == K_JOY15 ? "loadgame quicksave\n" : "savegame quicksave\n");
+            return;
+        }
+    }
+    if (keys[key].down) return;
+    held[b] = key;
+    CL_KeyEvent(key, qtrue, Sys_Milliseconds());
+}
+
+static void reset(void) {
+    for (int i = 0; i < SDL_arraysize(held); ++i) button(i, false);
+    for (int i = AXIS_SIDE; i <= AXIS_ROLL; ++i) CL_JoystickEvent(i, 0, 0);
+    cursor_x = cursor_y = 0;
+    navigating = false;
+    last_time = 0;
+}
+
+static void connect_pad(SDL_JoystickID id) {
+    if (pad || !enabled->integer) return;
+    // Automated runs must be isolated from any physical devices on this Mac.
+    if (hidden && !SDL_IsJoystickVirtual(id)) return;
+    pad = SDL_OpenGamepad(id);
+    if (!pad) return;
+    device = id;
+    defaults();
+    Com_Printf("Gamepad connected: %s\n", SDL_GetGamepadName(pad));
+}
+
+static void discover(void) {
+    int count = 0;
+    SDL_JoystickID *ids = SDL_GetGamepads(&count);
+    for (int i = 0; !pad && i < count; ++i) connect_pad(ids[i]);
+    SDL_free(ids);
+}
+
+void PadInit(void) {
+    if (initialized) return;
+    enabled = Cvar_Get("in_gamepad", "1", CVAR_ARCHIVE);
+    deadzone = Cvar_Get("joy_deadzone", "0.2", CVAR_ARCHIVE);
+    look = Cvar_Get("joy_sensitivity", "1", CVAR_ARCHIVE);
+    gyro = Cvar_Get("joy_gyro", "0", CVAR_ARCHIVE);
+    gyro_scale = Cvar_Get("joy_gyroSensitivity", "1", CVAR_ARCHIVE);
+    if (hidden) SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) {
+        Com_Printf("Gamepad input unavailable: %s\n", SDL_GetError());
+        return;
+    }
+    initialized = true;
+    discover();
+}
+
+static void disconnect(void) {
+    if (!pad) return;
+    reset();
+    SDL_CloseGamepad(pad);
+    pad = NULL;
+    device = 0;
+    gyro_on = false;
+    Com_Printf("Gamepad disconnected\n");
+}
+
+void PadShutdown(void) {
+    if (pad) SDL_CloseGamepad(pad);
+    pad = NULL;
+    if (initialized) SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
+    initialized = false;
+}
+
+void PadEvent(const SDL_Event *event) {
+    if (!initialized) return;
+    switch (event->type) {
+    case SDL_EVENT_GAMEPAD_ADDED:
+        connect_pad(event->gdevice.which);
+        break;
+    case SDL_EVENT_GAMEPAD_REMOVED:
+        if (event->gdevice.which == device) {
+            disconnect();
+            discover();
+        }
+        break;
+    case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+    case SDL_EVENT_GAMEPAD_BUTTON_UP:
+        if (pad && event->gbutton.which == device && event->gbutton.button < SDL_GAMEPAD_BUTTON_COUNT)
+            button(event->gbutton.button, event->gbutton.down);
+        break;
+    case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+        if (!pad || event->gaxis.which != device) break;
+        if (event->gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ||
+            event->gaxis.axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) {
+            int trigger = event->gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ? LT : RT;
+            button(trigger, event->gaxis.value > (held[trigger] ? 4096 : 8192));
+        }
+        break;
+    case SDL_EVENT_MOUSE_MOTION: navigating = false; break;
+    case SDL_EVENT_WINDOW_FOCUS_LOST:
+        focused = false;
+        if (pad) reset();
+        break;
+    }
+}
+
+// Radial dead zones preserve direction. Normalize diagonals before mapping the
+// travel above the dead zone onto the full analog range.
+static void stick(SDL_GamepadAxis first, float *x, float *y) {
+    float dx = SDL_GetGamepadAxis(pad, first) / 32767.0f;
+    float dy = SDL_GetGamepadAxis(pad, first + 1) / 32767.0f;
+    float length = hypotf(dx, dy);
+    float dz = SDL_clamp(deadzone->value, 0.0f, 0.95f);
+    float scale = length > dz ? (SDL_min(length, 1.0f) - dz) / ((1.0f - dz) * length) : 0;
+    *x = dx * scale;
+    *y = dy * scale;
+}
+
+void PadFrame(bool focus) {
+    if (!initialized) return;
+    if (enabled->modified) {
+        enabled->modified = qfalse;
+        if (!enabled->integer) disconnect();
+        else if (!pad) discover();
+    }
+    focused = focus;
+    if (!pad) return;
+    bool ui = in_guimouse || UI_MenuUp();
+    if (ui != menu || !focused) reset();
+    menu = ui;
+    if (!focused) return;
+    SDL_UpdateGamepads();
+    int now = Sys_Milliseconds();
+    float dt = last_time ? SDL_clamp(now - last_time, 0, 100) * 0.001f : 0;
+    last_time = now;
+    float x, y, rx, ry;
+    stick(SDL_GAMEPAD_AXIS_LEFTX, &x, &y);
+    stick(SDL_GAMEPAD_AXIS_RIGHTX, &rx, &ry);
+    if (menu) {
+        if (in_guimouse && (x || y)) {
+            navigating = false;
+            float travel = dt * cls.glconfig.vidHeight * 1.25f;
+            cursor_x += x * travel;
+            cursor_y += y * travel;
+            int dx = (int)cursor_x, dy = (int)cursor_y;
+            CL_MouseEvent(dx, dy, now);
+            cursor_x -= dx;
+            cursor_y -= dy;
+        }
+        return;
+    }
+    // CL_JoystickMove multiplies movement by 256/32768 and look by 1/32768.
+    CL_JoystickEvent(AXIS_SIDE, lroundf(x * 16256), now);
+    CL_JoystickEvent(AXIS_FORWARD, lroundf(y * 16256), now);
+    float speed = SDL_clamp(look->value, 0.0f, 4.0f) * 32767;
+    CL_JoystickEvent(AXIS_UP, lroundf(rx * speed), now);
+    CL_JoystickEvent(AXIS_ROLL, lroundf(ry * speed), now);
+    if (gyro_on != !!gyro->integer && SDL_GamepadHasSensor(pad, SDL_SENSOR_GYRO)) {
+        if (SDL_SetGamepadSensorEnabled(pad, SDL_SENSOR_GYRO, !gyro_on)) gyro_on = !gyro_on;
+    }
+    float rate[3];
+    if (gyro_on && cls.state == CA_ACTIVE && SDL_GetGamepadSensorData(pad, SDL_SENSOR_GYRO, rate, 3)) {
+        float factor = dt * (180.0f / SDL_PI_F) * SDL_clamp(gyro_scale->value, 0.0f, 8.0f);
+        if (fabsf(rate[1]) > 0.025f) cl.viewangles[YAW] += rate[1] * factor;
+        if (fabsf(rate[0]) > 0.025f) cl.viewangles[PITCH] -= rate[0] * factor;
+    }
+}

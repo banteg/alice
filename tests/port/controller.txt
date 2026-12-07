@@ -1,0 +1,82 @@
+# Virtual SDL gamepad only. Move the cursor to New Game and Medium.
+280 pad attach
+300 sample title
+330 pad leftx 29645
+330 pad lefty 7968
+336 pad leftx 0
+336 pad lefty 0
+340 sample new
+350 pad a 1
+353 pad a 0
+390 pad leftx 22545
+390 pad lefty 18458
+398 pad leftx 0
+398 pad lefty 0
+410 sample medium
+420 pad a 1
+423 pad a 0
+450 sample movie
+490 pad start 1
+493 pad start 0
+550 sample arrival
+580 pad start 1
+582 pad start 0
+620 sample control
+
+# Stick noise, jump, analog walk, turn, gyro, recenter.
+623 pad lefty -3500
+623 pad rightx 4500
+635 sample quiet
+636 pad lefty 0
+636 pad rightx 0
+640 pad a 1
+649 pad a 0
+653 sample airborne
+681 sample landed
+685 pad lefty -19660
+704 pad lefty 0
+728 sample moved
+732 pad rightx 20000
+732 pad righty 12000
+740 pad rightx 0
+740 pad righty 0
+750 sample turned
+753 pad gyro 0.23 0.5 0
+761 pad gyro 0 0 0
+770 sample aimed
+775 pad rightstick 1
+778 pad rightstick 0
+795 sample centered
+
+# Pause, unpause, quicksave, move, quickload.
+801 pad start 1
+803 pad start 0
+823 sample paused
+835 pad b 1
+837 pad b 0
+855 sample resumed
+861 pad rightstick 1
+864 pad b 1
+867 pad b 0
+869 pad rightstick 0
+890 sample saved
+895 pad lefty 32767
+909 pad lefty 0
+930 sample changed
+940 pad rightstick 1
+943 pad a 1
+945 pad a 0
+947 pad rightstick 0
+990 sample restored
+
+# Disconnect with a stick and trigger held. Reconnect and walk again.
+995 pad righttrigger 32767
+1001 pad lefty -32768
+1012 pad detach
+1040 sample stopped
+1057 sample still
+1060 pad attach
+1065 pad lefty -32768
+1081 pad lefty 0
+1100 pad detach
+1110 sample reconnected

@@ -1,0 +1,52 @@
+// Exercise the SDL device layer, hotplug and the same events as a real pad.
+// Only linked into the automation executable.
+#include "q_shared.h"
+#include "qcommon.h"
+#include "gamepad.h"
+
+static bool SDLCALL sensors(void *user, bool on) { return true; }
+
+void VirtualPad(const char *command) {
+    static SDL_JoystickID id;
+    static SDL_Joystick *joystick;
+    if (!strcmp(command, "attach") && !id) {
+        PadInit();
+        SDL_VirtualJoystickSensorDesc sensor = {SDL_SENSOR_GYRO, 100};
+        SDL_VirtualJoystickDesc desc;
+        SDL_INIT_INTERFACE(&desc);
+        desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+        desc.name = "Alice test controller";
+        desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+        desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+        desc.nsensors = 1;
+        desc.sensors = &sensor;
+        desc.SetSensorsEnabled = sensors;
+        id = SDL_AttachVirtualJoystick(&desc);
+        if (!id || !SDL_IsGamepad(id) || !(joystick = SDL_OpenJoystick(id)))
+            Sys_Error("Attaching virtual controller: %s", SDL_GetError());
+        return;
+    }
+    if (!id) Sys_Error("Expected pad attach before %s", command);
+    if (!strcmp(command, "detach")) {
+        SDL_CloseJoystick(joystick);
+        joystick = NULL;
+        if (!SDL_DetachVirtualJoystick(id)) Sys_Error("Detaching controller: %s", SDL_GetError());
+        id = 0;
+        return;
+    }
+    char key[32], extra;
+    int value;
+    float rates[3];
+    if (sscanf(command, "gyro %f %f %f %c", rates, rates+1, rates+2, &extra) == 3 &&
+        isfinite(rates[0]) && isfinite(rates[1]) && isfinite(rates[2]) &&
+        SDL_SendJoystickVirtualSensorData(joystick, SDL_SENSOR_GYRO, SDL_GetTicksNS(), rates, 3)) return;
+    if (sscanf(command, "%31s %6d %c", key, &value, &extra) == 2) {
+        SDL_GamepadAxis axis = SDL_GetGamepadAxisFromString(key);
+        SDL_GamepadButton button = SDL_GetGamepadButtonFromString(key);
+        if (axis != SDL_GAMEPAD_AXIS_INVALID && value >= -32768 && value <= 32767 &&
+            SDL_SetJoystickVirtualAxis(joystick, axis, (Sint16)value)) return;
+        if (button != SDL_GAMEPAD_BUTTON_INVALID && (value == 0 || value == 1) &&
+            SDL_SetJoystickVirtualButton(joystick, button, value != 0)) return;
+    }
+    Sys_Error("Invalid virtual controller input: %s (%s)", command, SDL_GetError());
+}

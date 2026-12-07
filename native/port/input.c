@@ -2,6 +2,7 @@
 #include "client.h"
 #include "keycodes.h"
 #include "host.h"
+#include "gamepad.h"
 
 static int wheel_up;
 
@@ -46,8 +47,9 @@ static int Mouse(int b) {
 }
 
 void InputFrame(void) {
+    bool focus = window && (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS);
+    PadFrame(focus || hidden);
     if (hidden || !window) return;
-    bool focus = (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS) != 0;
     if (focus != SDL_GetWindowRelativeMouseMode(window))
         SDL_SetWindowRelativeMouseMode(window, focus);
 }
@@ -64,6 +66,7 @@ sysEvent_t Sys_GetEvent(void) {
         return Event(SE_KEY, key, 0);
     }
     while (SDL_PollEvent(&e)) {
+        PadEvent(&e);
         int code;
         switch (e.type) {
         case SDL_EVENT_QUIT:

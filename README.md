@@ -44,6 +44,27 @@ Omit `+map gvillage` for the normal startup. The SDL3 host loads the native modu
 
 `just village` starts two fresh processes in hidden OpenGL windows and checks for a running server, a connected client, a live player and advancing snapshots on the requested map. It saves the log and last rendered frame to `build/evidence/<edition>/`. Use `just village --all` to exercise all 36 maps on both data sets. These runs disable sound and advance simulation at 33 ms per frame. A pass demonstrates level entry, not a playthrough.
 
+### Controllers
+
+Plug in a controller before or during play. Alice uses the first SDL gamepad and falls back to another connected pad on disconnect. Keyboard and mouse remain available. Face buttons below refer to physical positions.
+
+| Control | Action |
+|---|---|
+| Left stick | Walk or run, move the pointer in menus |
+| Right stick | Look, press to center the view |
+| Bottom (A / ×) | Jump, click the menu pointer or confirm a D-pad selection |
+| Right (B / ○) | Use or swim down, back out of menus |
+| Triggers, left and top face buttons | Right trigger or left button for primary, left trigger or top button for secondary |
+| Left and right shoulders | Previous and next item |
+| Back / View | Call the Cheshire Cat |
+| Start / Options | Pause, resume or skip a scene |
+| D-pad | Select an item, hold the left stick button and press a direction to assign the held item |
+| Right stick button + bottom / right | Quickload / quicksave |
+
+Set `+set joy_gyro 1` to aim with a supported motion sensor. The sensor is off by default. `joy_gyroSensitivity` and `joy_sensitivity` scale gyro and right-stick look independently. Both default to 1. The radial `joy_deadzone` defaults to 0.2. Use `+set in_gamepad 0` to disable the controller. Config and item shortcuts are saved per profile.
+
+Run `just controller` for both editions. The separate automation build connects a virtual SDL gamepad, starts New Game, jumps, walks, turns, aims with gyro samples, pauses, saves, reloads, disconnects with controls held and reconnects. A second replay checks D-pad assignment. These tests exercise SDL and the game without a physical pad.
+
 ### Widescreen
 
 Widescreen is automatic. Try `just play --size 1920x1080 +set r_mode 0` to use a specific window size. The camera keeps its original vertical framing and shows more of the world at the sides. A 90° horizontal view at 4:3 becomes 106.26° at 16:9. Scripted cameras and zoom use their own angles. The original view stays intact at 4:3.

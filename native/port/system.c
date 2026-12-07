@@ -5,6 +5,7 @@
 #include "q_shared.h"
 #include "qcommon.h"
 #include "host.h"
+#include "gamepad.h"
 
 static SDL_SharedObject *game, *client;
 static char *clipboard;
@@ -24,6 +25,7 @@ void Sys_Error(const char *fmt, ...) {
 
 void Sys_Quit(void) {
     SDL_free(clipboard);
+    PadShutdown();
     SDL_Quit();
     exit(0);
 }

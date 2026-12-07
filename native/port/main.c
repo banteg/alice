@@ -1,6 +1,7 @@
 #include "server.h"
 #include "client.h"
 #include "host.h"
+#include "gamepad.h"
 #include <errno.h>
 #ifdef _WIN32
 #include <SDL3/SDL_main.h> // Convert the Windows command line to UTF-8.
@@ -146,6 +147,7 @@ int main(int argc, char **argv) {
     if (script) ReplayOpen(script);
     Loc_Init();
     Com_Init(commands);
+    if (!hidden) PadInit();
     RememberMedia();
     S_Init(qtrue);
     for (int frame = 1; ; ++frame) {
