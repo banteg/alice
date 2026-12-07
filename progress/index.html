@@ -186,9 +186,11 @@ function charts({scope,loaded}){
 function show(data){
   if(state && state.ui!==data.ui){location.reload();return}
   const redraw=!state||JSON.stringify([state.loaded,state.scope])!==JSON.stringify([data.loaded,data.scope]);
+  for(const [id,,status] of data.milestones){
+    if(status==='active'&&!state?.milestones.some(m=>m[0]===id&&m[2]===status))expanded.add(id);
+  }
   state=data;
   if(redraw)charts(data);else preview();
-  if(!state)data.milestones.filter(x=>x[2]==='active').forEach(x=>expanded.add(x[0]));
   $('target').textContent=state.target;$('focus').textContent=state.focus;
   $('metrics').replaceChildren(...state.measurements.map(([v,t,s])=>{
     const m=el('div',null,'metric');m.append(el('small',t),el('h3',v),el('p',s));return m;
@@ -201,7 +203,7 @@ function show(data){
     r.append(el('code',sha),el('time',dt.toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})),el('p',msg));return r;
   }));
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(!state)return;document.querySelector('.on').classList.remove('on');b.classList.add('on');filter=b.dataset.filter;milestones()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(!state)return;document.querySelector('nav .on').classList.remove('on');b.classList.add('on');filter=b.dataset.filter;milestones()});
 async function poll(){try{
   const r=await fetch('/status.json',{cache:'no-store'});if(!r.ok)throw Error();
   const raw=await r.text();if(raw!==last){show(JSON.parse(raw));last=raw}

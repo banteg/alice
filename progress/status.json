@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Exercise the village with recorded SDL inputs. Verify camera, movement, menus, level changes and save restoration.",
+  "focus": "Replaying input and repeated saves. A quickload restored Alice, then the sanitizer crashed while reopening the client module for Pandemonium.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
@@ -9,10 +9,15 @@
     ["engine", "Portable engine", "verified", "The arm64 executable mounts private media, initializes the real engine and loads the game and client libraries beside it.", "just village"],
     ["village", "Village startup", "verified", "Both profiles returned advancing player snapshots, 80 health and 212 server entities in gvillage. The opening camera and dialogue advance.", "just village"],
     ["render", "Original renderer", "verified", "The M1 Pro renders the village, animated Cheshire Cat and dialogue in the original OpenGL renderer. Captured after 1,150 frames.", "just play --hidden --frames 1150 --capture build/village.png +set s_initsound 0 +set fixedtime 50 +map gvillage"],
-    ["play", "Interactive play", "active", "Verify input through SDL, movement, camera, HUD, menus and a level transition.", ""],
+    ["play", "Interactive play", "active", "Make movement, jumping, camera and pause checks repeatable with SDL events in both editions.", ""],
     ["audio", "Audio and cinematics", "verified", "Menu music, opening movie audio and the first conversation produced non-silent stereo in both editions. Six dialogue samples played in each village run.", "just soundcheck && just soundcheck --edition disc-2000"],
-    ["save", "Save and restore", "queued", "Save during gameplay and verify continuation after a fresh launch.", ""],
-    ["editions", "Both data profiles", "verified", "72 of 72 fresh launches passed at frame 120 on build 2bf49c8. Every map has a valid player in both English media sets.", "just village --all"]
+    ["save", "Save and restore", "active", "F4 wrote the save and thumbnail. Fresh processes restored position, health and angles on both profiles. Checking repeated loads and sanitizer behavior.", ""],
+    ["editions", "Both data profiles", "verified", "72 of 72 fresh launches passed at frame 120 on build 2bf49c8. Every map has a valid player in both English media sets.", "just village --all"],
+    ["menu", "Start from the title screen", "queued", "Start a new game using the original menu and reach a controllable player with each media set.", ""],
+    ["exit", "Campaign transitions", "queued", "Use the village exit, check the destination and restore its automatic save. Record any shortcuts used.", ""],
+    ["media", "Independent retail data", "queued", "Build without a Windows executable or embedded game artwork. Run using either installed retail data set.", ""],
+    ["portable", "Portable host and install", "queued", "Isolate operating system dependencies and test a relocated install on macOS.", ""],
+    ["app", "Mac application", "queued", "Launch outside the checkout with a persistent profile, native modules and user-supplied game data.", ""]
   ],
   "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
   "measurements": [
