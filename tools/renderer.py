@@ -5,6 +5,7 @@ import os
 import tempfile
 from pathlib import Path
 
+from match_overlays import renderer_source
 from probe_pmove import ROOT, coff
 from references import LOCAL
 from survey import (
@@ -83,6 +84,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
         stage_sources(args.source, stage, True)
+        renderer_source(stage)
         matches = [
             rel
             for rel, _ in project(stage, "alice", True)

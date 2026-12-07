@@ -193,7 +193,7 @@ The Windows comparison builds use Wibo and the sibling [Crimson compiler wrapper
 | `just renderer tr_shadows --candidate /path/to/tr_shadows.c` | Compile one local experiment in a fresh copy of the pinned tree, leaving the baseline alone. |
 | `just check` | Verify local references, run native and import tests, compare original movement and reproduce the full survey. |
 
-The full survey expects the [recorded VC6 compilation gaps](analysis/units.tsv). It checks generated tables against `analysis/` and keeps fresh reports under `build/match/`. Candidate counts are separate from verified code and reference comparisons. The survey reads a pinned Git tree, so uncommitted upstream edits cannot silently change the reference.
+The full survey checks [247 compiled entries](analysis/units.tsv) under each compiler and [978 exact renderer code sections](analysis/renderer.tsv) under VC9. It checks generated tables against `analysis/` and keeps fresh reports under `build/match/`. Candidate counts are separate from verified code and reference comparisons. The survey reads a pinned Git tree, so uncommitted upstream edits cannot silently change the reference.
 
 ## Research
 

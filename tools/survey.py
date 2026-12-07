@@ -21,6 +21,7 @@ from functools import lru_cache
 from pathlib import Path
 from struct import unpack_from as get
 
+from match_overlays import renderer_source, vc6_compatibility
 from probe_pmove import ROOT, coff, image, sections, u32, verify
 
 REV = "9266deaeffdd553f525b863ee0f1ca5936e5c6d0"
@@ -177,6 +178,9 @@ def project(stage, module, vc9):
             flags += ["/EHsc", "/GS-", "/D_VC80_UPGRADE=0x0600"]
         else:
             flags += ["/GX"]
+            if rel.endswith("/tr_draw.c"):
+                # The generated splash headers exceed VC6's default compiler heap.
+                flags.append("/Zm500")
             if rel.endswith(".cpp"):
                 flags += ["/FImath.h"]
         flags += ["/D" + s for s in props["PreprocessorDefinitions"].split(";") if s]
@@ -431,8 +435,12 @@ def main():
             with tempfile.TemporaryDirectory() as tmp:
                 stage = Path(tmp)
                 stage_sources(args.source, stage, vc9)
-                if vc9:
+                if args.remaster:
                     loading_headers(args.source, stage, args.remaster)
+                if vc9:
+                    renderer_source(stage)
+                else:
+                    vc6_compatibility(stage, args.vc9)
                 for mod in PROJECTS:
                     objects = compile_project(args, stage, mod, vc9)
                     if not any(b for _, b in objects):

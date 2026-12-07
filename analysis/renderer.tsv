@@ -498,7 +498,7 @@ tr_sphere_shade.obj	?R_Sphere_BuildDLights@@YAXPAPAUspherel_t@@@Z	540	34	equal
 tr_sphere_shade.obj	_R_Sphere_SetupEntity	237	25	equal
 tr_sky_portal.obj	_atan2f	22	1	equal
 tr_sky_portal.obj	?atan2@@YAMMM@Z	22	1	equal
-tr_sky_portal.obj	_VectorFromString	42	2	missing
+tr_sky_portal.obj	_VectorFromString	42	2	equal
 tr_sky_portal.obj	_R_Sky_Init	13	2	equal
 tr_sky_portal.obj	_R_Sky_Reset	69	11	equal
 tr_sky_portal.obj	_R_Sky_AddSurf	315	23	equal

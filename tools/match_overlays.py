@@ -1,0 +1,98 @@
+"""Source-only adjustments for object comparisons. Never applied to the port."""
+
+import re
+
+from probe_pmove import verify
+
+
+def change(root, path, old, new, count=1):
+    file = root / path
+    data = file.read_bytes()
+    if data.count(old) != count:
+        raise ValueError(f"Unexpected anchor count in {file}")
+    file.write_bytes(data.replace(old, new))
+
+
+def constructors(root):
+    # VC6 rejects explicit instantiation of constructors and destructors.
+    # Whole-class instantiation would also request unsupported operators on
+    # EventVar and EventArgDef. Specialize only the requested functions using
+    # the original bodies, retaining the surrounding project conditionals.
+    header = (root / "common/container.h").read_bytes()
+    path = root / "common/container.cpp"
+
+    def specialize(match):
+        name, method = match.groups()
+        body = header.split(b"Container<Type>::" + method + b"() ", 1)[1]
+        body = body[: body.index(b"}") + 1]
+        if body.count(b"{") != 1 or b"FreeObjectList();" not in body:
+            raise ValueError("Changed Container constructor or destructor")
+        return b"template <> " + name + b"::" + method + b"() " + body
+
+    updated, count = re.subn(
+        rb"^template (Container<.+?>)::(~?Container)\(\);$",
+        specialize,
+        path.read_bytes(),
+        flags=re.MULTILINE,
+    )
+    if count != 56:
+        raise ValueError(f"Expected 56 Container specializations, got {count}")
+    path.write_bytes(updated)
+
+
+def vc6_compatibility(stage, sdk):
+    root = stage / "src"
+    constructors(root)
+    change(
+        root,
+        "common/uiwidget3d.h",
+        b"int hmodel, vec3_t origin,",
+        b"int hmodel, float *const origin,",
+    )
+    change(
+        root,
+        "renderer/tr_sun_flare.cpp",
+        b"static const int max_flares = 20;",
+        b"enum { max_flares = 20 };",
+    )
+    change(root, "renderer/tr_sun_flare.cpp", b"const int lens_flare::max_flares;", b"")
+    change(root, "fgame/globalcmd.cpp", b"__debugbreak();", b"__asm int 3")
+    # For VC6 a loop variable is still in scope beyond the first loop.
+    for bound in (b"surf->numVerts", b"surf->numVerts * surf->numFrames"):
+        change(
+            root,
+            "qcommon/tiki_main.cpp",
+            b"for ( int j = 0; j < " + bound + b";",
+            b"for ( j = 0; j < " + bound + b";",
+        )
+    for path, definitions in (
+        ("qcommon/common.c", b"#define CSIDL_FLAG_CREATE 0x8000\n"),
+        ("win32/win_wndproc.c", b"#define VK_XBUTTON1 5\n#define VK_XBUTTON2 6\n"),
+    ):
+        file = root / path
+        file.write_bytes(definitions + file.read_bytes())
+    if sdk:
+        # The legacy compiler's headers predate XInput. Add only that one
+        # declaration header, keeping all other Win32 types from VC6.
+        source = sdk / "WinSDK/Include/Xinput.h"
+        (root / "win32/xinput.h").write_bytes(
+            verify(
+                source.read_bytes(),
+                "b80d9017fbe64703b986c37678a767d19c11e3bcffd89b5c297bafd922c01519",
+                source.name,
+            )
+        )
+        change(
+            root, "win32/win_input.c", b"#include <xinput.h>", b'#include "xinput.h"'
+        )
+
+
+def renderer_source(stage):
+    # The shared parser in q_shared.h produces the missing out-of-line copy
+    # as well as the original inlined call in this member.
+    change(
+        stage / "src",
+        "renderer/tr_sky_portal.cpp",
+        b'sscanf( s, "%f %f %f", &newParms.or.origin[0], &newParms.or.origin[1], &newParms.or.origin[2] ) != 3',
+        b"!VectorFromString( s, newParms.or.origin )",
+    )

@@ -182,7 +182,7 @@ function charts({scope,loaded}){
   $('equality').textContent=eq+' of '+n+' code sections match the 2011 library';
   $('dots').setAttribute('aria-label',$('equality').textContent);
   $('dots').replaceChildren(...Array.from({length:n},(_,i)=>el('i',null,i>=eq?'diff':'')));
-  $('diff').textContent='Red · '+renderer['references-differ']+' reference differences, '+renderer['bytes-differ']+' byte differences, '+renderer.missing+' missing section.';
+  $('diff').textContent='Red · '+(renderer['references-differ']||0)+' reference differences, '+(renderer['bytes-differ']||0)+' byte differences, '+(renderer.missing||0)+' missing sections.';
   const restoring=mode==='restores',denom=maps.length*years.length;
   $('launches').textContent='Startup '+count(loaded)+' / '+denom;
   $('loads').textContent='Restore '+count(state.restored)+' / '+denom;

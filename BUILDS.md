@@ -6,23 +6,25 @@ The evidence changed my initial recommendation. The 2011 release gives us an ins
 
 ## What compiled
 
-I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0) under Wibo on arm64 macOS. The 247 project entries correspond to 227 distinct source files because several are compiled into more than one image. Compiler output was compared directly with the [2000 CD](https://archive.org/details/alice_disc1), [2000 demo](https://archive.org/details/AmericanMcgeesAliceDemo) and [2011 Windows release](https://archive.org/details/alice_202106). The initial survey used selected archive members and byte ranges. The [project setup](README.md) subsequently verified the complete archives and extracted the pinned inputs, including [US disc 2](https://archive.org/details/americanmcgeesaliceusa). The full game has not been launched.
+I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0) under Wibo on arm64 macOS. The 247 project entries correspond to 227 distinct source files because several are compiled into more than one image. Compiler output was compared directly with the [2000 CD](https://archive.org/details/alice_disc1), [2000 demo](https://archive.org/details/AmericanMcgeesAliceDemo) and [2011 Windows release](https://archive.org/details/alice_202106). The initial survey used selected archive members and byte ranges. The [project setup](README.md) subsequently verified the complete archives and extracted the pinned inputs, including [US disc 2](https://archive.org/details/americanmcgeesaliceusa). The [native build](README.md) now launches both data sets. The tables below describe the separate Win32 object comparisons.
 
 | Reference | Compiler | Units compiled | Unique candidate starts | Candidate spans / executable code section |
 |---|---|---:|---:|---:|
-| 2000 disc game | VC6 SP3 | 81/83 | 2,767 | 848,830 / 1,673,525 B · 50.7% |
-| 2000 disc client | VC6 SP3 | 29/30 | 549 | 154,590 / 311,785 B · 49.6% |
-| 2000 disc engine | VC6 SP3 | 126/134 | 0 on disk | **Unknown** |
-| 2000 demo engine | VC6 SP3 | 126/134 | 1,550 | 346,081 / 1,037,570 B · 33.4% |
+| 2000 disc game | VC6 SP3 | 83/83 | 2,835 | 867,950 / 1,673,525 B · 51.9% |
+| 2000 disc client | VC6 SP3 | 30/30 | 549 | 154,590 / 311,785 B · 49.6% |
+| 2000 disc engine | VC6 SP3 | 134/134 | 0 on disk | **Unknown** |
+| 2000 demo engine | VC6 SP3 | 134/134 | 1,730 | 377,249 / 1,037,570 B · 36.4% |
 | 2011 game | VC9 SP1 | 83/83 | 3,161 | 942,005 / 1,411,966 B · 66.7% |
 | 2011 client | VC9 SP1 | 30/30 | 591 | 185,048 / 402,318 B · 46.0% |
 | 2011 engine | VC9 SP1 | 134/134 | 2,625 | 744,556 / 1,123,470 B · 66.3% |
 
-**Interpretation.** These percentages measure where to start auditing. They include masked relocation operands and any compiler padding. No percentage here measures recovered source, runtime fidelity or remaining effort. The survey stops at objects. Native movement is tested separately below. Full linking and gameplay remain open.
+All 247 entries now compile in both profiles. The [VC6 accommodations](tools/match_overlays.py) close 11 compilation gaps. They include specializations using the original constructor bodies, an SDK declaration header and the loading images generated from the 2011 reference. These are comparison inputs, so the 2000 results do not establish the original input implementation or splash artwork.
+
+**Interpretation.** These percentages measure where to start auditing. They include masked relocation operands and any compiler padding. No percentage here measures recovered source, runtime fidelity or remaining effort. The survey stops at objects. Native movement is tested separately below. Full Win32 linking and original-engine gameplay equivalence remain open.
 
 * The scan takes a complete COFF `.text` contribution with one function symbol at offset zero. It requires at least 24 fixed bytes and a contiguous anchor of five. It compares every fixed byte, including local branch displacements. It excludes only the four bytes of each `DIR32` or `REL32` reference. The x86 SEH slot `__except_list` is a fixed zero at `FS:[0]` and stays in the comparison.
-* Each candidate must occur exactly once in that PE’s `.text`. In DLLs its absolute relocation sites must also equal the PE’s `HIGHLOW` fixups within the span. Duplicate starts are counted once and overlapping spans are unioned. Short functions, repeated bodies, inlined code and failed source files limit coverage. A unique byte pattern still needs independent bounds, symbol and reference checks.
-* The 2000 CD engine has extra executable sections, an entry point outside ordinary `.text` and unrecognizable code at the expected client call site. The same objects give 1,550 candidates in the demo. Treat the CD result as a limitation of static comparison against this particular wrapped image. The demo cannot establish retail engine parity.
+* Each candidate must occur exactly once in that PE’s `.text`. In DLLs its absolute relocation sites must also equal the PE’s `HIGHLOW` fixups within the span. Duplicate starts are counted once and overlapping spans are unioned. Short functions, repeated bodies and inlined code limit coverage. A unique byte pattern still needs independent bounds, symbol and reference checks.
+* The 2000 CD engine has extra executable sections, an entry point outside ordinary `.text` and unrecognizable code at the expected client call site. The same objects give 1,730 candidates in the demo. Treat the CD result as a limitation of static comparison against this particular wrapped image. The demo cannot establish retail engine parity.
 
 ## How much source can be shared?
 
@@ -30,13 +32,13 @@ I joined candidates by **module, source filename and decorated COFF name**, then
 
 | Pair | Distinct start pairs | Fraction of located 2000 starts | Fraction of located 2011 starts | Pairs with ≥128 fixed bytes on each side |
 |---|---:|---:|---:|---:|
-| Retail game ↔ 2011 game | 2,528 | 91.4% | 80.0% | 1,062 |
+| Retail game ↔ 2011 game | 2,590 | 91.4% | 81.9% | 1,084 |
 | Retail client ↔ 2011 client | 492 | 89.6% | 83.2% | 199 |
-| Demo engine ↔ 2011 engine | 1,385 | 89.4% | 52.8% | 508 |
+| Demo engine ↔ 2011 engine | 1,531 | 88.5% | 58.3% | 560 |
 
-The first two rows yield **3,020 paired DLL locations**. This is a conditional overlap among the candidates we could locate. It cannot establish that 91% of the game is identical. It does justify sharing translation units and isolating differences when measurements require them. The overlap reaches actors, player state, cameras, script compilation, the interpreter and event dispatch.
+The first two rows yield **3,082 paired DLL locations**. This is a conditional overlap among the candidates we could locate. It cannot establish that 91% of the game is identical. It does justify sharing translation units and isolating differences when measurements require them. The overlap reaches actors, player state, cameras, script compilation, the interpreter and event dispatch.
 
-The [address pairs](analysis/pairs.tsv) include a conservative byte count and one representative symbol per pair. The [per-unit table](analysis/units.tsv) includes short, ambiguous, absent and failed cases. Inline/template copies can recur across units, so summing unit rows double-counts some code.
+The [address pairs](analysis/pairs.tsv) include a conservative byte count and one representative symbol per pair. The [per-unit table](analysis/units.tsv) includes short, ambiguous and absent cases. Inline/template copies can recur across units, so summing unit rows double-counts some code.
 
 ### Stronger test of movement
 
@@ -58,7 +60,7 @@ The [native harness](native/movement.c) now runs the two recovered movement vari
 
 The 2011 engine hash agrees with [the upstream asset extractor](https://github.com/Wemino/Alice1-decomp/blob/9266deaeffdd553f525b863ee0f1ca5936e5c6d0/extract_assets.py#L62-L72). Its `lib/renderer.lib` is especially valuable. All 42 COFF members retain compiler command lines. The CodeView records in `tr_init.obj` identify frontend and backend 15.00.30729.01. The Win32 build used VC9, `/O2 /Ob2 /MT /Gy /GS-` for this unit. Seven console-named objects contain no code. The 35 code-bearing objects retain names, relocations and debug information.
 
-I compared the objects **before linking** by original member and decorated function name, including short and repeated routines that would be hard to identify in the executable. Of 985 original named code sections, **977 have identical raw bytes and relocation tuples** (offset, type and target name). This includes the addends and 240,522 bytes of code contributions. Four more have identical bytes with different relocation names, including compiler-generated labels in `ComputeColors`, `ComputeTexCoords`, `R_AddEntitySurfaces` and `GL_State`. The rebuilt `tr_sky_portal` object lacks a separate `_VectorFromString` body. The same symbol in two other rebuilt members, `tr_sun_flare` and `tr_sphere_shade`, gives a candidate at the expected `0x0048ba00`. Three bodies differ in bytes. See [all 985 results](analysis/renderer.tsv).
+I compared the objects **before linking** by original member and decorated function name, including short and repeated routines that would be hard to identify in the executable. Of 985 original named code sections, **978 have identical raw bytes and relocation tuples** (offset, type and target name). This includes the addends and 240,564 bytes of code contributions. Four more have identical bytes with different relocation names, including compiler-generated labels in `ComputeColors`, `ComputeTexCoords`, `R_AddEntitySurfaces` and `GL_State`. Using the shared `VectorFromString` helper for the sky origin also reproduced the original 42-byte parser and its two relocations in `tr_sky_portal`. Three bodies differ in bytes. See [all 985 results](analysis/renderer.tsv).
 
 Scanning that original library against the 2011 engine located **541 distinct starts**. The independently recompiled source survey reaches **538 of those same addresses**. The remaining three are the same three whose object bytes differ.
 
@@ -104,4 +106,4 @@ The nine unresolved paths are four CardGuard textures under an extra directory, 
 2. **Keep the 2000 DLLs in the same test loop.** Use VC6 and the retail pairs for every changed shared unit. Keep the three movement differences explicit. Before certifying 2000 behavior, run both originals and compare timed movement inputs, script events, camera transforms and save/reload continuation. The [recordings](PRIOR_ART.md#independent-tests-and-secondary-projects) are also useful for the client decoder.
 3. **Gate the second engine on evidence.** Obtain a verifiable reference for the retail engine’s executing code and compare startup timing, user commands, loopback, filesystem search order and serialization. Only split source where those comparisons show divergence. Ship edition-specific defaults and keep saves separate until cross-loads are verified.
 
-The current build runs headless movement fixtures. Full-game support and publishing rights for the reconstructed source remain open. See the [provenance finding](PRIOR_ART.md#what-to-take-from-existing-work) and [reproduction instructions](tools/README.md).
+See [current gameplay coverage](progress/README.md). Publishing rights for the reconstructed source remain open. See the [provenance finding](PRIOR_ART.md#what-to-take-from-existing-work) and [reproduction instructions](tools/README.md).

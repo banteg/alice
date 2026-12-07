@@ -1,6 +1,7 @@
 """Reproduce the checked-in comparison tables without changing their baselines."""
 
 import argparse
+import csv
 import difflib
 import os
 import shutil
@@ -96,6 +97,14 @@ def main():
             finally:
                 for log in survey.glob("*.log"):
                     shutil.copyfile(log, out / log.name)
+            # Retain diagnostics from failed or interrupted builds, but retire
+            # the previous failure log once this exact unit compiles again.
+            with (survey / "units.tsv").open() as units:
+                for row in csv.DictReader(units, delimiter="\t"):
+                    if row["status"] == "compiled" and row["module"] != "renderer.lib":
+                        profile = "vc9" if row["build"] == "win-2011" else "vc6"
+                        log = f"{profile}-{row['module']}-{row['unit']}.log"
+                        (out / log).unlink(missing_ok=True)
             run("pair_candidates", survey, output=tmp / "pairs.tsv")
             for path in survey.glob("*.tsv"):
                 path.rename(tmp / path.name)

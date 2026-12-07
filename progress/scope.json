@@ -8,9 +8,8 @@
     "Win32": 13
   },
   "renderer": {
-    "equal": 977,
+    "equal": 978,
     "bytes-differ": 3,
-    "missing": 1,
     "references-differ": 4
   },
   "maps": [
