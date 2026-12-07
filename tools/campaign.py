@@ -31,6 +31,7 @@ EASY = (
     "garden3-exit.txt",
     "garden4-exit.txt",
     "centipede1-exit.txt",
+    "centipede2-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -71,7 +72,7 @@ def check_handoff(target, section, previous, first):
     refills = re.findall(
         r"^FULL_STATS time=\d+ health=(\d+) mana=(\d+)$", startup, re.MULTILINE
     )
-    refill = level(target) in {"potears3", "utemple", "garden1"}
+    refill = level(target) in {"potears3", "utemple", "garden1", "wforest"}
     require(
         refills == ([("100", "100")] if refill else []),
         f"{target}: unexpected full_stats events {refills}",
@@ -111,6 +112,28 @@ def check_encounter(name, section):
             and 20 < turns[0][2] < 30
             and all(math.isfinite(value) for turn in turns for value in turn),
             f"Invalid scripted turn on the kitchen ledge: {turns[:2]}",
+        )
+    if name == "centipede2":
+        # Each opening closes on a hit. The sixth starts a sequence of
+        # animations, long before damage could exhaust the actor's health.
+        hits = re.findall(
+            r"^DAMAGE time=(\d+) entity=(\d+) model=models/c_centipede\.tik amount=[\d.]+ health=[\d.]+$",
+            before_exit,
+            re.MULTILINE,
+        )
+        require(
+            len({time for time, _ in hits}) == 6
+            and len({actor for _, actor in hits}) == 1,
+            f"Expected six distinct Centipede hits, got {hits}",
+        )
+        death = re.findall(
+            r"^EFFECT sound/character/centipede/death_(\w+)\.wav$",
+            before_exit,
+            re.MULTILINE,
+        )
+        require(
+            death == ["start", "thrash", "end"],
+            f"Unexpected Centipede death sequence: {death}",
         )
     if name == "utemple":
         # ResetDrownTime can run several times in a tick, so count elapsed

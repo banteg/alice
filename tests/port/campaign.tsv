@@ -17,7 +17,7 @@ garden3$garden3_start1	-1616,1080,-39	easy14	nightmare17	*58
 garden4$garden4_start1	848,1264,-3967	easy15	nightmare18	*42
 centipede1$centipede1_start1	1136,-1712,-439	easy17	nightmare20	*1
 centipede2$centipede2_start1	-7040,3776,4177	easy18	nightmare21	maps/cinematics/centipede1_cinematics.scr
-wforest$wforest_start1	4528,460,297	easy20	nightmare23	*22
+wforest$wforest_start1	4528,460,297	easy20	nightmare23	maps/cinematics/centipede2_cinematics.scr
 wchess1$wchess1_start1	-2496,128,-127	easy20	nightmare24	*56
 wchess2$wchess2_start1	256,-4800,1	easy21	nightmare26	*35
 rchess1$rchess1_start1	-2240,992,65	easy22	nightmare26	*10

@@ -1,0 +1,266 @@
+# Skip the introduction and slide down into the arena.
+1 down Escape
+3 up Escape
+25 down W
+84 move -350 0
+91 move -360 0
+100 move -150 0
+111 move 340 0
+123 up W
+123 move -690 0
+
+# Equip the cards. Back away between attacks and wait for the boss to rise.
+142 down 2
+145 up 2
+145 down S
+157 up S
+165 move -27 -13
+165 down S
+170 move 0 -2
+195 move 0 1
+200 move 0 1
+200 up S
+205 move 0 2
+
+# Aim at the exposed underside during each opening.
+215 press 1
+230 move -2 0
+230 down W
+230 release 1
+235 move -1 0
+235 up W
+240 move -1 -1
+245 move 0 -1
+250 move 0 -2
+250 down S
+255 move 0 -2
+260 move 0 2
+265 move -10 2
+270 move -52 1
+270 up S
+275 move -54 0
+295 press 1
+310 move -2 0
+310 release 1
+315 move -1 0
+330 move 0 -1
+340 move -30 0
+340 down S
+345 move -52 0
+350 move -45 1
+350 up S
+355 move -44 1
+355 down W
+360 move -45 0
+360 up W
+365 move -37 -3
+365 down S
+370 move -2 -1
+370 up S
+375 move 1 2
+390 press 1
+405 move -4 0
+405 release 1
+410 move -1 0
+425 move 0 -1
+425 down S
+430 move 0 1
+435 move -7 1
+435 up S
+440 move -33 1
+445 move -39 -1
+450 move -43 -1
+455 move -49 0
+455 down S
+460 move -25 -1
+465 move 2 1
+470 move 0 1
+470 up S
+475 move 0 1
+480 move 0 1
+485 press 1
+500 release 1
+510 move 0 -1
+535 move -6 -1
+540 move -22 -1
+540 down S
+545 move -24 -1
+550 move -23 1
+555 move -21 1
+555 up S
+560 move -1 0
+565 move 1 -1
+565 down S
+570 move 0 -1
+575 up S
+580 move 0 1
+585 move 0 1
+595 press 1
+610 move -2 0
+610 release 1
+615 move -3 1
+615 down W
+620 move -1 0
+620 up W
+625 move 0 -2
+630 down S
+635 move 0 -4
+640 move 0 -4
+645 move 0 -4
+645 up S
+650 move 0 -5
+655 move 0 -2
+660 move -39 10
+660 down S
+665 move -56 8
+670 move -48 2
+670 up S
+675 move -48 1
+680 move -50 0
+685 move -50 0
+690 move -48 0
+695 move -36 -1
+700 move -24 -1
+700 down S
+705 move 0 -1
+715 move 0 1
+715 up S
+725 move 0 1
+730 move -292 69
+730 down S
+735 move 624 34
+740 move -535 -66
+745 move 381 -5
+750 move 23 41
+755 move 49 -16
+755 up S
+760 move 33 -54
+760 down W
+765 move 6 0
+770 move 0 -1
+775 move 0 -2
+775 up W
+780 move 0 -2
+780 down S
+785 move 0 -2
+790 move 0 1
+795 move 0 1
+800 move 0 1
+805 up S
+810 move 0 1
+830 press 1
+840 move -1 0
+840 release 1
+845 move -3 1
+850 move 1 1
+850 down W
+860 move 0 -2
+860 up W
+865 move 0 -5
+865 down S
+870 move -1 -6
+875 move 0 5
+880 move 0 2
+885 move 0 1
+895 move 0 1
+900 move 0 1
+905 move 0 1
+905 up S
+917 move 0 -2
+917 down S
+922 move 0 -1
+927 move 0 3
+927 up S
+932 move 0 1
+942 move 6 0
+947 move 31 -1
+952 move 39 -1
+952 down S
+957 move 45 -1
+962 move 40 2
+962 up S
+967 move 13 0
+972 move 0 -1
+972 down S
+977 move 0 -1
+982 move 0 1
+987 move 0 1
+987 up S
+992 move 0 1
+997 move -5 0
+1002 move -2 -2
+1007 move 0 -1
+1007 down S
+1012 move -2 -1
+1017 move -2 -19
+1017 up S
+1022 move -7 -18
+1027 move 0 -3
+1052 move 18 1
+1057 move 38 3
+1057 down W
+1062 move 41 8
+1067 move 55 32
+1072 move 40 -1
+1072 up W
+1077 move 60 -1
+1077 down S
+1082 move 51 -1
+1087 move 10 1
+1087 up S
+1092 move -1 2
+1097 move 0 -12
+
+# Land the final hit, then let the death and falling spike sequences finish.
+1107 press 1
+1122 release 1
+
+# Cross the arena to the first shelf. Face the lip and grab it in midair.
+1398 down W
+1398 move -250 0
+1412 down Space
+1412 move 10 0
+1417 up Space
+1417 move 450 0
+1421 move -860 0
+1425 move 920 0
+1428 move -950 0
+1432 move 460 0
+1441 down Space
+1441 move 280 0
+1447 up Space
+1457 move 1330 0
+1465 move -350 0
+1480 up W
+1480 move 760 0
+1489 down Space
+1489 down W
+1495 up Space
+1507 up W
+
+# Pull up, jump to the second shelf and catch the edge of the third.
+1517 down W
+1522 up W
+1585 down W
+1585 move 1140 18
+1588 down Space
+1594 up Space
+1608 up W
+1617 down W
+1617 move 660 -18
+1621 down Space
+1627 up Space
+1641 up W
+1648 down W
+1652 up W
+
+# Turn toward the mushroom. Jump from the corner and wait for Alice to grow.
+1718 move 600 55
+1720 down W
+1720 move -420 0
+1733 move 500 0
+1735 down Space
+1735 move 120 0
+1740 up Space
+1764 up W
+2296 sample wforest-arrival
