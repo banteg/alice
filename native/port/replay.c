@@ -1,7 +1,7 @@
 // Small, opt-in harness for the real SDL event queue. Commands go through the
 // normal console parser. No player, camera or game state is written here.
 #include "q_shared.h"
-#include "qcommon.h"
+#include "client.h"
 #include "host.h"
 #include "disk.h"
 #include <errno.h>
@@ -47,9 +47,45 @@ void ReplayOpen(const char *name) {
     next_action();
 }
 
+#ifdef ALICE_AUTOMATION
+bool driving;
+
+// The parent may queue several real SDL events for the next tick. Time
+// stands still until it sends "step N". No console command channel.
+static bool drive_event(int frame) {
+    static int through;
+    if (frame <= through) return false;
+    char line[1152];
+    if (!fgets(line, sizeof(line), stdin)) Sys_Error("Driver disconnected at frame %d", frame);
+    ++line_number;
+    if (!strchr(line, '\n')) Sys_Error("Incomplete driver line %d", line_number);
+    line[strcspn(line, "\r\n")] = 0;
+    if (!strcmp(line, "stop")) Com_Quit_f();
+    if (!strncmp(line, "step ", 5)) {
+        char *end;
+        int count = (int)number(line + 5, &end, 1, frames_left);
+        if (*end) Sys_Error("Invalid step at line %d", line_number);
+        through = frame + count - 1;
+        return false;
+    }
+    int used = 0;
+    if (sscanf(line, "%31s %1023[^\r\n]%n", action, arg, &used) != 2 || line[used] ||
+        !strcmp(action, "cmd"))
+        Sys_Error("Invalid driver action at line %d", line_number);
+    return true;
+}
+#endif
+
+static bool pending(int frame) {
+#ifdef ALICE_AUTOMATION
+    if (driving) return drive_event(frame);
+#endif
+    return file && due == frame;
+}
+
 bool ReplayFrame(int frame) {
     bool changed = false;
-    while (file && due == frame) {
+    while (pending(frame)) {
         SDL_Event event = {0};
         char *end;
         changed = true;
@@ -85,7 +121,22 @@ bool ReplayFrame(int frame) {
             Sys_Error("Unknown input action at line %d", line_number);
         }
         if (event.type && !SDL_PushEvent(&event)) Sys_Error("SDL input queue: %s", SDL_GetError());
-        next_action();
+        if (file) next_action();
     }
+#ifdef ALICE_AUTOMATION
+    if (driving || file) return true; // report every frame, including idle frames
+#endif
     return changed;
+}
+
+// Keep the network recording check independent of rendered frame sampling.
+// One frame can consume several messages, including a map change.
+void NativeDemoPacket(int state) {
+    if (!clc.demoplaying || frames_left < 1) return;
+    if (state) {
+        printf("DEMO state %d %s\n", clc.serverMessageSequence, cl.mapname);
+    } else {
+        printf("DEMO snap %d %d %d %d %d\n", cl.snap.messageNum, cl.snap.serverTime,
+               cl.snap.serverTimeResidual, cl.snap.deltaNum, cl.snap.snapFlags);
+    }
 }

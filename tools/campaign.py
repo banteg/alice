@@ -1,0 +1,271 @@
+"""Test live input separately from an assisted sweep of campaign exits."""
+
+import argparse
+import csv
+import math
+import re
+import tempfile
+from pathlib import Path
+from zipfile import ZipFile
+
+from campaign_route import level, route
+from control import BINARY, drive, events
+from playtest import MEDIA, ROOT, check, snapshots
+from session import SCRIPTS, archive_sample, require, save_files, save_header, vector
+from session import drive as replay
+
+LEGS = ("village-exit.txt", "pandemonium-exit.txt")
+STATE = ("skill", "health", "mana", "held", "inventory")
+INTERVAL = 70  # 50 ms ticks, including the fade, reconnect and automatic save
+
+
+def probe_script(rows, media, path):
+    """Dispatch the BSP entity's effect or the script's map event, never +map per hop."""
+    lines = []
+    with ZipFile(media / "base/pak0.pk3") as pak:
+        for i, row in enumerate(rows[1:], 1):
+            site, target = row["exit"], row["destination"]
+            if re.fullmatch(r"\*\d+", site):
+                cmd = f"test_exit {site}"
+            else:
+                require(re.fullmatch(r"\w+(?:\$\w+)?", target), f"Bad target {target}")
+                script = pak.read(site).decode("latin1")
+                script = re.sub(r"/\*.*?\*/|//[^\r\n]*", "", script, flags=re.DOTALL)
+                call = r'\bmap\s*\(\s*"' + re.escape(target) + r'"\s*\)'
+                require(
+                    re.search(call, script, re.IGNORECASE),
+                    f"{site} missing exit to {target}",
+                )
+                cmd = f"script map {target}"
+            lines.append(f"{i * INTERVAL} cmd {cmd}")
+    frames = len(rows) * INTERVAL
+    lines.append(f"{frames} sample end")
+    path.write_text("\n".join(lines) + "\n")
+    return frames
+
+
+def validate(text, rows, assisted):
+    """Check the ordered handoffs and first active snapshot of each visit."""
+    sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
+    require(len(sections) == len(rows) + 1, "Unexpected number of server starts")
+    if not assisted:
+        require(
+            "playing opening.roq" in sections[0]
+            and "PROBE " not in text
+            and not re.search(r"^INPUT frame=\d+ cmd ", text, re.MULTILINE)
+            and "Loading game..." not in text,
+            "Expected uninterrupted New Game input",
+        )
+    results = []
+    previous = None
+    for i, (row, section) in enumerate(zip(rows, sections[1:], strict=True)):
+        target = row["destination"]
+        require(
+            section.splitlines()[0] == target, f"Wrong server destination for {target}"
+        )
+        active = [
+            s
+            for s in snapshots(section)
+            if (s["client"], s["server"], s["valid"]) == ("8", "2", "1")
+        ]
+        require(
+            len(active) > 1
+            and all(
+                s["map"] == f"maps/{target}.bsp"
+                and int(s["health"]) > 0
+                and int(s["entities"]) > 1
+                for s in active
+            ),
+            f"Missing live player on {target}",
+        )
+        first, last = active[0], active[-1]
+        require(
+            math.dist(vector(first), vector(row)) <= 0.01
+            and int(last["time"]) > int(first["time"]),
+            f"{target}: expected advancing play from {row['origin']}, got {first['origin']}",
+        )
+        if not assisted and previous:
+            for key in STATE:
+                require(
+                    first[key] == previous[key], f"{target}: lost {key} across exit"
+                )
+        previous = last
+
+        # Constrain the event source as well as the requested map and spawn.
+        markers = re.findall(r"^(?:EXIT |PROBE |SCRIPT map ).*$", section, re.MULTILINE)
+        want = []
+        if i + 1 < len(rows):
+            next_row = rows[i + 1]
+            site = next_row["exit"]
+            pair = f"source={level(target)} target={next_row['destination']}"
+            if site.startswith("*"):
+                if assisted:
+                    want.append(f"PROBE effect source={level(target)} model={site}")
+            else:
+                want.append(f"SCRIPT map {pair}")
+            want += [f"EXIT request {pair}", f"EXIT commit {pair}"]
+            if not assisted:
+                require(
+                    re.search(
+                        r"^CONTROL time=\d+ move=(?!0,0,0 )", section, re.MULTILINE
+                    ),
+                    f"No accepted movement on {target}",
+                )
+        require(
+            [re.sub(r" time=\d+$", "", line) for line in markers] == want,
+            f"{target}: expected {want}, observed {markers}",
+        )
+        slots = re.findall(r"^ARCHIVE write slot=(\S+)", section, re.MULTILINE)
+        require(
+            len(slots) == (1 if i or not assisted else 0),
+            f"{target}: unexpected saves {slots}",
+        )
+        results.append(
+            {
+                "visit": i + 1,
+                "destination": target,
+                "easy": row["easy"],
+                "nightmare": row["nightmare"],
+                "frame": first["frame"],
+                "origin": first["origin"],
+                **{key: first[key] for key in STATE},
+                "slot": slots[0] if slots else "",
+            }
+        )
+    require(
+        len({r["slot"] for r in results}) == len(results), "Reused automatic save slot"
+    )
+    return results
+
+
+def check_slots(profile, results):
+    for r in results:
+        slot = r["slot"]
+        if not slot:
+            continue
+        save_files(profile, slot)
+        time, name, comment = save_header(profile, slot)
+        require(name == level(r["destination"]) and time > 0, f"Wrong save {slot}")
+        # The opening village checkpoint precedes any cross-level state.
+        if r["visit"] == 1:
+            continue
+        require(comment.startswith(b"Starting "), f"Unexpected automatic save {slot}")
+        require(
+            (profile / "base/save" / f"{slot}.spv").stat().st_size > 0,
+            f"Missing persistent state for {slot}",
+        )
+
+
+def reopen(binary, media, profile, out, text, results):
+    """Load each transition save in a fresh client with no current.spv."""
+    folder = profile / "base/save"
+    for r in results[1:]:
+        slot = r["slot"]
+        expected = archive_sample(text, "write", slot)
+        persistent = (folder / f"{slot}.spv").read_bytes()
+        (folder / "current.spv").unlink(missing_ok=True)
+        after, log = replay(
+            binary,
+            media,
+            profile,
+            out / "restore",
+            slot,
+            80,
+            ["+loadgame", slot],
+            level(r["destination"]),
+            script=False,
+            audio=True,
+        )
+        require(
+            f"Loading game...{slot}" in log
+            and expected == archive_sample(log, "read", slot)
+            and (folder / "current.spv").read_bytes() == persistent
+            and int(after[80]["time"]) > int(expected["time"]),
+            f"Restore mismatch for {slot}",
+        )
+
+
+def play(edition, profile, out, binary, rows):
+    with drive(edition, profile, out, binary=binary, limit=6000) as game:
+        for name, arrival in zip(LEGS, rows[1:], strict=True):
+            game.replay(SCRIPTS / name)
+            target = arrival["destination"]
+            require(
+                game.state["map"] == f"maps/{target}.bsp",
+                f"Missed {target} after {name}: {game.state}",
+            )
+        game.step(2, "down Escape")
+        game.step(1, "up Escape")
+        game.until(lambda s: s["cinematic"] == "0" and int(s["health"]) > 0, 500)
+        game.step(1, "sample control")
+    text = (out / "game.log").read_text()
+    check(text, rows[-1]["destination"], game.frame)
+    # Re-read the emitted script with the restricted grammar too.
+    require(list(events(out / "input.txt")), "Empty input journal")
+    return text
+
+
+def run(args, edition, mode):
+    rows = route()
+    out = args.out.resolve() / edition / mode
+    out.mkdir(parents=True, exist_ok=True)
+    table = out / "visits.tsv"
+    table.unlink(missing_ok=True)
+    media = ROOT / ".local/refs" / MEDIA[edition]
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        profile = Path(tmp)
+        if mode == "input":
+            rows = rows[: len(LEGS) + 1]
+            text = play(edition, profile, out, args.binary, rows)
+        else:
+            script = out / "probe.txt"
+            frames = probe_script(rows, media, script)
+            _, text = replay(
+                args.binary,
+                media,
+                profile,
+                out,
+                "probe",
+                frames,
+                ["+map", rows[0]["destination"]],
+                rows[-1]["destination"],
+                script=script,
+                audio=True,
+            )
+        results = validate(text, rows, mode == "probe")
+        check_slots(profile, results)
+        if args.restore:
+            reopen(args.binary, media, profile, out, text, results)
+        with table.open("w", newline="") as f:
+            writer = csv.DictWriter(
+                f, fieldnames=results[0], delimiter="\t", lineterminator="\n"
+            )
+            writer.writeheader()
+            writer.writerows(results)
+    print(
+        f"PASS {edition} {mode}: {len(results) - 1} exits to {results[-1]['destination']}, "
+        f"{sum(bool(r['slot']) for r in results)} save slots"
+        + (f", {len(results) - 1} fresh restores" if args.restore else ""),
+        flush=True,
+    )
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--binary", type=Path, default=BINARY)
+    p.add_argument("--edition", choices=MEDIA)
+    p.add_argument("--out", type=Path, default=ROOT / "build/campaign")
+    p.add_argument("--mode", choices=("input", "probe"))
+    p.add_argument(
+        "--restore",
+        action="store_true",
+        help="Reopen each transition autosave in a fresh process",
+    )
+    args = p.parse_args()
+    for edition in [args.edition] if args.edition else MEDIA:
+        for mode in [args.mode] if args.mode else ("input", "probe"):
+            run(args, edition, mode)
+
+
+if __name__ == "__main__":
+    main()

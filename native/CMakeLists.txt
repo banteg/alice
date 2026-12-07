@@ -10,7 +10,12 @@ set(stager "${CMAKE_CURRENT_SOURCE_DIR}/../tools/stage_port.py")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${stager}"
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/audio_policy.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/widescreen.py")
-execute_process(COMMAND "${Python3_EXECUTABLE}" "${stager}" "${src}" COMMAND_ERROR_IS_FATAL ANY)
+option(ALICE_AUTOMATION "Enable the local test driver and campaign observations" OFF)
+if(ALICE_AUTOMATION)
+  set(stage_options --automation)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/automation_overlay.py")
+endif()
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${stager}" "${src}" ${stage_options} COMMAND_ERROR_IS_FATAL ANY)
 include("${src}/projects.cmake")
 function(recovered target)
   target_include_directories(${target} PRIVATE port "${src}" "${src}/cgame" "${src}/common"
@@ -50,6 +55,11 @@ add_dependencies(engine game client)
 add_executable(alice port/main.c port/replay.c port/system.c port/disk.c port/media.c
     port/input.c port/video.c port/audio.c)
 recovered(alice)
+if(ALICE_AUTOMATION)
+  target_compile_definitions(alice PRIVATE ALICE_AUTOMATION)
+  add_test(NAME automation COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/../tests/automation.py" $<TARGET_FILE:alice>)
+endif()
 add_dependencies(alice game client)
 target_link_libraries(alice PRIVATE engine SDL3_mixer::SDL3_mixer)
 if(APPLE)

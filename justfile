@@ -138,3 +138,22 @@ app: standalone
 # Unpack the Mac zip outside the project and verify gameplay and profile switching.
 app-check: app
     uv run --frozen tools/verify_install.py build/Alice-macOS.zip --app-zip --out build/packaged
+
+# Play the hash-checked retail network recordings. Supply easy1 or nightmare42 for a sample.
+recordings *args: port
+    uv run --frozen tools/recordings.py {{args}}
+
+# Build a separate client with synchronous controls and test-only game observations.
+automation:
+    cmake -S native -B build/automation -G Ninja -DCMAKE_BUILD_TYPE=Release -DALICE_AUTOMATION=ON
+    cmake --build build/automation
+    ctest --test-dir build/automation --output-on-failure
+
+# Test the playable route and the assisted exit sweep independently.
+campaign *args: automation
+    uv run --frozen tools/campaign.py {{args}}
+
+# Derive both original routes from the hash-checked 2000 recordings.
+campaign-reference jobs="3": automation
+    uv run --frozen tools/recordings.py --binary build/automation/alice --out build/trails --jobs {{jobs}}
+    uv run --frozen tools/campaign_route.py build/trails/disc-2000

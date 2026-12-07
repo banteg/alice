@@ -62,6 +62,24 @@ def adapt(path, s):
             "clientGameExport_t *GetCGameAPI(",
             "ALICE_EXPORT clientGameExport_t *GetCGameAPI(",
         )
+    if path == "cgame/cg_commands.cpp":
+        # A particle can emit children during the oldest-first list walk.
+        # Recycling the tail then deletes the current emitter (or the saved
+        # next node) mid-update. Use the existing failed-allocation path for
+        # excess children, retaining normal recycling outside the walk.
+        s = "static bool updatingTempModels;\n" + s
+        s = replace(
+            s,
+            "commandManager.AddTempModels();",
+            """updatingTempModels = true;
+    commandManager.AddTempModels();
+    updatingTempModels = false;""",
+        )
+        s = replace(
+            s,
+            "if ( !m_free_tempmodels ) {",
+            "if ( !m_free_tempmodels ) {\n\t\tif (updatingTempModels) return NULL;",
+        )
     if path in ("fgame/g_utils.cpp", "fgame/g_utils.h"):
         s = replace(
             s,
@@ -362,6 +380,33 @@ def adapt(path, s):
                 2,
             )
     if path == "qcommon/cm_marks.c":
+        # Playback has no server world. Project moving-object marks against
+        # the snapshot's inline BSPs, using the same interpolated transforms
+        # and brush clipping as local play.
+        s = region(
+            s,
+            "numEntities = SV_AreaEntities(",
+            "AnglesToAxis( angles, axis );",
+            """if (numFragments >= maxFragments) return numFragments;
+    numEntities = clc.demoplaying ? cl.snap.numEntities :
+        SV_AreaEntities(mins, maxs, entityList, 30);
+    for (j = 0; j < numEntities; ++j) {
+        const entityState_t *state;
+        if (clc.demoplaying) {
+            state = &cl.parseEntities[(cl.snap.parseEntitiesNum + j) & (MAX_PARSE_ENTITIES - 1)];
+            if (state->solid != SOLID_BMODEL || state->modelindex <= 0 ||
+                state->modelindex >= CM_NumInlineModels()) continue;
+            cmod = CM_ClipHandleToModel(CM_InlineModel(state->modelindex));
+        } else {
+            ent = SV_GentityNum(entityList[j]);
+            if (!ent->contents || !ent->bmodel) continue;
+            state = &ent->s;
+            cmod = CM_ClipHandleToModel(SV_ClipHandleForEntity(ent));
+        }
+        {
+            leaf = &cmod->leaf;
+            cge->CG_GetInterpState(state->number, origin, angles);""",
+        )
         s = replace(
             s, "cm.leafbrushes[ leaf->firstLeafBrush + k ]", "leaf->firstLeafBrush[k]"
         )
@@ -434,6 +479,34 @@ def adapt(path, s):
             """sfx->pcm_start = info.dataofs;
             sfx->pcm_rate = info.rate;
             sfx->duration = ( float )info.samples""",
+        )
+    if path == "qcommon/cl_main.c":
+        s = replace(
+            s,
+            "if ( buf.cursize > buf.maxsize ) {",
+            "if ( buf.cursize < 0 || buf.cursize > buf.maxsize ) {",
+        )
+        s = replace(
+            s,
+            "if ( buf.cursize == -1 ) {",
+            'if ( buf.cursize == -1 ) {\n\t\tCom_Printf("DEMO end %s\\n", clc.demoName);',
+        )
+    if path == "qcommon/cl_parse.c":
+        # Report only accepted snapshots. The independent recording reader
+        # checks the exact interleaving of gamestates and snapshot headers.
+        s = "void NativeDemoPacket(int state);\n" + s
+        s = replace(
+            s, "cl.snap = newSnap;", "cl.snap = newSnap;\n\tNativeDemoPacket(0);"
+        )
+        s = replace(
+            s, "CL_StartHunkUsers();", "CL_StartHunkUsers();\n\tNativeDemoPacket(1);"
+        )
+        s = replace(
+            s,
+            "MSG_ReadData( msg, &newSnap.areamask, len);",
+            """if (len < 0 || len > sizeof(newSnap.areamask))
+        Com_Error(ERR_DROP, "Invalid snapshot area mask");
+    MSG_ReadData(msg, &newSnap.areamask, len);""",
         )
     if path == "qcommon/cl_cin.c":
         # Decode frame zero when the movie opens. The original waits for
@@ -526,7 +599,8 @@ def adapt(path, s):
         Cmd_TokenizeString(com_consoleLines[i]);
         const char *cmd = Cmd_Argv(0);
         if (!Q_stricmp(cmd, "map") || !Q_stricmp(cmd, "gamemap") ||
-            !Q_stricmp(cmd, "loadgame") || !Q_stricmp(cmd, "cinematic"))
+            !Q_stricmp(cmd, "loadgame") || !Q_stricmp(cmd, "cinematic") ||
+            !Q_stricmp(cmd, "demo"))
             return qtrue;
     }
     return qfalse;
@@ -554,7 +628,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
     p.add_argument("--source", type=Path, default=ROOT / ".local/upstream")
+    p.add_argument("--automation", action="store_true")
     args = p.parse_args()
+    patches = {}
+    if args.automation:
+        from automation_overlay import HOOKS
+
+        patches = HOOKS.copy()
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
         stage_sources(args.source, stage, True)
@@ -570,7 +650,12 @@ def main():
             text = path.read_bytes().decode("latin1").replace("\r\n", "\n")
             if rel == "win32/win_snd.c":
                 write(args.out / "audio_policy.inc", policy(text).encode("latin1"))
-            write(args.out / rel, widescreen(rel, adapt(rel, text), replace).encode("latin1"))
+            text = widescreen(rel, adapt(rel, text), replace)
+            for anchor, hook in patches.pop(rel, ()):
+                text = replace(text, anchor, anchor + "\n" + hook)
+            write(args.out / rel, text.encode("latin1"))
+        if patches:
+            raise ValueError(f"Missing automation sources: {sorted(patches)}")
         cmake = []
         for project_name, module in [
             ("fgamex86", "game"),

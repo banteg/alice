@@ -1,0 +1,130 @@
+"""Media-free controls and evidence checks for ALICE_AUTOMATION."""
+
+import io
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+
+from campaign import validate
+from campaign_route import route
+from control import Game, check_action, events
+
+BINARY = Path(sys.argv.pop(1)).resolve()
+
+
+class AutomationTests(unittest.TestCase):
+    def test_driver_guard(self):
+        help_text = subprocess.check_output([BINARY, "--help"], text=True)
+        self.assertIn("--drive", help_text)
+        for args in (
+            [],
+            [
+                "--hidden",
+                "--profile",
+                ".",
+                "--step",
+                "50",
+                "--frames",
+                "5",
+                "--script",
+                "events.txt",
+            ],
+        ):
+            result = subprocess.run(
+                [BINARY, "--drive", *args],
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("--drive needs", result.stderr)
+
+    def test_timing_and_input_journal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = io.StringIO(
+                "".join(f"NATIVE frame={i} time={i * 50}\n" for i in range(1, 7))
+            )
+            process = SimpleNamespace(stdout=output, stdin=io.StringIO())
+            journal = io.StringIO()
+            script = Path(tmp) / "route.txt"
+            script.write_text(
+                "# start at the next tick\n1 down W\n1 move 7 0\n3 up W\n"
+            )
+            with (Path(tmp) / "log").open("w") as log:
+                game = Game(process, log, journal, 6)
+                game.until(lambda s: s["time"] == "100", 2)
+                game.replay(script)
+                self.assertEqual(game.frame, 5)
+                self.assertEqual(journal.getvalue(), "3 down W\n3 move 7 0\n5 up W\n")
+                self.assertEqual(
+                    process.stdin.getvalue(),
+                    "step 1\nstep 1\ndown W\nmove 7 0\nstep 1\nstep 1\nup W\nstep 1\n",
+                )
+                with self.assertRaises(TimeoutError):
+                    game.until(lambda _: False, 1)
+                with self.assertRaises(ValueError):
+                    game.step()
+                game.reader.join()
+            script.write_text("10 up W\n8 down W\n")
+            with self.assertRaises(ValueError):
+                list(events(script))
+
+    def test_forbidden_actions(self):
+        for action in ("cmd map gvillage", "step 5", "down W\ncmd god", "stop", "up "):
+            with self.subTest(action=action), self.assertRaises(ValueError):
+                check_action(action)
+
+    def test_transition_evidence(self):
+        rows = route()[:2]
+
+        def frame(i, t, n):
+            return (
+                f"NATIVE frame={n} client=8 server=2 valid=1 entities=8 "
+                f"map=maps/{rows[i]['destination']}.bsp time={t} origin={rows[i]['origin']} "
+                "skill=1 health=80 mana=100 held=Knife inventory=Knife"
+            )
+
+        target = rows[1]["destination"]
+        pair = f"source=gvillage target={target}"
+        text = "\n".join(
+            (
+                "playing opening.roq",
+                "Server: gvillage",
+                frame(0, 950, 1),
+                "CONTROL time=1000 move=127,0,0 buttons=0",
+                "ARCHIVE write slot=gvillage0000",
+                frame(0, 1050, 2),
+                f"EXIT request {pair} time=1050",
+                f"EXIT commit {pair} time=2100",
+                f"Server: {target}",
+                frame(1, 850, 3),
+                "ARCHIVE write slot=pandemonium0000",
+                frame(1, 1800, 4),
+            )
+        )
+        self.assertEqual(len(validate(text, rows, False)), 2)
+        for old, new in (
+            ("EXIT commit", "missing"),
+            ("origin=-3378", "origin=-3320"),
+            ("$player_start", "$wrong"),
+            ("held=Knife", "held="),
+            ("CONTROL", "PROBE"),
+            ("CONTROL", "INPUT frame=2 cmd god\nCONTROL"),
+            ("health=80", "health=0"),
+            ("server=2", "server=0"),
+            ("Server: gvillage", "Server: gvillage\nServer: gvillage"),
+        ):
+            with self.subTest(old=old, new=new), self.assertRaises(ValueError):
+                validate(
+                    text.replace(old, new, 1 if old != "held=Knife" else 2), rows, False
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()

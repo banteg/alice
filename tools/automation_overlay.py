@@ -1,0 +1,72 @@
+"""Test hooks inserted only in the separate ALICE_AUTOMATION build.
+
+Each anchor must occur exactly once in its staged source. Observations go
+straight to stdout. Only the assisted probe calls the local test_exit command.
+"""
+
+HOOKS = {
+    "fgame/gamecmds.cpp": [
+        ('#include "gamecmds.h"', '#include "trigger.h"'),
+        (
+            "ent = &g_entities[0];",
+            r"""        if (!Q_stricmp(gi.argv(0), "test_exit") && gi.argc() == 2 && ent->entity) {
+            Entity *exit = NULL;
+            while ((exit = G_FindClass(exit, "trigger_changelevel")) != NULL) {
+                if (exit->model != gi.argv(1)) continue;
+                printf("PROBE effect source=%s model=%s\n", level.mapname.c_str(), exit->model.c_str());
+                Event *effect = new Event(EV_Trigger_Effect);
+                effect->AddEntity(ent->entity);
+                exit->ProcessEvent(effect);
+                return qtrue;
+            }
+            gi.Error(ERR_DROP, "Missing changelevel trigger %s", gi.argv(1));
+        }""",
+        ),
+    ],
+    "fgame/globalcmd.cpp": [
+        (
+            "void CThread::MapEvent( Event *ev ) {",
+            r"""    printf("SCRIPT map source=%s target=%s\n",
+            level.mapname.c_str(), ev->GetString(1));""",
+        ),
+    ],
+    "fgame/player.cpp": [
+        (
+            "last_ucmd = *current_ucmd;",
+            r"""    printf("CONTROL time=%d move=%d,%d,%d angles=%d,%d,%d buttons=%u\n",
+            last_ucmd.serverTime, last_ucmd.forwardmove, last_ucmd.rightmove,
+            last_ucmd.upmove, last_ucmd.angles[0], last_ucmd.angles[1],
+            last_ucmd.angles[2], (unsigned)last_ucmd.buttons);""",
+        ),
+    ],
+    "fgame/g_main.cpp": [
+        (
+            "level.nextmap = map;",
+            r"""    printf("EXIT request source=%s target=%s time=%d\n",
+            level.mapname.c_str(), level.nextmap.c_str(), level.inttime);""",
+        ),
+        (
+            r"""Com_sprintf( command, sizeof( command ), "gamemap \"%s\"\n", level.nextmap.c_str() );""",
+            r"""    printf("EXIT commit source=%s target=%s time=%d\n",
+            level.mapname.c_str(), level.nextmap.c_str(), level.inttime);""",
+        ),
+    ],
+    "qcommon/cl_parse.c": [
+        ('#include "client.h"', '#include "bg_public.h"'),
+        (
+            "cl.snap = newSnap;",
+            r"""    if (clc.demoplaying) {
+        const playerState_t *ps = &cl.snap.ps;
+        printf("TRAIL seq=%d time=%d command=%d origin=%.9g,%.9g,%.9g "
+               "velocity=%.9g,%.9g,%.9g angles=%.9g,%.9g,%.9g "
+               "ground=%d cinematic=%d health=%d mana=%d\n",
+               cl.snap.messageNum, cl.snap.serverTime, ps->commandTime,
+               ps->origin[0], ps->origin[1], ps->origin[2],
+               ps->velocity[0], ps->velocity[1], ps->velocity[2],
+               ps->viewangles[0], ps->viewangles[1], ps->viewangles[2],
+               ps->groundEntityNum, ps->stats[STAT_CINEMATIC],
+               ps->stats[STAT_HEALTH], ps->stats[STAT_MANA]);
+    }""",
+        ),
+    ],
+}

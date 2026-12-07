@@ -26,4 +26,8 @@ The capture selector also lists named gameplay scenes from `build/sessions/<edit
 
 The [first complete restore sweep](checkpoints.tsv) used `32b2637` on Apple silicon with Clang 22 and AddressSanitizer. All 144 save and restore processes exited cleanly. The preceding run on `bb82107` failed on both copies of `hedge2`. Each reached `planes[-1]` in `CM_EdgePlaneNum` before the original code discarded a cell with two degenerate triangles. The repair moves that rejection ahead of edge construction. Cells with one valid triangle retain the original fallback.
 
-The campaign check runs independently of these sweeps. Select **Arrival in Pandemonium** or **After the automatic save** in the capture menu for the two sides of the first transition. Run `just session --scene campaign` to regenerate both sets of local frames.
+## Campaign coverage
+
+The campaign checks run independently of these sweeps. Select **Arrival in Pandemonium** or **After the automatic save** in the capture menu for the two sides of the first transition. Run `just session --scene campaign` to regenerate both sets of local frames.
+
+Both easy and nightmare [recordings](../tools/README.md#recordings) establish the same [39 visits](../tests/port/campaign.tsv). The assisted probe dispatches exit effects and map commands, checks all 38 handoffs against those visits, and reopens each automatic save. It bypasses each level's objectives. The separate live input test plays the first two exits on medium and regains control at the Fortress of Doors. Run `just campaign --restore` for both checks on both editions. See [campaign verification](../README.md#campaign-verification) for the commands and limits.

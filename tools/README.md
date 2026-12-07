@@ -112,7 +112,16 @@ Each intersection should have 31 names. The raw `T` and `t` inventory excludes S
 
 ## Recordings
 
-Use the [SDA run page](https://speeddemosarchive.com/AmericanMcGeesAlice.html) for context. Download the two demo ZIPs, not the video encodes. The checker needs a C++20 compiler and [fnTech3’s compatibility headers](https://github.com/themuffinator/fnTech3/tree/94ec8326b987c0f91c6bafb3b8a1b1f099714e32/code/compat). A sparse fetch keeps the rest of the engine out of the build.
+Use the [SDA run page](https://speeddemosarchive.com/AmericanMcGeesAlice.html) for context. Save the [easy demos](https://archive.org/download/AmericanMcgeesAlice_easy_4235/AmericanMcGeesAlice_easy_4235_Demos.zip) and [nightmare demos](https://archive.org/download/AmericanMcgeesAlice_nightmare_4752/AmericanMcGeesAlice_nightmare_4752_Demos.zip) as `.local/recordings/easy.zip` and `.local/recordings/nightmare.zip`. Leave them zipped. The native tests verify both archive hashes before use.
+
+- `just recordings easy1 nightmare42` plays two samples. Omit the names to play all 105. The default media is `disc-2000`. Use `--edition win-2011` to check the other installation. The [independent reader](recordings.py) compares the ordered map changes, message numbers and snapshot headers with the client's log.
+- `just campaign-reference` also logs the decoded player trajectory and [checks both routes](campaign_route.py) against [campaign.tsv](../tests/port/campaign.tsv). The final column identifies the exit **from the previous visit**, by BSP model or map script. Recheck existing logs with `uv run --frozen tools/campaign_route.py build/trails/disc-2000`.
+
+In these two segmented recordings, New Game begins with a snapshot at 1300 ms. A map change within a file has a new gamestate whose first snapshot is at 1000 ms. The checker skips other file starts and reloads, verifies the preceding map and matches every destination, spawn suffix and arrival position in order. This timing rule is specific to the pinned runs. The client accepts 114,635 snapshots. Their headers provide an independent check of sequence and timing. The native client supplies the decoded player positions.
+
+### Independent baseline check
+
+The separate bit-level checker needs a C++20 compiler and [fnTech3’s compatibility headers](https://github.com/themuffinator/fnTech3/tree/94ec8326b987c0f91c6bafb3b8a1b1f099714e32/code/compat). A sparse fetch keeps the rest of the engine out of the build.
 
 ```sh
 set -e
@@ -147,6 +156,31 @@ c++ -std=c++20 -O2 -I"$work/fn/code/compat" tools/check_replays.cpp -o "$work/ch
 The files have individual end markers. The archive member count differs from the published run segment count. The checker reads only messages starting with `svc_gamestate`, compares entity baselines at bit granularity, and strips `$spawn` suffixes when counting maps. Expect `exact_baselines=46796/87859 explicit_zero_only=41063 unexplained=0`.
 
 The second comparison preserves the decoded state and changes the encoder’s reference only for explicitly selected zero-valued fields in a raw mask. It still requires identical bits and length. Observed byte offsets are 60, 120, 192 and 204, sometimes several per entity. A nonzero exit indicates a framing, decode or unexplained comparison failure. No snapshot deltas or player inputs are replayed.
+
+## Campaign driver
+
+`just automation` stages a separate build under `build/automation` with `ALICE_AUTOMATION=ON`. The [hooks](automation_overlay.py) report accepted movement, script map events, requested and committed exits, and player state during demo playback. The ordinary app omits these hooks, the assisted `test_exit` command and the `--drive` interface. Staging checks that every source anchor occurs exactly once.
+
+For a live test, run this from the checkout after building. The [controller](control.py) drives a hidden process on a fixed 50 ms clock with offline audio. A call to `step` applies all listed events at the start of the next frame and waits for the requested number of ticks. Held keys stay down until released.
+
+```sh
+PYTHONPATH=tools uv run --frozen python - <<'PY'
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from control import drive
+
+with TemporaryDirectory() as profile:
+    with drive("disc-2000", Path(profile), Path("build/walk")) as game:
+        game.replay(Path("tests/port/title.txt"))
+        game.until(lambda state: state["cinematic"] == "0", 100)
+        game.step(5, "down W")
+        print(game.step(1, "up W", "sample walked"))
+PY
+```
+
+The driver requires `--hidden`, an explicit profile, a frame limit and a fixed step. It accepts SDL actions, `sample` and `capture` followed by `step N`, or `stop` between batches. It rejects console commands. The journal in `input.txt` can be replayed with the ordinary app's `--script` at 640 × 480 with the same tick, offline audio, `+set sensitivity 5 +set m_yaw 0.02` and a fresh profile. Scale only the initial menu moves by height / 480 when testing a wider display at a different height.
+
+`just campaign --mode input` chains relative input scripts and checks movement, arrivals and carried state. The separate `--mode probe` uses a scripted run. It starts the village once, dispatches the actual changelevel effect for each named BSP model or the map command found in the named script, then observes the normal server handoff and autosave. The probe bypasses trigger conditions and upstream script logic. With `--restore`, each transition save must recover its sampled server fields and persistent bytes in a fresh process after removing the disposable profile's `current.spv`.
 
 ## Static lights
 

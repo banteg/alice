@@ -1,0 +1,126 @@
+# Continue at the last frame of village-exit.txt with 50 ms ticks.
+# Jump onto the moving platforms and skip the gnome scene.
+1 move 970 0
+5 down W
+23 down Space
+28 up Space
+37 down Space
+42 up Space
+42 move 860 0
+53 move -1080 0
+72 up W
+80 down Escape
+82 up Escape
+
+# Cross the mine and climb onto the planks.
+98 down W
+176 up W
+184 move -880 0
+188 down W
+269 up W
+279 move -20 0
+283 down W
+283 down Space
+292 up Space
+359 up W
+
+# Line up with the cart, jump into it and skip the ride.
+365 move -140 0
+369 down W
+369 down Space
+378 up Space
+392 up W
+404 move 140 0
+408 down A
+414 up A
+424 down W
+437 down Space
+452 up Space
+468 up W
+476 down W
+481 down Space
+488 up Space
+497 up W
+509 down Escape
+511 up Escape
+
+# Leave the tunnel, collect the cards, then turn back through the passage.
+524 down W
+598 up W
+605 sample tunnel
+606 move 326 0
+610 down W
+642 move 1442 0
+652 move -728 0
+694 up W
+
+# Climb the stairs and reach the table at the far end of the room.
+702 move -425 0
+706 down W
+723 down Space
+732 up Space
+741 move -292 0
+769 up W
+774 move -204 0
+778 down W
+793 down Space
+803 up Space
+804 move -157 0
+826 up W
+835 move -172 0
+839 down W
+839 down Space
+851 up Space
+873 up W
+882 sample keyapproach
+
+# Pick up the key and pull up to the door.
+883 move 247 0
+887 down W
+923 up W
+929 move -937 0
+933 down W
+933 down Space
+943 up Space
+997 up W
+1005 down W
+1053 up W
+
+# Pass through the unlocked gate and enter the return portal.
+1061 move -504 0
+1065 down W
+1096 up W
+1102 move 504 0
+1106 down W
+1135 up W
+1143 down S
+1151 up S
+1151 down A
+1165 up A
+1170 down W
+1199 up W
+1209 down W
+1220 up W
+1226 down Escape
+1228 up Escape
+1243 sample portal
+
+# Jump across the stream. Jump off the rope to reach the upper path.
+1244 move -177 0
+1248 down W
+1275 down Space
+1281 up Space
+1301 move 17 0
+1325 down Space
+1330 up Space
+1330 move 320 0
+1336 move -120 0
+1361 up W
+1386 sample landed
+
+# Walk onto the ship and skip the scene that requests the next map.
+1392 down W
+1429 up W
+1434 down Escape
+1436 up Escape
+1523 sample fortress

@@ -16,6 +16,9 @@ static void usage(void) {
     puts("alice [--data DIR | --choose-data] [--profile DIR | --user-dir DIR]\n"
          "      [--check-data] [--size WxH] [--hidden] [--frames N]\n"
          "      [--step MS] [--script events.txt] [--capture frame.png] [--audio-dump mix.wav]\n"
+#ifdef ALICE_AUTOMATION
+         "      [--drive]  read controls and bounded frame steps from stdin\n"
+#endif
          "      [+set name value] [+map gvillage]\n"
          "--step advances the engine clock once per frame (1 to 100 ms). Use with --frames.\n"
          "Choose an English Alice installation, its bin directory or base folder.\n"
@@ -101,6 +104,9 @@ int main(int argc, char **argv) {
         }
         if (!strcmp(arg, "--help")) { usage(); return 0; }
         if (!strcmp(arg, "--hidden")) { hidden = true; continue; }
+#ifdef ALICE_AUTOMATION
+        if (!strcmp(arg, "--drive")) { driving = true; continue; }
+#endif
         if (!strcmp(arg, "--choose-data")) { choose = true; continue; }
         if (!strcmp(arg, "--check-data")) { check = true; continue; }
         if (++i == argc) Sys_Error("Missing value for %s", arg);
@@ -125,6 +131,10 @@ int main(int argc, char **argv) {
     if (capture_path && frames_left < 1) Sys_Error("--capture needs --frames");
     if (step_ms && (frames_left < 1 || frames_left > (INT32_MAX - 1) / step_ms))
         Sys_Error("--step needs a bounded --frames count");
+#ifdef ALICE_AUTOMATION
+    if (driving && (!hidden || !profile || !step_ms || script || check))
+        Sys_Error("--drive needs --hidden, --profile, --step and --frames without --script or --check-data");
+#endif
     interactive = !hidden && !check && !data;
     if (hidden) SDL_SetHint(SDL_HINT_MAC_BACKGROUND_APP, "1");
     SDL_SetAppMetadata("American McGee's Alice", NULL, "dev.banteg.alice");

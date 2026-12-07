@@ -89,6 +89,18 @@ llvm="$(brew --prefix llvm@22)/bin"
 CC="$llvm/clang" CXX="$llvm/clang++" just sanitize
 ```
 
+### Campaign verification
+
+Both original runs follow the same [39 visits to 36 maps](tests/port/campaign.tsv), including three returns through different entrances. The recordings carry network snapshots. They give us the route and spawn positions, while live gameplay needs its own inputs.
+
+| Command | What it verifies |
+|---|---|
+| `just campaign-reference` | Checks all 105 [original recordings](tools/README.md#recordings) against the native client and compares both routes with the fixture. Requires the two local ZIPs and 2000 media. |
+| `just campaign --mode input` | Plays New Game on medium through the village and [Pandemonium](tests/port/pandemonium-exit.txt) to the first Fortress of Doors entrance. Uses keyboard and mouse events, including Escape to skip some scenes. |
+| `just campaign --mode probe --restore` | Exercises all 38 transitions in order and opens each automatic save in a fresh process. It invokes 30 level-change effects and eight script map commands directly, bypassing the puzzles, fights and trigger conditions that lead to them. |
+
+`just campaign` runs both live checks against both editions using disposable profiles. Add `--restore` to reopen transition saves, or `--edition disc-2000` or `--edition win-2011` to select one edition. Each run leaves a log, a replay script and a verified visit table under `build/campaign/<edition>/<mode>/`. The [test driver](tools/README.md#campaign-driver) is built separately from the app. A complete input-only playthrough and the ending remain unverified.
+
 ### Audio and movies
 
 `just soundcheck` and `just soundcheck --edition disc-2000` exercise the menu, the opening RoQ movie with an MP3 soundtrack, and the village through the end of the first conversation. Logs, PNGs and 48 kHz stereo mixes stay under `build/audio/<edition>`. The checks require the expected categories of sample starts and non-silent stereo output.
