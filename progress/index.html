@@ -82,6 +82,11 @@ figcaption{margin-bottom:13px}.plotnote{margin-top:10px}
 #shot{width:100%;cursor:zoom-in;margin-bottom:7px;vertical-align:top}
 #empty{background:#ebe8dd;color:var(--muted);font-size:13px;text-align:center;padding:40px 6px;margin-bottom:7px}
 #versions button:disabled{opacity:.4;cursor:default}
+#checks{display:flex;gap:6px;margin:9px 0 12px}
+#checks button{text-transform:none;letter-spacing:0}
+#levelNote{min-height:2.8em;margin:7px 0 0}
+#scene{max-width:100%;margin:0 0 12px;padding:6px 8px;border:1px solid var(--rule);border-radius:5px;color:var(--ink);background:var(--paper);font-size:13px}
+#shot:focus-visible{outline:2px solid var(--red)}
 #viewer{padding:0;border:0;background:transparent;cursor:zoom-out}
 #viewer::backdrop{background:#0c1010dd}
 #full{display:block;max-width:90vw;max-height:90vh}
@@ -93,15 +98,16 @@ figcaption{margin-bottom:13px}.plotnote{margin-top:10px}
 <div id="charts">
 <figure><h2>Source inventory</h2><figcaption id="coverage"></figcaption><div id="units"></div><p class="plotnote">Project entries · Shared files count once per target. Red marks the platform layer.</p></figure>
 <figure><h2>Renderer comparison</h2><figcaption id="equality"></figcaption><div id="dots" role="img"></div><p id="diff" class="plotnote"></p></figure>
-<figure><h2>Level startup</h2><figcaption>One square per map · Green means a live player.</figcaption><div id="boards"></div><p class="plotnote" id="mapname">Select a level to compare editions.</p></figure>
+<figure><h2>Level checks</h2><div id="checks" aria-label="Level check"><button id="launches">Startup</button><button id="loads">Restore</button></div><div id="boards"></div><p class="plotnote" id="mapname">Select a level to compare editions.</p><p class="plotnote" id="levelNote"></p></figure>
 </div>
 <article>
 <div><div class="bar"><h2>Native port</h2><span id="count"></span></div>
 <nav><button class="on" data-filter="all">All</button><button data-filter="open">Open</button><button data-filter="verified">Verified</button></nav>
 <div id="items"></div></div>
 <aside><div id="preview"><div class="bar"><h2>Native frame</h2><div id="versions"><button data-edition="disc-2000">2000</button> <button data-edition="win-2011">2011</button></div></div>
-<img id="shot" alt="" hidden><div id="empty">No local capture for this level.</div>
-<div class="bar"><code id="frameName"></code><span class="muted">Select a map above</span></div>
+<select id="scene" aria-label="Native capture"><option value="">Selected level</option></select>
+<img id="shot" alt="" hidden role="button" tabindex="0"><div id="empty">No local capture for this check.</div>
+<div class="bar"><code id="frameName"></code><span class="muted" id="frameDetail"></span></div>
 <dialog id="viewer"><img id="full" alt=""></dialog></div>
 <div id="limits"></div><div class="bar"><h2>Recent commits</h2><code id="head"></code></div><div id="history" class="side"></div></aside>
 </article>
@@ -126,33 +132,43 @@ function milestones(){
     $('items').append(row);
   });
 }
-let chosen='gvillage',year='win-2011';
+let chosen='gvillage',year='win-2011',mode='frames';
+const years=['disc-2000','win-2011'];
+const count=lists=>years.reduce((n,k)=>n+Object.keys(lists?.[k]||{}).length,0);
 function preview(){
-  const years=['disc-2000','win-2011'];
-  const available=years.filter(key=>state.frames[key].includes(chosen));
-  const key=available.includes(year)?year:available.at(-1);
-  $('frameName').textContent=chosen;
+  const scene=$('scene').value,group=scene?'scenes':mode,name=scene||chosen;
+  const path=k=>'/'+group+'/'+k+'/'+name+'.png';
+  const available=years.filter(k=>state.images?state.images[path(k)]:group==='frames'&&state.frames[k].includes(name));
+  const key=available.includes(year)?year:undefined;
+  $('frameName').textContent=scene?state.scenes[scene]:chosen;
+  const row=mode==='restores'&&!scene&&state.restored?.[year]?.[chosen];
+  $('frameDetail').textContent=row?(row.restored_ms/1000)+' s · '+row.health+' health':year.slice(-4)+' data';
   for (const button of $('versions').children) {
-    button.disabled=!available.includes(button.dataset.edition);
-    button.classList.toggle('on',button.dataset.edition===key);
+    button.disabled=!!scene&&!available.includes(button.dataset.edition);
+    button.classList.toggle('on',button.dataset.edition===year);
+    button.setAttribute('aria-pressed',button.dataset.edition===year);
   }
   $('empty').hidden=!!key;
   $('shot').hidden=!key;
   if(key) {
-    const path='/frames/'+key+'/'+chosen+'.png';
-    if($('shot').getAttribute('src')!==path)$('shot').src=path;
-    $('shot').alt='Native '+chosen+' capture with '+key.slice(-4)+' data';
+    const url=path(key)+'?v='+(state.images?.[path(key)]||'');
+    if($('shot').getAttribute('src')!==url)$('shot').src=url;
+    $('shot').alt='Enlarge '+name+' capture with '+key.slice(-4)+' data';
   }
 }
 function selectMap(name){
   chosen=name;
   for(const btn of $('boards').querySelectorAll('button'))btn.classList.toggle('highlight',btn.dataset.name===name);
-  const verified=Object.entries(state.loaded).filter(([,l])=>l.includes(name)).map(([key])=>key.slice(-4));
-  $('mapname').textContent=name+' · '+(verified.join(' + ')||'no verified launch');
+  const verified=years.filter(k=>mode==='frames'?state.loaded[k].includes(name):state.restored?.[k]?.[name]).map(k=>k.slice(-4));
+  $('mapname').textContent=name+' · '+(verified.join(' + ')||'unverified');
   preview();
 }
 for(const button of $('versions').children)button.onclick=()=>{year=button.dataset.edition;preview()};
+$('scene').onchange=preview;
+$('launches').onclick=()=>{mode='frames';$('scene').value='';charts(state)};
+$('loads').onclick=()=>{mode='restores';$('scene').value='';charts(state)};
 $('shot').onclick=()=>{$('full').src=$('shot').src;$('full').alt=$('shot').alt;$('viewer').showModal()};
+$('shot').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('shot').click()}};
 $('viewer').onclick=()=>$('viewer').close();
 function charts({scope,loaded}){
   const {projects,renderer,maps}=scope,total=x=>Object.values(x).reduce((a,b)=>a+b,0);
@@ -167,7 +183,17 @@ function charts({scope,loaded}){
   $('dots').setAttribute('aria-label',$('equality').textContent);
   $('dots').replaceChildren(...Array.from({length:n},(_,i)=>el('i',null,i>=eq?'diff':'')));
   $('diff').textContent='Red · '+renderer['references-differ']+' reference differences, '+renderer['bytes-differ']+' byte differences, '+renderer.missing+' missing section.';
-  $('boards').replaceChildren(...Object.entries(loaded).map(([key,list])=>{
+  const restoring=mode==='restores',denom=maps.length*years.length;
+  $('launches').textContent='Startup '+count(loaded)+' / '+denom;
+  $('loads').textContent='Restore '+count(state.restored)+' / '+denom;
+  $('loads').disabled=!state.restored;
+  for(const button of $('checks').children){
+    const on=button.id===(restoring?'loads':'launches');
+    button.classList.toggle('on',on);button.setAttribute('aria-pressed',on);
+  }
+  $('levelNote').textContent=restoring?'Green means a save reopened in a fresh process. '+(state.restore?.live?'Live run · ':'Recorded · ')+(state.restore?.build||''):'Green means a live player after a fresh map launch. Select a square for the native frame.';
+  $('boards').replaceChildren(...years.map(key=>{
+    const list=restoring?Object.keys(state.restored?.[key]||{}):loaded[key];
     const block=el('div'),head=el('div',null,'edition'),cells=el('div',null,'cells');
     head.append(el('b',key.slice(-4)),el('code',list.length+' / '+maps.length));
     for(const name of maps){
@@ -176,7 +202,7 @@ function charts({scope,loaded}){
       cell.setAttribute('aria-label',cell.title);
       cell.onmouseenter=()=>$('mapname').textContent=cell.title;
       cell.onmouseleave=()=>selectMap(chosen);
-      cell.onclick=cell.onfocus=()=>{year=key;selectMap(name)};
+      cell.onclick=cell.onfocus=()=>{year=key;$('scene').value='';selectMap(name)};
       cells.append(cell);
     }
     block.append(head,cells);return block;
@@ -185,7 +211,17 @@ function charts({scope,loaded}){
 }
 function show(data){
   if(state && state.ui!==data.ui){location.reload();return}
-  const redraw=!state||JSON.stringify([state.loaded,state.scope])!==JSON.stringify([data.loaded,data.scope]);
+  const chartData=s=>[s.loaded,s.scope,s.restored,s.restore];
+  const redraw=!state||JSON.stringify(chartData(state))!==JSON.stringify(chartData(data));
+  if(!state&&data.restore?.live&&data.restored){
+    mode='restores';
+    if(!data.restored[year]?.[chosen])chosen=Object.keys(data.restored[year]).at(-1)||chosen;
+  }
+  if(!state||JSON.stringify(state.scenes)!==JSON.stringify(data.scenes)){
+    const previous=$('scene').value;
+    $('scene').replaceChildren(new Option('Selected level',''),...Object.entries(data.scenes||{}).map(([k,v])=>new Option(v,k)));
+    $('scene').value=previous;
+  }
   for(const [id,,status] of data.milestones){
     if(status==='active'&&!state?.milestones.some(m=>m[0]===id&&m[2]===status))expanded.add(id);
   }

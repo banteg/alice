@@ -89,6 +89,10 @@ soundcheck *args: port
 session *args: port
     uv run --frozen tools/session.py {{args}}
 
+# Quicksave and reopen each map in a fresh process with the offline mixer.
+checkpoints *args: port
+    uv run --frozen tools/checkpoints.py {{args}}
+
 # Run the same sessions with the host, engine and both libraries instrumented.
 # On this Mac use CC and CXX from Homebrew LLVM 22 on the first configure.
 sanitize *args:

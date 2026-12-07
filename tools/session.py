@@ -69,6 +69,7 @@ def drive(
     script=None,
     size="640x480",
     step=50,
+    audio=False,
 ):
     out.mkdir(parents=True, exist_ok=True)
     log = out / f"{scene}.log"
@@ -95,7 +96,8 @@ def drive(
         script = SCRIPTS / f"{scene}.txt"
     if script:
         args += ["--script", script]
-    if voices:
+    audio = audio or bool(voices)
+    if audio:
         mix.unlink(missing_ok=True)
         args += ["--audio-dump", mix]
     args += [
@@ -104,7 +106,7 @@ def drive(
         "0",
         "+set",
         "s_initsound",
-        str(int(bool(voices))),
+        str(int(audio)),
         *commands,
     ]
     print(
@@ -130,6 +132,11 @@ def drive(
     require(image.stat().st_size > 4096, f"Missing frame for {scene}")
     if voices:
         inspect_mix(mix, text, voices)
+    elif audio:
+        require(
+            "NATIVE audio " in text and mix.stat().st_size > 44, "Missing audio output"
+        )
+        mix.unlink()
     rows = {int(row["frame"]): row for row in snapshots(text)}
     for frame, label in re.findall(
         r"^INPUT frame=(\d+) sample (.+)$", text, re.MULTILINE

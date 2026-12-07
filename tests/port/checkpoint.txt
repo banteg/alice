@@ -1,0 +1,5 @@
+# Save during the entry sequence, including any running script or cinematic.
+79 sample before
+80 down F4
+82 up F4
+100 sample after
