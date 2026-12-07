@@ -1,0 +1,656 @@
+# Skip the arrival scene in the Pool of Tears.
+1 down Escape
+3 up Escape
+
+# Run up the bank and jump over the first gap.
+160 down W
+160 move -420 0
+182 down Space
+182 move 130 0
+187 up Space
+209 move -30 0
+224 move 210 0
+239 sample bank
+240 move 100 0
+
+# Land on the narrow step and climb the ledge.
+244 down Space
+248 up Space
+248 move 340 0
+250 move -700 0
+253 move 810 0
+255 move -930 0
+258 move 1070 0
+261 move -1180 0
+265 move 1490 0
+274 down Space
+274 move 50 0
+279 up Space
+297 move -20 0
+350 up W
+363 down W
+363 move -20 0
+380 down Space
+386 up Space
+433 up W
+446 down W
+490 up W
+502 down W
+502 move -970 0
+518 up W
+526 down W
+526 move -900 0
+528 down Space
+533 up Space
+569 move 170 0
+582 down Space
+582 move -50 0
+588 up Space
+605 move -50 0
+637 up W
+
+# Let the boulder pass before crossing the next ramp.
+642 down Escape
+644 up Escape
+968 sample clear
+
+# Jump the rising ledges above the pond.
+970 down W
+970 move -50 0
+980 down Space
+985 up Space
+985 move -360 0
+988 move 760 0
+991 move -870 0
+995 move 1010 0
+999 move -540 0
+1009 move 40 0
+1022 down Space
+1022 move -20 0
+1028 up Space
+1039 up W
+1043 down W
+1087 up W
+1116 sample overlook
+1117 down W
+1117 move 960 0
+1123 down Space
+1123 move 290 0
+1127 up Space
+1127 move 510 0
+1141 move 80 0
+1149 down Space
+1149 move -80 0
+1154 up Space
+1167 down Space
+1167 move 70 0
+1172 up Space
+1190 up W
+
+# Wait out the second rockfall and climb the switchback.
+1192 down Escape
+1194 up Escape
+1271 down W
+1271 move -72 0
+1284 down Space
+1284 move -191 0
+1290 up Space
+1290 move -289 0
+1293 move 369 0
+1297 move -640 0
+1306 move -159 0
+1326 move 1429 0
+1338 move -389 0
+1350 up W
+1356 down W
+1356 move -331 0
+1368 down Space
+1368 move 151 0
+1373 up Space
+1386 up W
+1393 sample switchback
+
+# Circle the tree and cross the high branches.
+1394 down W
+1394 move 1780 0
+1400 down Space
+1400 move 169 0
+1405 up Space
+1405 move -519 0
+1407 move 889 0
+1410 move -970 0
+1413 move 1050 0
+1416 move -550 0
+1426 move -19 0
+1438 move 49 0
+1449 move 61 0
+1457 move -91 0
+1467 move -49 0
+1472 down Space
+1472 move -1 0
+1475 move 471 0
+1477 up Space
+1477 move -870 0
+1479 move 919 0
+1481 move -950 0
+1483 move 1011 0
+1485 move -1090 0
+1488 move 1160 0
+1490 up W
+1490 down D
+1490 move -570 0
+1497 up D
+1497 move 1770 0
+1503 down W
+1506 down Space
+1511 up Space
+1518 up W
+1522 down W
+1525 up W
+1574 down W
+1574 move 70 0
+1589 move -180 0
+1596 move -630 0
+1602 move -10 0
+1618 down Space
+1618 move -30 0
+1623 up Space
+1623 move -30 0
+1641 move -70 0
+1655 move -280 0
+1667 move -110 0
+1693 move -120 0
+1705 move 70 0
+1713 move -120 0
+1722 move 150 0
+1735 move -10 0
+1747 move 390 0
+1761 move 60 0
+1768 move 150 0
+1786 move 220 0
+1798 move 270 0
+1816 move -210 0
+1837 move -170 0
+1861 move -40 0
+1876 move 220 0
+1892 move 90 0
+1899 move -220 0
+1909 move 260 0
+1946 move -320 0
+1959 up W
+1965 down Escape
+1967 up Escape
+1976 sample cheshire-cat
+
+# Follow the branches around the clearing.
+1978 down W
+1978 move -750 0
+2009 move -10 0
+2037 move -20 0
+2052 move -90 0
+2069 move 250 0
+2077 down Space
+2077 move -10 0
+2082 up Space
+2082 move -70 0
+2090 move 1100 0
+2095 up W
+2098 down W
+2098 move -110 0
+2101 down Space
+2101 move 40 0
+2107 up Space
+2107 move -340 0
+2113 move -130 0
+2120 move -610 0
+2133 down Space
+2133 move -80 0
+2139 up Space
+2139 move 250 0
+2148 up W
+2148 move 530 0
+2154 down W
+2154 move -640 0
+2167 down Space
+2167 move 20 0
+2172 up Space
+2172 move 370 0
+2180 move 740 0
+2185 down Space
+2185 move -390 0
+2190 up Space
+2190 move 10 0
+2200 move -210 0
+2207 move -560 0
+2221 down Space
+2221 move 140 0
+2227 up Space
+2227 move 60 0
+2236 move 940 0
+2240 down Space
+2240 move -260 0
+2245 up Space
+2245 move -260 0
+2255 move 50 0
+2260 sample treetops
+2261 down Space
+2261 move -380 0
+2266 up Space
+2266 move -90 0
+2271 move -100 0
+2276 move 240 0
+2285 move 20 0
+2291 down Space
+2291 move -10 0
+2296 up Space
+2296 move 530 0
+2299 move -910 0
+2302 move 1020 0
+2305 move -940 0
+2309 move 620 0
+2317 move 160 0
+2327 move -170 0
+2331 down Space
+2331 move 10 0
+2336 up Space
+2336 move 380 0
+2340 move -710 0
+2344 move 580 0
+2351 move 320 0
+2361 down Space
+2361 move 30 0
+2366 up Space
+2366 move 650 0
+2368 move -890 0
+2370 move 940 0
+2373 move -1000 0
+2376 move 1110 0
+2380 move -1210 0
+2383 move 440 0
+2388 move 240 0
+2397 move 50 0
+2404 down Space
+2404 move 10 0
+2407 move 420 0
+2409 up Space
+2409 move -860 0
+2411 move 920 0
+2413 move -1000 0
+2415 move 1030 0
+2418 move -1090 0
+2421 move 1190 0
+2424 move -1220 0
+2427 move -240 0
+2431 move -200 0
+2435 down Space
+2435 move -380 0
+2440 up Space
+2440 move 140 0
+2452 down Space
+2452 move -190 0
+2458 up Space
+2458 move 350 0
+2468 move 240 0
+2477 move 130 0
+2484 down Space
+2484 move -100 0
+2489 up Space
+2489 move -390 0
+2492 move 720 0
+2496 move -930 0
+2500 move 70 0
+2507 move -210 0
+2513 move -350 0
+2540 down Space
+2540 move 50 0
+2545 up Space
+2545 move 400 0
+2548 move -850 0
+2551 move 970 0
+2554 move -990 0
+2557 move 1050 0
+2561 move -990 0
+2565 move 610 0
+2569 sample bend
+2570 move -190 0
+2572 down Space
+2572 move 30 0
+2577 up Space
+2577 move 50 0
+2585 move 100 0
+2595 move -130 0
+2607 move 130 0
+2617 move 540 0
+2623 move 460 0
+2629 move 890 0
+2637 move -440 0
+2643 down Space
+2643 move -330 0
+2647 up Space
+2647 move -380 0
+2650 move 840 0
+2653 move -900 0
+2656 move 1060 0
+2660 move -1140 0
+2663 move 1150 0
+2667 move -1190 0
+2671 move 400 0
+2677 move 120 0
+2686 move -180 0
+2696 down Space
+2696 move 200 0
+2700 up Space
+2700 move 340 0
+2703 move -860 0
+2706 move 930 0
+2709 move -1040 0
+2712 move 1130 0
+2716 move -810 0
+2719 down Space
+2719 move -290 0
+2724 up Space
+2724 move -320 0
+2726 move 890 0
+2729 move -970 0
+2732 move 1050 0
+2735 move -1120 0
+2739 move 1260 0
+2743 move -480 0
+2750 move 280 0
+2752 down Space
+2752 move -10 0
+2757 up Space
+2757 move -550 0
+2760 move 890 0
+2763 move -960 0
+2767 move 920 0
+2770 move -1080 0
+2773 move 1150 0
+2777 move -920 0
+2781 move 240 0
+2786 move -80 0
+2796 down Space
+2796 move -160 0
+2801 up Space
+2801 move -50 0
+2809 move -70 0
+2822 move -80 0
+2833 move 190 0
+2843 move 620 0
+2852 move 420 0
+2862 down Space
+2862 move 360 0
+2866 up Space
+2866 move 240 0
+2869 move -930 0
+2872 move 1020 0
+2875 move -1040 0
+2878 move 1130 0
+2882 move -1200 0
+2887 move 640 0
+2897 down Space
+2897 move 40 0
+2901 up Space
+2901 move -410 0
+2904 move 850 0
+2907 move -970 0
+2910 move 1050 0
+2913 move -1120 0
+2917 move 1180 0
+2921 move -340 0
+2927 move -40 0
+2935 move 240 0
+2941 move -700 0
+2947 move -220 0
+2954 down Space
+2954 move 180 0
+2959 up Space
+2959 move 300 0
+2968 move -820 0
+2977 move 270 0
+2986 move -180 0
+2994 move 420 0
+3001 sample descent
+3002 move 140 0
+3003 down Space
+3003 move 120 0
+3006 move 220 0
+3008 up Space
+3008 move -810 0
+3011 move 840 0
+3014 move -970 0
+3017 move 1080 0
+3020 move -1150 0
+3024 move 1170 0
+3028 move -1060 0
+3032 down Space
+3032 move -410 0
+3036 up Space
+3036 move -180 0
+3039 move 820 0
+3042 move -900 0
+3046 move 920 0
+3051 move -540 0
+3066 down Space
+3066 move 90 0
+3071 up Space
+3071 move -160 0
+3075 move 250 0
+3092 move -80 0
+3105 move -50 0
+3115 move 380 0
+3121 move 1000 0
+3128 move -140 0
+3133 move 470 0
+3137 down Space
+3137 move -250 0
+3142 up Space
+3142 move 280 0
+3145 move -940 0
+3148 move 1080 0
+3151 move -1110 0
+3155 move 1110 0
+3159 move -1160 0
+3164 move 450 0
+3168 down Space
+3168 move -20 0
+3173 up Space
+3173 move 390 0
+3176 move -830 0
+3179 move 870 0
+3183 move -1000 0
+3187 move 610 0
+3195 move -20 0
+3206 move 80 0
+3220 move 20 0
+3227 down Space
+3227 move 260 0
+3231 up Space
+3231 move 300 0
+3234 move -830 0
+3237 move 920 0
+3240 move -970 0
+3243 move 1060 0
+3247 move -1180 0
+3251 move 1220 0
+3255 move -680 0
+3261 sample ridge
+3262 move -30 0
+
+# Take the lower ledge and follow the rocks north.
+3273 down Space
+3273 move -40 0
+3277 up Space
+3277 move -350 0
+3279 move 870 0
+3281 move -900 0
+3284 move 970 0
+3287 move -1070 0
+3290 move 1130 0
+3293 move -1150 0
+3296 move 1180 0
+3300 move -650 0
+3306 move -70 0
+3318 move 120 0
+3333 move 110 0
+3336 down Space
+3336 move -30 0
+3341 up Space
+3341 move 60 0
+3351 move -240 0
+3357 move -200 0
+3359 down Space
+3359 move 70 0
+3362 move -480 0
+3364 up Space
+3364 move 830 0
+3366 move -910 0
+3368 move 960 0
+3370 move -980 0
+3372 move 1040 0
+3375 move -1100 0
+3378 move 1160 0
+3381 move -1190 0
+3384 move 1220 0
+3387 move -750 0
+3392 move -430 0
+3399 move 100 0
+3403 down Space
+3403 move 510 0
+3408 up Space
+3408 move 450 0
+3411 move -830 0
+3414 move 970 0
+3417 move -900 0
+3421 move 600 0
+3427 move 360 0
+3434 down Space
+3434 move -160 0
+3439 up Space
+3439 move 30 0
+3451 sample stream
+3452 move 40 0
+3458 down Space
+3458 move -150 0
+3463 up Space
+3463 move 570 0
+3466 move -870 0
+3469 move 890 0
+3473 move -970 0
+3477 move 690 0
+3484 move 510 0
+3489 down Space
+3489 move 240 0
+3494 up Space
+3494 move 140 0
+3503 move 20 0
+3513 move -220 0
+3527 move 140 0
+3533 move -340 0
+3536 down Space
+3536 move 50 0
+3541 up Space
+3541 move 530 0
+3544 move -240 0
+3548 move -210 0
+3551 move -160 0
+3555 move 160 0
+3558 sample rim
+3559 move -60 0
+
+# Jump clear of the tree and turn back toward the far bank.
+3564 down Space
+3564 move -40 0
+3569 up Space
+3569 move -220 0
+3572 move -360 0
+3575 move -250 0
+3579 move -260 0
+3584 move -220 0
+3590 move 10 0
+3594 move -150 0
+3600 move 510 0
+3607 move -710 0
+3610 down Space
+3610 move -50 0
+3615 up Space
+3615 move 250 0
+3621 move 270 0
+3636 down Space
+3636 move -100 0
+3641 up Space
+3641 move -110 0
+3655 move 10 0
+3663 down Space
+3663 move 120 0
+3668 up Space
+3668 move -150 0
+3680 move 10 0
+3685 down Space
+3685 move 20 0
+3690 up Space
+3690 move -230 0
+3699 down Space
+3699 move -50 0
+3704 up Space
+3704 move -160 0
+3714 move -120 0
+3721 move -190 0
+3726 down Space
+3726 move 210 0
+3731 up Space
+3731 move 90 0
+3740 move -250 0
+3749 down Space
+3749 move 40 0
+3754 up Space
+3754 move -370 0
+3758 move 530 0
+3762 move -510 0
+3768 move 350 0
+3774 move -30 0
+3781 down Space
+3781 move -120 0
+3786 up Space
+3786 move -450 0
+3790 move 560 0
+3794 move -660 0
+3798 move 660 0
+3803 move -440 0
+3811 sample shallows
+3812 move 60 0
+3824 move 330 0
+3841 move 30 0
+3856 move -60 0
+3878 move -50 0
+3899 sample leaf
+3901 move 90 0
+3917 move -100 0
+3933 move -50 0
+3947 down Space
+3947 move 110 0
+3959 up Space
+3959 move -70 0
+3967 down Space
+3967 move -80 0
+3972 up Space
+3972 move -370 0
+3976 move 630 0
+3980 move -750 0
+3984 move 660 0
+3988 move -520 0
+3995 move -50 0
+
+# Swim down the channel to the waterfall.
+4008 move 220 0
+4025 move -30 0
+4052 move -110 0
+4088 move -10 0
+4221 move 150 0
+
+# Jump into the last scene. Let the automatic save finish.
+4245 down Space
+4245 move 26 0
+4259 up Space
+4269 up W
+4441 sample potears2
