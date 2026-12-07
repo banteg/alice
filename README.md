@@ -71,6 +71,8 @@ Use **F11**, **Command-Return**, **Option-Return** or the green window button to
 
 `just fullscreen-check` is a visible test. It starts in a window, toggles fullscreen over New Game, clicks the same menu item after the resize, returns to a window, then enters fullscreen while walking. Two fresh launches verify that each mode survives a restart. Run it when you can leave the mouse alone for a moment.
 
+Fresh profiles use the original PC limit of 85 fps. Set `+set com_maxfps 60` to change the cap or `+set com_maxfps 0` to remove it. The limiter sleeps on a monotonic clock and carries fractional frame time forward. `just pacing` checks the 85 fps and 30 fps caps, uncapped play and fixed-time replays.
+
 Widescreen is automatic. Try `just play --size 1920x1080 +set r_mode 0` to use a specific window size. The camera keeps its original vertical framing and shows more of the world at the sides. A 90° horizontal view at 4:3 becomes 106.26° at 16:9. Scripted cameras and zoom use their own angles. The original view stays intact at 4:3.
 
 The HUD vials follow the screen edges. Menus, the cursor and the opening movie share a centered 4:3 area. Save thumbnails use the central 4:3 view. Ordinary screenshots retain the full frame. See the [display changes and references](PRIOR_ART.md#widescreen).

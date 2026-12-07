@@ -156,6 +156,19 @@ def adapt(path, s):
 }""",
         )
     if path == "qcommon/common.c":
+        # Sleep on the host's monotonic clock. The engine still needs an
+        # advancing millisecond tick for uncapped rendering and timedemos.
+        s = replace(
+            s, '"com_maxfps", "60", CVAR_ARCHIVE', '"com_maxfps", "85", CVAR_ARCHIVE'
+        )
+        s = region(
+            s,
+            "// we may want to spin here if things are going too fast",
+            "do {\n\t\tcom_frameTime = Com_EventLoop();",
+            """extern void Sys_PaceFrame(int limit);
+    Sys_PaceFrame(!com_dedicated->integer && !com_timedemo->integer ? com_maxfps->integer : 0);
+    minMsec = 1;""",
+        )
         s = replace(s, "#include <windows.h>\n#include <shlobj.h>", "")
         s = region(
             s,

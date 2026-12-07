@@ -6,6 +6,7 @@
 #include "qcommon.h"
 #include "host.h"
 #include "gamepad.h"
+#include "frame_clock.h"
 
 static SDL_SharedObject *game, *client;
 static char *clipboard;
@@ -36,6 +37,18 @@ void Sys_Init(void) {
 void Sys_Print(const char *msg) { fputs(msg, stdout); }
 void Sys_DebugPrint(const char *msg) { fputs(msg, stderr); }
 int Sys_Milliseconds(void) { return step_ms ? replay_ms : (int)(SDL_GetTicks() & INT32_MAX); }
+
+void Sys_PaceFrame(int limit) {
+    static AliceFrameClock clock;
+    if (step_ms) return;
+    Uint64 wait = AliceFrameWait(&clock, SDL_GetTicksNS(), limit);
+    if (wait) SDL_DelayNS(wait);
+#ifdef ALICE_AUTOMATION
+    if (frames_left > 0)
+        printf("PACE fps=%d time=%llu wait=%llu\n", limit,
+               (unsigned long long)SDL_GetTicksNS(), (unsigned long long)wait);
+#endif
+}
 
 void Sys_Mkdir(const char *path) { SDL_CreateDirectory(path); }
 

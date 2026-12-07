@@ -170,6 +170,10 @@ campaign-reference jobs="3": automation
 controller *args: automation
     uv run --frozen tools/controller.py {{args}}
 
+# Exercise the real-time frame cap and the independent replay clock.
+pacing *args: automation
+    uv run --frozen tools/pacing.py {{args}}
+
 # Check the pause menu and Settings animations at two frame rates.
 menu-timing *args: automation
     uv run --frozen tools/menu_timing.py {{args}}
