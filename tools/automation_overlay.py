@@ -5,6 +5,21 @@ straight to stdout. Only the assisted probe calls the local test_exit command.
 """
 
 HOOKS = {
+    "common/uiwidget3d.cpp": [
+        (
+            "ent.surfaces[surfnum] &= ~MDL_SURFACE_SKINOFFSET_BIT0;\n\t}",
+            r"""    printf("BLINK time=%u closed=%d\n", blinkTime,
+        (ent.surfaces[surfnum] & MDL_SURFACE_SKINOFFSET_BIT0) != 0);""",
+        ),
+    ],
+    "common/uiwidget.cpp": [
+        (
+            f"setFrame( UIRect2D( UIPoint2D( {coords} ), m_frame.size ) );",
+            r"""        printf("MOTION time=%d dir=%d frac=%.6f x=%.3f y=%.3f\n",
+            uii.realtime, m_direction, frac, m_frame.pos.x, m_frame.pos.y);""",
+        )
+        for coords in ("m_frame.pos.x, 480.0f - step", "640.0f - step, m_frame.pos.y")
+    ],
     "renderer/tr_cmds.c": [
         (
             "if ( !r_skipBackEnd->integer ) {",

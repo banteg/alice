@@ -170,6 +170,10 @@ campaign-reference jobs="3": automation
 controller *args: automation
     uv run --frozen tools/controller.py {{args}}
 
+# Check the pause menu and Settings animations at two frame rates.
+menu-timing *args: automation
+    uv run --frozen tools/menu_timing.py {{args}}
+
 # Visible test. Toggle fullscreen in the menu and in play, then check both relaunches.
 fullscreen-check *args: port
     uv run --frozen tools/fullscreen.py {{args}}

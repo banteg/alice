@@ -96,7 +96,24 @@ def widescreen(path, s, replace):
         if (cl.guiMouseX > limit) {
             cl.guiMouseX = limit;""",
         )
+    if path == "common/uiwidget.cpp":
+        # Motion interpolates widget frames before setFrame scales them.
+        # Use the same logical edges on every display, including slide-out.
+        start = s.index("void UIWidget::ResetMotion( int type ) {")
+        motion = s[start : s.index("UIWidget *UIWidget::getNextSibling", start)]
+        logical = replace(motion, "uii.vidWidth", "640.0f", 4)
+        patch(motion, replace(logical, "uii.vidHeight", "480.0f", 4))
     if path == "common/uiwidget3d.cpp":
+        # Preserve the original 101-tick blink at the authored 20 Hz even
+        # when the title model is drawn more than once per frame.
+        patch("\tstatic int  toggle;\n", "")
+        patch(
+            "toggle++;\n\tif ( toggle > 100 ) {\n\t\ttoggle = 0;\n\t}",
+            """if ((unsigned int)surfnum >= MAX_MODEL_SURFACES)
+        return uii.AddRefEntityToScene( &ent );
+    const unsigned int blinkTime = (unsigned int)uii.GetRealTime();
+    const unsigned int toggle = (blinkTime / 50u) % 101u;""",
+        )
         # The vial and foldout models use a signed displacement from the
         # center. Preserve the authored scale and attach each to its own edge.
         patch(
