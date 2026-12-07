@@ -189,3 +189,7 @@ remaster *args: automation
 # Compare a retail pickup with the BSP grid and check in-game lighting paths.
 rendering *args: automation
     uv run --frozen tools/check_render.py {{args}}
+
+# Exercise the animated camera with all prop slots full and ride three tower platforms.
+scenes *args: automation
+    uv run --frozen tools/scenes.py {{args}}

@@ -91,6 +91,10 @@ The renderer [samples nearby light](native/port/lighting.h) when a model lies in
 
 Fog, cinematics, lightmaps, projected lights and sky textures sample the edge texel at their borders. Fresh profiles use trilinear filtering, round texture sizes up and keep distant particles visible. To restore the earlier quality settings, add `+set r_textureMode GL_LINEAR_MIPMAP_NEAREST +set r_roundImagesDown 1 +set cg_particledistanceratio 150`. Existing saved preferences take precedence over defaults.
 
+### Moving platforms and cinematic cameras
+
+The three sinking platforms in `tower2` stop at their 64-unit limit and move at most four units per physics step. An animated camera follows Alice’s origin tag even if all eight prop slots are occupied. `just scenes` tests both editions with a separate automation build. It places Alice on each platform, checks every step and compares two copies of the camera as she moves, one attached normally and one without a free slot.
+
 ### Relocatable release
 
 Run `just standalone` to build a release under `build/install`. Copy the whole directory and launch `bin/alice --data "/path/to/Alice"`. Keep both native modules beside the executable. The build links the pinned SDL 3.4.18 and SDL3_mixer 3.2.4 archives statically and includes their licenses. No Homebrew runtime, retail files or Windows code are needed in the install. The player supplies the game data separately.

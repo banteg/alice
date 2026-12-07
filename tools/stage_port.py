@@ -109,13 +109,51 @@ def adapt(path, s):
             "G_Trace( Vector &start, Vector &mins, Vector &maxs, Vector &end,",
             "G_Trace( Vector start, Vector mins, Vector maxs, Vector end,",
         )
+    if path == "fgame/specialfx.h":
+        s = replace(
+            s,
+            "\tSinkObject();",
+            """    SinkObject();
+    float RemainingTravel() const { return origin.z - (startpos.z - limit); }
+    bool AtTravelLimit() {
+        float remaining = RemainingTravel();
+        return remaining < 0 || (remaining == 0 && !strncmp(TargetName(), "flusher", 7));
+    }""",
+        )
+    if path == "fgame/specialfx.cpp":
+        # Once it comes to rest exactly on the limit, let the flusher reset
+        # its velocity just as it did after crossing the limit.
+        s = replace(
+            s,
+            "if ( origin.z < ( startpos.z - limit ) ) {",
+            "if ( AtTravelLimit() ) {",
+            2,
+        )
     if path == "fgame/g_phys.cpp":
+        s = replace(s, '#include "entity.h"', '#include "entity.h"\n#include "scene.h"')
+        s = replace(
+            s,
+            "move = part->velocity * level.frametime;",
+            "move = AlicePusherStep(*part, level.frametime);",
+        )
         s = replace(
             s,
             "Vector &in, Vector &normal, Vector &out",
             "Vector &in, Vector normal, Vector &out",
             2,
         )
+    if path == "fgame/player.cpp":
+        s = replace(s, '#include "player.h"', '#include "player.h"\n#include "scene.h"')
+        # Both entry and subsequent updates sample the animated camera.
+        for tabs in (5, 6):
+            s = replace(
+                s,
+                ("\n" + "\t" * tabs).join(
+                    f'bulletcam_ent->GetTag( gi.Tag_NumForName( bulletcam_ent->edict->s.modelindex, "tag_{tag}" ), &bulletcam_{field}, NULL, NULL, NULL );'
+                    for tag, field in (("target", "target"), ("camera", "dest"))
+                ),
+                "AliceCameraTags(*this, *bulletcam_ent, bulletcam_target, bulletcam_dest);",
+            )
     if path in ("fgame/worldspawn.h", "fgame/worldspawn.cpp"):
         for method in ["GetTargetList", "GetNextEntity"]:
             s = replace(s, method + "( str &targetname", method + "( str targetname")

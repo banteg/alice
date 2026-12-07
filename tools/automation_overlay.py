@@ -1,7 +1,7 @@
 """Test hooks inserted only in the separate ALICE_AUTOMATION build.
 
 Each anchor must occur exactly once in its staged source. Observations go
-straight to stdout. Only the assisted probe calls the local test_exit command.
+straight to stdout. Scene and exit probes require explicit test commands.
 """
 
 HOOKS = {
@@ -116,11 +116,37 @@ HOOKS = {
     }""",
         ),
     ],
+    "fgame/g_phys.cpp": [
+        (
+            "move = AlicePusherStep(*part, level.frametime);",
+            r"""        if (move.z && !strncmp(part->TargetName(), "flusher", 7))
+            printf("PLATFORM time=%d name=%s z=%.3f raw=%.3f step=%.3f\n",
+                   level.inttime, part->TargetName(), part->origin.z,
+                   part->velocity.z * level.frametime, move.z);""",
+        ),
+    ],
     "fgame/gamecmds.cpp": [
+        ('#include "game.h"', '#include "animate.h"\n#include "scene_probe.inc"'),
         ('#include "gamecmds.h"', '#include "trigger.h"'),
         (
             "ent = &g_entities[0];",
-            r"""        if (!Q_stricmp(gi.argv(0), "test_exit") && gi.argc() == 2 && ent->entity) {
+            r"""        if (!Q_stricmp(gi.argv(0), "test_camera") && ent->entity) {
+            TestSceneCamera(*ent->entity);
+            return qtrue;
+        }
+        if (!Q_stricmp(gi.argv(0), "test_platform") && gi.argc() == 2 && ent->entity) {
+            Entity *platform = G_FindTarget(NULL, gi.argv(1));
+            if (!platform || strncmp(platform->TargetName(), "flusher", 7))
+                gi.Error(ERR_DROP, "Missing flusher platform");
+            Vector top = platform->origin;
+            top.z += platform->mins.z + 18;
+            ent->entity->velocity = vec_zero;
+            ent->entity->setOrigin(top);
+            printf("PROBE platform name=%s id=%d z=%.3f\n",
+                   platform->TargetName(), platform->entnum, top.z);
+            return qtrue;
+        }
+        if (!Q_stricmp(gi.argv(0), "test_exit") && gi.argc() == 2 && ent->entity) {
             Entity *exit = NULL;
             while ((exit = G_FindClass(exit, "trigger_changelevel")) != NULL) {
                 if (exit->model != gi.argv(1)) continue;
