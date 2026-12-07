@@ -41,6 +41,7 @@ EASY = (
     "hatter1-exit.txt",
     "hatter2-exit.txt",
     "jlair1-exit.txt",
+    "jlair2-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -311,6 +312,24 @@ def check_lair(section, active):
         )
 
 
+def check_arena(section, active):
+    # JLair2_Jabber_Fight releases the end trigger after three 30-second
+    # waits. Damage here cannot deplete the Jabberwock's 99,999 health.
+    play = next((int(s["time"]) for s in active if s["cinematic"] == "0"), None)
+    triggers = re.findall(
+        r"^TRIGGER time=(\d+) entity=\d+ model=(\*\d+) thread=(JLair2_Dead_Jabber|pickup_eye)$",
+        section.partition("EXIT request ")[0],
+        re.MULTILINE,
+    )
+    require(
+        play is not None
+        and [(model, name) for _, model, name in triggers]
+        == [("*1", "JLair2_Dead_Jabber"), ("*2", "pickup_eye")]
+        and play + 90_000 <= int(triggers[0][0]) < int(triggers[1][0]),
+        f"Expected 90 seconds of survival and the Eye pickup, got {triggers}",
+    )
+
+
 def validate(text, rows, assisted, media=None):
     """Check the ordered handoffs and first active snapshot of each visit."""
     sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
@@ -374,12 +393,15 @@ def validate(text, rows, assisted, media=None):
                     check_boards(section, active, path_nodes(media))
                 if level(target) == "jlair1":
                     check_lair(section, active)
+                if level(target) == "jlair2":
+                    check_arena(section, active)
                 pickups = {
                     "wforest$wforest_start1": ("Eyestaff_staff",),
                     "wchess1$wchess1_start1": ("mallet",),
                     "rchess1$rchess1_start1": ("demondice",),
                     "funhouse$funhouse_start1": ("jacks",),
                     "hatter2": ("Eyestaff_blade", "watch"),
+                    "jlair2$jlair2_start1": ("eyestaff",),
                 }.get(target, ())
                 for pickup in pickups:
                     require(

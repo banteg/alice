@@ -1,0 +1,561 @@
+# Skip the introduction. Jump past the Jabberwock onto the outer boards.
+1 down Escape
+3 up Escape
+12 down W
+12 move -900 0
+16 down Space
+19 up Space
+19 move -260 0
+20 move 580 0
+21 move -720 0
+22 move 820 0
+23 move -890 0
+24 move 940 0
+25 move -990 0
+26 move 1030 0
+27 move -1060 0
+28 move 1090 0
+29 move -1120 0
+30 move 1150 0
+31 move -1170 0
+32 move 1190 0
+33 move -1210 0
+34 move 1220 0
+35 move -1230 0
+36 move 1250 0
+37 move -1270 0
+38 move 1280 0
+39 move 590 0
+45 down Space
+45 move -1550 0
+48 up Space
+48 move 260 0
+49 move -580 0
+50 move 720 0
+51 move -820 0
+52 move 890 0
+53 move -940 0
+54 move 990 0
+55 move -1030 0
+56 move 1060 0
+57 move -1090 0
+58 move 1120 0
+59 move -1150 0
+60 move 1170 0
+61 move -1190 0
+62 move 1210 0
+63 move -1220 0
+64 move 1230 0
+65 move -1250 0
+66 move 1270 0
+67 move -1280 0
+68 move -1050 0
+73 down Space
+73 move 1000 0
+76 up Space
+76 move 3340 0
+77 move 580 0
+78 move -720 0
+79 move 820 0
+80 move -890 0
+81 move 940 0
+82 move -990 0
+83 move 1030 0
+84 move -1060 0
+85 move 1090 0
+86 move -1120 0
+87 move 1150 0
+88 move -1170 0
+89 move 1190 0
+90 move -1210 0
+91 move 1220 0
+92 move -1230 0
+93 move 1250 0
+94 move -1270 0
+95 move 1280 0
+96 move -870 0
+100 move -1620 55
+111 down Space
+111 move 90 0
+117 up Space
+
+# Run a circle inside the broken floorboards. Keep moving as he takes flight.
+169 move 286 0
+169 down Space
+174 move -186 0
+174 up Space
+179 move -279 0
+184 move -274 0
+189 move -194 0
+194 move 164 0
+194 down Space
+199 move -330 0
+199 up Space
+204 move -121 0
+209 move -152 0
+214 move -138 0
+219 move 213 0
+219 down Space
+224 move -203 0
+224 up Space
+229 move -90 0
+234 move -100 0
+239 move -113 0
+244 move 182 0
+244 down Space
+249 move -161 0
+249 up Space
+254 move -98 0
+259 move -106 0
+264 move -115 0
+269 move 175 0
+269 down Space
+274 move -91 0
+274 up Space
+279 move -91 0
+284 move -123 0
+289 move -130 0
+294 move 140 0
+294 down Space
+299 move -170 0
+299 up Space
+304 move -124 0
+309 move -121 0
+314 move -129 0
+319 move 183 0
+319 down Space
+324 move -103 0
+324 up Space
+329 move -97 0
+334 move -130 0
+339 move -122 0
+344 move 143 0
+344 down Space
+349 move -184 0
+349 up Space
+354 move -114 0
+359 move -111 0
+364 move -127 0
+369 move 180 0
+369 down Space
+374 move -169 0
+374 up Space
+379 move -107 0
+384 move -107 0
+389 move -120 0
+394 move 171 0
+394 down Space
+399 move -168 0
+399 up Space
+404 move -107 0
+409 move -110 0
+414 move -121 0
+419 move 180 0
+419 down Space
+424 move -95 0
+424 up Space
+429 move -92 0
+434 move -125 0
+439 move -128 0
+444 move 141 0
+444 down Space
+449 move -168 0
+449 up Space
+454 move -123 0
+459 move -121 0
+464 move -128 0
+469 move 172 0
+469 down Space
+474 move -180 0
+474 up Space
+479 move -110 0
+484 move -112 0
+489 move -121 0
+494 move 184 0
+494 down Space
+499 move -95 0
+499 up Space
+504 move -90 0
+509 move -123 0
+514 move -128 0
+519 move 141 0
+519 down Space
+524 move -167 0
+524 up Space
+529 move -122 0
+534 move -121 0
+539 move -129 0
+544 move 173 0
+544 down Space
+549 move -180 0
+549 up Space
+554 move -111 0
+559 move -112 0
+564 move -122 0
+569 move 177 0
+569 down Space
+574 move -174 0
+574 up Space
+579 move -107 0
+584 move -107 0
+589 move -123 0
+594 move 184 0
+594 down Space
+599 move -89 0
+599 up Space
+604 move -91 0
+609 move -123 0
+
+# The first wave of Jabberspawn has arrived. Stay clear of the holes.
+614 move -128 0
+619 move 137 0
+619 down Space
+624 move -172 0
+624 up Space
+629 move -124 0
+634 move -122 0
+639 move -128 0
+644 move 184 0
+644 down Space
+649 move -104 0
+649 up Space
+654 move -96 0
+659 move -128 0
+664 move -125 0
+669 move 145 0
+669 down Space
+674 move -171 0
+674 up Space
+679 move -123 0
+684 move -117 0
+689 move -129 0
+694 move 174 0
+694 down Space
+699 move 186 0
+699 up Space
+704 move -277 0
+709 move -232 0
+714 move 365 0
+719 move 24 0
+724 move -187 0
+724 down Space
+729 move -189 0
+729 up Space
+734 move -183 0
+739 move -163 0
+744 move -155 0
+749 move 194 0
+749 down Space
+754 move -132 0
+754 up Space
+759 move -111 0
+764 move -132 0
+769 move -126 0
+774 move 159 0
+774 down Space
+779 move -175 0
+779 up Space
+784 move -118 0
+789 move -114 0
+794 move -126 0
+799 move 174 0
+799 down Space
+804 move -175 0
+804 up Space
+809 move -109 0
+814 move -110 0
+819 move -121 0
+824 move 183 0
+824 down Space
+829 move -94 0
+829 up Space
+834 move -90 0
+839 move -124 0
+844 move -128 0
+849 move 140 0
+849 down Space
+854 move -184 0
+854 up Space
+859 move -125 0
+864 move -116 0
+869 move -130 0
+874 move 178 0
+874 down Space
+879 move -180 0
+879 up Space
+884 move -107 0
+889 move -110 0
+894 move -121 0
+899 move 185 0
+899 down Space
+904 move -94 0
+904 up Space
+909 move -89 0
+914 move -123 0
+919 move -127 0
+924 move 140 0
+924 down Space
+929 move -168 0
+929 up Space
+934 move -123 0
+939 move -121 0
+944 move -128 0
+949 move 172 0
+949 down Space
+954 move -180 0
+954 up Space
+959 move -110 0
+964 move -112 0
+969 move -122 0
+974 move 185 0
+974 down Space
+979 move -95 0
+979 up Space
+984 move -91 0
+989 move -123 0
+994 move -127 0
+999 move 141 0
+999 down Space
+1004 move -168 0
+1004 up Space
+1009 move -123 0
+1014 move 60 0
+1019 move -179 0
+1024 move 166 0
+1024 down Space
+1029 move -188 0
+1029 up Space
+1034 move -113 0
+1039 move -114 0
+1044 move -123 0
+1049 move 188 0
+1049 down Space
+1054 move -95 0
+1054 up Space
+1059 move -90 0
+1064 move -123 0
+1069 move -126 0
+1074 move 141 0
+1074 down Space
+1079 move -163 0
+1079 up Space
+1084 move -122 0
+1089 move -123 0
+1094 move -128 0
+1099 move 180 0
+1099 down Space
+1104 move -103 0
+1104 up Space
+1109 move -97 0
+1114 move -132 0
+1119 move -122 0
+1124 move 151 0
+1124 down Space
+1129 move -113 0
+1129 up Space
+1134 move -110 0
+1139 move -138 0
+1144 move -130 0
+1149 move 152 0
+1149 down Space
+1154 move -177 0
+1154 up Space
+1159 move -124 0
+1164 move -116 0
+1169 move -129 0
+1174 move 190 0
+1174 down Space
+1179 move -19 0
+1179 up Space
+1184 move -66 0
+1189 move -103 0
+1194 move -135 0
+1199 move 91 0
+1199 down Space
+1204 move -137 0
+1204 up Space
+1209 move -133 0
+
+# Hold out for the last thirty seconds through the second wave.
+1214 move -149 0
+1219 move -137 0
+1224 move 165 0
+1224 down Space
+1229 move -189 0
+1229 up Space
+1234 move -121 0
+1239 move -115 0
+1244 move -128 0
+1249 move 180 0
+1249 down Space
+1254 move -179 0
+1254 up Space
+1259 move -106 0
+1264 move -109 0
+1269 move -119 0
+1274 move 183 0
+1274 down Space
+1279 move -92 0
+1279 up Space
+1284 move -90 0
+1289 move -122 0
+1294 move -128 0
+1299 move 147 0
+1299 down Space
+1304 move -108 0
+1304 up Space
+1309 move -111 0
+1314 move -140 0
+1319 move -128 0
+1324 move 213 0
+1324 down Space
+1329 move 369 0
+1329 up Space
+1334 move 140 0
+1339 move 63 0
+1344 move -420 0
+1349 move -428 0
+1354 move 406 0
+1359 move -527 0
+1359 down Space
+1364 move -464 0
+1364 up Space
+1369 move -117 0
+1374 move -212 0
+1379 move -169 0
+1384 move 245 0
+1384 down Space
+1389 move -506 0
+1389 up Space
+1394 move 12 0
+1399 move 120 0
+1404 move -71 0
+1409 move 141 0
+1409 down Space
+1414 move -83 0
+1414 up Space
+1419 move -72 0
+1424 move -105 0
+1429 move -125 0
+1434 move 132 0
+1434 down Space
+1439 move -157 0
+1439 up Space
+1444 move -120 0
+1449 move -125 0
+1454 move -127 0
+1459 move 168 0
+1459 down Space
+1464 move -180 0
+1464 up Space
+1469 move -113 0
+1474 move -112 0
+1479 move -124 0
+1484 move 186 0
+1484 down Space
+1489 move -96 0
+1489 up Space
+1494 move -91 0
+1499 move -124 0
+1504 move -127 0
+1509 move 142 0
+1509 down Space
+1514 move -168 0
+1514 up Space
+1519 move -123 0
+1524 move -120 0
+1529 move -129 0
+1534 move 173 0
+1534 down Space
+1539 move -180 0
+1539 up Space
+1544 move -110 0
+1549 move -112 0
+1554 move -122 0
+1559 move 185 0
+1559 down Space
+1564 move -95 0
+1564 up Space
+1569 move -91 0
+1574 move -123 0
+1579 move -127 0
+1584 move 141 0
+1584 down Space
+1589 move -168 0
+1589 up Space
+1594 move -123 0
+1599 move -121 0
+1604 move -128 0
+1609 move 172 0
+1609 down Space
+1614 move -181 0
+1614 up Space
+1619 move -110 0
+1624 move -111 0
+1629 move -122 0
+1634 move 185 0
+1634 down Space
+1639 move -94 0
+1639 up Space
+1644 move -90 0
+1649 move -123 0
+1654 move -128 0
+1659 move 141 0
+1659 down Space
+1664 move -167 0
+1664 up Space
+1669 move -123 0
+1674 move -121 0
+1679 move -128 0
+1684 move 172 0
+1684 down Space
+1689 move -180 0
+1689 up Space
+1694 move -111 0
+1699 move -111 0
+1704 move -123 0
+1709 move 185 0
+1709 down Space
+1714 move -94 0
+1714 up Space
+1719 move -90 0
+1724 move -123 0
+1729 move -128 0
+1734 move 141 0
+1734 down Space
+1739 move -168 0
+1739 up Space
+1744 move -122 0
+1749 move -121 0
+1754 move -129 0
+1759 move 173 0
+1759 down Space
+1764 move -180 0
+1764 up Space
+1769 move -111 0
+1774 move -112 0
+1779 move -122 0
+1784 move 185 0
+1784 down Space
+1789 move -94 0
+1789 up Space
+1794 move -91 0
+1799 move -123 0
+1804 move -127 0
+1809 move 137 0
+1809 down Space
+
+# Wait for the Gryphon to intervene, then skip the rescue.
+1815 up W
+1815 up Space
+1819 down Escape
+1821 up Escape
+
+# Cross the arena to the altar and pick up the Eye for the completed staff.
+1830 move -890 -10
+1839 down W
+1840 move -5 0
+1882 move -1 0
+1891 move -205 0
+1894 up W
+2014 sample wforest-return

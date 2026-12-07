@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from campaign import (
     EASY,
     MEDIUM,
+    check_arena,
     check_encounter,
     check_handoff,
     check_lair,
@@ -251,6 +252,26 @@ class AutomationTests(unittest.TestCase):
                 check_lair(bad, steps)
         with self.assertRaises(ValueError):
             check_lair(effects, steps[::-1])
+
+    def test_jabberwock_survival_and_eye(self):
+        rescue = "TRIGGER time=93600 entity=11 model=*1 thread=JLair2_Dead_Jabber\n"
+        eye = "TRIGGER time=97450 entity=14 model=*2 thread=pickup_eye\n"
+        states = [
+            {"time": "450", "cinematic": "1"},
+            {"time": "3550", "cinematic": "0"},
+        ]
+        check_arena(rescue + eye, states)
+        for bad in (
+            rescue,
+            eye,
+            eye + rescue,
+            rescue + eye + eye,
+            rescue.replace("93600", "93000") + eye,
+            rescue + eye.replace("97450", "92500"),
+            rescue + "EXIT request source=jlair2\n" + eye,
+        ):
+            with self.assertRaises(ValueError):
+                check_arena(bad, states)
 
     def test_lever_scripts_and_tea_party(self):
         def lever(name):
