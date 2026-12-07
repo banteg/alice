@@ -58,3 +58,7 @@ modules:
 # Compile the engine, UI, renderer and modules without linking the platform host.
 objects: modules
     cmake --build build/port --target engine
+
+# Reconcile compiled units, the renderer comparison and both map inventories.
+scope: objects
+    uv run --frozen tools/scope.py

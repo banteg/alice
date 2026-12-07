@@ -55,11 +55,38 @@ button{border:1px solid var(--rule);padding:5px 10px;border-radius:14px;backgrou
 button.on{color:var(--paper);background:var(--ink);border-color:var(--ink)}
 footer{border-top:1px solid var(--rule);margin-top:28px;padding-top:14px}
 @media(max-width:790px){article{display:block}aside{margin-top:32px}section{align-items:start;flex-direction:column;gap:22px}#now{padding-left:15px}#metrics{grid-template-columns:1fr;gap:9px}.metric,.metric:first-child{display:flex;align-items:baseline;gap:12px;border:none;padding:0}.metric small{flex:1}.metric h3{font-size:23px}.metric p{display:none}summary{gap:7px}header{font-size:10px}.num{display:none}.detail{padding-left:0}}
+#charts{display:grid;grid-template-columns:1.08fr 1fr 1.08fr;gap:4%;padding:24px 0 22px;border-bottom:1px solid var(--rule)}
+#charts h2{font-size:23px;margin-bottom:6px}
+#charts figure{margin:0;min-width:0}
+figcaption,.plotnote{color:var(--muted);font-size:12px}
+figcaption{margin-bottom:13px}.plotnote{margin-top:10px}
+.unit{display:grid;grid-template-columns:62px 1fr 22px;gap:9px;align-items:center;font-size:12px;margin:3px 0}
+.unit i{height:7px;background:#e7e4d9;display:block}.unit em{display:block;height:100%;background:var(--teal)}
+.unit:last-child em{background:var(--red)}
+.unit code{text-align:right}
+#dots{display:grid;grid-template-columns:repeat(50,minmax(1px,1fr));gap:2px;min-height:107px;align-content:stretch}
+#dots i{display:block;background:var(--teal);border-radius:.6px}
+#dots i.diff{background:var(--red)}
+#boards{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.edition{display:flex;align-items:baseline;justify-content:space-between;gap:3px;margin-bottom:6px}
+.edition b{font-size:12px;font-weight:550}
+.cells{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.cells button{height:13px;min-width:0;border:0;border-radius:1px;padding:0;background:#dcd9ce;display:block}
+.cells button.pass{background:var(--teal)}
+.cells button:is(:hover,:focus-visible),.cells button.highlight{outline:2px solid var(--red);outline-offset:0}
+#mapname{font:12px/1.4 ui-monospace,monospace;color:var(--red)}
+@media(max-width:900px){#charts{grid-template-columns:1fr 1fr;gap:24px}#charts figure:last-child{grid-column:span 2}.cells{grid-template-columns:repeat(9,1fr)}}
+@media(max-width:560px){#charts{grid-template-columns:1fr}#charts figure:last-child{grid-column:auto}.cells{grid-template-columns:repeat(6,1fr)}}
 </style>
 <main>
 <header><span><b>♦</b> American McGee’s Alice &nbsp; / &nbsp; Preservation</span><span id="live" role="status">Connecting</span></header>
 <section><h1>Recovery <i>log</i></h1><div id="now"><small id="target"></small><p id="focus"></p></div></section>
 <div id="metrics"></div>
+<div id="charts">
+<figure><h2>Source inventory</h2><figcaption id="coverage"></figcaption><div id="units"></div><p class="plotnote">Project entries · Shared files count once per target. Red marks the platform layer.</p></figure>
+<figure><h2>Renderer comparison</h2><figcaption id="equality"></figcaption><div id="dots" role="img"></div><p id="diff" class="plotnote"></p></figure>
+<figure><h2>Level startup</h2><figcaption>One square per map · Green means a live player.</figcaption><div id="boards"></div><p class="plotnote" id="mapname">Select a level to compare editions.</p></figure>
+</div>
 <article>
 <div><div class="bar"><h2>Native port</h2><span id="count"></span></div>
 <nav><button class="on" data-filter="all">All</button><button data-filter="open">Open</button><button data-filter="verified">Verified</button></nav>
@@ -87,7 +114,41 @@ function milestones(){
     $('items').append(row);
   });
 }
+function charts({scope,loaded}){
+  const {projects,renderer,maps}=scope,total=x=>Object.values(x).reduce((a,b)=>a+b,0);
+  $('coverage').textContent=(total(projects)-projects.Win32)+' native objects · '+projects.Win32+' Win32 entries';
+  $('units').replaceChildren(...Object.entries(projects).map(([name,n])=>{
+    const row=el('div',null,'unit'),track=el('i'),bar=el('em');
+    bar.style.width=(100*n/Math.max(...Object.values(projects)))+'%';track.append(bar);
+    row.append(el('span',name),track,el('code',n));return row;
+  }));
+  const n=total(renderer),eq=renderer.equal;
+  $('equality').textContent=eq+' of '+n+' code sections match the 2011 library';
+  $('dots').setAttribute('aria-label',$('equality').textContent);
+  $('dots').replaceChildren(...Array.from({length:n},(_,i)=>el('i',null,i>=eq?'diff':'')));
+  $('diff').textContent='Red · '+renderer['references-differ']+' reference differences, '+renderer['bytes-differ']+' byte differences, '+renderer.missing+' missing section.';
+  const inspect=name=>{
+    for(const btn of $('boards').querySelectorAll('button'))btn.classList.toggle('highlight',btn.dataset.name===name);
+    $('mapname').textContent=name+' · '+Object.entries(loaded).filter(([,l])=>l.includes(name)).map(([key])=>key.slice(-4)).join(' + ');
+    if(!$('mapname').textContent.match(/\d{4}$/))$('mapname').append('no verified launch');
+  };
+  $('boards').replaceChildren(...Object.entries(loaded).map(([key,list])=>{
+    const block=el('div'),head=el('div',null,'edition'),cells=el('div',null,'cells');
+    head.append(el('b',key.slice(-4)),el('code',list.length+' / '+maps.length));
+    for(const name of maps){
+      const pass=list.includes(name),cell=el('button',null,pass?'pass':'');
+      cell.dataset.name=name;cell.title=key.slice(-4)+' · '+name+(pass?' · verified':' · unverified');
+      cell.setAttribute('aria-label',cell.title);
+      cell.onclick=cell.onfocus=cell.onmouseenter=()=>inspect(name);
+      cells.append(cell);
+    }
+    block.append(head,cells);return block;
+  }));
+  inspect('gvillage');
+}
 function show(data){
+  if(state && state.ui!==data.ui){location.reload();return}
+  if(!state||JSON.stringify([state.loaded,state.scope])!==JSON.stringify([data.loaded,data.scope]))charts(data);
   if(!state)data.milestones.filter(x=>x[2]==='active').forEach(x=>expanded.add(x[0]));
   state=data;$('target').textContent=state.target;$('focus').textContent=state.focus;
   $('metrics').replaceChildren(...state.measurements.map(([v,t,s])=>{
@@ -101,7 +162,7 @@ function show(data){
     r.append(el('code',sha),el('time',dt.toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})),el('p',msg));return r;
   }));
 }
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!state)return;document.querySelector('.on').classList.remove('on');b.classList.add('on');filter=b.dataset.filter;milestones()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(!state)return;document.querySelector('.on').classList.remove('on');b.classList.add('on');filter=b.dataset.filter;milestones()});
 async function poll(){try{
   const r=await fetch('/status.json',{cache:'no-store'});if(!r.ok)throw Error();
   const raw=await r.text();if(raw!==last){show(JSON.parse(raw));last=raw}

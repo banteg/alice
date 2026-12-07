@@ -29,6 +29,13 @@ def snapshot():
     for value, name, scope in data["measurements"]:
         if not all((value, name, scope)):
             raise ValueError("Incomplete measurement")
+    data["scope"] = json.loads((DATA / "scope.json").read_text())
+    if set(data["loaded"]) != {"disc-2000", "win-2011"}:
+        raise ValueError("Expected two retail map profiles")
+    for names in data["loaded"].values():
+        if len(names) != len(set(names)) or set(names) - set(data["scope"]["maps"]):
+            raise ValueError("Invalid map observations")
+    data["ui"] = (DATA / "index.html").stat().st_mtime_ns
     log = subprocess.check_output(
         ["git", "log", "-12", "--format=%h%x09%ct%x09%s"], cwd=ROOT, text=True
     )

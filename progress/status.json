@@ -14,6 +14,7 @@
     ["save", "Save and restore", "queued", "Save during gameplay and verify continuation after a fresh launch.", ""],
     ["editions", "Both data profiles", "queued", "Test the same native implementation with 2000 and 2011 game data.", ""]
   ],
+  "loaded": {"disc-2000":[],"win-2011":[]},
   "measurements": [
     ["30", "Movement comparisons", "5 cases × 6 original DLLs"],
     ["977 / 985", "Renderer objects", "Equal named code sections and references"],
