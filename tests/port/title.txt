@@ -1,0 +1,19 @@
+# Stock title screen at 640 x 480. Click New Game, then medium difficulty.
+300 sample title
+330 move -800 -800
+340 move 160 43
+350 press 1
+353 release 1
+390 move 160 131
+420 press 1
+423 release 1
+450 sample movie
+490 down Escape
+493 up Escape
+550 sample arrival
+580 down Escape
+582 up Escape
+620 sample control
+650 down W
+670 up W
+690 sample moved

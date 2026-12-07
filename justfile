@@ -84,3 +84,15 @@ village *args: port
 # Render the menu, opening movie and village with an offline stereo mix.
 soundcheck *args: port
     uv run --frozen tools/soundcheck.py {{args}}
+
+# Click through New Game, exercise the controls and verify saves across processes.
+session *args: port
+    uv run --frozen tools/session.py {{args}}
+
+# Run the same sessions with the host, engine and both libraries instrumented.
+# On this Mac use CC and CXX from Homebrew LLVM 22 on the first configure.
+sanitize *args:
+    cmake -S native -B build/sanitize -G Ninja -DCMAKE_BUILD_TYPE=Debug -DALICE_ASAN=ON
+    cmake --build build/sanitize
+    ctest --test-dir build/sanitize --output-on-failure
+    uv run --frozen tools/session.py --binary build/sanitize/alice --out build/sessions-asan {{args}}

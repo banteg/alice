@@ -390,6 +390,14 @@ def adapt(path, s):
             sfx->duration = ( float )info.samples""",
         )
     if path == "qcommon/cl_cin.c":
+        # Decode frame zero when the movie opens. The original waits for
+        # a wall-clock tick before it can return and start the soundtrack.
+        s = replace(
+            s,
+            "cin->tfps = (unsigned long)( ( Com_Milliseconds() - cin->startTime ) * cin->roqFPS ) / 1000;",
+            "cin->tfps = 1 + (int64_t)(Com_Milliseconds() - cin->startTime) * cin->roqFPS / 1000;",
+        )
+        s = replace(s, "cin->tfps != cin->numQuads", "cin->tfps > cin->numQuads")
         # Each RoQ RGBA pixel is four bytes. LP64 long would skip two pixels.
         s = replace(
             s, "RoQFetchInterlaced( long *src )", "RoQFetchInterlaced( uint32_t *src )"
@@ -398,6 +406,100 @@ def adapt(path, s):
         s = replace(s, "(long *)cin->buf2", "(uint32_t *)cin->buf2")
         s = replace(
             s, "RoQFetchInterlaced( (long *)", "RoQFetchInterlaced( (uint32_t *)", 2
+        )
+    if path == "fgame/archive.cpp":
+        # Packages contain Win32 archiver records, including the AI path graphs.
+        # Both object sizes and string lengths use four bytes on disk.
+        s = replace(s, "size_t s;\n\n\ts = 0;", "uint32_t s;\n\n\ts = 0;")
+        s = replace(
+            s,
+            "gi.FS_Write( &size, sizeof( size ), file );",
+            """if (size > UINT32_MAX) {
+        FileError("Archive record too large.");
+        return;
+    }
+    uint32_t encoded = LittleLong((uint32_t)size);
+    gi.FS_Write(&encoded, sizeof(encoded), file);""",
+        )
+        s = replace(s, "sizeof( &index )", "sizeof( index )")
+        s = replace(
+            s,
+            "if ( ( pos + size ) > ( buffer + length ) )",
+            "if ( size > length - Pos() )",
+        )
+        s = replace(
+            s,
+            "readfile.Read( &s, sizeof( s ) );",
+            """if (!readfile.Read(&s, sizeof(s))) {
+            FileError("Truncated record size.");
+            return 0;
+        }""",
+        )
+        s = replace(
+            s,
+            "data = new char[s + 1];",
+            """if (s > readfile.Length() - readfile.Pos()) {
+                    FileError("Truncated archive string.");
+                    return;
+                }
+                data = new char[s + 1];""",
+        )
+        s = replace(
+            s,
+            "classpointerList.Resize( num );",
+            """if (num < 0 || (size_t)num > readfile.Length() / 4) {
+        FileError("Invalid object count.");
+        return qfalse;
+    }
+    classpointerList.Resize( num );""",
+        )
+    if path == "qcommon/qcommon.h":
+        s = replace(
+            s,
+            "void SetIntroStage( int stage );",
+            "qboolean Com_DirectStart(void);\nvoid SetIntroStage( int stage );",
+        )
+    if path == "qcommon/common.c":
+        # A test clock is stationary between frames. Still drain the real
+        # event queue, then use that clock's step instead of spinning for time.
+        s = replace(
+            s,
+            "com_frameTime = Com_EventLoop();",
+            """extern int step_ms;
+        com_frameTime = Com_EventLoop();
+        if (step_ms) {
+            msec = step_ms;
+            break;
+        }""",
+        )
+        s = replace(
+            s,
+            "qboolean Com_AddStartupCommands( void ) {",
+            """qboolean Com_DirectStart(void) {
+    for (int i = 0; i < com_numConsoleLines; ++i) {
+        Cmd_TokenizeString(com_consoleLines[i]);
+        const char *cmd = Cmd_Argv(0);
+        if (!Q_stricmp(cmd, "map") || !Q_stricmp(cmd, "gamemap") ||
+            !Q_stricmp(cmd, "loadgame") || !Q_stricmp(cmd, "cinematic"))
+            return qtrue;
+    }
+    return qfalse;
+}
+
+qboolean Com_AddStartupCommands( void ) {""",
+        )
+    if path == "qcommon/cl_ui.cpp":
+        s = replace(
+            s,
+            'if ( !developer->integer ) {\n\t\tCbuf_AddText( "dointro',
+            'if ( Com_DirectStart() ) {\n\t\tSetIntroStage(-1);\n\t} else if ( !developer->integer ) {\n\t\tCbuf_AddText( "dointro',
+        )
+    if path == "fgame/entity.cpp":
+        # Archive passes model.c_str(). Replacing model invalidates that input.
+        s = replace(
+            s,
+            'else if ( strstr( mdl, ".spr" ) )',
+            'else if ( strstr( temp.c_str(), ".spr" ) )',
         )
     return s
 

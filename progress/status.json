@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Replaying input and repeated saves. A quickload restored Alice, then the sanitizer crashed while reopening the client module for Pandemonium.",
+  "focus": "Trace the route through the village using ordinary controls. Verify that the exit starts Pandemonium and writes a usable automatic save.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
@@ -9,12 +9,12 @@
     ["engine", "Portable engine", "verified", "The arm64 executable mounts private media, initializes the real engine and loads the game and client libraries beside it.", "just village"],
     ["village", "Village startup", "verified", "Both profiles returned advancing player snapshots, 80 health and 212 server entities in gvillage. The opening camera and dialogue advance.", "just village"],
     ["render", "Original renderer", "verified", "The M1 Pro renders the village, animated Cheshire Cat and dialogue in the original OpenGL renderer. Captured after 1,150 frames.", "just play --hidden --frames 1150 --capture build/village.png +set s_initsound 0 +set fixedtime 50 +map gvillage"],
-    ["play", "Interactive play", "active", "Make movement, jumping, camera and pause checks repeatable with SDL events in both editions.", ""],
+    ["play", "Interactive play", "verified", "In both editions, SDL events skipped the conversation, jumped and landed, turned the camera, moved Alice, froze server time in the pause menu and resumed play.", "just session --scene session"],
     ["audio", "Audio and cinematics", "verified", "Menu music, opening movie audio and the first conversation produced non-silent stereo in both editions. Six dialogue samples played in each village run.", "just soundcheck && just soundcheck --edition disc-2000"],
-    ["save", "Save and restore", "active", "F4 wrote the save and thumbnail. Fresh processes restored position, health and angles on both profiles. Checking repeated loads and sanitizer behavior.", ""],
+    ["save", "Village save and restore", "verified", "F4 wrote a save and thumbnail. Two F1 reloads and a separate process restored position, angles, difficulty and health in both editions. Alice could move again. Also passed with LLVM 22 AddressSanitizer.", "just session --scene session"],
     ["editions", "Both data profiles", "verified", "72 of 72 fresh launches passed at frame 120 on build 2bf49c8. Every map has a valid player in both English media sets.", "just village --all"],
-    ["menu", "Start from the title screen", "queued", "Start a new game using the original menu and reach a controllable player with each media set.", ""],
-    ["exit", "Campaign transitions", "queued", "Use the village exit, check the destination and restore its automatic save. Record any shortcuts used.", ""],
+    ["menu", "Start from the title screen", "verified", "Clicked New Game and medium difficulty in both original menus. The opening RoQ played with sound. Escape skipped the movie and village introduction, then W moved Alice.", "just session --scene title"],
+    ["exit", "Campaign transitions", "active", "Use the village exit, check the destination and restore its automatic save. Record any shortcuts used.", ""],
     ["media", "Independent retail data", "verified", "A clean build with no reference directory passed the module test. The village reached frame 120 with just the five original English PK3s and a fresh profile.", "just port && build/port/alice --data /path/to/discs --hidden --frames 120 +set s_initsound 0 +map gvillage"],
     ["portable", "Portable host and install", "queued", "Isolate operating system dependencies and test a relocated install on macOS.", ""],
     ["app", "Mac application", "queued", "Launch outside the checkout with a persistent profile, native modules and user-supplied game data.", ""]
@@ -26,7 +26,7 @@
     ["3,020", "Paired DLL locations", "Candidates across Windows builds"]
   ],
   "limits": [
-    "The level grid verifies fresh startup. Campaign completion and save compatibility remain open.",
+    "The level grid verifies fresh startup. Campaign completion and interchange with Windows saves remain open.",
     "macOS arm64 only. The stereo driver approximates spatial sound and omits EAX effects."
   ]
 }

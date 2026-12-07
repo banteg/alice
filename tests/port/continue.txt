@@ -1,0 +1,5 @@
+# A separate process opens the save from session.txt.
+60 sample restored
+70 down S
+86 up S
+110 sample continued

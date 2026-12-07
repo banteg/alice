@@ -29,7 +29,7 @@ void Sys_Init(void) {
 }
 void Sys_Print(const char *msg) { fputs(msg, stdout); }
 void Sys_DebugPrint(const char *msg) { fputs(msg, stderr); }
-int Sys_Milliseconds(void) { return (int)(SDL_GetTicks() & INT32_MAX); }
+int Sys_Milliseconds(void) { return step_ms ? replay_ms : (int)(SDL_GetTicks() & INT32_MAX); }
 
 void SetRoots(const char *media, const char *profile) {
     if (!media || !profile || strlen(media) >= sizeof(data_root) - MAX_QPATH - 8 ||

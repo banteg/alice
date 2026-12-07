@@ -20,6 +20,19 @@ Omit `+map gvillage` for the normal startup. The SDL3 host loads the native modu
 
 `just village` starts two fresh processes in hidden OpenGL windows and checks for a running server, a connected client, a live player and advancing snapshots on the requested map. It saves the log and last rendered frame to `build/evidence/<edition>/`. Use `just village --all` to exercise all 36 maps on both data sets. These runs disable sound and advance simulation at 33 ms per frame. A pass demonstrates level entry, not a playthrough.
 
+### Play and save checks
+
+`just session` exercises both English data sets with a disposable profile and an offline stereo mix. The [title replay](tests/port/title.txt) clicks through New Game and medium difficulty, starts the opening movie and walks in the village. The [control replay](tests/port/session.txt) jumps, looks, walks, pauses and saves with F4. It moves away and reloads with F1 twice. A new process opens the save and continues. The checks compare map, position, view angles, difficulty and health. The logs, final frames and WAV files stay in `build/sessions/<edition>`. Use `--edition disc-2000` or `--edition win-2011` for one installation. Use a separate profile for this port. Interchange with original Windows saves is unverified.
+
+To replay a file yourself, use `--frames N --step 50 --script path.txt`. Each non-comment line gives the frame (starting at 1), action and argument. Frames must be in order. Use `down W`, `up W`, `move dx dy`, `press 1`, `release 1` or `wheel -1` for SDL events. Use `sample label` to log the resulting snapshot, `capture path.png` for the next rendered frame or `cmd text` for an engine console command. The optional step advances both input timestamps and the movie clock by a fixed number of milliseconds. Normal play uses real time.
+
+For AddressSanitizer, run the following on the first configure. The module test intermittently crashed inside the Apple sanitizer when reopening a dynamic library, even without game data. Upstream LLVM 22 passed the same test and both retail sessions with instrumentation enabled.
+
+```sh
+llvm="$(brew --prefix llvm@22)/bin"
+CC="$llvm/clang" CXX="$llvm/clang++" just sanitize
+```
+
 ### Audio and movies
 
 `just soundcheck` and `just soundcheck --edition disc-2000` exercise the menu, the opening RoQ movie with an MP3 soundtrack, and the village through the end of the first conversation. Logs, PNGs and 48 kHz stereo mixes stay under `build/audio/<edition>`. The checks require the expected categories of sample starts and non-silent stereo output.

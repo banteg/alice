@@ -1,0 +1,34 @@
+# Escape skips the opening conversation. Jump, land, look around, then walk.
+60 down Escape
+62 up Escape
+102 sample standing
+110 down Space
+121 up Space
+124 sample airborne
+150 sample landed
+165 move 100 10
+182 sample turned
+185 down W
+211 up W
+238 sample moved
+242 down Escape
+244 up Escape
+276 sample paused
+292 down Escape
+294 up Escape
+314 sample resumed
+320 down F4
+322 up F4
+346 sample saved
+350 down S
+378 up S
+390 sample changed
+396 down F1
+398 up F1
+446 sample restored
+451 down S
+465 up S
+480 sample changed-again
+490 down F1
+492 up F1
+540 sample restored-again

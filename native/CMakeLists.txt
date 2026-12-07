@@ -42,7 +42,7 @@ recovered(engine)
 target_link_libraries(engine PUBLIC SDL3::SDL3 OpenGL::GL ZLIB::ZLIB)
 add_dependencies(engine game client)
 
-add_executable(alice port/main.c port/system.c port/input.c port/video.c port/audio.c)
+add_executable(alice port/main.c port/replay.c port/system.c port/input.c port/video.c port/audio.c)
 recovered(alice)
 add_dependencies(alice game client)
 find_package(SDL3_mixer 3.2 CONFIG REQUIRED)

@@ -81,8 +81,7 @@ sysEvent_t Sys_GetEvent(void) {
             if (e.text.text[0] && !e.text.text[1]) return Event(SE_CHAR, e.text.text[0], 0);
             break;
         case SDL_EVENT_MOUSE_MOTION:
-            if (!hidden) return Event(SE_MOUSE, (int)e.motion.xrel, (int)e.motion.yrel);
-            break;
+            return Event(SE_MOUSE, (int)e.motion.xrel, (int)e.motion.yrel);
         case SDL_EVENT_MOUSE_BUTTON_DOWN: case SDL_EVENT_MOUSE_BUTTON_UP:
             code = Mouse(e.button.button);
             if (code) return Event(SE_KEY, code, e.button.down);

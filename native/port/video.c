@@ -90,19 +90,31 @@ void GLimp_Init(void) {
            glConfig.vidWidth, glConfig.vidHeight);
 }
 
-static void capture(void) {
+static char pending_capture[2048];
+
+void CaptureNextFrame(const char *path) {
+    if (pending_capture[0]) Sys_Error("Only one capture per frame");
+    if (SDL_strlcpy(pending_capture, path, sizeof(pending_capture)) >= sizeof(pending_capture))
+        Sys_Error("Capture path too long");
+}
+
+static void capture(const char *path) {
     SDL_Surface *pixels = SDL_CreateSurface(glConfig.vidWidth, glConfig.vidHeight, SDL_PIXELFORMAT_RGBA32);
     if (!pixels) Sys_Error("Allocating frame: %s", SDL_GetError());
     glReadBuffer(GL_BACK);
     glReadPixels(0, 0, pixels->w, pixels->h, GL_RGBA, GL_UNSIGNED_BYTE, pixels->pixels);
     for (int i = 3; i < pixels->h * pixels->pitch; i += 4) ((byte *)pixels->pixels)[i] = 255;
-    if (!SDL_FlipSurface(pixels, SDL_FLIP_VERTICAL) || !SDL_SavePNG(pixels, capture_path))
-        Sys_Error("Saving %s: %s", capture_path, SDL_GetError());
+    if (!SDL_FlipSurface(pixels, SDL_FLIP_VERTICAL) || !SDL_SavePNG(pixels, path))
+        Sys_Error("Saving %s: %s", path, SDL_GetError());
     SDL_DestroySurface(pixels);
 }
 
 void GLimp_EndFrame(void) {
-    if (frames_left == 1 && capture_path) capture();
+    if (pending_capture[0]) {
+        capture(pending_capture);
+        pending_capture[0] = 0;
+    }
+    if (frames_left == 1 && capture_path) capture(capture_path);
     if (r_swapInterval->modified) {
         SDL_GL_SetSwapInterval(hidden ? 0 : r_swapInterval->integer);
         r_swapInterval->modified = qfalse;
