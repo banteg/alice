@@ -279,6 +279,13 @@ HOOKS = {
                 level.inttime, entnum, model.c_str(), move_thread.c_str());
         }""",
         ),
+        (
+            'if ( !ExecuteThread( stop_thread ) ) {\n\t\t\t\twarning( "Stop", "Null game script" );\n\t\t\t}',
+            r"""            else {
+                printf("USE_OBJECT time=%d entity=%d model=%s thread=%s\n",
+                    level.inttime, entnum, model.c_str(), stop_thread.c_str());
+            }""",
+        ),
     ],
     "fgame/trigger.cpp": [
         (

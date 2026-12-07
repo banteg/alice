@@ -45,6 +45,7 @@ EASY = (
     "wforest-return-exit.txt",
     "hedge1-exit.txt",
     "tower1-exit.txt",
+    "hedge2-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -122,6 +123,7 @@ ENCOUNTERS = {
     "hatter2": {"c_madhatter": 1},
     "hedge1": {"cardguard_spade": 2},
     "tower1": {"c_boojum": 4},
+    "hedge2": {"c_snark": 2},
 }
 
 
@@ -146,7 +148,7 @@ def check_encounter(name, section):
         )
         battle = before_exit.partition("thread=hatter_cat\n")[2]
         before_exit = battle.partition("thread=Hatter2_Gryphon_Cinema1")[0]
-    if name in {"wchess1", "hatter1"}:
+    if name in {"wchess1", "hatter1", "hedge2"}:
         # Record successful lever scripts, not button presses near the lever.
         levers = re.findall(
             r"^USE_OBJECT time=\d+ entity=\d+ model=models/lever\.tik thread=(\w+)$",
@@ -157,6 +159,13 @@ def check_encounter(name, section):
             require(
                 levers == ["cinema_ring_bell_thread", "cinema_raise_water_thread"],
                 f"Unexpected castle levers: {levers}",
+            )
+        elif name == "hedge2":
+            # Both recordings use the guards to jump onto the upper catwalk.
+            # Take the long way through the water gate and back up the well.
+            require(
+                levers == ["OpenRobodoors", "OpenEnd"],
+                f"Unexpected hedge maze levers: {levers}",
             )
         else:
             # Both original recordings can jump straight to the last lever.
@@ -249,19 +258,27 @@ def check_encounter(name, section):
             death == ["start", "thrash", "end"],
             f"Unexpected Centipede death sequence: {death}",
         )
-    if name == "utemple":
+    if name in {"utemple", "hedge2"}:
         # ResetDrownTime can run several times in a tick, so count elapsed
         # play between refills instead of counting bubble contacts.
-        refills = [
-            int(now)
-            for now, until in re.findall(
-                r"^AIR time=(\d+) until=(\d+)$", before_exit, re.MULTILINE
-            )
-            if int(until) - int(now) == 20_000
-        ]
+        def refills(text):
+            return [
+                int(now)
+                for now, until in re.findall(
+                    r"^AIR time=(\d+) until=(\d+)$", text, re.MULTILINE
+                )
+                if int(until) - int(now) == 20_000
+            ]
+
+        if name == "hedge2":
+            dive, _, escape = before_exit.partition("thread=OpenRobodoors\n")
+            first = refills(dive)
+            last = refills(escape.partition("thread=OpenEnd\n")[0])
+        else:
+            first = last = refills(before_exit)
         require(
-            refills and refills[-1] - refills[0] > 20_000,
-            "Missing underwater air refills across the temple",
+            first and last and last[-1] - first[0] > 20_000,
+            f"{name}: missing air refills across the underwater route",
         )
     for model, count in ENCOUNTERS.get(name, {}).items():
         hits = re.findall(

@@ -358,6 +358,24 @@ class AutomationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_encounter("wchess1", castle.replace("lever.tik", "switch.tik"))
 
+        fish = "".join(
+            f"DAMAGE time=1 entity={i} model=models/c_snark.tik amount=31.250 health=-6.250\n"
+            for i in (88, 89)
+        )
+        gate, exit_gate = lever("OpenRobodoors"), lever("OpenEnd")
+        inbound = "AIR time=1000 until=21000\n"
+        outbound = "AIR time=42000 until=62000\n"
+        check_encounter("hedge2", fish + inbound + gate + outbound + exit_gate)
+        for bad in (
+            inbound + gate + outbound + exit_gate,
+            fish + inbound + outbound + exit_gate,
+            fish + inbound + outbound + gate + exit_gate,
+            fish + inbound + gate + outbound.replace("62000", "42000") + exit_gate,
+            fish + inbound + exit_gate + outbound + gate,
+        ):
+            with self.assertRaises(ValueError):
+                check_encounter("hedge2", bad)
+
         def trigger(model, name):
             return f"TRIGGER time=100 entity=19 model=*{model} thread={name}\n"
 

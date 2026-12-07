@@ -1,0 +1,388 @@
+# Climb out of the first pit and take the stairs toward the well.
+1 down W
+1 move 250 91
+6 move 610 0
+19 down Space
+19 move -390 0
+24 up Space
+24 move -370 0
+34 move -400 0
+43 up W
+48 move 280 0
+51 down W
+96 up W
+104 down Space
+104 move 50 0
+110 up Space
+138 down W
+178 up W
+189 down W
+189 move 20 -36
+203 move -450 0
+209 move -440 0
+231 move 890 0
+279 up W
+287 down W
+287 move -20 -19
+304 move 920 0
+353 move -210 0
+367 move -560 0
+391 up W
+
+# Clear the two Spades with the Jacks and collect their drops.
+396 move -350 164
+400 press 1
+421 release 1
+429 move -30 -18
+432 down W
+443 down Space
+450 up Space
+465 move 210 0
+485 up W
+496 move 1790 91
+525 down W
+525 move -780 -237
+534 up W
+543 move -1220 55
+552 down W
+557 up W
+568 down W
+568 move 190 -36
+612 move -160 0
+625 move -670 0
+659 move -90 0
+670 up W
+678 down 6
+682 up 6
+695 move -1500 -10
+698 press 1
+711 release 1
+723 move -90 -9
+766 move -30 0
+790 down W
+790 move -60 37
+820 up W
+
+# Dive down the first well. Follow the submerged pipe east.
+829 move 1750 0
+832 down W
+863 move 870 0
+884 move -350 0
+896 move 60 645
+910 up W
+914 down S
+920 up S
+925 down W
+925 move -1770 73
+942 move 450 -482
+961 move -30 -291
+968 move -10 73
+989 move 120 -309
+1000 move -360 363
+1014 move -670 -36
+
+# Turn into the Snarks with the knife. Double back for the second drop.
+1029 move -40 -36
+1038 press 1
+1056 release 1
+1067 move 90 9
+1100 move -60 -127
+1121 move 20 -10
+1145 move 960 -27
+1159 move 40 127
+1163 press 1
+1185 release 1
+1193 move -1750 28
+1214 move 1610 -737
+1223 move 0 -118
+1245 move 50 1000
+1258 move -50 -718
+
+# Surface for air, then dive through the bend and head north for bubbles.
+1277 move 110 1045
+1299 move -450 -608
+1320 move -330 45
+1337 move -170 -109
+1379 move -70 37
+1388 move -1250 -164
+1390 press 1
+1412 release 1
+1419 move 1200 -73
+1432 move -850 46
+1462 move -180 109
+1487 move -90 -100
+1514 move 140 27
+1552 move -220 -118
+1566 move 100 182
+1587 move 200 -73
+
+# Swim past the second air vent. Cross the deep pool to its far bank.
+1613 move 900 9
+1647 move -400 64
+1672 move -130 336
+1692 move -410 -254
+1705 move -150 -201
+1732 move -410 -172
+1751 move 310 -18
+1772 move -200 300
+1818 move -90 -28
+1855 move 1790 -354
+1867 move -390 154
+1884 move -470 9
+1912 move -550 28
+1925 move 1060 27
+1958 move 410 -136
+1974 move -100 -28
+
+# Jump between the rocks and follow the rim to the stone bridge.
+2002 move 900 282
+2020 move 490 0
+2032 down Space
+2032 move 260 0
+2039 up Space
+2061 move -1260 -18
+2074 move 510 0
+2083 down Space
+2083 move 500 0
+2090 up Space
+2114 move 370 36
+2136 move 170 0
+2139 down Space
+2146 up Space
+2171 move 340 -27
+2188 move 40 -9
+2218 move -810 0
+2242 move -200 27
+
+# Run past the first guard into the machinery room.
+2268 move -550 9
+2304 move -160 0
+2326 move 30 0
+2338 move -950 -9
+2377 move 210 0
+2391 move 690 0
+2424 move 910 0
+
+# Clear both guards on the grating and pick up both drops.
+2455 down 9
+2459 up 9
+2480 move -490 0
+2494 move 510 -45
+2524 up W
+2534 press 1
+2556 release 1
+2577 down W
+2577 move -200 36
+2589 move 230 0
+2654 move -320 55
+2669 move 340 0
+2719 move -660 0
+2727 move 1610 0
+2740 up W
+2749 move -1440 -55
+2753 down W
+2776 up W
+2776 move -410 36
+
+# Pull the lever and watch the valve open below the floor.
+2785 down Return
+2790 up Return
+
+# Freeze the ambush and escape through the side door.
+3093 down 0
+3098 up 0
+3116 move -1380 -36
+3120 press 1
+3139 release 1
+3150 down W
+3150 move -40 0
+3165 move 460 0
+3208 move 200 9
+3228 move 400 0
+3239 move 390 0
+3272 move -280 0
+3281 move -640 0
+3334 move -10 0
+
+# Enter the stairwell. Circle the metal steps twice.
+3356 move 1340 9
+3366 move -400 0
+3389 move 120 0
+3416 move 130 0
+3425 move 360 0
+3430 move -420 0
+3435 move -470 0
+3442 move -560 0
+3449 move -460 0
+3458 move -680 0
+3465 move -510 0
+3472 move -510 0
+3479 move -550 0
+3486 move -550 0
+3493 move -540 0
+3500 move -560 0
+3509 move -490 0
+3517 move -560 0
+3527 move -90 0
+3540 move -860 0
+3564 move -930 -9
+3598 move -1160 0
+3606 move -450 0
+3617 move -240 0
+3638 move -940 -9
+3657 move -420 0
+3669 move -430 0
+3692 move -880 0
+3725 move 10 -18
+3779 move -670 0
+
+# Ascend the ramp, pull up and jump across the flooded pipe.
+3809 move 1370 0
+3818 move -720 -36
+3859 move 970 27
+3879 move 790 0
+3908 move 140 36
+3912 down Space
+3919 up Space
+3942 up W
+3947 down W
+3991 up W
+4000 down W
+4005 down Space
+4011 up Space
+4033 move 50 9
+4045 move -680 0
+4057 move -440 0
+4075 move -120 0
+
+# Collect the super essence and dive back to the air vents.
+4100 move -680 -27
+4115 move 150 0
+4135 up W
+4144 down W
+4144 move -240 527
+4163 move -1450 191
+4204 move 30 -654
+4218 move -1160 -109
+4247 move -360 118
+4272 move -130 309
+4292 move -230 -218
+4303 move -160 -82
+4317 move -140 -137
+4343 move -440 -172
+4362 move 310 -18
+4383 move 1000 263
+4395 move -920 27
+4409 move -330 -254
+4433 move -270 -100
+4448 move 320 345
+4491 move -90 -18
+4526 move -450 27
+4551 move -660 64
+4581 move -90 136
+4604 move 80 -118
+4620 move 550 -91
+4653 move 360 9
+
+# Follow the low tunnel west and pass through the open valve.
+4656 press 1
+4684 release 1
+4704 move -10 -45
+4751 move -190 -9
+4795 move -760 -27
+4799 press 1
+4823 release 1
+4837 move -590 272
+4852 move 410 -127
+4863 move 1540 36
+4878 move 240 -100
+4888 move -1630 -227
+4903 move -1760 -636
+5030 move 780 72
+5058 move 490 -82
+5134 move -560 381
+5146 move 0 254
+5158 move 160 191
+5172 move -120 -18
+5186 up W
+5194 move 80 -9
+
+# Surface in the upper maze. Take the dogleg to the right.
+5198 down W
+5244 move 30 27
+5282 move 850 0
+5318 move -920 -18
+5341 move 10 0
+
+# Clear the crossroads. Collect the Spade and Boojum drops.
+5363 down 9
+5368 up 9
+5368 move -860 0
+5374 move -50 0
+5396 up W
+5396 move 760 0
+5408 move 80 0
+5410 press 1
+5428 release 1
+5453 move 20 36
+5458 down W
+5489 up W
+5495 down W
+5495 move -10 -18
+5516 move 120 0
+5566 up W
+5574 move -550 55
+
+# Turn north across the bridge, then east toward the last lever.
+5578 down W
+5590 up W
+5590 move -380 0
+5598 down W
+5598 move 10 -46
+5641 up W
+
+# Use the Jacks at the corner and grab the drop.
+5649 down 6
+5653 up 6
+5666 move 880 -9
+5671 down W
+5727 up W
+5737 down W
+5766 up W
+5766 move -850 -9
+5772 press 1
+5792 release 1
+5847 down A
+5860 up A
+5897 move 670 9
+5901 down W
+5919 move -700 0
+5967 up W
+5967 move -630 0
+5975 move 1460 -18
+5980 down W
+5988 up W
+5993 move 1750 0
+5998 down W
+6026 move 950 0
+6045 move 30 9
+6059 up W
+
+# Open the exit, turn back and drop through the arch.
+6065 down Return
+6070 up Return
+6192 move -1790 18
+6196 down W
+6231 move 910 0
+6283 move -1790 0
+6299 move -10 0
+6328 move -30 0
+6339 move -880 -27
+
+# Pass the Heart and run through the portal to the next tower.
+6382 move 20 0
+6394 down Space
+6400 up Space
+6421 move -70 0
+6442 up W
+6511 sample tower2-arrival
