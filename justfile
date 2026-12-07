@@ -80,3 +80,7 @@ play2000 *args: port
 # Verify active snapshots and capture frames with both media sets. Pass --all for every map.
 village *args: port
     uv run --frozen tools/playtest.py {{args}}
+
+# Render the menu, opening movie and village with an offline stereo mix.
+soundcheck *args: port
+    uv run --frozen tools/soundcheck.py {{args}}

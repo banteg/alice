@@ -4,6 +4,7 @@ import argparse
 import tempfile
 from pathlib import Path
 
+from audio_policy import policy
 from survey import ROOT, loading_headers, project, stage_sources
 
 
@@ -345,6 +346,48 @@ def adapt(path, s):
             'uWinMan.RegisterShader( "INT/legalplate.tga" )',
             'uWinMan.RegisterShader(FS_ReadFileEx("INT/legalplate.tga", NULL, qtrue) > 0 ? "INT/legalplate.tga" : "gfx/2d/legalplate.tga")',
         )
+    if path == "win32/mss.h":
+        s = replace(
+            s, "typedef U32\t\t\t\t\tH3DPOBJECT;", "typedef HSAMPLE H3DPOBJECT;"
+        )
+    if path == "qcommon/snd_local.h":
+        s = replace(
+            s, "extern int ( AILCALL *AIL_sample_status )( HSAMPLE handle );", ""
+        )
+        s = replace(
+            s,
+            "void\t\t\t*data;",
+            "void *data;\n    int encoded_bytes, pcm_start, pcm_rate;",
+        )
+    if path == "qcommon/snd_mem.c":
+        s = replace(
+            s,
+            "sfx->data = Z_TagMalloc( size, TAG_SOUND );",
+            "sfx->encoded_bytes = size;\n\t\tsfx->data = Z_TagMalloc( size, TAG_SOUND );",
+        )
+        s = replace(
+            s,
+            "sfx->data = hdr;",
+            "sfx->data = hdr;\n\tsfx->encoded_bytes = sfx->soundLength + info->dataofs;",
+        )
+    if path == "qcommon/snd_mem.c":
+        s = replace(
+            s,
+            "sfx->duration = ( float )info.samples",
+            """sfx->pcm_start = info.dataofs;
+            sfx->pcm_rate = info.rate;
+            sfx->duration = ( float )info.samples""",
+        )
+    if path == "qcommon/cl_cin.c":
+        # Each RoQ RGBA pixel is four bytes. LP64 long would skip two pixels.
+        s = replace(
+            s, "RoQFetchInterlaced( long *src )", "RoQFetchInterlaced( uint32_t *src )"
+        )
+        s = replace(s, "long\t*dst;", "uint32_t *dst;")
+        s = replace(s, "(long *)cin->buf2", "(uint32_t *)cin->buf2")
+        s = replace(
+            s, "RoQFetchInterlaced( (long *)", "RoQFetchInterlaced( (uint32_t *)", 2
+        )
     return s
 
 
@@ -368,6 +411,8 @@ def main():
                 continue
             rel = path.relative_to(stage / "src").as_posix()
             text = path.read_bytes().decode("latin1").replace("\r\n", "\n")
+            if rel == "win32/win_snd.c":
+                write(args.out / "audio_policy.inc", policy(text).encode("latin1"))
             write(args.out / rel, adapt(rel, text).encode("latin1"))
         cmake = []
         for project_name, module in [

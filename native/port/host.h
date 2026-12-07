@@ -9,3 +9,5 @@ extern int frames_left;
 extern int display_width, display_height;
 void SetRoots(const char *media, const char *profile);
 void InputFrame(void);
+extern const char *audio_path;
+void AudioFrame(void);

@@ -6,7 +6,7 @@ The native arm64 client runs the recovered engine, server, game module, client m
 
 ## Launch on macOS
 
-Install the command line developer tools, CMake, Ninja, just, uv and SDL 3.4 or newer. Run `just setup` and [prepare the local references](#prepare-private-references). A build currently requires the 2011 executable for the embedded loading art. A 2000 run reads its game data and controls from the original disc archives.
+Install the command line developer tools, CMake, Ninja, just, uv SDL 3.4 or newer and SDL3_mixer 3.2 or newer. Run `just setup` and [prepare the local references](#prepare-private-references). A build currently requires the 2011 executable for the embedded loading art. A 2000 run reads its game data and controls from the original disc archives.
 
 ```sh
 just port
@@ -17,6 +17,12 @@ just play2000 +map gvillage
 Omit `+map gvillage` for the normal startup. The SDL3 host loads the native modules beside the executable. It uses the media as a read-only search path and puts configuration, navigation caches and saves under `build/user/2011` or `build/user/2000`. Keep those profiles if you remove build outputs. The executable also accepts explicit `--data` and `--profile` directories before any engine commands. Run `build/port/alice --help` for the window and capture options.
 
 `just village` starts two fresh processes in hidden OpenGL windows and checks for a running server, a connected client, a live player and advancing snapshots on the requested map. It saves the log and last rendered frame to `build/evidence/<edition>/`. Use `just village --all` to exercise all 36 maps on both data sets. These runs disable sound and advance simulation at 33 ms per frame. A pass demonstrates level entry, not a playthrough.
+
+### Audio and movies
+
+`just soundcheck` and `just soundcheck --edition disc-2000` exercise the menu, the opening RoQ movie with an MP3 soundtrack, and the village through the end of the first conversation. Logs, PNGs and 48 kHz stereo mixes stay under `build/audio/<edition>`. The checks require the expected categories of sample starts and non-silent stereo output.
+
+[The audio stager](tools/audio_policy.py) takes channel allocation, looping, dialogue, obstruction, mood changes and fades from the pinned Windows project. [The native driver](native/port/audio.c) implements sample playback, panning, distance attenuation and pitch with SDL3_mixer. It uses stereo audio and does not reproduce EAX, hardware reverb or speaker-specific effects. The offline mixer advances once per simulation frame for tests. Normal play uses the system audio device.
 
 ## Build the native simulation
 

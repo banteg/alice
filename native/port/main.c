@@ -9,7 +9,7 @@ const char *capture_path;
 
 static void usage(void) {
     puts("alice --data DIR [--profile DIR] [--size WxH] [--hidden] [--frames N]\n"
-         "      [--capture frame.png] [+set name value] [+map gvillage]\n"
+         "      [--capture frame.png] [--audio-dump mix.wav] [+set name value] [+map gvillage]\n"
          "DIR contains base/pak0.pk3. A profile holds saves and configuration.");
 }
 
@@ -45,6 +45,7 @@ int main(int argc, char **argv) {
         if (!strcmp(arg, "--data")) data = argv[i];
         else if (!strcmp(arg, "--profile")) profile = argv[i];
         else if (!strcmp(arg, "--capture")) capture_path = argv[i];
+        else if (!strcmp(arg, "--audio-dump")) audio_path = argv[i];
         else if (!strcmp(arg, "--frames")) {
             frames_left = atoi(argv[i]);
             if (frames_left < 1) Sys_Error("Expected a positive frame count");
@@ -67,6 +68,7 @@ int main(int argc, char **argv) {
     for (int frame = 1; ; ++frame) {
         InputFrame();
         Com_Frame();
+        AudioFrame();
         if (frames_left > 0) {
             if (frame == 1 || frame % 60 == 0 || frames_left == 1) report(frame);
             if (!--frames_left) Com_Quit_f();
