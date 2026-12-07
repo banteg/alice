@@ -1,0 +1,458 @@
+# Ride the falling key. After the resets, jump to the side platform and the west door.
+1 down W
+29 move 490 0
+48 down Space
+48 move -200 0
+53 up Space
+53 move 270 0
+60 move -550 0
+73 move 340 0
+80 move 480 0
+95 down Space
+95 move 90 0
+100 up Space
+100 move 50 0
+112 move -130 0
+139 up W
+143 down W
+144 move 1601 0
+147 move 2 0
+150 move 1 0
+162 move 1 0
+164 up W
+165 down W
+165 move -425 0
+171 down Space
+171 move 10 0
+176 up Space
+176 move 70 0
+185 move -190 0
+203 up W
+204 down W
+205 move 1505 0
+208 move 10 0
+211 move 6 0
+214 move 3 0
+217 move 2 0
+220 move 5 0
+222 up W
+223 down W
+223 move -401 0
+228 down Space
+228 move 50 0
+233 up Space
+233 move 20 0
+243 move -50 0
+259 move 340 0
+277 move 300 0
+282 down Space
+287 up Space
+287 move 200 0
+299 move -110 0
+308 move -80 0
+341 move 50 0
+355 move 460 0
+363 move 250 0
+373 move 20 0
+383 move -690 0
+392 move -100 0
+
+# Follow the pendulum stairs to the two gear levers.
+405 move -930 0
+409 move 780 0
+419 move 210 0
+427 move -1670 0
+439 move 720 0
+472 move 560 0
+485 move 350 0
+524 up W
+529 down W
+529 move 670 0
+538 up W
+538 move -670 0
+
+# Lower the first bridge, cross the mezzanine, then pull the opposite lever.
+542 down Return
+547 up Return
+616 down W
+617 move -1775 0
+620 move -1775 0
+656 move 1 0
+662 move -1 0
+668 move 1 0
+674 move -1 0
+677 up W
+680 down W
+680 move -845 0
+689 move -80 0
+750 move -550 0
+759 move -350 0
+801 up W
+807 down W
+807 move -680 0
+813 up W
+813 move 710 0
+816 down Return
+820 up Return
+897 move -960 82
+902 down W
+902 move -320 0
+908 move -690 0
+927 up W
+927 move 1060 63
+937 down W
+937 move -10 -72
+
+# Ride the turning wheel and jump off at the broken staircase.
+943 down Space
+943 move 30 0
+947 up Space
+947 move 170 0
+959 move 250 0
+968 move 755 0
+973 move 185 0
+978 down Space
+978 move -95 -73
+983 up Space
+983 move 25 0
+995 move -10 0
+1008 move -180 0
+1017 move -660 0
+1029 move -80 0
+1050 move -800 0
+1058 move 820 0
+1074 up W
+1080 down W
+1080 move 30 0
+1098 move 270 0
+1104 move 490 0
+1120 move 650 0
+1128 move -510 0
+
+# Follow the clock faces reflected in the mirror to the door lever.
+1134 down Space
+1134 move -270 0
+1139 up Space
+1139 move -40 0
+1150 up W
+1150 down S
+1150 move -20 0
+1154 up S
+1159 down Space
+1159 move 760 0
+1162 up Space
+1162 down W
+1162 move -270 0
+1166 move -130 0
+1174 move 120 0
+1184 move -110 0
+1195 move 120 0
+1202 move 110 0
+1210 move -830 0
+1217 up W
+1224 move 590 0
+1228 move -860 0
+1231 down Return
+1236 up Return
+
+# Return through the open door. Follow the padded corridor through the floor.
+1314 down W
+1314 move 1140 0
+1326 move -280 0
+1342 up W
+1342 move 1060 136
+1350 down Space
+1350 down W
+1350 move -40 -136
+1355 up Space
+1355 move -280 0
+1360 move -300 0
+1365 move -280 0
+1377 move 730 0
+1388 move -230 0
+1388 down Space
+1400 up Space
+1400 move -430 0
+1419 move -1390 136
+1426 move -1700 0
+1431 down Space
+1431 move -750 0
+1436 up Space
+1436 move -140 0
+1442 move -350 0
+1451 move -230 0
+1461 move -930 0
+1471 move 870 0
+1490 move -570 0
+1502 move 530 0
+1538 move 30 0
+1601 move 450 0
+1614 move 440 0
+1643 move 170 0
+1655 move 750 0
+1684 move -110 0
+1692 move 870 0
+1698 move 620 0
+1706 move -510 300
+1714 move 1120 -36
+1726 move 730 0
+1732 up W
+1741 down W
+1741 move 580 -182
+1744 up W
+1770 down W
+1770 move -1450 -82
+1787 move -60 0
+1842 move 460 0
+1851 move 550 0
+1862 move -140 0
+1893 up W
+
+# Leave the March Hare and Dormouse, then open the port.
+1897 down Escape
+1899 up Escape
+1910 down W
+1910 move 1540 0
+1926 up W
+1926 move -640 0
+1931 down Return
+1937 up Return
+2025 down Escape
+2027 up Escape
+
+# Backtrack through the laboratory and jump over the clockwork.
+2076 down W
+2076 move -1670 9
+2108 move 370 0
+2117 move 380 0
+2146 move 20 0
+2177 move -730 0
+2190 move -180 0
+2256 move -490 0
+2266 move 480 0
+2298 move -200 0
+2308 move 160 0
+2336 move 270 0
+2349 move -210 0
+2367 move 60 0
+2380 move 730 0
+2389 move 130 0
+2443 down Space
+2443 move -40 0
+2448 up Space
+2448 move -20 0
+2455 move 50 0
+2507 move 680 0
+2520 move 140 0
+2539 move -530 0
+2542 down Space
+2542 move -300 0
+2547 up Space
+2659 move -10 0
+2689 move -170 0
+2707 move -500 0
+2721 move -310 0
+
+# Jump to the chained Gryphon. Cross back and follow the stairs down.
+2730 down Space
+2730 move -390 0
+2735 up Space
+2735 move -130 0
+2746 move 280 0
+2755 move -270 0
+2762 move 1210 0
+2766 down Space
+2766 move -350 0
+2771 up Space
+2771 move 20 0
+2782 move 20 0
+2794 move 230 0
+2807 move 390 0
+2828 up W
+2832 down Escape
+2834 up Escape
+2855 down W
+2855 move -1800 0
+2937 move 220 0
+2948 move 280 0
+2955 down Space
+2955 move -30 0
+2960 up Space
+2960 move 50 0
+2973 move 160 0
+2987 move 340 0
+2995 move -120 0
+
+# Clear the acid and take the extending bridge to the tea table.
+3015 down Space
+3019 up Space
+3082 down Space
+3088 up Space
+3285 up W
+
+# Use the spring chairs to reach the sugar cubes. Start with the northwest cup.
+3299 down W
+3299 down Space
+3299 move 1310 0
+3304 up Space
+3304 move -80 0
+3326 up W
+3328 down W
+3374 move -1690 0
+3393 move -60 0
+3409 move 1530 0
+3419 move -590 0
+3440 move -430 0
+3447 move -270 0
+3456 move -880 0
+3459 move 160 0
+3466 move -470 0
+3479 move -1530 0
+3485 move -1730 0
+3492 move 1460 0
+3499 down Space
+3499 move 130 0
+3504 up Space
+3520 up W
+3521 down W
+3522 move -217 0
+3525 move 9 0
+3528 move 95 0
+3531 move 29 0
+3534 move 16 0
+3537 move 14 0
+3540 move 31 0
+3542 up W
+3543 down W
+3543 move 233 0
+3555 move 320 0
+3562 move 1370 0
+3572 up W
+3583 down S
+3583 move -130 0
+3588 up S
+3594 down W
+3594 move 1460 0
+3600 up W
+3606 down Space
+3606 down W
+3606 move -40 0
+3611 up Space
+3611 up W
+3618 down S
+3628 up S
+
+# Jump to the northeast cup and land on the cube inside the rim.
+3639 down W
+3639 move -1550 0
+3643 down Space
+3649 up Space
+3665 up W
+3669 down W
+3669 move 90 0
+3677 up W
+3685 down Space
+3685 move -60 0
+3687 down W
+3692 up Space
+3692 up W
+
+# Drop to the southeast chair and return to the table on the third cube.
+3720 down W
+3720 move 730 91
+3724 down Space
+3730 up Space
+3752 move 420 0
+3763 move -280 0
+3783 move -300 0
+3804 move 1240 0
+3819 up W
+3826 down W
+3826 move -1790 0
+3832 up W
+3841 down W
+3841 move -140 0
+3846 up W
+
+# Return to the southwest cup after missing the landing on the first pass.
+3856 down W
+3856 move -1680 -91
+3865 down Space
+3870 up Space
+3893 move 590 0
+3902 move -560 0
+3936 down Space
+3936 move 100 0
+3941 up Space
+3968 move -640 0
+3980 move 210 0
+3993 move -280 0
+4002 move -1250 0
+4017 up W
+4025 down W
+4025 move -1770 0
+4031 up W
+4040 down Space
+4040 move 750 0
+4043 down W
+4050 up W
+4050 up Space
+4073 down W
+4073 move 1180 0
+4079 move 1450 0
+4106 move 120 0
+4125 move -280 0
+4132 move 170 0
+4180 move 530 0
+4190 move -510 0
+
+# Hit the fourth cube. Wait at the southern edge for the clock to descend.
+4229 move 590 0
+4247 move -230 0
+4255 move -1160 0
+4262 move -70 0
+4277 move 1790 0
+4283 up W
+4294 down W
+4294 move -1250 55
+4296 down Space
+4301 up Space
+4320 up W
+4328 move 280 -237
+
+# Jump through the clock face and circle behind the last lever.
+4397 down W
+4397 down Space
+4397 move 20 182
+4402 up Space
+4414 up W
+4424 down W
+4424 move 60 0
+4456 up W
+4465 down W
+4465 move -840 0
+4471 move 800 0
+4481 move 830 0
+4485 up W
+4492 down W
+4492 move 1040 45
+4497 up W
+
+# Stop the clock. Wait for the use animation and cutscene to release Alice.
+4502 down Return
+4508 up Return
+4533 down Escape
+4535 up Escape
+4553 down W
+4553 move 850 -9
+4572 move 910 0
+4580 up W
+
+# Run down the steps and jump through the exit.
+4643 down W
+4643 move 850 -9
+4667 down Space
+4667 move 40 0
+4672 up Space
+4698 up W
+4772 sample hatter2-arrival

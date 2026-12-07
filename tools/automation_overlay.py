@@ -234,6 +234,15 @@ HOOKS = {
             level.mapname.c_str(), ev->GetString(1));""",
         ),
     ],
+    "fgame/misc.cpp": [
+        (
+            'warning( "Start", "Null game script" );\n\t\t}',
+            r"""        else {
+            printf("USE_OBJECT time=%d entity=%d model=%s thread=%s\n",
+                level.inttime, entnum, model.c_str(), move_thread.c_str());
+        }""",
+        ),
+    ],
     "fgame/trigger.cpp": [
         (
             "void Trigger::StartThread( Event *ev ) {\n\tif ( thread.length() ) {",

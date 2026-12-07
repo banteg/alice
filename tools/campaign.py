@@ -38,6 +38,7 @@ EASY = (
     "wchess2-exit.txt",
     "rchess1-exit.txt",
     "funhouse-exit.txt",
+    "hatter1-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -85,6 +86,7 @@ def check_handoff(target, section, previous, first):
         "wforest",
         "funhouse",
         "hatter1",
+        "hatter2",
     }
     require(
         refills == ([("100", "100")] if refill else []),
@@ -110,6 +112,47 @@ ENCOUNTERS = {
 
 def check_encounter(name, section):
     before_exit = section.partition("EXIT request ")[0]
+    if name in {"wchess1", "hatter1"}:
+        # Record successful lever scripts, not button presses near the lever.
+        levers = re.findall(
+            r"^USE_OBJECT time=\d+ entity=\d+ model=models/lever\.tik thread=(\w+)$",
+            before_exit,
+            re.MULTILINE,
+        )
+        if name == "wchess1":
+            require(
+                levers == ["cinema_ring_bell_thread", "cinema_raise_water_thread"],
+                f"Unexpected castle levers: {levers}",
+            )
+        else:
+            # Both original recordings can jump straight to the last lever.
+            # Exercise the gear bridge, mirror room, prison and tea party.
+            require(
+                sorted(levers[:2]) == ["Gear_Bridge_One", "Gear_Bridge_Two"]
+                and levers[2:] == ["Open_ClockRoom_Door", "Open_Port", "stop_clock"],
+                f"Unexpected clock tower levers: {levers}",
+            )
+            puzzles = re.findall(
+                r"^TRIGGER time=\d+ entity=\d+ model=(\*\d+) thread=(Hatter1_Cinema[12]|extendo|cube_[1-4])$",
+                before_exit,
+                re.MULTILINE,
+            )
+            require(
+                puzzles[:3]
+                == [
+                    ("*95", "Hatter1_Cinema1"),
+                    ("*78", "Hatter1_Cinema2"),
+                    ("*20", "extendo"),
+                ]
+                and sorted(puzzles[3:])
+                == [
+                    ("*132", "cube_3"),
+                    ("*133", "cube_4"),
+                    ("*134", "cube_1"),
+                    ("*34", "cube_2"),
+                ],
+                f"Unexpected clock tower triggers: {puzzles}",
+            )
     if name == "funhouse":
         # The opening cinematic frees cell 2. The other seven clocks can
         # be hit in any order, but each must run its own cell's script.

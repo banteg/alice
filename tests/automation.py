@@ -221,6 +221,44 @@ class AutomationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_encounter("funhouse", bad)
 
+    def test_lever_scripts_and_tea_party(self):
+        def lever(name):
+            return f"USE_OBJECT time=42 entity=8 model=models/lever.tik thread={name}\n"
+
+        castle = lever("cinema_ring_bell_thread") + lever("cinema_raise_water_thread")
+        check_encounter("wchess1", castle)
+        with self.assertRaises(ValueError):
+            check_encounter("wchess1", castle.replace("lever.tik", "switch.tik"))
+
+        def trigger(model, name):
+            return f"TRIGGER time=100 entity=19 model=*{model} thread={name}\n"
+
+        gears = lever("Gear_Bridge_Two") + lever("Gear_Bridge_One")
+        route = (
+            gears
+            + lever("Open_ClockRoom_Door")
+            + trigger(95, "Hatter1_Cinema1")
+            + lever("Open_Port")
+            + trigger(78, "Hatter1_Cinema2")
+            + trigger(20, "extendo")
+        )
+        tea = "".join(
+            trigger(model, f"cube_{i}")
+            for i, model in enumerate([134, 34, 132, 133], 1)
+        )
+        end = lever("stop_clock")
+        check_encounter("hatter1", route + tea + end)
+        for bad in (
+            end,
+            route.removeprefix(gears) + tea + end,
+            route.replace("Cinema1", "Cinema2") + tea + end,
+            route + tea.replace("cube_4", "cube_2") + end,
+            route + tea.replace("*34 ", "*134 ") + end,
+            route + tea + "EXIT request source=hatter1\n" + end,
+        ):
+            with self.assertRaises(ValueError):
+                check_encounter("hatter1", bad)
+
     def test_transition_evidence(self):
         rows = route()[:2]
 
