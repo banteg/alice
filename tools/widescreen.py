@@ -34,6 +34,8 @@ def widescreen(path, s, replace):
         init = 'Cvar_Get( "cg_letterbox", "1", CVAR_ARCHIVE );'
         if path == "cgame/cg_main.c":
             init = "cg_letterbox = cgi." + init
+        else:
+            init += '\n\tCvar_Get( "ui_consoleHUD", "0", CVAR_ARCHIVE );'
         patch(get, get + "\n\t" + init)
     if path in ("cgame/cg_main.c", "cgame/cg_local.h"):
         patch("cvar_t *cg_camerascale;", "cvar_t *cg_camerascale, *cg_letterbox;")
@@ -130,10 +132,20 @@ def widescreen(path, s, replace):
         # The vial and foldout models use a signed displacement from the
         # center. Preserve the authored scale and attach each to its own edge.
         patch(
-            "return uii.DrawModel( uii.vidWidth / 640.0 * m_posX,",
+            "return uii.DrawModel( uii.vidWidth / 640.0 * m_posX, uii.vidHeight / 480.0 * m_posY,",
             """int edge = m_posX < 0 ? -uii.vidX :
                m_posX > 0 ? uii.screenWidth - uii.vidWidth - uii.vidX : 0;
-    return uii.DrawModel( edge + uii.vidWidth / 640.0 * m_posX,""",
+    float x = edge + uii.vidWidth / 640.0 * m_posX;
+    float y = uii.vidHeight / 480.0 * m_posY;
+    if (uii.screenWidth > uii.vidWidth && atoi(uii.Cvar_Get("ui_consoleHUD", "0"))) {
+        // At 16:9 the console vials sit one seventeenth of the screen in.
+        float aspect = (float)uii.screenWidth / uii.vidHeight;
+        float inset = uii.screenWidth * aspect / (17.0f * (16.0f / 9.0f));
+        if (x < 0) x += inset;
+        else if (x > 0) x -= inset;
+        y -= uii.vidHeight / 10.0f;
+    }
+    return uii.DrawModel( x, y,""",
         )
         patch(
             "setupRefdef( 0, 0, uii.vidWidth,",
@@ -142,6 +154,21 @@ def widescreen(path, s, replace):
     if path == "common/fakkinventory.cpp":
         patch("refdef.x = (int)x;", "refdef.x = uii.vidX + (int)x;")
     if path == "qcommon/cl_uiview3d.cpp":
+        # Saving displays an image via locationprint. Leave text and other
+        # locationprint images in the normal, centered UI coordinate system.
+        patch(
+            "re.DrawStretchPic( px, py, w, h, 0, 0, 1, 1, m_print_mat->hMat );",
+            """bool inset = cls.glconfig.vidWidth > m_screenFrame.size.width &&
+                    !Q_stricmp(m_printstring.c_str(), "@ui/quicksavecam/quicksavecam") &&
+                    Cvar_VariableIntegerValue("ui_consoleHUD");
+                if (inset) {
+                    re.SetFull2DWindow(qtrue);
+                    px = cls.glconfig.vidWidth / 6.0f;
+                    py = cls.glconfig.vidHeight / 14.25f;
+                }
+                re.DrawStretchPic( px, py, w, h, 0, 0, 1, 1, m_print_mat->hMat );
+                if (inset) re.SetFull2DWindow(qfalse);""",
+        )
         patch(
             "frac = cl.snap.ps.stats[STAT_LETTERBOX]",
             'frac = !Cvar_VariableIntegerValue("cg_letterbox") ? 0 : cl.snap.ps.stats[STAT_LETTERBOX]',

@@ -105,7 +105,7 @@ Fresh profiles use the original PC limit of 85 fps. Set `+set com_maxfps 60` to 
 
 Widescreen is automatic. Try `just play --size 1920x1080 +set r_mode 0` to use a specific window size. The camera keeps its original vertical framing and shows more of the world at the sides. A 90° horizontal view at 4:3 becomes 106.26° at 16:9. Scripted cameras and zoom use their own angles. The original view stays intact at 4:3.
 
-The HUD vials follow the screen edges. Menus, the cursor and the opening movie share a centered 4:3 area. Save thumbnails use the central 4:3 view. Ordinary screenshots retain the full frame. See the [display changes and references](PRIOR_ART.md#widescreen).
+The HUD vials follow the screen edges. On wide displays, `+set ui_consoleHUD 1` moves both vials and the quicksave camera in from the edges. Menus, the cursor and the opening movie share a centered 4:3 area. Save thumbnails use the central 4:3 view. Ordinary screenshots retain the full frame. See the [display changes and references](PRIOR_ART.md#widescreen).
 
 The pause button slides into place in half a second at every window size. Alice blinks on the original 20 Hz clock in Settings. `just menu-timing` checks both animations at 20 and 50 frames per second using the original menu files. It also chooses a difficulty during the fade and checks that the menu clears before the opening movie.
 

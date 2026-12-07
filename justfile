@@ -194,6 +194,10 @@ settings *args: automation
 letterbox *args: automation
     uv run --frozen tools/check_letterbox.py {{args}}
 
+# Check both vial positions and the quicksave camera at three aspect ratios.
+hud *args: automation
+    uv run --frozen tools/check_hud.py {{args}}
+
 # Type through SDL and verify console access and saved key bindings.
 console *args: automation
     uv run --frozen tools/check_console.py {{args}}

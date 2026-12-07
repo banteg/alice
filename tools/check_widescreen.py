@@ -31,6 +31,7 @@ def capture(binary, media, out, w, h, *, commands=()):
     script += [
         "720 down F4",
         "722 up F4",
+        f"746 capture {out / 'quicksave.png'}",
         "770 down Escape",
         "772 up Escape",
         "820 sample paused",
@@ -39,7 +40,7 @@ def capture(binary, media, out, w, h, *, commands=()):
         "832 up Escape",
         "870 sample resumed",
     ]
-    for name in (*CAPTURES.values(), "pause"):
+    for name in (*CAPTURES.values(), "quicksave", "pause"):
         (out / f"{name}.png").unlink(missing_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         profile = Path(tmp)
@@ -90,9 +91,10 @@ def mean_error(a, b):
     return sum(abs(x - y) for x, y in zip(a, b, strict=True)) / len(a)
 
 
-def vial(p, width, h, right):
-    x = width - h // 40 if right else h // 120
-    return crop(p[width * (h // 3) * 3 : width * (2 * h // 3) * 3], width, x, h // 60)
+def vial(p, width, h, right, dx=0, dy=0):
+    x = (width - h // 40 if right else h // 120) + dx
+    top, bottom = h // 3 + dy, 2 * h // 3 + dy
+    return crop(p[width * top * 3 : width * bottom * 3], width, x, h // 60)
 
 
 def compare(base, out, w, h):
