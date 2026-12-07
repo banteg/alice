@@ -259,6 +259,21 @@ class AutomationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_encounter("hatter1", bad)
 
+    def test_hatter_must_fall_between_the_gong_and_rescue(self):
+        bridge = "TRIGGER time=1 entity=67 model=*39 thread=drawbridgeMove\n"
+        dial = "TRIGGER time=2 entity=23 model=*3 thread=hatter_cat\n"
+        hit = "DAMAGE time=3 entity=77 model=models/c_madhatter.tik amount=8.750 health=-7.500\n"
+        rescue = "TRIGGER time=4 entity=99 model=*51 thread=Hatter2_Gryphon_Cinema1\n"
+        check_encounter("hatter2", bridge + dial + hit + rescue)
+        for bad in (
+            bridge + rescue,
+            bridge + dial + rescue + hit,
+            bridge + hit + dial + rescue,
+            bridge + dial + hit.replace("-7.500", "1.250") + rescue,
+        ):
+            with self.assertRaises(ValueError):
+                check_encounter("hatter2", bad)
+
     def test_transition_evidence(self):
         rows = route()[:2]
 

@@ -39,6 +39,7 @@ EASY = (
     "rchess1-exit.txt",
     "funhouse-exit.txt",
     "hatter1-exit.txt",
+    "hatter2-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -87,6 +88,7 @@ def check_handoff(target, section, previous, first):
         "funhouse",
         "hatter1",
         "hatter2",
+        "jlair1",
     }
     require(
         refills == ([("100", "100")] if refill else []),
@@ -107,11 +109,31 @@ ENCOUNTERS = {
     "potears3": {"c_duchess": 1},
     "rchess1": {"c_chess_red_king": 1},
     "funhouse": {"c_tweedle_dee": 1, "c_tweedle_dum": 1},
+    "hatter2": {"c_madhatter": 1},
 }
 
 
 def check_encounter(name, section):
     before_exit = section.partition("EXIT request ")[0]
+    if name == "hatter2":
+        # Jumping round the center of the dial skips the boss in the
+        # original recording. Require the encounter before the rescue.
+        triggers = re.findall(
+            r"^TRIGGER time=\d+ entity=\d+ model=(\*\d+) thread=(drawbridgeMove|hatter_cat|Hatter2_Gryphon_Cinema1)$",
+            before_exit,
+            re.MULTILINE,
+        )
+        require(
+            triggers
+            == [
+                ("*39", "drawbridgeMove"),
+                ("*3", "hatter_cat"),
+                ("*51", "Hatter2_Gryphon_Cinema1"),
+            ],
+            f"Unexpected Hatter battle triggers: {triggers}",
+        )
+        battle = before_exit.partition("thread=hatter_cat\n")[2]
+        before_exit = battle.partition("thread=Hatter2_Gryphon_Cinema1")[0]
     if name in {"wchess1", "hatter1"}:
         # Record successful lever scripts, not button presses near the lever.
         levers = re.findall(
@@ -303,13 +325,14 @@ def validate(text, rows, assisted, media=None):
                 check_encounter(level(target), section)
                 if level(target) == "wchess1":
                     check_boards(section, active, path_nodes(media))
-                pickup = {
-                    "wforest$wforest_start1": "Eyestaff_staff",
-                    "wchess1$wchess1_start1": "mallet",
-                    "rchess1$rchess1_start1": "demondice",
-                    "funhouse$funhouse_start1": "jacks",
-                }.get(target)
-                if pickup:
+                pickups = {
+                    "wforest$wforest_start1": ("Eyestaff_staff",),
+                    "wchess1$wchess1_start1": ("mallet",),
+                    "rchess1$rchess1_start1": ("demondice",),
+                    "funhouse$funhouse_start1": ("jacks",),
+                    "hatter2": ("Eyestaff_blade", "watch"),
+                }.get(target, ())
+                for pickup in pickups:
                     require(
                         pickup not in first["inventory"].split(",")
                         and pickup in last["inventory"].split(","),

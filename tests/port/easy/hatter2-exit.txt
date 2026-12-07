@@ -1,0 +1,159 @@
+# Cross the bridge to the center of the dial. Take the blade and wait for the gong.
+1 down W
+116 up W
+
+# Face the Hatter and circle around the dial with the Jacks.
+539 down D
+539 press 1
+568 move -504 -74
+568 down W
+575 move -165 -9
+582 move -170 -28
+589 move -231 -33
+596 move -327 -53
+603 move -564 -3
+603 up W
+603 down S
+610 move -243 0
+610 up S
+617 move -264 65
+617 down S
+624 move -146 26
+631 move -109 19
+638 move -88 17
+645 move -82 10
+652 move -80 -3
+652 up S
+659 move -205 -54
+659 down S
+666 move -332 -80
+673 move -199 32
+680 move -148 44
+687 move -111 34
+694 move -88 15
+701 move -86 7
+708 move -74 1
+715 move -87 -1
+715 up S
+722 move -207 -53
+722 down S
+729 move -282 -79
+736 move -159 65
+743 move -123 33
+750 move -98 22
+757 move -83 12
+764 move -72 10
+764 up S
+771 move -126 -3
+771 down S
+778 move -77 0
+778 up S
+785 move -114 7
+792 move -176 -45
+792 down S
+799 move -272 -101
+806 move -186 34
+813 move -140 50
+820 move -109 27
+820 up S
+827 move -159 11
+827 down S
+834 move -97 8
+841 move -79 6
+841 up S
+848 move -131 -2
+848 down S
+855 move -144 -61
+855 up S
+862 move -467 -73
+862 down S
+869 move -273 0
+869 up D
+876 move -20 83
+876 down D
+883 move -78 27
+890 move -78 21
+897 move -70 8
+904 move -60 7
+904 up S
+911 move -98 2
+918 move -112 -19
+918 down S
+925 move -149 -47
+932 move -117 10
+932 up S
+939 move -186 3
+939 down S
+946 move -122 3
+953 move -99 8
+953 up S
+960 move -175 -8
+960 down S
+967 move -110 9
+974 move -88 3
+974 up S
+981 move -140 7
+981 down S
+988 move -83 15
+988 up S
+995 move -114 5
+1002 move -98 2
+1002 down S
+1009 move -98 2
+1009 up S
+1016 move -102 4
+1023 move -90 1
+1030 move -143 -4
+1037 move -99 0
+1044 move -95 1
+1051 move -122 -3
+1058 move -116 -4
+1065 move -106 1
+1072 move -109 -5
+1079 move -121 1
+1079 down W
+1086 move -118 -11
+1086 up W
+1093 move -158 -15
+1100 move -170 -11
+1107 move -195 -7
+1114 move -196 -6
+1121 move -212 -11
+1128 move -222 -4
+1128 down S
+1135 move -154 6
+1142 move -114 18
+1142 up S
+1149 move -177 11
+1149 down S
+1156 move -109 0
+1163 move -70 20
+1163 up S
+1170 up D
+
+# Cross the far side of the clock and board the left counterweight as it comes down.
+1172 release 1
+1180 move -1350 86
+1210 down W
+1210 move -90 -9
+1251 up W
+1307 down W
+1317 up W
+
+# Step off at the top and take the Deadtime Watch. Wait for the doors to finish opening.
+1365 down W
+1365 move 290 0
+1382 up W
+1391 down W
+1391 move -130 0
+1402 up W
+1416 move -170 0
+
+# Jump into the portal. Skip the Gryphon rescue once it begins.
+1783 down W
+1787 down Space
+1796 up Space
+1796 up W
+1815 down Escape
+1817 up Escape
+1925 sample jlair1-arrival
