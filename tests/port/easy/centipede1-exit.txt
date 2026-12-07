@@ -1,0 +1,242 @@
+# Follow the tunnel past the ants.
+3 down W
+7 down Space
+14 up Space
+34 down Space
+34 move -60 0
+39 up Space
+39 move -10 0
+56 move -240 0
+61 down Space
+61 move -50 0
+66 up Space
+66 move -140 0
+81 sample first-bend
+82 move -60 0
+
+# Jump over the first mushroom and turn into the next passage.
+91 down Space
+91 move -10 0
+97 up Space
+97 move -110 0
+114 move -80 0
+121 move 80 0
+134 down Space
+134 move -40 0
+139 up Space
+139 move -440 0
+142 move 950 0
+145 move -1030 0
+148 move 1230 0
+152 move -850 0
+158 move 280 0
+167 move 170 0
+
+# Head uphill and take the bend to the right.
+178 down Space
+178 move 70 0
+184 up Space
+184 move 450 0
+187 move -930 0
+191 move 1040 0
+194 move -800 0
+198 move 470 0
+203 move 40 0
+212 sample uphill
+213 move 290 0
+218 down Space
+218 move -10 0
+223 up Space
+223 move 460 0
+226 move -860 0
+230 move 610 0
+234 move -570 0
+240 move 70 0
+243 down Space
+243 move 20 0
+249 up Space
+249 move -140 0
+267 down Space
+267 move 200 0
+272 up Space
+272 move 80 0
+290 down Space
+290 move 200 0
+296 up Space
+296 move 450 0
+299 move -870 0
+303 move 940 0
+307 move -510 0
+313 move 270 0
+324 move 40 0
+329 down Space
+329 move 70 0
+335 up Space
+335 move 410 0
+339 move -830 0
+343 move 950 0
+346 move -1050 0
+350 move 510 0
+357 move 50 0
+
+# Follow the water around to the left.
+366 down Space
+366 move -110 0
+371 up Space
+371 move 440 0
+374 move -830 0
+378 move 900 0
+382 move -970 0
+387 move 580 0
+397 move 240 0
+404 down Space
+404 move -100 0
+409 up Space
+409 move 400 0
+413 move -920 0
+417 move 1040 0
+421 move -1080 0
+427 move 430 0
+434 move -540 0
+444 move -190 0
+460 move -40 0
+474 move -60 0
+486 down Space
+486 move -240 0
+492 up Space
+492 move -110 0
+507 move -230 0
+512 down Space
+512 move -10 0
+517 up Space
+517 move -80 0
+532 move -660 0
+
+# Pass the ants on the far bank and jump into the mushroom corridor.
+542 sample far-bank
+543 move 540 0
+547 down Space
+547 move 110 0
+552 up Space
+552 move -420 0
+556 move 930 0
+559 move -1120 0
+563 move 1220 0
+567 move 1790 0
+572 move 240 0
+580 move -280 0
+587 down Space
+587 move 120 0
+592 up Space
+592 move 420 0
+596 move -1010 0
+600 move 1070 0
+603 move -960 0
+607 move 660 0
+612 move -150 0
+621 move 190 0
+625 down Space
+625 move 140 0
+630 up Space
+630 move 460 0
+633 move -910 0
+637 move 870 0
+641 move -740 0
+644 move 530 0
+650 move 40 0
+660 move 70 0
+
+# Try the gap between the hungry mushrooms.
+665 down Space
+665 move 20 0
+670 up Space
+670 move 370 0
+673 move -850 0
+677 move 960 0
+680 move -880 0
+684 move 400 0
+689 move 70 0
+696 down Space
+696 move -270 0
+701 up Space
+701 move 440 0
+704 move -890 0
+707 move 1010 0
+711 move -1080 0
+715 move 700 0
+720 move -120 0
+730 down Space
+730 move 130 0
+735 up Space
+735 move -410 0
+738 move 960 0
+741 move -1000 0
+745 move 980 0
+749 move -840 0
+755 move 480 0
+
+# Recover from the first grab.
+762 down 1
+762 move -250 64
+769 up 1
+769 press 1
+797 move -170 145
+810 down Space
+816 up Space
+829 down Space
+829 move 410 -209
+834 up Space
+834 move -500 0
+837 move 870 0
+841 move -1000 0
+845 move 1050 0
+849 move -1090 0
+854 move 450 0
+
+# Back away from the second mushroom, then jump through the gap.
+866 release 1
+866 up W
+866 move 1710 0
+908 down W
+923 up W
+932 down W
+932 move 1730 0
+941 move 170 0
+944 down Space
+944 move 170 0
+949 up Space
+949 move -500 0
+952 move 860 0
+955 move -1010 0
+959 move 1000 0
+963 move -970 0
+967 move 670 0
+
+# Clear the last drop and enter the ambush.
+976 down Space
+976 move -240 0
+981 up Space
+981 move 10 0
+997 move -140 0
+1007 down Space
+1007 move 90 0
+1012 up Space
+1012 move 100 0
+1030 move -40 0
+1044 move -70 0
+1054 down Space
+1054 move 50 0
+1060 up Space
+1060 move 10 0
+1074 move 40 0
+1084 down Space
+1084 move 90 0
+1090 up Space
+1090 move -60 0
+1107 move -20 0
+
+# Skip the conversation and wait for the scripted map change.
+1130 up W
+1132 down Escape
+1134 up Escape
+1318 sample centipede2-arrival
