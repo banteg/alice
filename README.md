@@ -60,9 +60,11 @@ Alice loads the selected stock pack from `base/loc`, then any additional PK3 fil
 
 ### Advanced settings
 
-Open **Settings → Advanced** below the illustrated head. The page controls MSAA, supersampling, vertical sync, gamepad prompts, stick sensitivity, the stick dead zone, gyro aiming and gyro sensitivity. Changes take effect while the menu is open. Choose **Apply** to keep them, or **Cancel** or Escape to restore the previous values. Fullscreen, window size and brightness are in **Settings → Video**.
+Open **Settings → Advanced** below the illustrated head. The page controls MSAA, supersampling, vertical sync, gamepad prompts, stick sensitivity, the stick dead zone, gyro aiming, gyro sensitivity and cutscene letterboxing. Changes take effect while the menu is open. Choose **Apply** to keep them, or **Cancel** or Escape to restore the previous values. Fullscreen, window size and brightness are in **Settings → Video**.
 
-Run `just settings` to exercise all eight controls, check that play stays paused and verify the saved values in a fresh process. The test covers the 2000 disc and all four supported languages of the 2011 release.
+Leave **Letterbox** checked for the original in-engine cutscene bars. Clearing it (or using `+set cg_letterbox 0`) removes the bars and narrows the cinematic field of view by the VorpalFix factor of 1.11. Pre-rendered movies and gameplay keep their normal framing. `just letterbox` compares both settings through New Game at 4:3 and 16:9.
+
+Run `just settings` to exercise all nine controls, check that play stays paused and verify the saved values in a fresh process. The test covers the 2000 disc and all four supported languages of the 2011 release.
 
 ### Controllers
 

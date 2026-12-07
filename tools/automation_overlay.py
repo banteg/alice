@@ -52,6 +52,19 @@ HOOKS = {
     }""",
         ),
     ],
+    "cgame/cg_view.c": [
+        (
+            "cg.refdef.fov_y = fov_y;",
+            r"""    {
+        static cvar_t *trace;
+        if (!trace) trace = cgi.Cvar_Get("test_traceFov", "0", 0);
+        if (trace->integer)
+            printf("FOV time=%d cinematic=%d bars=%d source=%.6f x=%.6f y=%.6f\n",
+                cg.time, cg.snap->ps.stats[STAT_CINEMATIC] & 1,
+                cg.snap->ps.stats[STAT_LETTERBOX], cg.camera_fov, fov_x, fov_y);
+    }""",
+        ),
+    ],
     "cgame/cg_commands.cpp": [
         (
             "ent.hModel = cgi.R_RegisterModel( p->modelname.c_str() );",

@@ -20,6 +20,7 @@ OPTIONS = {
     "joy_deadzone": (280, 287, "0.2", "0.25"),
     "joy_gyro": (268, 311, "0", "1"),
     "joy_gyroSensitivity": (280, 357, "1", "1.25"),
+    "cg_letterbox": (268, 382, "1", "0"),
 }
 
 
@@ -154,7 +155,7 @@ def main():
                 language,
             )
             print(
-                f"PASS {edition} {language} — eight settings, Cancel, Escape, Apply and relaunch"
+                f"PASS {edition} {language} — {len(OPTIONS)} settings, Cancel, Escape, Apply and relaunch"
             )
 
 

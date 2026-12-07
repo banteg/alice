@@ -28,11 +28,24 @@ def widescreen(path, s, replace):
         "renderer/tr_init.c",
     ):
         s = '#include "aspect.h"\n' + s
+    if path in ("qcommon/common.c", "cgame/cg_main.c"):
+        # The menu can open before the client module is loaded.
+        get = 'Cvar_Get( "cg_camerascale", "0.2", CVAR_ARCHIVE );'
+        init = 'Cvar_Get( "cg_letterbox", "1", CVAR_ARCHIVE );'
+        if path == "cgame/cg_main.c":
+            init = "cg_letterbox = cgi." + init
+        patch(get, get + "\n\t" + init)
+    if path in ("cgame/cg_main.c", "cgame/cg_local.h"):
+        patch("cvar_t *cg_camerascale;", "cvar_t *cg_camerascale, *cg_letterbox;")
     if path == "cgame/cg_view.c":
         # Adapt the interpolated camera once, before water and drug effects.
+        # VorpalFix tightens the cinematic angle when the bars are off. Keep
+        # that adjustment local to this view so it can't leak into gameplay.
         patch(
             "fov_x = cg.camera_fov;",
-            "fov_x = AliceHorizontalFov(cg.camera_fov, cg.refdef.width, cg.refdef.height);",
+            """fov_x = AliceHorizontalFov(cg.camera_fov, cg.refdef.width, cg.refdef.height);
+    if (!cg_letterbox->integer && (cg.snap->ps.stats[STAT_CINEMATIC] & 1))
+        fov_x /= 1.11f;""",
         )
     if path == "cgame/cg_drawtools.cpp":
         # The pause icon is drawn into the centered 2D window.
@@ -129,6 +142,10 @@ def widescreen(path, s, replace):
     if path == "common/fakkinventory.cpp":
         patch("refdef.x = (int)x;", "refdef.x = uii.vidX + (int)x;")
     if path == "qcommon/cl_uiview3d.cpp":
+        patch(
+            "frac = cl.snap.ps.stats[STAT_LETTERBOX]",
+            'frac = !Cvar_VariableIntegerValue("cg_letterbox") ? 0 : cl.snap.ps.stats[STAT_LETTERBOX]',
+        )
         # Fades and scripted letterboxes must still cover the whole world.
         for op in ("DrawBox", "AddBox", "DrawStretchPic"):
             prefix = f"re.{op}( 0, 0, "

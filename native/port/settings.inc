@@ -41,17 +41,17 @@ struct SettingsPane {
 static std::string NativeSettings(int language) {
     struct Labels {
         const char *more, *apply, *cancel, *off, *sync, *prompts;
-        const char *look, *deadzone, *gyro, *motion;
+        const char *look, *deadzone, *gyro, *motion, *letterbox;
     };
     static const Labels labels[MAX_LANGUAGES] = {
         {"Advanced", "Apply", "Cancel", "Off", "Vertical sync", "Gamepad prompts",
-         "Look speed", "Stick dead zone", "Gyro aiming", "Gyro speed"},
+         "Look speed", "Stick dead zone", "Gyro aiming", "Gyro speed", "Letterbox"},
         {"Erweitert", "OK", "Abbruch", "Aus", "VSync", "Gamepad-Tipps",
-         "Blicktempo", "Stick-Totzone", "Gyro-Zielen", "Gyro-Tempo"},
+         "Blicktempo", "Stick-Totzone", "Gyro-Zielen", "Gyro-Tempo", "Kinobalken"},
         {"Avance", "Valider", "Annuler", "Non", "Synchro verticale", "Aide manette",
-         "Vitesse de vue", "Zone morte", "Visee gyro", "Vitesse gyro"},
+         "Vitesse de vue", "Zone morte", "Visee gyro", "Vitesse gyro", "Bandes noires"},
         {"Avanzado", "Aceptar", "Cancelar", "No", "Sinc. vertical", "Ayuda del mando",
-         "Velocidad de vista", "Zona muerta", "Apuntar con giro", "Velocidad de giro"},
+         "Velocidad de vista", "Zona muerta", "Apuntar con giro", "Velocidad de giro", "Barras negras"},
     };
     const Labels &text = labels[language >= 0 && language < MAX_LANGUAGES ? language : 0];
     SettingsPane pane;
@@ -77,5 +77,6 @@ static std::string NativeSettings(int language) {
          "additem 0.2 0.2\nadditem 0.25 0.25\nadditem 0.3 0.3\nadditem 0.4 0.4");
     pane.check(303, text.gyro, "joy_gyro");
     pane.list(330, text.motion, "joy_gyroSensitivity", speed);
+    pane.check(374, text.letterbox, "cg_letterbox");
     return pane.layout;
 }

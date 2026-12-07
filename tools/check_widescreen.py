@@ -14,7 +14,7 @@ SIZES = {720: (1152, 1280, 1680), 768: (1366,)}
 CAPTURES = {340: "menu", 390: "difficulty", 450: "movie", 550: "scene", 690: "game"}
 
 
-def capture(binary, media, out, w, h):
+def capture(binary, media, out, w, h, *, commands=()):
     out.mkdir(parents=True, exist_ok=True)
     script = []
     for line in (SCRIPTS / "title.txt").read_text().splitlines():
@@ -52,7 +52,7 @@ def capture(binary, media, out, w, h):
             out,
             "view",
             890,
-            [],
+            list(commands),
             script=path,
             audio=True,
             size=f"{w}x{h}",
@@ -70,6 +70,7 @@ def capture(binary, media, out, w, h):
         )
         save_files(profile, "quicksave")
         shutil.copyfile(profile / "base/save/quicksave.tga", out / "save.tga")
+        return log
 
 
 def pixels(path):
