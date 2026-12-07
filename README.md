@@ -44,6 +44,14 @@ Omit `+map gvillage` for the normal startup. The SDL3 host loads the native modu
 
 `just village` starts two fresh processes in hidden OpenGL windows and checks for a running server, a connected client, a live player and advancing snapshots on the requested map. It saves the log and last rendered frame to `build/evidence/<edition>/`. Use `just village --all` to exercise all 36 maps on both data sets. These runs disable sound and advance simulation at 33 ms per frame. A pass demonstrates level entry, not a playthrough.
 
+### Widescreen
+
+Widescreen is automatic. Try `just play --size 1920x1080 +set r_mode 0` to use a specific window size. The camera keeps its original vertical framing and shows more of the world at the sides. A 90° horizontal view at 4:3 becomes 106.26° at 16:9. Scripted cameras and zoom use their own angles. The original view stays intact at 4:3.
+
+The HUD vials follow the screen edges. Menus, the cursor and the opening movie share a centered 4:3 area. Save thumbnails use the central 4:3 view. Ordinary screenshots retain the full frame. See the [display changes and references](PRIOR_ART.md#widescreen).
+
+With ImageMagick installed, `just widescreen` plays the opening on both editions and compares real frames against 4:3 at the same height. It checks 16:10, 16:9, 21:9 and 1366 × 768, including menu clicks, the movie, a scripted camera, gameplay, both vials, a quicksave and the pause menu. Inspect `build/widescreen/<edition>/<size>/` for the captures.
+
 ### Relocatable release
 
 Run `just standalone` to build a release under `build/install`. Copy the whole directory and launch `bin/alice --data "/path/to/Alice"`. Keep both native modules beside the executable. The build links the pinned SDL 3.4.18 and SDL3_mixer 3.2.4 archives statically and includes their licenses. No Homebrew runtime, retail files or Windows code are needed in the install. The player supplies the game data separately.

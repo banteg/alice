@@ -2,6 +2,7 @@
 // This boundary creates a compatibility context and presents the back buffer.
 #include "tr_local.h"
 #include "host.h"
+#include "aspect.h"
 
 SDL_Window *window;
 static SDL_GLContext context;
@@ -19,7 +20,7 @@ static void dimensions(void) {
     if (!SDL_GetWindowSizeInPixels(window, &glConfig.vidWidth, &glConfig.vidHeight))
         Sys_Error("Cannot read drawable size: %s", SDL_GetError());
     glConfig.windowAspect = (float)glConfig.vidWidth / glConfig.vidHeight;
-    glConfig.wideScreen = glConfig.windowAspect > 1.5f;
+    glConfig.wideScreen = glConfig.vidWidth > AliceUIWidth(glConfig.vidWidth, glConfig.vidHeight);
     glConfig.isFullscreen = (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) != 0;
 }
 
@@ -61,6 +62,8 @@ void GLimp_Init(void) {
     if (!window) Sys_Error("Creating SDL window: %s", SDL_GetError());
     context = SDL_GL_CreateContext(window);
     if (!context) Sys_Error("Creating OpenGL context: %s", SDL_GetError());
+    // The recovered RGB screenshot and save buffers have no row padding.
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
     SDL_GL_SetSwapInterval(hidden ? 0 : r_swapInterval->integer);
     if (!hidden) SDL_StartTextInput(window);
     dimensions();

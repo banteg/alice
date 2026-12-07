@@ -7,6 +7,7 @@ from pathlib import Path
 
 from audio_policy import policy
 from survey import ROOT, project, stage_sources
+from widescreen import widescreen
 
 
 def write(dest, data):
@@ -569,7 +570,7 @@ def main():
             text = path.read_bytes().decode("latin1").replace("\r\n", "\n")
             if rel == "win32/win_snd.c":
                 write(args.out / "audio_policy.inc", policy(text).encode("latin1"))
-            write(args.out / rel, adapt(rel, text).encode("latin1"))
+            write(args.out / rel, widescreen(rel, adapt(rel, text), replace).encode("latin1"))
         cmake = []
         for project_name, module in [
             ("fgamex86", "game"),

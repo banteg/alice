@@ -93,6 +93,10 @@ soundcheck *args: port
 session *args: port
     uv run --frozen tools/session.py {{args}}
 
+# Compare the same menus, movie, camera, HUD and save at 4:3 and wider sizes.
+widescreen *args: port
+    uv run --frozen tools/check_widescreen.py {{args}}
+
 # Remember game folders and restore separate 2000 and 2011 slots after switching.
 profiles *args: port
     uv run --frozen tools/profiles.py {{args}}
