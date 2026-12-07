@@ -45,8 +45,6 @@ float BoundAnisotropy(void) {
 #endif
 
 static void add_mode(int w, int h) {
-    for (int i = 0; i < g_NumValidRes; ++i)
-        if (g_ValidResolutions[i].width == w && g_ValidResolutions[i].height == h) return;
     if (g_NumValidRes < MAX_VALID_RESOLUTIONS)
         g_ValidResolutions[g_NumValidRes++] = (resolution_t){w, h};
 }
@@ -78,14 +76,16 @@ qboolean GLimp_ChangeFullscreen(qboolean fullscreen) {
 }
 
 void GLimp_Init(void) {
+    // Preset indices are archived in r_mode. Keep them stable even if the
+    // requested command-line size (slot zero) duplicates a preset.
     g_NumValidRes = 0;
     add_mode(display_width, display_height);
     add_mode(640, 480);
     add_mode(800, 600);
     add_mode(1024, 768);
-    add_mode(1280, 720);
     add_mode(1440, 900);
     add_mode(1920, 1080);
+    add_mode(1280, 720);
     int index = r_mode->integer;
     resolution_t mode = g_ValidResolutions[index >= 0 && index < g_NumValidRes ? index : 0];
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);

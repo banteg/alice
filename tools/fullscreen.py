@@ -12,7 +12,7 @@ from playtest import MEDIA, ROOT, check, snapshots
 from session import SCRIPTS, distance, require
 
 
-def trial(binary, media, profile, out, name, frames, args, script):
+def trial(binary, media, profile, out, name, frames, args, script, *, size="640x480"):
     path = out / f"{name}.txt"
     path.write_text(script)
     log = out / f"{name}.log"
@@ -25,7 +25,7 @@ def trial(binary, media, profile, out, name, frames, args, script):
                 "--profile",
                 profile,
                 "--size",
-                "640x480",
+                size,
                 "--step",
                 "50",
                 "--frames",
@@ -35,9 +35,6 @@ def trial(binary, media, profile, out, name, frames, args, script):
                 "--audio-dump",
                 profile / "mix.wav",
                 *args,
-                "+set",
-                "r_mode",
-                "0",
                 "+set",
                 "s_initsound",
                 "1",
@@ -60,7 +57,7 @@ def trial(binary, media, profile, out, name, frames, args, script):
     return text
 
 
-def display(text, states):
+def display(text, states, window=(640, 480)):
     matches = re.findall(
         r"^DISPLAY (?:initial|changed) fullscreen=(\d) size=(\d+)x(\d+)",
         text,
@@ -72,7 +69,7 @@ def display(text, states):
     sizes = [(int(w), int(h)) for _, w, h in matches]
     for state, (w, h) in zip(states, sizes, strict=True):
         if state == "0":
-            require((w, h) == (640, 480), f"Wrong window bounds {w}x{h}")
+            require((w, h) == window, f"Wrong window bounds {w}x{h}")
     return sizes
 
 
@@ -89,6 +86,64 @@ def verify_targets(text, sizes):
             int(samples) >= 2 and int(sw) > int(w) and int(sh) > int(h),
             f"Missing filtering at {w}x{h}",
         )
+
+
+def settings(binary, media, out, args, desktop):
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        profile = Path(tmp)
+        text = trial(
+            binary,
+            media,
+            profile,
+            out,
+            "settings",
+            450,
+            [*args, "+set", "r_mode", "0", "+map", "gvillage"],
+            (SCRIPTS / "display.txt").read_text(),
+        )
+        check(text, "gvillage", 450)
+        require(
+            display(text, "01")[-1] == desktop, "Settings changed the wrong display"
+        )
+        require(
+            text.count("RE_Shutdown(") == 1 and "Player: in_restart" not in text,
+            "Applying the display options restarted the renderer or input",
+        )
+        r = {int(row["frame"]): row for row in snapshots(text)}
+        require(
+            all(
+                r[n]["menu"] == "1" and r[n]["time"] == r[192]["time"]
+                for n in r
+                if 192 <= n <= 358
+            )
+            and r[437]["menu"] == "0"
+            and int(r[437]["time"]) > int(r[358]["time"]),
+            "Cancel or Apply advanced the paused game, or play failed to resume",
+        )
+        w, h = desktop
+        expected = (min(w, 4 * h // 3) * 94 / 640, 415 * h / 480)
+        require(
+            math.dist(tuple(map(int, r[358]["cursor"].split(","))), expected) < 1.5,
+            "Settings lost the cursor position",
+        )
+        # A different launch size used to renumber the saved presets.
+        cfg = (profile / "base/config.cfg").read_text()
+        require(
+            'seta r_mode "2"' in cfg and 'seta r_fullscreen "1"' in cfg,
+            "Lost menu choice",
+        )
+        text = trial(
+            binary,
+            media,
+            profile,
+            out,
+            "settings-reopen",
+            50,
+            [],
+            "20 down F11\n22 up F11\n",
+            size="1280x720",
+        )
+        require(display(text, "10", (800, 600))[0] == desktop, "Lost display bounds")
 
 
 def verify(binary, edition, out, antialias):
@@ -122,7 +177,16 @@ def verify(binary, edition, out, antialias):
                 "r_ignoreGLErrors",
                 "0",
             ]
-        text = trial(binary, media, profile, out, "toggle", 720, args, script)
+        text = trial(
+            binary,
+            media,
+            profile,
+            out,
+            "toggle",
+            720,
+            [*args, "+set", "r_mode", "0"],
+            script,
+        )
         check(text, "gvillage", 720)
         sizes = display(text, "0101")
         if antialias:
@@ -164,8 +228,9 @@ def verify(binary, edition, out, antialias):
         bounds = display(text, "0")
         if antialias:
             verify_targets(text, bounds)
+    settings(binary, media, out, args, sizes[1])
     print(
-        f"PASS {edition} 640x480 ↔ {w}x{h}, menu click, live movement and both relaunches",
+        f"PASS {edition} 640x480 ↔ {w}x{h}, menu click, live movement, Settings Cancel/Apply and relaunches",
         flush=True,
     )
 

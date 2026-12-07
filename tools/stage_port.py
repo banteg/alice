@@ -563,10 +563,48 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
             2 if path == "common/menu.cpp" else 1,
         )
     if path == "common/menumanager.cpp":
+        a = s.index("void MenuManager::SaveCVars(")
+        b = s.index("\n}", a)
+        s = (
+            s[:a]
+            + replace(s[a:b], "menu->CheckRestart();", "menu->CheckRestart(name);", 2)
+            + s[b:]
+        )
         s = replace(
             s,
             "return menu->RestoreCVars( name );\n\t}\n}",
             "return menu->RestoreCVars( name );\n\t}\n\treturn false;\n}",
+        )
+    if path == "common/menu.h":
+        s = replace(
+            s, "CheckRestart( void );", "CheckRestart( const char *group = NULL );"
+        )
+    if path == "common/menu.cpp":
+        s = replace(
+            s,
+            "void Menu::CheckRestart( void )",
+            "void Menu::CheckRestart( const char *group )",
+        )
+        s = replace(
+            s,
+            "cvar = uii.Cvar_Find( widget->m_cvarName.c_str() );",
+            "if (group && widget->m_groupId != group) continue;\n\t\t\tcvar = uii.Cvar_Find( widget->m_cvarName.c_str() );",
+        )
+        # The SDL input devices survive renderer and sound restarts.
+        s = replace(s, "; in_restart\\n", "\\n", 2)
+    if path == "common/uilist.cpp":
+        # The disc ships with seven hard-coded Win32 indices. The client
+        # supplies the native mode list after both menu layouts have loaded.
+        s = replace(
+            s,
+            "AddItem( item, alias );",
+            'if (m_cvarName != "r_mode") AddItem( item, alias );',
+        )
+        # Pressed also recomputes hit regions after changing the viewport.
+        s = replace(
+            s,
+            "void UIList::FrameInitialized( void ) {",
+            "void UIList::FrameInitialized( void ) {\n\tdelete m_prevRegion;\n\tdelete m_nextRegion;",
         )
     if path == "renderer/tr_shade_calc.c":
         s = replace(s, "unsigned char invModulate[3];", "unsigned char invModulate[4];")
@@ -753,6 +791,25 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
             'Cbuf_AddText(FS_ReadFileEx("default_pc.cfg", NULL, qtrue) > 0 ? "exec default_pc.cfg\\n" : "exec default.cfg\\n");',
         )
     if path == "qcommon/cl_ui.cpp":
+        s = replace(
+            s,
+            "void UI_SetCvars( void ) {",
+            'extern "C" void ApplyMenuDisplay(void);\nvoid UI_SetCvars( void ) {\n'
+            '\tif (Cmd_Argc() <= 1 || !strcmp(Cmd_Argv(1), "group_video")) ApplyMenuDisplay();',
+        )
+        s = replace(
+            s,
+            "for ( j = 0; j < g_NumValidRes; j++ ) {",
+            """int current = (int)Cvar_VariableValue("r_mode");
+            int duplicate = -1;
+            for (j = 1; j < g_NumValidRes; ++j) {
+                if (g_ValidResolutions[j].width == g_ValidResolutions[0].width &&
+                    g_ValidResolutions[j].height == g_ValidResolutions[0].height)
+                    duplicate = current == j ? 0 : j;
+            }
+            for ( j = 0; j < g_NumValidRes; j++ ) {
+                if (j == duplicate) continue;""",
+        )
         s = replace(
             s,
             "void UI_Update( void ) {",

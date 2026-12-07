@@ -77,9 +77,9 @@ Run `just controller` for both editions. The separate automation build connects 
 
 ### Widescreen
 
-Use **F11**, **Command-Return**, **Option-Return** or the green window button to enter and leave desktop fullscreen. Alice remembers the selection in each profile. The window is resizable. To choose a mode on launch use `just play --fullscreen` or `just play --windowed --size 1280x720 +set r_mode 0`. Hidden runs always stay off screen.
+Choose **Settings → Video → Fullscreen → Apply** or use **F11**, **Command-Return**, **Option-Return** or the green window button. The resolution selector sets the windowed size. Fullscreen uses the desktop size. Alice remembers the selection in each profile. The window is resizable. To choose a mode on launch use `just play --fullscreen` or `just play --windowed --size 1280x720 +set r_mode 0`. Hidden runs always stay off screen.
 
-`just fullscreen-check` is a visible test. It starts in a window, toggles fullscreen over New Game, clicks the same menu item after the resize, returns to a window, then enters fullscreen while walking. Two fresh launches verify that each mode survives a restart.
+`just fullscreen-check` is a visible test. It starts in a window, toggles fullscreen over New Game, clicks the same menu item after the resize, returns to a window, then enters fullscreen while walking. It also exercises Cancel and Apply in the original Video menu, checks that play stays paused throughout and reopens the selected window size after a fullscreen restart.
 
 Fresh profiles use the original PC limit of 85 fps. Set `+set com_maxfps 60` to change the cap or `+set com_maxfps 0` to remove it. The limiter sleeps on a monotonic clock and carries fractional frame time forward. `just pacing` checks the 85 fps and 30 fps caps, uncapped play and fixed-time replays.
 
@@ -159,7 +159,7 @@ Both original runs follow the same [39 visits to 36 maps](tests/port/campaign.ts
 | Command | What it verifies |
 |---|---|
 | `just campaign-reference` | Checks all 105 [original recordings](tools/README.md#recordings) against the native client and compares both routes with the fixture. Requires the two local ZIPs and 2000 media. |
-| `just campaign --difficulty easy` | Solves both [Pale Realm boards](tests/port/easy/wchess1-exit.txt) and reaches the White King’s castle on easy from New Game. |
+| `just campaign --difficulty easy` | Climbs the [White Castle gallery](tests/port/easy/wchess2-exit.txt) and jumps through the moving portal to the Red Realm on easy from New Game. |
 | `just campaign --difficulty medium` | Plays New Game on medium through the village, [Pandemonium](tests/port/pandemonium-exit.txt) and the [splitting room](tests/port/fortress1-exit.txt) to `fortress2`. Uses keyboard and mouse events, including Escape to skip some scenes. |
 | `just campaign --mode probe --restore` | Exercises all 38 transitions in order and opens each automatic save in a fresh process. It invokes 27 level-change effects and eleven script map commands directly, bypassing the puzzles, fights and trigger conditions that lead to them. |
 

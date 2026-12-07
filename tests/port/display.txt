@@ -1,0 +1,44 @@
+# Pause the village, enter Settings and choose Video.
+58 down Escape
+61 up Escape
+100 down Escape
+103 up Escape
+125 move -1200 -1200
+129 move 136 185
+135 press 1
+138 release 1
+163 move 15 -23
+166 press 1
+169 release 1
+192 sample before
+# Select the next resolution and fullscreen, then cancel both.
+196 move 128 -58
+199 press 1
+202 release 1
+210 move -11 62
+213 press 1
+216 release 1
+225 move -24 249
+228 press 1
+231 release 1
+255 sample cancel
+# Reopen Video and reselect the same two options.
+260 move -93 -253
+263 press 1
+266 release 1
+296 move 128 -58
+299 press 1
+302 release 1
+310 move -11 62
+313 press 1
+316 release 1
+325 move -174 249
+328 press 1
+331 release 1
+358 sample applied
+# Return to the pause screen and resume.
+365 down Escape
+367 up Escape
+406 down Escape
+408 up Escape
+437 sample resumed

@@ -9,10 +9,13 @@ def renderer(path, s, replace, region):
     if path in ("qcommon/common.c", "cgame/cg_main.c"):
         patch('"cg_particledistanceratio", "150"', '"cg_particledistanceratio", "0"')
     if path == "qcommon/common.c":
-        # The disc's default.cfg sets this explicitly. Queue the new default
-        # after the retail defaults but before the player's config and +set.
+        # The disc's default.cfg selects Win32 mode 3 (640x480). The SDL
+        # requested size lives at mode 0. Keep saved settings and +set last.
         menu = r'Cbuf_AddText ("exec menu.cfg\n");'
-        patch(menu, r'Cbuf_AddText ("seta r_subdivisions 1\n");' + "\n\t" + menu)
+        patch(
+            menu,
+            r'Cbuf_AddText ("seta r_mode 0\nseta r_subdivisions 1\n");' + "\n\t" + menu,
+        )
     if path == "renderer/tr_init.c":
         patch("GAMMA: hardware w/", "GAMMA: window w/")
         # Targets_ReadPixels handles RGB grabs both before and after the

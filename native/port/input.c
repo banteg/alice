@@ -10,15 +10,17 @@ static bool toggle_fullscreen, display_changed, return_consumed;
 
 // The engine's setter copies the renderer's actual config to both clients.
 void CL_SetFullscreen(qboolean fullscreen);
+qboolean CL_SetVidMode(int mode);
 
-static void update_display(void) {
-    if (!toggle_fullscreen && !display_changed) return;
+static void update_display(int mode, int requested, int previous_mode) {
+    if (!toggle_fullscreen && !display_changed && mode < 0 && requested < 0) return;
     int width, height;
     if (!SDL_GetWindowSizeInPixels(window, &width, &height) || width < 1 || height < 1) return;
     bool fullscreen = (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) != 0;
     glconfig_t *config = &cls.glconfig;
     display_changed = false;
-    if (!toggle_fullscreen && config->vidWidth == width && config->vidHeight == height &&
+    if (requested >= 0 && !hidden) fullscreen = requested != 0;
+    if (!toggle_fullscreen && mode < 0 && config->vidWidth == width && config->vidHeight == height &&
         config->isFullscreen == fullscreen) return;
     if (toggle_fullscreen) fullscreen = !fullscreen;
     toggle_fullscreen = false;
@@ -26,8 +28,14 @@ static void update_display(void) {
     int x, y, old_height = config->vidHeight;
     int old_width = AliceUIWidth(config->vidWidth, old_height);
     CL_GetMouseState(&x, &y, NULL);
+    if (mode >= 0 && config->isFullscreen && !fullscreen) CL_SetFullscreen(qfalse);
+    if (mode >= 0 && !CL_SetVidMode(mode)) {
+        Com_Printf("Cannot set window size: %s\n", SDL_GetError());
+        Cvar_SetValue("r_mode", previous_mode);
+    }
+    // Also refresh the renderer and cgame after a native resize.
     CL_SetFullscreen(fullscreen);
-    Cvar_Set("r_fullscreen", config->isFullscreen ? "1" : "0");
+    if (!hidden) Cvar_Set("r_fullscreen", config->isFullscreen ? "1" : "0");
     int canvas = AliceUIWidth(config->vidWidth, config->vidHeight);
     if (old_width > 0 && old_height > 0) {
         x = (int)lround((double)x * canvas / old_width);
@@ -37,6 +45,25 @@ static void update_display(void) {
     UI_ResolutionChange();
     printf("DISPLAY changed fullscreen=%d size=%dx%d cursor=%d,%d\n",
            config->isFullscreen, config->vidWidth, config->vidHeight, x, y);
+}
+
+// The retail menu latches these values so Cancel can discard them. On Apply
+// commit only the two display cvars before checking for a renderer restart.
+void ApplyMenuDisplay(void) {
+    cvar_t *mode = Cvar_FindVar("r_mode");
+    cvar_t *full = Cvar_FindVar("r_fullscreen");
+    int old = mode ? mode->integer : 0;
+    int requested = -1, index = -1;
+    if (mode && mode->latchedString) {
+        index = Cvar_Get("r_mode", "", 0)->integer;
+        if (index < 0 || index >= g_NumValidRes) {
+            Cvar_SetValue("r_mode", old);
+            index = -1;
+        } else if (index == old) index = -1;
+    }
+    if (full && full->latchedString)
+        requested = Cvar_Get("r_fullscreen", "", 0)->integer != 0;
+    if (window && (index >= 0 || requested >= 0)) update_display(index, requested, old);
 }
 
 static int Key(SDL_KeyboardEvent *key) {
@@ -80,7 +107,7 @@ static int Mouse(int b) {
 }
 
 void InputFrame(void) {
-    if (window && !hidden) update_display();
+    if (window && !hidden) update_display(-1, -1, 0);
     bool focus = window && (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS);
     PadFrame(focus || hidden);
     if (hidden || !window || ReplayActive()) return;
