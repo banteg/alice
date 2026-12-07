@@ -19,6 +19,10 @@
 490 pad start 1
 493 pad start 0
 550 sample arrival
+# Press jump during the opening scene. Only the later jump should play.
+556 pad a 1
+564 pad a 0
+575 sample still-cinematic
 580 pad start 1
 582 pad start 0
 620 sample control

@@ -101,6 +101,11 @@ static int AttachEffect(HSAMPLE h, sfx_t *sfx) {
     h->dialogue = strstr(sfx->soundName, "/vo/") != NULL;
 #ifdef ALICE_AUTOMATION
     SDL_strlcpy(h->sound, sfx->soundName, sizeof(h->sound));
+    static unsigned seenWidths;
+    if (!(seenWidths & (1u << sfx->width))) {
+        printf("PCM bits=%d rate=%d sound=%s\n", sfx->width * 8, sfx->pcm_rate, h->sound);
+        seenWidths |= 1u << sfx->width;
+    }
 #endif
     bool ok = MIX_SetTrackAudio(h->track, clip);
     MIX_DestroyAudio(clip);

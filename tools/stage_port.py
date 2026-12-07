@@ -545,6 +545,20 @@ def adapt(path, s):
         )
     if path == "qcommon/snd_music.c":
         s = replace(s, "char         *buffer;", "void         *buffer;")
+    if path == "qcommon/snd_dma.c":
+        s = replace(s, '"s_loadas8bit", "1"', '"s_loadas8bit", "0"')
+    if path == "qcommon/cl_input.c":
+        s = replace(
+            s, '#include "client.h"', '#include "client.h"\n#include "bg_public.h"'
+        )
+        s = replace(
+            s,
+            "void IN_UpDown(void) {IN_KeyDown(&in_up);}",
+            """void IN_UpDown(void) {
+    if (cls.state == CA_ACTIVE && (cl.snap.ps.stats[STAT_CINEMATIC] & 1)) return;
+    IN_KeyDown(&in_up);
+}""",
+        )
     if path == "qcommon/snd_mem.c":
         s = replace(
             s,

@@ -33,10 +33,19 @@ def exercise(binary, media, profile, out):
         rows["movie"]["client"] == "9"
         and "playing opening.roq" in log
         and rows["arrival"]["cinematic"] == "1"
+        and rows["still-cinematic"]["cinematic"] == "1"
         and rows["control"]["cinematic"] == "0"
         and rows["control"]["skill"] == "1",
         "Could not start and skip with the controller",
     )
+    before, _, after = log.partition("INPUT frame=640 pad a 1")
+    jump = r"^EFFECT sound/character/alice/jump\d*\.wav$"
+    require(
+        not re.search(jump, before, re.MULTILINE)
+        and re.search(jump, after, re.MULTILINE),
+        "Jump must play only after the scene",
+    )
+    require("PCM bits=16 " in log, "Expected original 16-bit effects")
     same_player(rows["control"], rows["quiet"])
     require(
         rows["airborne"]["ground"] == "1023" and rows["landed"]["ground"] == "1022",
@@ -126,11 +135,18 @@ def shortcut(binary, media, profile, out):
             "+set",
             "m_yaw",
             "0.02",
+            "+set",
+            "s_loadas8bit",
+            "1",
         ],
         script=script,
         audio=True,
     )
     cfg = (profile / "base/config.cfg").read_text()
+    require(
+        "PCM bits=8 " in log and "PCM bits=16 " not in log,
+        "Legacy effect conversion did not take effect",
+    )
     require(
         r["bound"]["held"] == "Knife"
         and "Gamepad: JOY6 selects Knife" in log
