@@ -8,6 +8,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "progress"
+CAPTURES = ROOT / "build/evidence"
+
+
+def captures(data):
+    # Only known, successful map captures under the ignored evidence tree.
+    for edition, maps in data["loaded"].items():
+        for name in maps:
+            path = CAPTURES / edition / (name + ".png")
+            if path.is_file() and path.resolve() == path:
+                yield f"/frames/{edition}/{name}.png", path
 
 
 def snapshot():
@@ -35,6 +45,9 @@ def snapshot():
     for names in data["loaded"].values():
         if len(names) != len(set(names)) or set(names) - set(data["scope"]["maps"]):
             raise ValueError("Invalid map observations")
+    data["frames"] = {key: [] for key in data["loaded"]}
+    for _, path in captures(data):
+        data["frames"][path.parent.name].append(path.stem)
     data["ui"] = (DATA / "index.html").stat().st_mtime_ns
     log = subprocess.check_output(
         ["git", "log", "-12", "--format=%h%x09%ct%x09%s"], cwd=ROOT, text=True
@@ -49,6 +62,18 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/":
             body = (DATA / "index.html").read_bytes()
             content = "text/html; charset=utf-8"
+        elif route.startswith("/frames/"):
+            try:
+                path = dict(captures(snapshot())).get(route)
+                if path is None or path.stat().st_size > 32 * 1024 * 1024:
+                    raise FileNotFoundError
+                body = path.read_bytes()
+                if not body.startswith(b"\x89PNG\r\n\x1a\n"):
+                    raise ValueError("Not a capture")
+                content = "image/png"
+            except (OSError, ValueError, KeyError, subprocess.CalledProcessError):
+                self.send_error(404)
+                return
         elif route == "/status.json":
             try:
                 body = json.dumps(snapshot()).encode()
@@ -61,6 +86,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.send_response(200)
         self.send_header("Content-Type", content)
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Length", str(len(body)))

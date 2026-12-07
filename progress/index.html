@@ -77,6 +77,14 @@ figcaption{margin-bottom:13px}.plotnote{margin-top:10px}
 #mapname{font:12px/1.4 ui-monospace,monospace;color:var(--red)}
 @media(max-width:900px){#charts{grid-template-columns:1fr 1fr;gap:24px}#charts figure:last-child{grid-column:span 2}.cells{grid-template-columns:repeat(9,1fr)}}
 @media(max-width:560px){#charts{grid-template-columns:1fr}#charts figure:last-child{grid-column:auto}.cells{grid-template-columns:repeat(6,1fr)}}
+#preview .bar{margin:0 0 11px}
+#preview{margin-bottom:26px}
+#shot{width:100%;cursor:zoom-in;margin-bottom:7px;vertical-align:top}
+#empty{background:#ebe8dd;color:var(--muted);font-size:13px;text-align:center;padding:40px 6px;margin-bottom:7px}
+#versions button:disabled{opacity:.4;cursor:default}
+#viewer{padding:0;border:0;background:transparent;cursor:zoom-out}
+#viewer::backdrop{background:#0c1010dd}
+#full{display:block;max-width:90vw;max-height:90vh}
 </style>
 <main>
 <header><span><b>♦</b> American McGee’s Alice &nbsp; / &nbsp; Preservation</span><span id="live" role="status">Connecting</span></header>
@@ -91,7 +99,11 @@ figcaption{margin-bottom:13px}.plotnote{margin-top:10px}
 <div><div class="bar"><h2>Native port</h2><span id="count"></span></div>
 <nav><button class="on" data-filter="all">All</button><button data-filter="open">Open</button><button data-filter="verified">Verified</button></nav>
 <div id="items"></div></div>
-<aside><div id="limits"></div><div class="bar"><h2>Recent commits</h2><code id="head"></code></div><div id="history" class="side"></div></aside>
+<aside><div id="preview"><div class="bar"><h2>Native frame</h2><div id="versions"><button data-edition="disc-2000">2000</button> <button data-edition="win-2011">2011</button></div></div>
+<img id="shot" alt="" hidden><div id="empty">No local capture for this level.</div>
+<div class="bar"><code id="frameName"></code><span class="muted">Select a map above</span></div>
+<dialog id="viewer"><img id="full" alt=""></dialog></div>
+<div id="limits"></div><div class="bar"><h2>Recent commits</h2><code id="head"></code></div><div id="history" class="side"></div></aside>
 </article>
 <footer class="muted">Local project ledger · Updates every five seconds · Expand a milestone for evidence and commands.</footer>
 </main>
@@ -114,6 +126,34 @@ function milestones(){
     $('items').append(row);
   });
 }
+let chosen='gvillage',year='win-2011';
+function preview(){
+  const years=['disc-2000','win-2011'];
+  const available=years.filter(key=>state.frames[key].includes(chosen));
+  const key=available.includes(year)?year:available.at(-1);
+  $('frameName').textContent=chosen;
+  for (const button of $('versions').children) {
+    button.disabled=!available.includes(button.dataset.edition);
+    button.classList.toggle('on',button.dataset.edition===key);
+  }
+  $('empty').hidden=!!key;
+  $('shot').hidden=!key;
+  if(key) {
+    const path='/frames/'+key+'/'+chosen+'.png';
+    if($('shot').getAttribute('src')!==path)$('shot').src=path;
+    $('shot').alt='Native '+chosen+' capture with '+key.slice(-4)+' data';
+  }
+}
+function selectMap(name){
+  chosen=name;
+  for(const btn of $('boards').querySelectorAll('button'))btn.classList.toggle('highlight',btn.dataset.name===name);
+  const verified=Object.entries(state.loaded).filter(([,l])=>l.includes(name)).map(([key])=>key.slice(-4));
+  $('mapname').textContent=name+' · '+(verified.join(' + ')||'no verified launch');
+  preview();
+}
+for(const button of $('versions').children)button.onclick=()=>{year=button.dataset.edition;preview()};
+$('shot').onclick=()=>{$('full').src=$('shot').src;$('full').alt=$('shot').alt;$('viewer').showModal()};
+$('viewer').onclick=()=>$('viewer').close();
 function charts({scope,loaded}){
   const {projects,renderer,maps}=scope,total=x=>Object.values(x).reduce((a,b)=>a+b,0);
   $('coverage').textContent=(total(projects)-projects.Win32)+' native objects · '+projects.Win32+' Win32 entries';
@@ -127,11 +167,6 @@ function charts({scope,loaded}){
   $('dots').setAttribute('aria-label',$('equality').textContent);
   $('dots').replaceChildren(...Array.from({length:n},(_,i)=>el('i',null,i>=eq?'diff':'')));
   $('diff').textContent='Red · '+renderer['references-differ']+' reference differences, '+renderer['bytes-differ']+' byte differences, '+renderer.missing+' missing section.';
-  const inspect=name=>{
-    for(const btn of $('boards').querySelectorAll('button'))btn.classList.toggle('highlight',btn.dataset.name===name);
-    $('mapname').textContent=name+' · '+Object.entries(loaded).filter(([,l])=>l.includes(name)).map(([key])=>key.slice(-4)).join(' + ');
-    if(!$('mapname').textContent.match(/\d{4}$/))$('mapname').append('no verified launch');
-  };
   $('boards').replaceChildren(...Object.entries(loaded).map(([key,list])=>{
     const block=el('div'),head=el('div',null,'edition'),cells=el('div',null,'cells');
     head.append(el('b',key.slice(-4)),el('code',list.length+' / '+maps.length));
@@ -139,18 +174,22 @@ function charts({scope,loaded}){
       const pass=list.includes(name),cell=el('button',null,pass?'pass':'');
       cell.dataset.name=name;cell.title=key.slice(-4)+' · '+name+(pass?' · verified':' · unverified');
       cell.setAttribute('aria-label',cell.title);
-      cell.onclick=cell.onfocus=cell.onmouseenter=()=>inspect(name);
+      cell.onmouseenter=()=>$('mapname').textContent=cell.title;
+      cell.onmouseleave=()=>selectMap(chosen);
+      cell.onclick=cell.onfocus=()=>{year=key;selectMap(name)};
       cells.append(cell);
     }
     block.append(head,cells);return block;
   }));
-  inspect('gvillage');
+  selectMap(chosen);
 }
 function show(data){
   if(state && state.ui!==data.ui){location.reload();return}
-  if(!state||JSON.stringify([state.loaded,state.scope])!==JSON.stringify([data.loaded,data.scope]))charts(data);
+  const redraw=!state||JSON.stringify([state.loaded,state.scope])!==JSON.stringify([data.loaded,data.scope]);
+  state=data;
+  if(redraw)charts(data);else preview();
   if(!state)data.milestones.filter(x=>x[2]==='active').forEach(x=>expanded.add(x[0]));
-  state=data;$('target').textContent=state.target;$('focus').textContent=state.focus;
+  $('target').textContent=state.target;$('focus').textContent=state.focus;
   $('metrics').replaceChildren(...state.measurements.map(([v,t,s])=>{
     const m=el('div',null,'metric');m.append(el('small',t),el('h3',v),el('p',s));return m;
   }));
