@@ -109,6 +109,56 @@ HOOKS = {
     ],
     "qcommon/files.c": [
         ('#include "disk.h"', "#include <SDL3/SDL_stdinc.h>"),
+        ("#include <errno.h>", "#include <SDL3/SDL_timer.h>"),
+        (
+            "int\t\t\tmemorySize;",
+            "    Uint64 saveStart;\n    unsigned writes, seeks;\n    FILE *reference;",
+        ),
+        ('#include "save_io.inc"', '#include "save_probe.inc"'),
+        (
+            "fsh[f].memoryFile = fsh[f].handleFiles.file.o && AliceBufferArchive(filename);",
+            """    if (fsh[f].memoryFile) {
+        fsh[f].saveStart = SDL_GetTicksNS();
+        if (Cvar_VariableIntegerValue("test_directSave")) {
+            fsh[f].memoryFile = 0;
+        } else if (Cvar_VariableIntegerValue("test_compareSave")) {
+            fsh[f].reference = tmpfile();
+            if (!fsh[f].reference) Com_Error(ERR_FATAL, "Cannot open save reference");
+        }
+    }""",
+        ),
+        (
+            "if ( fsh[h].memoryFile == 1 ) {",
+            """        ++fsh[h].writes;
+        if (fsh[h].reference && fwrite(buffer, 1, len, fsh[h].reference) != (size_t)len)
+            Com_Error(ERR_FATAL, "Reference save write failed");""",
+        ),
+        (
+            "f = FS_FileForHandle(h);\n\t\tbuf = (byte *)buffer;",
+            "        ++fsh[h].writes;",
+        ),
+        (
+            'Com_Error( ERR_FATAL, "Bad origin in FS_Seek\\n" );\n\t\tbreak;\n\t}',
+            """    ++fsh[f].seeks;
+    if (fsh[f].reference && fseek(fsh[f].reference, offset, _origin))
+        Com_Error(ERR_FATAL, "Reference save seek failed");""",
+        ),
+        (
+            "void FS_FCloseFile( fileHandle_t f ) {",
+            """    const Uint64 start = fsh[f].saveStart;
+    const unsigned writes = fsh[f].writes, seeks = fsh[f].seeks;
+    if (start) CheckArchiveBytes(&fsh[f]);""",
+        ),
+        *[
+            (
+                anchor,
+                f'    if (start) printf("SAVE_IO mode={mode} writes=%u seeks=%u ns=%llu\\n", writes, seeks, (unsigned long long)(SDL_GetTicksNS() - start));',
+            )
+            for mode, anchor in (
+                ("buffer", "if (fclose(fsh[f].handleFiles.file.o)) ok = 0;"),
+                ("direct", "fclose (fsh[f].handleFiles.file.o);"),
+            )
+        ],
         (
             "FS_FOpenFileRead( Cmd_Argv( 1 ), &f, qfalse, qfalse );",
             r"""    if (f) {

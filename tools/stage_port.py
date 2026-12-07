@@ -275,6 +275,43 @@ def adapt(path, s):
         s = replace(s, "weight > random_weight", "random_weight < weight")
     if path == "qcommon/files.c":
         s = region(s, "#include <windows.h>", "#include <errno.h>", "")
+        # The recovered memory writer was disabled and its close callbacks
+        # were empty. Keep a real handle and coalesce level archive writes.
+        s = region(
+            s,
+            "static void FS_WriteMemoryFile(",
+            "/*\n==============\nFS_Initialized",
+            '#include "save_io.inc"\n',
+        )
+        s = replace(
+            s,
+            'fsh[f].handleFiles.file.o = fopen( ospath, "wb" );',
+            """fsh[f].handleFiles.file.o = fopen( ospath, "wb" );
+    fsh[f].memoryFile = fsh[f].handleFiles.file.o && AliceBufferArchive(filename);""",
+        )
+        s = region(
+            s,
+            "\tif ( fsh[f].memoryFile == 1 ) {\n\t\tif ( !strcmp(",
+            "\tif (fsh[f].zipFile == qtrue) {",
+            """    if (fsh[f].memoryFile) {
+        int ok = AliceDrainArchive(&fsh[f], 0);
+        if (fclose(fsh[f].handleFiles.file.o)) ok = 0;
+        Com_Memset(&fsh[f], 0, sizeof(fsh[f]));
+        if (!ok) Com_Error(ERR_DROP, "Could not finish writing the save file");
+        return;
+    }
+""",
+        )
+        s = replace(
+            s,
+            "FS_WriteMemoryFile( &fsh[h], buffer, len );\n\t} else {",
+            """if (AliceBufferWrite(&fsh[h], buffer, len)) return len;
+        if (!AliceDrainArchive(&fsh[h], 1))
+            Com_Error(ERR_DROP, "Could not flush the save file");
+    }
+    {""",
+        )
+        s = replace(s, "return fsh[f].memoryLength;", "return fsh[f].memoryPos;")
         # The 2011 pack has nine skins under names absent from the models.
         # Supply aliases only in that index, after reading all real entries.
         s = replace(

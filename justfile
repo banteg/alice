@@ -182,6 +182,10 @@ menu-timing *args: automation
 save-dates *args: automation
     uv run --frozen tools/save_dates.py {{args}}
 
+# Compare real archive bytes to direct writes, then load each in a fresh process.
+save-io *args: automation
+    uv run --frozen tools/save_io.py {{args}}
+
 # Visible test. Toggle fullscreen in the menu and in play, then check both relaunches.
 fullscreen-check *args: port
     uv run --frozen tools/fullscreen.py {{args}}

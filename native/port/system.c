@@ -151,7 +151,5 @@ void Sys_ShellOpen(const char *file, const char *args) { Com_Printf("External la
 void Sys_ShowConsole(int level, qboolean quitOnClose) {}
 void Sys_BeginProfiling(void) {}
 void Sys_UnlockAchievement(int achievement) {}
-void Sys_SaveConfigFile(const void *buffer, int length) {}
-void Sys_SaveMemoryFile(const char *name, const void *buffer, int length) {}
 qboolean SaveRegistryInfo(qboolean user, const char *key, void *buf, unsigned long size) { return qfalse; }
 qboolean LoadRegistryInfo(qboolean user, const char *key, void *buf, unsigned long *size) { return qfalse; }
