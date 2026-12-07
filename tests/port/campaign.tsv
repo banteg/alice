@@ -5,7 +5,7 @@ fortress1$fortress1_start1	3432,4820,205	easy2	nightmare2	maps/pandemonium.scr
 fortress2	-1200,4128,1	easy3	nightmare3	*17
 fortress1$fortress1_start2	-4564,2244,545	easy4	nightmare5	*19
 skool1$skool1_start1	-1888,1752,-503	easy5	nightmare6	*16
-skool2$skool2_start1	-64,-3440,-23	easy6	nightmare7	*35
+skool2$skool2_start1	-64,-3440,-23	easy6	nightmare7	maps/cinematics/skool1_cinematics.scr
 skool1$skool1_start2	-1888,3552,-703	easy7	nightmare9	*9
 potears1$potears1_start1	-3728,2912,281	easy8	nightmare10	*42
 potears2$potears2_start1	-4592,1792,225	easy10	nightmare12	*32

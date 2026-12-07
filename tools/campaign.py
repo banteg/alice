@@ -15,7 +15,12 @@ from session import SCRIPTS, archive_sample, require, save_files, save_header, v
 from session import drive as replay
 
 MEDIUM = ("village-exit.txt", "pandemonium-exit.txt", "fortress1-exit.txt")
-EASY = (*MEDIUM, "fortress2-exit.txt", "fortress1-return-exit.txt")
+EASY = (
+    *MEDIUM,
+    "fortress2-exit.txt",
+    "fortress1-return-exit.txt",
+    "skool1-exit.txt",
+)
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
 STATE = ("skill", "health", "mana", "held", "inventory")
