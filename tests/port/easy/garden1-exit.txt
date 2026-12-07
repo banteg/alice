@@ -1,0 +1,190 @@
+# Skip the introduction, collect the Turtle Shell and follow the stream.
+1 down Escape
+3 up Escape
+25 down W
+25 move -720 0
+32 down Space
+37 up Space
+37 move 30 0
+48 move -60 0
+64 move -390 0
+86 move -140 0
+111 move -170 0
+
+# Cross the lily pads and jump from the last moving pad to the hanging rope.
+144 down Space
+144 move 110 0
+149 up Space
+172 down Space
+172 move 120 0
+177 up Space
+177 move 20 0
+196 move -60 0
+210 down Space
+215 up Space
+215 move 40 0
+232 move -190 0
+239 up W
+239 down S
+239 move -160 0
+246 up S
+
+# Swing across, catch the lip and pull up onto the bank.
+251 down W
+251 down Space
+251 move 0 -173
+256 up Space
+256 move -200 0
+260 move -390 137
+264 move 870 54
+268 move -310 0
+273 move 540 0
+280 up W
+290 down W
+290 down Space
+295 up Space
+347 move 666 -18
+
+# Jump the hillside steps and ride the spring mushroom to the rabbit.
+354 down Space
+354 move 210 0
+359 up Space
+359 move 100 0
+377 down Space
+377 move 40 0
+382 up Space
+382 move 20 0
+399 down Space
+404 up Space
+404 move 60 0
+423 down Space
+423 move 400 0
+428 up Space
+428 move -310 0
+431 move 640 0
+434 move -800 0
+437 move 900 0
+441 move -1010 0
+445 move 1110 0
+447 down Space
+453 up Space
+453 move -70 0
+462 move -670 0
+467 move 190 0
+471 move -840 0
+475 move 930 0
+480 move -800 0
+486 move 660 0
+492 move -270 -9
+
+# Resume on the path above the stream. Take a running jump at the ledge.
+516 down Escape
+518 up Escape
+527 move 25 0
+550 move -460 0
+564 move -50 0
+580 move -230 0
+600 move -90 0
+612 down Space
+612 move 250 0
+617 up Space
+617 move 470 0
+620 move -930 0
+623 move 1020 0
+626 move -1060 0
+629 move 1110 0
+632 move -1160 0
+635 move 1170 0
+638 move -1130 0
+642 move 940 0
+
+# Grab the second rope and hold secondary fire to climb.
+647 down Space
+647 move -200 0
+652 up Space
+652 move 400 0
+655 move -880 0
+658 move 810 0
+661 move -990 0
+665 move 460 0
+672 up W
+677 move -730 -109
+680 press 3
+894 release 3
+904 move 90 109
+
+# Jump onto the upper bank, then climb the hillside beside the falls.
+909 down Space
+909 down W
+915 up Space
+928 move -420 0
+937 down Space
+937 move -190 0
+942 up Space
+942 move 60 0
+958 move 200 0
+962 down Space
+962 move 100 0
+967 up Space
+967 move 80 0
+985 move 750 0
+993 down Space
+993 move -120 0
+997 up Space
+997 move -90 0
+1013 move 110 0
+1021 down Space
+1021 move 10 0
+1026 up Space
+1026 move 50 0
+
+# Use the stepping stones to cross the rapids and enter the cave.
+1044 down Space
+1044 move -350 0
+1049 up Space
+1049 move -70 0
+1065 move 20 0
+1073 down Space
+1073 move -90 0
+1078 up Space
+1078 move 30 0
+1096 move -490 0
+1100 down Space
+1100 move 270 0
+1105 up Space
+1105 move 460 0
+1108 move -880 0
+1111 move 980 0
+1114 move -990 0
+1117 move 620 0
+1123 move 160 0
+1130 move -160 0
+1141 move 110 0
+1154 down Space
+1154 move -460 0
+1159 up Space
+1159 move 20 0
+1176 move -280 0
+1190 move 210 0
+1197 down Space
+1197 move 100 0
+1202 up Space
+1202 move -60 0
+1219 move 410 0
+1223 down Space
+1223 move 50 0
+1228 up Space
+1228 move 100 0
+1239 move -70 0
+1245 move 230 0
+1248 down Space
+1248 move 10 0
+1253 up Space
+1253 move -170 0
+1265 move -80 0
+1270 down Space
+1270 move -40 0
+1274 up Space
+1274 move 50 0
+1286 up W
+1355 sample garden2-arrival

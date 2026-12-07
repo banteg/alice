@@ -26,6 +26,7 @@ EASY = (
     "potears2-exit.txt",
     "potears3-exit.txt",
     "utemple-exit.txt",
+    "garden1-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -277,7 +278,12 @@ def recording(name, difficulty):
 def play(edition, profile, out, binary, rows, difficulty, legs):
     scripts = [(name, recording(name, difficulty)) for name in legs]
     ticks = sum(script[-1][0] for _, script in scripts)
-    with drive(edition, profile, out, binary=binary, limit=ticks + 510) as game:
+    # The Hatter's garden2 entrance runs for over a minute. Its retail
+    # script deliberately leaves the Escape handler disabled.
+    arrival_budget = 1800 if level(rows[-1]["destination"]) == "garden2" else 500
+    with drive(
+        edition, profile, out, binary=binary, limit=ticks + arrival_budget + 10
+    ) as game:
         for (name, script), arrival in zip(scripts, rows[1:], strict=True):
             game.replay_events(script)
             target = arrival["destination"]
@@ -290,7 +296,9 @@ def play(edition, profile, out, binary, rows, difficulty, legs):
         if game.state["cinematic"] != "0":
             game.step(2, "down Escape")
             game.step(1, "up Escape")
-        game.until(lambda s: s["cinematic"] == "0" and int(s["health"]) > 0, 500)
+        game.until(
+            lambda s: s["cinematic"] == "0" and int(s["health"]) > 0, arrival_budget
+        )
         require(game.step(1, "sample control")["menu"] == "0", "Menu still open")
     text = (out / "game.log").read_text()
     check(text, rows[-1]["destination"], game.frame)
