@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Verify the timed Jabberwock fight and forest return, then work through the hedge mazes and towers on both editions.",
+  "focus": "Climb the towers and solve the remaining mazes, then cross the palace grounds and play through the ending on both editions.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["original-objects", "Win32 comparison objects", "verified", "Both VC6 and VC9 compiled all 247 project entries with the comparison overlays. Of 985 renderer sections, 978 match by bytes and relocation names. Four more match after resolving all 207 local references to section offsets. Three differ in code. Candidate addresses require further verification.", "just match"],
@@ -73,7 +73,10 @@
     ["hatter1", "Hatter’s Domain", "verified", "Both editions crossed the gear bridge and mirror room, visited the captives and activated all four sugar cubes. The last lever and the clock exit lead to the Hatter. All 24 arrivals reopened from a fresh process in release and sanitizer builds.", "just campaign --difficulty easy --restore"],
     ["hatter2", "The Hatter’s arena", "verified", "Both editions enter the arena, collect the blade, defeat the Hatter and carry the Deadtime Watch through the portal. The live route checks the rescue follows the battle.", "just campaign --difficulty easy --restore"],
     ["jlair1", "The Jabberwock’s lair", "verified", "Both editions use the Watch, pass the Caterpillar and climb the two lava ledges around the tower. All 26 autosaves reopened in fresh processes in release and sanitizer builds.", "just campaign --difficulty easy --restore"],
-    ["playthrough", "Complete input-only campaign", "partial", "26 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
+    ["jlair2", "Survival in the arena", "verified", "Both editions survived the scripted 90 seconds before the rescue, collected the Eye and took the assembled Eyestaff into the forest.", "just campaign --difficulty easy --restore"],
+    ["wforest-return", "Back through the forest", "verified", "Both editions opened the secret passage, collected the Blunderbuss and used the Eyestaff on the wall before the gate scene.", "just campaign --difficulty easy --restore"],
+    ["hedge1", "The first hedge maze", "verified", "Both editions defeated two Spades, followed the child and used the Watch on the moving pressure plate. All 29 autosaves resumed in fresh processes in Release and under AddressSanitizer.", "just campaign --difficulty easy --restore"],
+    ["playthrough", "Complete input-only campaign", "partial", "29 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
   ],
   "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
   "restore": {"run":"restore-sweep","build":"32b2637 · LLVM 22 AddressSanitizer","live":false},
