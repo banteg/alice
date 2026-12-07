@@ -44,3 +44,7 @@ check: verify test replay match
 # Compare a single renderer object, optionally with --candidate PATH.
 renderer unit *args:
     uv run --frozen tools/renderer.py {{unit}} {{args}}
+
+# Follow live recovery progress on http://127.0.0.1:4186/.
+dashboard:
+    uv run --frozen tools/dashboard.py

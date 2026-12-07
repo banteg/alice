@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "target": "macOS · Apple silicon",
+  "focus": "Bring the recovered Windows projects across the 64-bit boundary. Start with the game and client modules.",
+  "milestones": [
+    ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
+    ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
+    ["modules", "Native game and client", "active", "Build the two recovered modules with private state and native pointers.", ""],
+    ["engine", "Portable engine", "queued", "Replace system, file, clock and device calls. Boot with local data.", ""],
+    ["village", "Village startup", "queued", "Load gvillage through the engine, spawn the player and observe script activity.", ""],
+    ["render", "Original renderer", "queued", "Show a textured, animated level through the recovered renderer.", ""],
+    ["play", "Interactive play", "queued", "Exercise controls, camera, HUD, menus and level transitions.", ""],
+    ["audio", "Audio and cinematics", "queued", "Exercise the opening, dialogue, music and positional effects.", ""],
+    ["save", "Save and restore", "queued", "Save during gameplay and verify continuation after a fresh launch.", ""],
+    ["editions", "Both data profiles", "queued", "Test the same native implementation with 2000 and 2011 game data.", ""]
+  ],
+  "measurements": [
+    ["30", "Movement comparisons", "5 cases × 6 original DLLs"],
+    ["977 / 985", "Renderer objects", "Equal named code sections and references"],
+    ["3,020", "Paired DLL locations", "Cross-edition candidates, not certification"]
+  ],
+  "limits": [
+    "Only the movement harness runs natively so far.",
+    "The wrapped 2000 retail engine has no usable static comparison yet."
+  ]
+}

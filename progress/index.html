@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alice · Recovery log</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f6f3eb;--ink:#212a2c;--rule:#d7d4c9;--muted:#636862;--red:#9f3029;--teal:#206855}
+body{background:var(--paper);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,sans-serif;margin:0}
+main{max-width:1360px;margin:auto;padding:26px clamp(18px,5vw,80px) 55px}
+header,section,.bar,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1.5px solid var(--ink);padding-bottom:15px}
+small,header,code,time,.flag,button{font:11px/1.5 ui-monospace,monospace}
+small,header,.flag,button{text-transform:uppercase;letter-spacing:.11em;font-weight:560}
+header b{color:var(--red);font:23px Georgia;vertical-align:-2px;margin-right:9px}
+#live{color:var(--teal);display:inline-flex;align-items:center;gap:8px}
+#live:before{content:"";width:7px;height:7px;background:currentColor;border-radius:100%}
+#live.offline{color:var(--red)}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.1}
+h1{font-size:clamp(53px,7.4vw,106px);letter-spacing:-.06em}
+h1 i{color:var(--red)}h2{font-size:29px;letter-spacing:-.035em}h3{font-size:32px}
+section{padding:32px 0 30px;gap:7%;justify-content:start}
+#now{max-width:490px;border-left:2px solid var(--red);padding-left:24px}
+#now small{color:var(--red)}#focus{font-size:16px;line-height:1.55;margin-top:6px}
+#metrics{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rule);padding:19px 0;gap:15px}
+.metric{border-left:1px solid var(--rule);padding-left:clamp(12px,2.8vw,44px)}
+.metric:first-child{border:none;padding:0}
+.metric h3{margin:5px 0;font-variant-numeric:tabular-nums}
+.metric p,#count,.detail,.muted,time{font-size:13px;color:var(--muted)}
+article{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(270px,1fr);gap:6%;margin-top:34px}
+.bar{margin-bottom:18px;align-items:baseline}
+#items,.side{border-top:1.5px solid var(--ink)}
+details,.commit{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';width:14px;color:var(--muted);text-align:center}
+details[open] summary:after{content:'−'}
+details[open] summary{padding-bottom:6px}
+summary strong{font-weight:550;flex:1}
+.num{color:#85857b;font:12px ui-monospace,monospace;margin-right:4px}
+.flag{font-size:10px;letter-spacing:.07em;color:#74776e}
+.active,.partial,.blocked{color:var(--red)}.verified{color:var(--teal)}
+.flag:before{content:'◇';font:15px Georgia;margin-right:6px}.active:before,.verified:before{content:'◆'}
+.detail{padding:0 25px 15px 32px}
+code{font-size:12px;overflow-wrap:anywhere}
+.detail code{display:block;color:var(--teal);padding-top:8px}
+.commit{padding:11px 0 13px;line-height:1.4;font-size:13px}
+.commit code{color:var(--red)}.commit time{float:right;font-size:11px}
+.commit p{margin-top:4px}
+#limits{padding:17px 20px;background:#ebe8dd;margin-bottom:28px}
+#limits p{font-size:13px;margin-top:8px}
+nav{margin:6px 0 15px;justify-content:start}
+button{border:1px solid var(--rule);padding:5px 10px;border-radius:14px;background:transparent;color:var(--muted);cursor:pointer}
+button.on{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+footer{border-top:1px solid var(--rule);margin-top:28px;padding-top:14px}
+@media(max-width:790px){article{display:block}aside{margin-top:32px}section{align-items:start;flex-direction:column;gap:22px}#now{padding-left:15px}#metrics{grid-template-columns:1fr;gap:9px}.metric,.metric:first-child{display:flex;align-items:baseline;gap:12px;border:none;padding:0}.metric small{flex:1}.metric h3{font-size:23px}.metric p{display:none}summary{gap:7px}header{font-size:10px}.num{display:none}.detail{padding-left:0}}
+</style>
+<main>
+<header><span><b>♦</b> American McGee’s Alice &nbsp; / &nbsp; Preservation</span><span id="live" role="status">Connecting</span></header>
+<section><h1>Recovery <i>log</i></h1><div id="now"><small id="target"></small><p id="focus"></p></div></section>
+<div id="metrics"></div>
+<article>
+<div><div class="bar"><h2>Native port</h2><span id="count"></span></div>
+<nav><button class="on" data-filter="all">All</button><button data-filter="open">Open</button><button data-filter="verified">Verified</button></nav>
+<div id="items"></div></div>
+<aside><div id="limits"></div><div class="bar"><h2>Recent commits</h2><code id="head"></code></div><div id="history" class="side"></div></aside>
+</article>
+<footer class="muted">Local project ledger · Updates every five seconds · Expand a milestone for evidence and commands.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,content,cls)=>{const x=document.createElement(tag);if(content!=null)x.textContent=content;if(cls)x.className=cls;return x};
+let last='',filter='all',state;
+const expanded=new Set();
+function milestones(){
+  const m=state.milestones;
+  $('count').textContent=m.filter(x=>x[2]==='verified').length+' of '+m.length+' verified';
+  $('items').replaceChildren();
+  m.forEach(([id,label,status,note,check],i)=>{
+    if((filter==='verified'&&status!=='verified')||(filter==='open'&&status==='verified'))return;
+    const row=el('details'),s=el('summary'),d=el('div',note,'detail');
+    s.append(el('span',String(i+1).padStart(2,'0'),'num'),el('strong',label),el('span',status,'flag '+status));
+    if(check)d.append(el('code',check));
+    row.append(s,d);row.open=expanded.has(id);
+    row.ontoggle=()=>row.open?expanded.add(id):expanded.delete(id);
+    $('items').append(row);
+  });
+}
+function show(data){
+  if(!state)data.milestones.filter(x=>x[2]==='active').forEach(x=>expanded.add(x[0]));
+  state=data;$('target').textContent=state.target;$('focus').textContent=state.focus;
+  $('metrics').replaceChildren(...state.measurements.map(([v,t,s])=>{
+    const m=el('div',null,'metric');m.append(el('small',t),el('h3',v),el('p',s));return m;
+  }));
+  milestones();
+  $('limits').replaceChildren(el('small','Known limits'),...state.limits.map(x=>el('p',x)));
+  $('head').textContent=state.commits[0][0];
+  $('history').replaceChildren(...state.commits.map(([sha,sec,msg])=>{
+    const r=el('div',null,'commit'),dt=new Date(Number(sec)*1000);
+    r.append(el('code',sha),el('time',dt.toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})),el('p',msg));return r;
+  }));
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!state)return;document.querySelector('.on').classList.remove('on');b.classList.add('on');filter=b.dataset.filter;milestones()});
+async function poll(){try{
+  const r=await fetch('/status.json',{cache:'no-store'});if(!r.ok)throw Error();
+  const raw=await r.text();if(raw!==last){show(JSON.parse(raw));last=raw}
+  $('live').textContent='Live · '+new Date().toLocaleTimeString([],{hour12:false});$('live').className='';
+}catch{$('live').textContent='Disconnected';$('live').className='offline'}finally{setTimeout(poll,5000)}}
+poll()
+</script></html>
