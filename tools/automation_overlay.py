@@ -5,6 +5,22 @@ straight to stdout. Only the assisted probe calls the local test_exit command.
 """
 
 HOOKS = {
+    "qcommon/files.c": [
+        ('#include "disk.h"', '#include <SDL3/SDL_stdinc.h>'),
+        (
+            "FS_FOpenFileRead( Cmd_Argv( 1 ), &f, qfalse, qfalse );",
+            r"""    if (f) {
+        byte chunk[8192];
+        unsigned int checksum = 0;
+        int length = 0, count;
+        while ((count = FS_Read(chunk, sizeof(chunk), f)) > 0) {
+            checksum = SDL_crc32(checksum, chunk, count);
+            length += count;
+        }
+        printf("TOUCH %s %d %08x\n", Cmd_Argv(1), length, checksum);
+    }""",
+        ),
+    ],
     "fgame/gamecmds.cpp": [
         ('#include "gamecmds.h"', '#include "trigger.h"'),
         (

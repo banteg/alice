@@ -77,6 +77,12 @@ The HUD vials follow the screen edges. Menus, the cursor and the opening movie s
 
 With ImageMagick installed, `just widescreen` plays the opening on both editions and compares real frames against 4:3 at the same height. It checks 16:10, 16:9, 21:9 and 1366 × 768, including menu clicks, the movie, a scripted camera, gameplay, both vials, a quicksave and the pause menu. Inspect `build/widescreen/<edition>/<size>/` for the captures.
 
+### Character textures
+
+The 2011 edition loads all 30 replacement textures from your `pak5_mod.pk3`, including the nine Cheshire Cat, Card Guard and Mock Turtle skins stored under different names. To play with the original art, launch with `just play +set fs_remasteredModels 0`. This is a startup option. The disc edition always uses its own textures.
+
+The [pack index](native/port/remaster.inc) keeps both names available and respects higher-priority mods. It never rewrites a pack. `just remaster` reads each texture through the game and checks its size and CRC against the local archives. It also checks a corrected archive, a custom pack, long filenames and both original-art configurations.
+
 ### Relocatable release
 
 Run `just standalone` to build a release under `build/install`. Copy the whole directory and launch `bin/alice --data "/path/to/Alice"`. Keep both native modules beside the executable. The build links the pinned SDL 3.4.18 and SDL3_mixer 3.2.4 archives statically and includes their licenses. No Homebrew runtime, retail files or Windows code are needed in the install. The player supplies the game data separately.

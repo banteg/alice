@@ -165,3 +165,7 @@ controller *args: automation
 # Visible test. Toggle fullscreen in the menu and in play, then check both relaunches.
 fullscreen-check *args: port
     uv run --frozen tools/fullscreen.py {{args}}
+
+# Read the original and updated character skins through the native filesystem.
+remaster *args: automation
+    uv run --frozen tools/remaster.py {{args}}

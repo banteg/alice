@@ -171,6 +171,66 @@ def adapt(path, s):
         )
     if path == "qcommon/files.c":
         s = region(s, "#include <windows.h>", "#include <errno.h>", "")
+        # The 2011 pack has nine skins under names absent from the models.
+        # Supply aliases only in that index, after reading all real entries.
+        s = replace(
+            s,
+            "static pack_t *FS_LoadZipFile( char *zipfile )",
+            '#include "remaster.inc"\n\nstatic pack_t *FS_LoadZipFile( char *zipfile, bool remaster )',
+        )
+        s = replace(
+            s,
+            "gi.number_entry * sizeof( fileInPack_t )",
+            "(gi.number_entry + (remaster ? skinAliasCount : 0)) * sizeof( fileInPack_t )",
+        )
+        s = replace(
+            s,
+            "pack->buildBuffer = buildBuffer;",
+            "pack->buildBuffer = buildBuffer;\n\tif (remaster) IndexRemasteredSkins(pack);",
+        )
+        s = replace(
+            s,
+            'Com_StartupVariable( "fs_cdpath" );',
+            'Com_StartupVariable( "fs_cdpath" );\n\tCom_StartupVariable( "fs_remasteredModels" );',
+        )
+        s = replace(
+            s,
+            "pakfile = FS_BuildOSPath( path, dir, sorted[i] );",
+            """bool remaster = !Q_stricmp(sorted[i], "pak5_mod.pk3") &&
+            !Q_stricmp(dir, BASEGAME) && !strcmp(path, Sys_DefaultCDPath());
+        if (remaster && !Cvar_Get("fs_remasteredModels", "1", CVAR_INIT)->integer)
+            continue;
+        pakfile = FS_BuildOSPath( path, dir, sorted[i] );""",
+        )
+        s = replace(
+            s, "FS_LoadZipFile( pakfile )", "FS_LoadZipFile( pakfile, remaster )"
+        )
+        # Some community PK3s contain paths longer than the original 79 bytes.
+        # minizip leaves its output unterminated if a name does not fit.
+        s = replace(s, "MAX_ZPATH\t\t\t80", "MAX_ZPATH\t\t\tMAX_OSPATH")
+        s = replace(s, "pack->numfiles = gi.number_entry;", "pack->numfiles = 0;")
+        s = region(
+            s,
+            "Q_strncpyz( buildBuffer[i].name,",
+            "unzGoToNextFile(uf);",
+            """fileInPack_t *entry = &buildBuffer[pack->numfiles++];
+        Q_strncpyz(entry->name, filename_inzip, sizeof(entry->name));
+        entry->zfi = *(unz_s *)uf;
+        entry->len = file_info.uncompressed_size;
+        entry->next = pack->hashTable[hash];
+        pack->hashTable[hash] = entry;
+        """,
+        )
+        s = replace(
+            s,
+            "Q_strlwr( filename_inzip );",
+            """if (file_info.size_filename >= sizeof(filename_inzip)) {
+            unzGoToNextFile(uf);
+            continue;
+        }
+        Q_strlwr( filename_inzip );""",
+        )
+        s = replace(s, "*sorted[MAX_PAKFILES]", "*sorted[MAX_PAKFILES + 1]")
         s = replace(
             s,
             "qsort( sorted, numfiles, 4, paksort )",
