@@ -1,0 +1,34 @@
+# Skip the village scene. A held F2 produces repeated key-down events.
+58 down Escape
+61 up Escape
+90 sample play
+94 down F2
+95 down F2
+97 up F2
+100 sample f2
+103 text echo AliceConsoleF2
+105 down Return
+107 up Return
+112 text bind F8 toggleconsole
+115 down Return
+117 up Return
+120 down F8
+122 up F8
+126 sample closed
+134 down `
+134 text `
+136 up `
+142 sample backtick
+144 text echo AliceConsoleBacktick
+146 down Return
+148 up Return
+149 text bind F2 echo AliceConsoleReassigned
+150 down Return
+151 up Return
+153 down `
+153 text `
+155 up `
+158 sample resumed
+161 down W
+180 up W
+188 sample moved

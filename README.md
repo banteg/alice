@@ -66,6 +66,12 @@ Leave **Letterbox** checked for the original in-engine cutscene bars. Clearing i
 
 Run `just settings` to exercise all nine controls, check that play stays paused and verify the saved values in a fresh process. The test covers the 2000 disc and all four supported languages of the 2011 release.
 
+### Console
+
+Press the backtick key to open and close the console during play. New profiles also bind F2 for keyboards without a convenient backtick. Type a command such as `bind F8 toggleconsole` and press Return to choose another key. Saved bindings take precedence on later launches. Use `+set ui_console 0` to disable the console or `+set ui_console 1` if an older profile disabled it. Opening the console leaves developer mode off.
+
+`just console` checks the keyboard and SDL text path on both editions, including key repeat, closing with the new binding, movement after closing, saved reassignment of F2 and the disabled setting.
+
 ### Controllers
 
 Plug in a controller before or during play. Alice uses the first SDL gamepad and falls back to another connected pad on disconnect. Keyboard and mouse remain available. Face buttons below refer to physical positions.

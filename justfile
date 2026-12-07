@@ -194,6 +194,10 @@ settings *args: automation
 letterbox *args: automation
     uv run --frozen tools/check_letterbox.py {{args}}
 
+# Type through SDL and verify console access and saved key bindings.
+console *args: automation
+    uv run --frozen tools/check_console.py {{args}}
+
 # Exercise the save menu across the 2038 boundary with real retail headers.
 save-dates *args: automation
     uv run --frozen tools/save_dates.py {{args}}

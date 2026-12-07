@@ -112,6 +112,10 @@ static bool pending(int frame) {
 
 bool ReplayFrame(int frame) {
     bool changed = false;
+#ifdef ALICE_AUTOMATION
+    static char text[sizeof(arg)];
+    bool typed = false;
+#endif
     while (pending(frame)) {
         SDL_Event event = {0};
         char *end;
@@ -140,6 +144,14 @@ bool ReplayFrame(int frame) {
             event.button.down = down;
             if (*end) Sys_Error("Invalid mouse button at line %d", line_number);
 #ifdef ALICE_AUTOMATION
+        } else if (!strcmp(action, "text") && !driving) {
+            // Keep the payload alive until the queue is drained. Live
+            // input rehearsals deliberately exclude console commands.
+            if (typed) Sys_Error("Only one text event per frame");
+            typed = true;
+            SDL_strlcpy(text, arg, sizeof(text));
+            event.type = SDL_EVENT_TEXT_INPUT;
+            event.text.text = text;
         } else if (!strcmp(action, "pad")) {
             if (!hidden) Sys_Error("Virtual controllers need --hidden");
             VirtualPad(arg);

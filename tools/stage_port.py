@@ -812,7 +812,47 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
             'Cbuf_AddText ("exec default_pc.cfg\\n");',
             'Cbuf_AddText(FS_ReadFileEx("default_pc.cfg", NULL, qtrue) > 0 ? "exec default_pc.cfg\\n" : "exec default.cfg\\n");',
         )
+        # The disc disables the console in default.cfg. Keep profile and
+        # command-line overrides later in the normal startup sequence.
+        menu = r'Cbuf_AddText ("exec menu.cfg\n");'
+        s = replace(s, menu, r'Cbuf_AddText ("seta ui_console 1\n");' + "\n\t" + menu)
+        # The 2011 media includes a stock config.cfg with unbindall. Seed
+        # F2 after that file, only until the user has saved a profile.
+        s = '#include "disk.h"\n' + s
+        localized = r'Cbuf_AddText ("exec localized.cfg\n");'
+        s = replace(
+            s,
+            localized,
+            r"""extern char *FS_BuildBaseOSPath(const char *, qboolean);
+    NativeFileInfo profile;
+    if ((!Q_stricmp(configName, "config.cfg") || !Q_stricmp(configName, "config_pc_fra.cfg")) &&
+        NativeStat(FS_BuildBaseOSPath(configName, qtrue), &profile) != 0)
+        Cbuf_AddText("bind F2 toggleconsole\n");
+    """
+            + localized,
+        )
     if path == "qcommon/cl_ui.cpp":
+        # The retail cvar defaults to disabled. Create the floating console
+        # on first use, without enabling developer mode or its mini-console.
+        s = replace(
+            s,
+            'Cvar_Get( "ui_console", "0", CVAR_ARCHIVE );',
+            'Cvar_Get( "ui_console", "1", CVAR_ARCHIVE );',
+        )
+        s = replace(
+            s,
+            "if ( ui_console->integer || developer->integer > 0 ) {",
+            "if ( developer->integer > 0 ) {",
+        )
+        s = replace(
+            s,
+            "void UI_ToggleConsole( void ) {",
+            "void UI_ToggleConsole( void ) {\n"
+            "\tif (!fakk_console && ui_console && ui_console->integer) UI_ToggleConsole_f();",
+        )
+        s = replace(
+            s, '"FAKK2 Console", UBlue, UWhite', '"Alice Console", URed, UWhite'
+        )
         s = replace(
             s,
             "void UI_SetCvars( void ) {",
@@ -939,6 +979,15 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
             "qboolean UI_TitleMenuActive(void);",
         )
     if path == "qcommon/cl_keys.c":
+        # A bound console key must reach the toggle even while the console
+        # has keyboard focus. Ignore autorepeat and allow menu rebinding.
+        s = replace(
+            s,
+            "} else if ( key == '`' || key == '~' ) {\n\t\tif ( down ) {",
+            """} else if (keys[key].binding && !Q_stricmp(keys[key].binding, "toggleconsole")
+               && !UI_BindActive()) {
+        if (down && keys[key].repeats == 1) {""",
+        )
         # Consume the key-up too. Otherwise clicking through the title
         # screen can activate a button under the pointer on the main menu.
         anchor = "\tif ( key == K_ALT ) {"

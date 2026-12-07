@@ -121,12 +121,21 @@ static sysEvent_t Event(sysEventType_t kind, int a, int b) {
 
 sysEvent_t Sys_GetEvent(void) {
     SDL_Event e;
+    static char text[MAX_STRING_CHARS];
+    static const char *next = text;
     if (wheel_up) {
         int key = wheel_up;
         wheel_up = 0;
         return Event(SE_KEY, key, 0);
     }
-    while (SDL_PollEvent(&e)) {
+    for (;;) {
+        // SDL may commit several characters at once. The retail console
+        // and text controls accept printable ASCII, one SE_CHAR per call.
+        while (*next) {
+            int c = (unsigned char)*next++;
+            if (c >= 32 && c < 127) return Event(SE_CHAR, c, 0);
+        }
+        if (!SDL_PollEvent(&e)) break;
         // Scripted events have no window ID. Keep live mouse motion (including
         // Cocoa cursor warps during a Space switch) out of a fixed input run.
         // Continue processing real window changes and close requests.
@@ -144,7 +153,10 @@ sysEvent_t Sys_GetEvent(void) {
             case SDL_EVENT_MOUSE_WHEEL:
                 if (e.wheel.windowID) continue;
                 break;
-            case SDL_EVENT_TEXT_INPUT: case SDL_EVENT_WINDOW_FOCUS_LOST:
+            case SDL_EVENT_TEXT_INPUT:
+                if (e.text.windowID) continue;
+                break;
+            case SDL_EVENT_WINDOW_FOCUS_LOST:
                 continue;
             }
         }
@@ -174,7 +186,8 @@ sysEvent_t Sys_GetEvent(void) {
             if (code) return Event(SE_KEY, code, e.key.down);
             break;
         case SDL_EVENT_TEXT_INPUT:
-            if (e.text.text[0] && !e.text.text[1]) return Event(SE_CHAR, e.text.text[0], 0);
+            SDL_strlcpy(text, e.text.text, sizeof(text));
+            next = text;
             break;
         case SDL_EVENT_MOUSE_MOTION:
             return Event(SE_MOUSE, (int)e.motion.xrel, (int)e.motion.yrel);
