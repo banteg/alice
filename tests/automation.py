@@ -26,6 +26,7 @@ from campaign import (
 from campaign_route import route
 from chess_course import COURSES, check_boards
 from control import Game, check_action, events
+from scenes import check_water
 
 BINARY = Path(sys.argv.pop(1)).resolve()
 
@@ -348,6 +349,27 @@ class AutomationTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_first_tower(bad)
+
+    def test_water_requires_three_switches_and_completed_moves(self):
+        rises = [
+            f"TRIGGER time={time} entity=41 model=*{model} thread=MoveWater{i}\n"
+            f"WATER time={time + 5000} model=*11 z={z}.000\n"
+            for i, (time, model, z) in enumerate(
+                [(5950, 12, -392), (13250, 10, -136), (20550, 13, 120)], 1
+            )
+        ]
+        valid = "".join(rises)
+        check_water(valid)
+        for bad in (
+            rises[-1],
+            rises[1] + rises[0] + rises[2],
+            valid.replace("*12", "*13"),
+            valid.replace("10950", "10900"),
+            valid.replace("-136", "-137"),
+            valid.replace("WATER time=25550", "EXIT request \nWATER time=25550"),
+        ):
+            with self.assertRaises(ValueError):
+                check_water(bad)
 
     def test_lever_scripts_and_tea_party(self):
         def lever(name):

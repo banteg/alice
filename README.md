@@ -131,7 +131,7 @@ On fresh profiles, the renderer submits indexed batches (`r_primitives 2`), keep
 
 ### Moving platforms and cinematic cameras
 
-The three sinking platforms in `tower2` stop at their 64-unit limit and move at most four units per physics step. An animated camera follows Alice’s origin tag even if all eight prop slots are occupied. `just scenes` tests both editions with a separate automation build. It places Alice on each platform, checks every step and compares two copies of the camera as she moves, one attached normally and one without a free slot.
+The three sinking platforms in `tower2` stop at their 64-unit limit and move at most four units per physics step. An animated camera follows Alice’s origin tag even if all eight prop slots are occupied. `just scenes` tests both editions with a separate automation build. It places Alice on each platform, checks every step and verifies that all three switches lift the water by 256 units in five seconds each. It also compares two copies of the camera as she moves, one attached normally and one without a free slot.
 
 ### Relocatable release
 

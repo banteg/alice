@@ -9,6 +9,37 @@ from control import BINARY
 from playtest import MEDIA, ROOT
 from session import drive, require, vector
 
+PLATFORMS = (112, 258, 404)
+
+
+def check_water(log):
+    """Match each pressure switch to the completed move of the water brush."""
+    before_exit = log.partition("EXIT request ")[0]
+    switches = re.findall(
+        r"^TRIGGER time=(\d+) entity=\d+ model=(\*\d+) thread=(MoveWater\d+)$",
+        before_exit,
+        re.MULTILINE,
+    )
+    require(
+        [(model, thread) for _, model, thread in switches]
+        == [("*12", "MoveWater1"), ("*10", "MoveWater2"), ("*13", "MoveWater3")],
+        f"Unexpected water switch sequence: {switches}",
+    )
+    # maps/tower2.scr moves the water brush (origin z=-648, top z=624)
+    # up 256 units in five seconds each time. Observe Mover::MoveDone
+    # after a successful push, so merely starting a script cannot pass.
+    stops = re.findall(
+        r"^WATER time=(\d+) model=(\*\d+) z=(\S+)$", before_exit, re.MULTILINE
+    )
+    require(
+        [(int(t), model, float(z)) for t, model, z in stops]
+        == [
+            (int(start) + 5000, "*11", -648 + 256 * i)
+            for i, (start, _, _) in enumerate(switches, 1)
+        ],
+        f"Incomplete or mistimed water rises: {stops}",
+    )
+
 
 def check_camera(log):
     probes = re.findall(
@@ -35,7 +66,7 @@ def check_platforms(rows, log):
     )
     for i, top in enumerate((912, 1168, 1488)):
         name = f"flusher0{i + 1}"
-        start = 112 + i * 66
+        start = PLATFORMS[i]
         ride = [rows[n] for n in range(start + 1, start + 66)]
         require(
             name in ids and all(r["ground"] == ids[name] for r in ride),
@@ -68,10 +99,14 @@ def main():
         with tempfile.TemporaryDirectory(dir=out) as tmp:
             profile = Path(tmp)
             script = profile / "scene.txt"
+            end = PLATFORMS[-1] + 156
             script.write_text(
                 "38 down Escape\n40 up Escape\n100 cmd test_camera\n"
-                "112 cmd test_platform flusher01\n178 cmd test_platform flusher02\n"
-                "244 cmd test_platform flusher03\n310 sample done\n"
+                + "".join(
+                    f"{frame} cmd test_platform flusher0{i}\n"
+                    for i, frame in enumerate(PLATFORMS, 1)
+                )
+                + f"{end} sample done\n"
             )
             rows, log = drive(
                 args.binary,
@@ -79,14 +114,15 @@ def main():
                 profile,
                 out,
                 "tower2",
-                310,
+                end,
                 ["+map", "tower2"],
                 "tower2",
                 script=script,
             )
         check_camera(log)
         check_platforms(rows, log)
-        print(f"PASS {edition} camera tags at capacity and 3 tower2 platforms")
+        check_water(log)
+        print(f"PASS {edition} camera tags at capacity, 3 platforms and 3 water rises")
 
 
 if __name__ == "__main__":

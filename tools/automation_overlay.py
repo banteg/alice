@@ -287,6 +287,14 @@ HOOKS = {
             }""",
         ),
     ],
+    "fgame/mover.cpp": [
+        (
+            "setOrigin( finaldest );",
+            r"""        if (!strcmp(TargetName(), "water"))
+            printf("WATER time=%d model=%s z=%.3f\n",
+                   level.inttime, model.c_str(), origin.z);""",
+        ),
+    ],
     "fgame/trigger.cpp": [
         (
             "void Trigger::StartThread( Event *ev ) {\n\tif ( thread.length() ) {",
