@@ -71,9 +71,10 @@ void ReplayReportModels(int frame) {
         if (es->modelindex <= 0 || es->modelindex >= MAX_MODELS) continue;
         const char *name = CL_ConfigString(CS_MODELS + es->modelindex);
         if (!name || !*name) continue;
-        printf("MODEL frame=%d entity=%d parent=%d origin=%.3f,%.3f,%.3f anim=%d pose=%d name=%s\n",
+        printf("MODEL frame=%d entity=%d parent=%d origin=%.3f,%.3f,%.3f angles=%.3f,%.3f,%.3f anim=%d pose=%d name=%s\n",
                frame, es->number, es->parent, es->netorigin[0], es->netorigin[1],
-               es->netorigin[2], es->anim, es->frame, name);
+               es->netorigin[2], es->netangles[0], es->netangles[1], es->netangles[2],
+               es->anim, es->frame, name);
     }
 }
 

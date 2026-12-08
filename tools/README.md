@@ -180,7 +180,7 @@ PY
 
 The driver requires `--hidden`, an explicit profile, a frame limit and a fixed step. It accepts SDL actions, `sample` and `capture` followed by `step N`, or `stop` between batches. It rejects console commands. The journal in `input.txt` can be replayed with the ordinary app's `--script` at 640 × 480 with the same tick, offline audio, `+set sensitivity 5 +set m_yaw 0.02` and a fresh profile. Scale only the initial menu moves by height / 480 when testing a wider display at a different height.
 
-To inspect moving platforms, pickups and character animation, call `game.step(1, "sample models")`. Read `game.models` by entity number for that tick. Each entry records the client snapshot's model name, parent, network origin, animation and pose. Attached models can have parent-relative coordinates. The next tick clears the sample. The ordinary app ignores the marker.
+To inspect moving platforms, pickups and character animation, call `game.step(1, "sample models")`. Read `game.models` by entity number for that tick. Each entry records the client snapshot's model name, parent, network origin and angles, animation and pose. Attached models can have parent-relative coordinates. The next tick clears the sample. The ordinary app ignores the marker.
 
 When rehearsing a long route, pass `draw_every=60` to `drive`. This submits every 60th frame to OpenGL and always draws requested captures. Input, simulation, sound and scene assembly still run every tick. The option is exclusive to the hidden automation driver. Normal campaign runs draw every frame. Use `just seek` after an easy run to compare its journal and game state against a replay with fewer draws and check the player model's arrival position. Save thumbnails between draws can show an earlier frame.
 
