@@ -120,6 +120,12 @@ def vc6_classes(root):
     # The original factory constructs Aim in place. Without inlining, the
     # masked search finds the unrelated CameraManager factory instead.
     change(root, "fgame/behavior.cpp", b"Aim::Aim() {\n}", b"inline Aim::Aim() {\n}")
+    # With the global before Init, VC6 emits an 80-byte constructor with
+    # exception handling. That pattern actually belongs to MapCell. Let VC6
+    # see the body of Init first, as in the 32-byte original constructor.
+    change(root, "fgame/game.cpp", b"Game game;\n", b"")
+    with (root / "fgame/game.cpp").open("ab") as file:
+        file.write(b"\nGame game;\n")
     # useinvitem dispatches through slot 0x10c for each 2000 subclass.
     for blank, count in ((b" ", 4), (b" " * 9, 1)):
         change(

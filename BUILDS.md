@@ -45,7 +45,7 @@ The [link audit](tools/link_audit.py) reconstructs the bytes of individual contr
 
 For 2011 that gives **1,032 distinct starts and 103,700 bytes**. The [results](analysis/linked.tsv) separate another tier where several addresses contain the right literal bytes, or two or more independent callers imply the same target. Including those weaker observations brings the 2011 total to 4,436 starts. A matching call operand establishes where that call goes. Each callee needs its own check. The renderer library is compared separately and overlaps the engine.
 
-No call contradicts an independently located target in this survey. The remaining [disagreements](analysis/link-issues.tsv) concern competing addresses for the same symbol. Many addresses remain singly referenced or inferred. See [the evidence grades](tools/README.md#link-evidence) and the individual results in `build/match/candidates.tsv` after running `just match`.
+The [disagreement report](analysis/link-issues.tsv) has no remaining conflicts among the retained candidates. Many addresses remain singly referenced or inferred. See [the evidence grades](tools/README.md#link-evidence) and the individual results in `build/match/candidates.tsv` after running `just match`.
 
 The comparison uses each game DLL's PE timestamp at UTC−6 to supply the `__DATE__` input in `Player::GameVersion`. This reproduces the three original dates of November 13, 2000 (disc), November 27, 2000 (demo) and May 5, 2011. The audit checks the date string at the address used by the original code. Its other references still require the corroborated tier.
 
@@ -74,6 +74,10 @@ Both 2000 builds allocate 604 bytes for `Chase`. The 2011 build adds a four-byte
 The survey also checks 59 classes in each readable engine and six in each of the three clients. Code search independently locates 26 of the 59 demo factories, 27 in 2011 and five per client. The remaining locations come from the constructor arguments. The wrapped disc executable still has no readable registration set.
 
 The demo registers a 464-byte `UIWidget` and a 480-byte `UILabel`. The remaster adds one four-byte field to each class for text highlighting and drop shadows. Removing those additions from the VC6 comparison restored the sizes of 41 classes and corrected nine factory misidentifications. The factory for `UIFloatingWindow` at `0x004c1e10` constructs its window in place. Inlining the constructor removes a false match at `0x0041e040`, the registered address of `UIFakkLabel`. The window factory body still differs. Overall the demo engine gained 268 candidate starts and 58,640 bytes.
+
+The [rejected names](analysis/rejected.tsv) show why a unique location can still give the wrong identity. The demo registers `Watch` and `Explosion` at two factory addresses also found for `PhantasmAttack` and `Jacks`, classes absent from the demo. The 640-byte `RageBox::Archive` candidate also belongs to a missing class. At that address the layout matches `WeaponPickup::Archive` and the two final calls agree with other references to the object pointer serializer.
+
+In the VC6 build, placing the global `Game` after the definition of `Init` lets the compiler omit exception handling around that call. The earlier 80-byte signature matched `MapCell`. The new [constructor comparison](tools/README.md#game-classes) checks all 32 bytes at `0x100a1990` in the demo and `0x100af240` on the disc, using the vtable and calls in each registered factory.
 
 ### Game events
 

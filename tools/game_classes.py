@@ -5,9 +5,9 @@ from collections import defaultdict
 from struct import unpack_from
 from typing import NamedTuple
 
-from call_targets import BODY_HEADER
-from link_audit import object_parts
-from probe_pmove import DIR32, REL32, image
+from call_targets import BODY_HEADER, check_body
+from link_audit import anchors, contributions, object_parts
+from probe_pmove import DIR32, REL32, image, u32
 
 # C++ thiscall. Six right-to-left pushes precede mov ecx, &ClassInfo and
 # call ClassDef::ClassDef. Small sizes and null class IDs use push imm8.
@@ -41,6 +41,39 @@ HEADER = [
     "factory_check",
     *BODY_HEADER,
 ]
+
+
+def reject_missing_classes(located):
+    """Exclude names belonging to classes absent from the original demo.
+
+    Only accept an exclusion if another candidate covers the identical span.
+    The registration check independently verifies the full class inventory.
+    Keep the proposed names and their alternatives available for review.
+    """
+    keep = []
+    rejected = []
+    names = defaultdict(set)
+    for body, address in located:
+        name = body.entry.name
+        match = re.fullmatch(r"\?[\w$]+@(\w+)@@.+", name)
+        span = address, len(body.code)
+        if body.entry.storage == 2 and match and match[1] in DEMO_MISSING:
+            rejected.append((body.unit, name, match[1], span))
+        else:
+            keep.append((body, address))
+            names[span].add(name)
+    excluded = {}
+    for unit, name, owner, span in rejected:
+        if not names[span]:
+            raise ValueError(f"Unexpected unique body for missing demo class {owner}")
+        address, size = span
+        excluded[unit, name] = [
+            owner,
+            f"0x{address:08x}",
+            size,
+            " ".join(sorted(names[span])),
+        ]
+    return keep, excluded
 
 
 class Definition(NamedTuple):
@@ -165,6 +198,49 @@ def compiled_entry(match, refs, sections):
     )
 
 
+def verify_game_constructor(build, obj, located, regions, fixups, factory):
+    """Check the short out-of-line constructor against the inlined factory."""
+    text = regions[b".text"]
+    bodies = {f.entry.name: f for f in contributions("game.cpp", obj)}
+    ctor = bodies["??0Game@@QAE@XZ"]
+    init = bodies["?Init@Game@@QAEXXZ"]
+    create = bodies["?_newInstance@Game@@SAPAVClass@@XZ"]
+    if (create, factory) not in located:
+        raise ValueError("Unverified Game factory location")
+    targets = {
+        ref.symbol.name: ref.target(create.code, factory, text.raw, text.start)
+        for ref in create.refs
+        if ref.symbol.storage == 2
+    }
+    resolve = anchors(located, regions, targets)
+
+    def matches(body, address):
+        def check(start, size, absolute):
+            return fixups.intersection(range(start, start + size)) == {
+                start + offset for offset in absolute
+            }
+
+        return check_body(body, address, text, resolve, check) == "equal"
+
+    # The factory identifies the vtable. Scan PE fixups for stores of this
+    # pointer, then require the base constructor, Init call and all fixed bytes.
+    table = "??_7Game@@6B@"
+    (offset,) = (r.offset for r in ctor.refs if r.symbol.name == table)
+    candidates = [
+        pos - offset
+        for pos in fixups
+        if 0 <= pos - text.start <= len(text.raw) - 4
+        and u32(text.raw, pos - text.start) == targets[table]
+        and matches(ctor, pos - offset)
+    ]
+    if len(candidates) != 1 or not matches(init, targets[init.entry.name]):
+        raise ValueError("Game constructor disagrees with its registered factory")
+    print(
+        f"{build} Game constructor at {candidates[0]:#x}, {len(ctor.code)} bytes",
+        flush=True,
+    )
+
+
 def verify_classes(
     build, module, objects, located, regions, binary, writer, check, metadata
 ):
@@ -173,12 +249,13 @@ def verify_classes(
         if body.entry.storage == 2:
             known[body.entry.name].add(address)
     (ctor,) = known[CTOR]
+    # Fixed-base executables have no relocation directory. Both DLLs do.
+    fixups = None if module == "alice" else image(binary)[1]
     classes = registrations(
         regions[b".text"],
         regions[b".data"],
         regions[b".rdata" if build == "win-2011" else b".data"],
-        # Fixed-base executables have no relocation directory. Both DLLs do.
-        None if module == "alice" else image(binary)[1],
+        fixups,
         ctor,
     )
     expected = {}
@@ -235,4 +312,13 @@ def verify_classes(
         f"{build} {module}: {len(classes)} class registrations, {count} independently located factories",
         flush=True,
     )
+    if module == "fgamex86" and build.endswith("-2000"):
+        verify_game_constructor(
+            build,
+            dict(objects)["game.cpp"],
+            located,
+            regions,
+            fixups,
+            classes["Game"].factory,
+        )
     return classes

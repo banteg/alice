@@ -26,7 +26,7 @@ from alias_evidence import compare_aliases
 from call_targets import follow_calls, registered_check
 from confirmed import union
 from game_classes import HEADER as CLASS_HEADER
-from game_classes import verify_classes
+from game_classes import reject_missing_classes, verify_classes
 from game_events import HEADER as EVENT_HEADER
 from game_events import verify_events
 from link_audit import Evidence, audit, contributions, image_parts, layout_rows
@@ -358,6 +358,9 @@ def scan(
                 union(spans),
             ]
         )
+    excluded = {}
+    if (build, module) == ("demo-2000", "fgamex86"):
+        located, excluded = reject_missing_classes(located)
     results, word_counts, conflicts = audit(located, image_sections)
     if build == "demo-2000" and module == "alice":
         demo_output(located, image_sections)
@@ -385,9 +388,10 @@ def scan(
                         row[3],
                     ]
                 )
-        details.writerow(
-            [*row, level.name.lower() if level is not None else "-", *extra]
-        )
+        grade = level.name.lower() if level is not None else "-"
+        if (row[2], row[3]) in excluded:
+            grade = "unregistered"
+        details.writerow([*row, grade, *extra])
     if exact:
         additional = len({a for a, _ in exact} - {a for a, _ in all_spans})
         print(
@@ -481,7 +485,7 @@ def scan(
     retry = partial(
         metadata.compare, located, calls, definitions, image_sections, correct_fixups
     )
-    return located, image_sections, check, metadata, retry
+    return located, image_sections, check, metadata, retry, excluded
 
 
 def compare_renderer(library, objects, path):
@@ -584,7 +588,21 @@ def main():
         (args.out / "virtual-methods.tsv").open("w") as virtuals,
         (args.out / "metadata.tsv").open("w") as extra,
         (args.out / "layouts.tsv").open("w") as layout_output,
+        (args.out / "rejected.tsv").open("w") as rejection_output,
     ):
+        rejected = csv.writer(rejection_output, delimiter="\t", lineterminator="\n")
+        rejected.writerow(
+            [
+                "build",
+                "module",
+                "unit",
+                "symbol",
+                "absent_class",
+                "address",
+                "bytes",
+                "alternatives",
+            ]
+        )
         layouts = csv.writer(layout_output, delimiter="\t", lineterminator="\n")
         layouts.writerow(
             ["build", "module", "symbol", "base", "starts", "operands", "offset_counts"]
@@ -780,7 +798,7 @@ def main():
                         )
                         if result is None:
                             continue
-                        located, regions, check, metadata, retry = result
+                        located, regions, check, metadata, retry, excluded = result
                         if mod in LAYOUTS:
                             for row in layout_rows(located, regions, LAYOUTS[mod]):
                                 layouts.writerow([build, mod, *row])
@@ -795,6 +813,8 @@ def main():
                             check,
                             metadata,
                         )
+                        for (unit, name), row in sorted(excluded.items()):
+                            rejected.writerow([build, mod, unit, name, *row])
                         verify_events(
                             build,
                             mod,

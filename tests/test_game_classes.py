@@ -6,13 +6,29 @@ from pathlib import Path
 from struct import pack
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from game_classes import Definition, registrations
-from link_audit import Region
+from game_classes import Definition, registrations, reject_missing_classes
+from link_audit import Contribution, Region, Symbol
 
 TEXT, DATA, STRINGS = 0x1000, 0x2000, 0x3000
 
 
 class ClassTests(unittest.TestCase):
+    def test_demo_alias_needs_another_body_covering_the_same_bytes(self):
+        def member(name):
+            return Contribution("a.cpp", 1, Symbol(name, 0, 1, 32, 2), b"\xc3", [])
+
+        missing = member("?Archive@RageBox@@UAEXAAVArchiver@@@Z")
+        other = member("?Archive@WeaponPickup@@UAEXAAVArchiver@@@Z")
+        unrelated = member("?Process@@YAXPAVRageBox@@@Z")
+        valid = [(other, TEXT), (unrelated, TEXT + 1)]
+        kept, rejected = reject_missing_classes([*valid, (missing, TEXT)])
+        self.assertEqual(kept, valid)
+        self.assertEqual(
+            list(rejected.values()), [["RageBox", "0x00001000", 1, other.entry.name]]
+        )
+        with self.assertRaisesRegex(ValueError, "Unexpected unique"):
+            reject_missing_classes([(missing, TEXT), (other, TEXT + 1)])
+
     def read(
         self,
         *,

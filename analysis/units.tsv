@@ -398,7 +398,7 @@ disc-2000	fgamex86	g_main.cpp	compiled	55	6	8	10	0	31	31	6096
 disc-2000	fgamex86	g_phys.cpp	compiled	49	3	5	9	0	32	32	6272
 disc-2000	fgamex86	g_spawn.cpp	compiled	43	6	8	8	0	21	21	4368
 disc-2000	fgamex86	g_utils.cpp	compiled	86	4	5	8	0	69	69	16304
-disc-2000	fgamex86	game.cpp	compiled	19	10	3	0	0	6	6	576
+disc-2000	fgamex86	game.cpp	compiled	19	11	3	0	0	5	5	496
 disc-2000	fgamex86	gamecmds.cpp	compiled	34	3	7	3	0	21	21	3360
 disc-2000	fgamex86	gamecvars.cpp	compiled	1	1	0	0	0	0	0	0
 disc-2000	fgamex86	gamescript.cpp	compiled	69	18	10	9	0	32	32	6736
@@ -481,7 +481,7 @@ demo-2000	fgamex86	g_main.cpp	compiled	55	6	8	10	0	31	31	6096
 demo-2000	fgamex86	g_phys.cpp	compiled	49	3	5	9	0	32	32	6272
 demo-2000	fgamex86	g_spawn.cpp	compiled	43	6	8	8	0	21	21	4368
 demo-2000	fgamex86	g_utils.cpp	compiled	86	4	5	8	0	69	69	16304
-demo-2000	fgamex86	game.cpp	compiled	19	10	3	0	0	6	6	576
+demo-2000	fgamex86	game.cpp	compiled	19	11	3	0	0	5	5	496
 demo-2000	fgamex86	gamecmds.cpp	compiled	34	3	7	3	0	21	21	3360
 demo-2000	fgamex86	gamecvars.cpp	compiled	1	1	0	0	0	0	0	0
 demo-2000	fgamex86	gamescript.cpp	compiled	69	18	10	9	0	32	32	6736

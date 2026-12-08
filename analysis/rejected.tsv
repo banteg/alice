@@ -1,0 +1,4 @@
+build	module	unit	symbol	absent_class	address	bytes	alternatives
+demo-2000	fgamex86	behavior.cpp	?_newInstance@PhantasmAttack@@SAPAVClass@@XZ	PhantasmAttack	0x1003cad0	96	?_newInstance@Watch@@SAPAVClass@@XZ
+demo-2000	fgamex86	inventoryitem.cpp	?Archive@RageBox@@UAEXAAVArchiver@@@Z	RageBox	0x100b8100	640	?Archive@WeaponPickup@@UAEXAAVArchiver@@@Z
+demo-2000	fgamex86	jacks.cpp	?_newInstance@Jacks@@SAPAVClass@@XZ	Jacks	0x1015b250	96	?_newInstance@Explosion@@SAPAVClass@@XZ
