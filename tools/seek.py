@@ -10,11 +10,15 @@ from playtest import MEDIA, ROOT
 from session import require
 
 
-def observations(text):
+def observations(text, *, arrival=None):
+    # compare() requests one extra model sample for the arrival screenshot.
+    # Retain the model observations explicitly requested by the route.
+    extra = f"MODEL frame={arrival} " if arrival is not None else None
     return [
         line
         for line in text.splitlines()
-        if line.startswith(
+        if (extra is None or not line.startswith(extra))
+        and line.startswith(
             (
                 "NATIVE frame=",
                 "CONTROL ",
@@ -25,6 +29,12 @@ def observations(text):
                 "FULL_STATS ",
                 "AIR ",
                 "CHESS ",
+                "TRIGGER ",
+                "USE_OBJECT ",
+                "WATER ",
+                "DEAD_TIME ",
+                "WALL_BREAK ",
+                "MODEL frame=",
                 "ARCHIVE ",
                 "EXIT ",
                 "SCRIPT map ",
@@ -38,6 +48,7 @@ def compare(binary, edition, reference, out, interval):
     actions = list(events(journal))
     frames, action = actions[-1]
     require(action == "sample control", "Use a complete campaign journal")
+    extra = [] if (frames, "sample models") in actions else [(frames, "sample models")]
     expected = observations((reference / "game.log").read_text())
     image = out / "arrival.png"
     image.unlink(missing_ok=True)
@@ -52,15 +63,15 @@ def compare(binary, edition, reference, out, interval):
         ) as game:
             # Keep all game actions identical. Ask for a real render on the
             # last tick even when it is between the regularly drawn frames.
-            game.replay_events(
-                [*actions, (frames, "sample models"), (frames, f"capture {image}")]
-            )
+            game.replay_events([*actions, *extra, (frames, f"capture {image}")])
             require(
                 game.models.get(0, {}).get("origin") == game.state["origin"],
                 "Player model and client origin disagree at the last tick",
             )
         require(image.stat().st_size > 4096, f"Missing capture in {out}")
-    actual = observations((out / "game.log").read_text())
+    actual = observations(
+        (out / "game.log").read_text(), arrival=frames if extra else None
+    )
     for i, (a, b) in enumerate(zip_longest(expected, actual), 1):
         require(a == b, f"Record {i} differs in {edition}\nexpected {a}\nobserved {b}")
     print(
