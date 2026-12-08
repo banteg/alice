@@ -194,7 +194,11 @@ menu-timing *args: automation
 startup *args: automation
     uv run --frozen tools/startup.py {{args}}
 
-# Click all eight native options, cancel, apply and relaunch in every language.
+# Compare complete video playback with every frame in the two retail archives.
+movies *args: automation
+    uv run --frozen tools/check_movies.py {{args}}
+
+# Click the native options, cancel, apply and relaunch in every language.
 settings *args: automation
     uv run --frozen tools/check_settings.py {{args}}
 

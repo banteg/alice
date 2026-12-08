@@ -1074,6 +1074,33 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
             "cin->tfps = 1 + (int64_t)(Com_Milliseconds() - cin->startTime) * cin->roqFPS / 1000;",
         )
         s = replace(s, "cin->tfps != cin->numQuads", "cin->tfps > cin->numQuads")
+        # The last buffered chunk used to trigger EOF before it was decoded.
+        # Count bytes on consumption and end playback on the next clock tick.
+        s = replace(s, "file[65536];", "file[65536 + 8];")
+        s = replace(s, "cin->RoQPlayed = 24;", "cin->RoQPlayed = 8;")
+        interrupt = "static void RoQInterrupt( byte *framedata ) {"
+        s = replace(s, interrupt, '#include "roq.inc"\n\n' + interrupt)
+        s = replace(
+            s,
+            "redump:\n\tswitch ( cin->roq_id )",
+            "\tcin->RoQPlayed += cin->RoQFrameSize + 8;\nredump:\n\tswitch ( cin->roq_id )",
+        )
+        s = region(
+            s,
+            "// read in next frame data",
+            "framedata += cin->RoQFrameSize;",
+            "// read in next frame data\n\tif ( cin->RoQPlayed == cin->ROQSize && !cin->inMemory ) return;",
+        )
+        s = replace(
+            s,
+            "Sys_StreamedRead( cin->file, cin->RoQFrameSize + 8, 1, cin->iFile );\n\tcin->RoQPlayed += cin->RoQFrameSize + 8;",
+            "if ( !ReadRoQChunk() ) cin->status = FMV_EOF;",
+        )
+        s = replace(
+            s,
+            "FS_Read( cin->file, cin->RoQFrameSize + 8, cin->iFile );",
+            "if ( !ReadRoQChunk() ) { RoQShutdown(); return; }",
+        )
         # Each RoQ RGBA pixel is four bytes. LP64 long would skip two pixels.
         s = replace(
             s, "RoQFetchInterlaced( long *src )", "RoQFetchInterlaced( uint32_t *src )"

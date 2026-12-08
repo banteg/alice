@@ -5,6 +5,36 @@ straight to stdout. Scene and exit probes require explicit test commands.
 """
 
 HOOKS = {
+    "common/menumanager.cpp": [
+        (
+            'menu->PostEvent( new Event( "showmenu" ), delay );',
+            r"""            printf("MENU return=%s\n", menu->m_name.c_str());""",
+        ),
+    ],
+    "qcommon/cl_cin.c": [
+        (
+            "Sys_EndStreamedFile( cin->iFile );",
+            r"""    printf("ROQ end frames=%ld fps=%d bytes=%ld size=%ld\n",
+        cin->numQuads, (int)cin->roqFPS, cin->RoQPlayed, cin->ROQSize);""",
+        ),
+    ],
+    "qcommon/cl_ui.cpp": [
+        (
+            "menuManager.ForceMenu( name );",
+            r"""        if (menuManager.CurrentMenu() && menuManager.CurrentMenu()->m_name == str(name))
+            printf("MENU forced=%s\n", name);""",
+        ),
+    ],
+    "fgame/actor.cpp": [
+        (
+            "currentState = currentState->Evaluate( *this, &conditionals );",
+            r"""        if (currentState && laststate != currentState &&
+            (!strcmp(model.c_str(), "models/c_queen1.tik") ||
+             !strcmp(model.c_str(), "models/c_q2_body.tik")))
+            printf("QUEEN time=%d entity=%d model=%s state=%s health=%.3f\n",
+                level.inttime, entnum, model.c_str(), currentState->getName(), health);""",
+        ),
+    ],
     "common/uifakkloadgameclass.cpp": [
         (
             "datestr = GetItem( index )->getListItemString( 2 );",

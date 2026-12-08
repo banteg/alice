@@ -200,6 +200,8 @@ Both original runs follow the same [39 visits to 36 maps](tests/port/campaign.ts
 
 ### Audio and movies
 
+`just movies` plays each studio logo, the opening and the ending to completion in both editions. It counts frames in the retail RoQ files independently and checks the decoder count, elapsed ticks, a captured picture and soundtrack startup. Use `just movies --step 17` for a 17 ms clock instead of the default 50 ms.
+
 The mixer keeps 16-bit effects at their source precision by default. `+set s_loadas8bit 1` enables the original conversion. Jump requests during scripted scenes are ignored. `just controller` checks both sample formats and listens for the jump effect before and after the first conversation.
 
 Both editions use the [2000 demo's weighted sound selection](BUILDS.md#randomized-sound-in-the-demo-engine). Run `just aliases` to compare selections with the original x86 routines. After `just campaign --mode input`, run `just aliases --gameplay build/campaign` to confirm both card impact variants reached the mixer in each edition. The sound checks also play the opening with `s_initsound 0` and require a rendered movie without audio errors.
