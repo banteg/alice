@@ -7,21 +7,21 @@ from pathlib import Path
 
 from control import BINARY
 from playtest import MEDIA, ROOT
-from session import SCRIPTS, drive, require
+from session import SCRIPTS, drive, pad_focus, require
 
 # Coordinates are in the retail menu's 640 by 480 canvas. Each list advances
 # one step, and each checkbox toggles. Read the engine variables back directly.
 ADVANCED = {
     "r_multisamples": (280, 103, "0", "2"),
-    "r_ssaa": (280, 144, "1", "1.25"),
-    "com_maxfps": (280, 185, "85", "90"),
-    "cg_camerascale": (280, 226, "0.2", "0.315"),
-    "r_swapInterval": (268, 251, "1", "0"),
-    "cg_letterbox": (268, 277, "1", "0"),
-    "ui_consoleHUD": (268, 303, "0", "1"),
-    "ui_originalIntro": (268, 329, "0", "1"),
-    "ui_consoleTitle": (268, 355, "0", "1"),
-    "ui_scaleCursor": (268, 381, "1", "0"),
+    "r_ssaa": (280, 142, "1", "1.25"),
+    "com_maxfps": (280, 181, "85", "90"),
+    "cg_camerascale": (280, 220, "0.2", "0.315"),
+    "r_swapInterval": (268, 242, "1", "0"),
+    "cg_letterbox": (268, 265, "1", "0"),
+    "ui_consoleHUD": (268, 288, "0", "1"),
+    "ui_originalIntro": (268, 311, "0", "1"),
+    "ui_consoleTitle": (268, 334, "0", "1"),
+    "ui_scaleCursor": (268, 357, "1", "0"),
 }
 GAMEPAD = {
     "joy_prompts": (268, 81, "1", "0"),
@@ -121,6 +121,79 @@ def verify(log, states):
         require(actual == expected, f"{name} expected {expected}, got {actual}")
 
 
+def dpad(binary, media, out, language, console_art):
+    # Keep the cursor parked while visiting every row. The retail head has
+    # four categories, followed by Advanced and Gamepad in both editions.
+    lines = ["30 pad attach"]
+    tick = 58
+    presses = {}
+
+    def tap(button, wait=7):
+        nonlocal tick
+        lines.extend([f"{tick} pad {button} 1", f"{tick + 2} pad {button} 0"])
+        tick += wait
+
+    tap("start", 42)
+    tap("start", 30)
+    tap("dpdown")
+    tap("dpdown")
+    tap("a", 35)
+    lines.append(f"{tick} sample paused")
+    for page, controls, steps in (("advanced", ADVANCED, 4), ("gamepad", GAMEPAD, 5)):
+        for _ in range(steps):
+            tap("dpdown")
+        tap("a", 35)
+        lines.append(f"{tick} capture {out}/dpad-{page}.png")
+        for name, (x, _, _, _) in controls.items():
+            if name == "ui_consoleTitle" and not console_art:
+                continue
+            presses[tick] = name
+            tap("a" if x == 268 else "dpright")
+            tap("dpdown")
+        if page == "gamepad":
+            tap("dpdown")  # skip the calibration action
+        tap("a", 35)  # Apply
+    lines.append(f"{tick} sample applied")
+    tap("dpup")  # wrap from the first head button to Back
+    tap("a", 41)
+    tap("b", 50)
+    lines.append(f"{tick} sample resumed")
+    path = out / "dpad.txt"
+    path.write_text("\n".join(lines) + "\n")
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        profile = Path(tmp)
+        rows, log = drive(
+            binary,
+            media,
+            profile,
+            out,
+            "dpad",
+            tick + 4,
+            ["+map", "gvillage"],
+            script=path,
+            language=language,
+        )
+        require(
+            rows["paused"]["time"] == rows["applied"]["time"]
+            and rows["applied"]["menu"] == "1"
+            and rows["resumed"]["menu"] == "0"
+            and int(rows["resumed"]["time"]) > int(rows["applied"]["time"]),
+            "D-pad navigation lost pause or resume",
+        )
+        # French retail data selects config_pc_fra.cfg on a fresh profile.
+        (saved,) = (profile / "base").glob("config*.cfg")
+        require(f"Config: {saved.name} " in log, "Unexpected settings file")
+        config = saved.read_text()
+        for frame, name in presses.items():
+            focus = pad_focus(log, frame)
+            require(f"link={name} " in focus, f"Expected {name}, got {focus}")
+            value = OPTIONS[name][3]
+            require(
+                f'seta {name} "{value}"'.lower() in config.lower(),
+                f"D-pad did not apply {name}={value}",
+            )
+
+
 def test(binary, media, out, language, console_art):
     out.mkdir(parents=True, exist_ok=True)
     path, frames, expected = journal(out, console_art)
@@ -172,6 +245,7 @@ def test(binary, media, out, language, console_art):
             "Antialiasing: 800x600 with 2 samples for 640x480" in log,
             "Missing applied scene targets on relaunch",
         )
+    dpad(binary, media, out, language, console_art)
 
 
 def main():
@@ -190,7 +264,7 @@ def main():
             )
             visible = len(OPTIONS) - (edition == "disc-2000")
             print(
-                f"PASS {edition} {language} — {visible} settings on both pages, Cancel, Escape, Apply and relaunch"
+                f"PASS {edition} {language} — {visible} settings by pointer and D-pad, Cancel, Escape, Apply and relaunch"
             )
 
 

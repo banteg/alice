@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 from playtest import MEDIA, ROOT, check, snapshots
-from session import SCRIPTS, distance, require
+from session import SCRIPTS, distance, pad_focus, require
 
 
 def trial(binary, media, profile, out, name, frames, args, script, *, size="640x480"):
@@ -187,12 +187,18 @@ def custom_window(binary, media, out):
         )
 
 
-def pad_settings(binary, media, out, options):
+def pad_settings(binary, media, out, options, *, dpad=False):
     """Visit Video and toggle the desktop mode in both directions by pad alone."""
-    script = (SCRIPTS / "controller-display.txt").read_text()
+    journal = "dpad-display.txt" if dpad else "controller-display.txt"
+    script = (SCRIPTS / journal).read_text()
     for line in script.splitlines():
         if line and not line.startswith("#"):
             require(line.split()[1] in ("pad", "sample"), f"Unexpected action {line}")
+            if dpad and int(line.split()[0]) < 525:
+                require(
+                    line.split()[2] not in {"leftx", "lefty", "rightx", "righty"},
+                    "Stick input during D-pad navigation",
+                )
     desktop = None
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         profile = Path(tmp)
@@ -236,10 +242,22 @@ def pad_settings(binary, media, out, options):
                 and distance(rows[525], rows[577]) > 150,
                 "Game advanced in Settings or left stick did not resume movement",
             )
-            w, h = sizes[-1]
-            x, y = map(int, rows[446]["cursor"].split(","))
-            logical = (x * 640 / min(w, 4 * h // 3), y * 480 / h)
-            require(math.dist(logical, (94, 415)) < 3, f"Lost pad cursor at {logical}")
+            if dpad:
+                require(
+                    all(
+                        "group=group_video link=r_fullscreen " in pad_focus(text, i)
+                        for i in (259, 386)
+                    )
+                    and rows[235]["cursor"] == rows[315]["cursor"],
+                    "D-pad did not reach Fullscreen twice with a stationary pointer",
+                )
+            else:
+                w, h = sizes[-1]
+                x, y = map(int, rows[446]["cursor"].split(","))
+                logical = (x * 640 / min(w, 4 * h // 3), y * 480 / h)
+                require(
+                    math.dist(logical, (94, 415)) < 3, f"Lost pad cursor at {logical}"
+                )
             cfg = (profile / "base/config.cfg").read_text()
             require(
                 f'seta r_fullscreen "{states[-1]}"' in cfg
@@ -249,7 +267,7 @@ def pad_settings(binary, media, out, options):
     return desktop
 
 
-def verify(binary, edition, out, antialias, gamepad=False):
+def verify(binary, edition, out, antialias, gamepad=False, dpad=False):
     media = ROOT / ".local/refs" / MEDIA[edition]
     out.mkdir(parents=True, exist_ok=True)
     options = []
@@ -265,10 +283,11 @@ def verify(binary, edition, out, antialias, gamepad=False):
             "r_ignoreGLErrors",
             "0",
         ]
-    if gamepad:
-        w, h = pad_settings(binary, media, out, options)
+    if gamepad or dpad:
+        w, h = pad_settings(binary, media, out, options, dpad=dpad)
+        device = "D-pad" if dpad else "gamepad"
         print(
-            f"PASS {edition} gamepad: Cancel, Apply to {w}x{h}, relaunch, windowed and walking",
+            f"PASS {edition} {device}: Cancel, Apply to {w}x{h}, relaunch, windowed and walking",
             flush=True,
         )
         return
@@ -357,6 +376,11 @@ def main():
         help="Use only a virtual pad in the automation build",
     )
     p.add_argument(
+        "--dpad",
+        action="store_true",
+        help="Navigate Settings using directional buttons without the analog pointer",
+    )
+    p.add_argument(
         "--antialias",
         action="store_true",
         help="Exercise MSAA and SSAA during each resize",
@@ -370,6 +394,7 @@ def main():
             args.out.resolve() / edition,
             args.antialias,
             args.gamepad,
+            args.dpad,
         )
 
 

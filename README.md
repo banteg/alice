@@ -71,7 +71,9 @@ Choose **Apply** to keep changes. **Cancel** and Escape restore the previous val
 
 Leave **Letterbox** checked for the original in-engine cutscene bars. Clearing it (or using `+set cg_letterbox 0`) removes the bars and narrows the cinematic field of view by the VorpalFix factor of 1.11. Pre-rendered movies and gameplay keep their normal framing. `just letterbox` compares both settings through New Game at 4:3 and 16:9.
 
-Run `just settings` to exercise both pages, check that play stays paused and verify the saved values in a fresh process. It tests 17 controls on the 2000 disc, checks that the missing title option stays inactive, and tests all 18 in each of the four 2011 languages.
+Use D-pad up and down to move between settings, left and right to change a value, and confirm to toggle a checkbox or press a button. Back cancels the page.
+
+Run `just settings` to exercise both pages with the pointer and D-pad, check that play stays paused and verify the saved values in a fresh process. It tests 17 controls on the 2000 disc, checks that the missing title option stays inactive, and tests all 18 in each of the four 2011 languages.
 
 ### Console
 
@@ -126,7 +128,7 @@ On macOS, window sizes are in points. Retina displays render at full pixel densi
 
 `just fullscreen-check` is a visible test. It starts in a window, toggles fullscreen over New Game, clicks the same menu item after the resize, returns to a window, then enters fullscreen while walking. It also exercises Cancel and Apply in the original Video menu, checks that play stays paused throughout and reopens preset and custom window sizes after a restart.
 
-To switch modes with a gamepad, pause with Start, use the left stick and confirm button to open **Settings → Video**, toggle **Fullscreen** and choose **Apply**. Press Start to back out. `just fullscreen-controller` performs that round trip on the actual desktop with a virtual pad and a temporary profile. It also cancels a change, relaunches in fullscreen, switches back to a window and walks after each transition. Add `--antialias` to check the render targets at each size. Both fullscreen tests briefly switch macOS Spaces.
+To switch modes with a gamepad, pause with Start, use the left stick or D-pad to open **Settings → Video**, toggle **Fullscreen** and choose **Apply**. Press Start to back out. `just fullscreen-controller` performs that round trip on the actual desktop with a virtual pad and a temporary profile. It also cancels a change, relaunches in fullscreen, switches back to a window and walks after each transition. Add `--dpad` to navigate without moving the pointer, or `--antialias` to check the render targets at each size. The fullscreen tests briefly switch macOS Spaces.
 
 Fresh profiles use the original PC limit of 85 fps. Set `+set com_maxfps 60` to change the cap or `+set com_maxfps 0` to remove it. The limiter sleeps on a monotonic clock and carries fractional frame time forward. `just pacing` checks the 85 fps and 30 fps caps, uncapped play and fixed-time replays.
 

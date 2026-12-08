@@ -1,6 +1,45 @@
 // Append two groups to the active retail Settings layout. Keep its artwork,
 // pointer scaling, menu focus, Apply / Cancel and Escape behavior.
 namespace {
+// Retail navigation walks a dense, one-based sequence over *all* pages and
+// skips disabled groups. The disc only numbers its binding list. The 2011
+// PC layouts already number all the main categories and most controls.
+void CompleteSettingsOrder(UIWidgetContainer *container) {
+    std::vector<UIWidget *> controls;
+    int last = 0;
+    for (auto *item = container->getFirstChild(); item; item = item->getNextSibling()) {
+        const char *kind = item->getClassname();
+        if (item->m_orderNumber > last) last = item->m_orderNumber;
+        if (item->m_orderNumber || !strcmp(kind, "UIButton") ||
+            !strcmp(kind, "UISlider") || !strcmp(kind, "UIList") ||
+            !strcmp(kind, "UICheckBox")) {
+            controls.push_back(item);
+        }
+    }
+    // The bottom edges of the four overlapping head buttons follow the
+    // 2011 order. On a row of buttons, visit the leftmost one first.
+    std::stable_sort(controls.begin(), controls.end(), [](UIWidget *a, UIWidget *b) {
+        // A group change starts the scan after its opening button.
+        if (a->m_groupId != b->m_groupId) {
+            if (a->m_groupId == "group_main") return true;
+            if (b->m_groupId == "group_main") return false;
+            return strcmp(a->m_groupId.c_str(), b->m_groupId.c_str()) < 0;
+        }
+        UIRect2D r = a->getFrame(), s = b->getFrame();
+        float y = r.pos.y + r.size.height, z = s.pos.y + s.size.height;
+        return y == z ? r.pos.x < s.pos.x : y < z;
+    });
+    const bool sparse = last <= 1;
+    if (sparse) last = 0;
+    for (auto *item : controls) {
+        if (!sparse && item->m_orderNumber) continue;
+        item->m_orderNumber = ++last;
+        // The illustrated disc categories and both Back buttons opt out of
+        // activation in the mouse layouts. A numbered row must accept focus.
+        item->AllowActivate(true);
+    }
+}
+
 struct SettingsPane {
     typedef std::string string;
     string layout, group;
@@ -81,21 +120,21 @@ static std::string NativeSettings(int language) {
     pane.page("group_native", 46, text.more, text.apply, text.cancel);
     pane.list(76, "MSAA", "r_multisamples", string("additem 0 ") + text.off +
          "\nadditem 2 2x\nadditem 4 4x\nadditem 8 8x");
-    pane.list(117, "Supersampling", "r_ssaa", string("additem 1 ") + text.off +
+    pane.list(115, "Supersampling", "r_ssaa", string("additem 1 ") + text.off +
          "\nadditem 1.25 1.25x\nadditem 1.5 1.5x\nadditem 2 2x");
-    pane.list(158, text.fps, "com_maxfps", string("additem 0 ") + text.off +
+    pane.list(154, text.fps, "com_maxfps", string("additem 0 ") + text.off +
          "\nadditem 30 30\nadditem 60 60\nadditem 75 75\nadditem 85 85\nadditem 90 90"
          "\nadditem 120 120\nadditem 144 144\nadditem 165 165\nadditem 240 240");
     // The client stores how much of the *new* position to use at 30 Hz.
-    pane.list(199, text.smoothing, "cg_camerascale",
+    pane.list(193, text.smoothing, "cg_camerascale",
          "additem 0.1 0.9\nadditem 0.2 0.8\nadditem 0.315 0.685\nadditem 0.5 0.5\nadditem 1 0");
-    pane.check(243, text.sync, "r_swapInterval");
-    pane.check(269, text.letterbox, "cg_letterbox");
-    pane.check(295, text.hud, "ui_consoleHUD");
-    pane.check(321, text.logos, "ui_originalIntro");
+    pane.check(234, text.sync, "r_swapInterval");
+    pane.check(257, text.letterbox, "cg_letterbox");
+    pane.check(280, text.hud, "ui_consoleHUD");
+    pane.check(303, text.logos, "ui_originalIntro");
     if (uii.ReadFile("title_bg.tga", NULL, 1) > 0)
-        pane.check(347, text.title, "ui_consoleTitle");
-    pane.check(373, text.cursor, "ui_scaleCursor");
+        pane.check(326, text.title, "ui_consoleTitle");
+    pane.check(349, text.cursor, "ui_scaleCursor");
 
     pane.page("group_gamepad", 179, text.pad, text.apply, text.cancel);
     const char *speed = "additem 0.25 0.25x\nadditem 0.5 0.5x\nadditem 0.75 0.75x\n"

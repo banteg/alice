@@ -3,6 +3,7 @@
   "target": "macOS · Apple silicon",
   "focus": "Resolve the remaining renderer differences and check linked code against the retail images.",
   "milestones": [
+    ["pad-focus", "D-pad navigation in Settings", "verified", "Both editions reached Video without moving the pointer, canceled and applied a fullscreen change, relaunched and returned to a window. The D-pad also changed all 17 disc options and all 18 remaster options in four languages.", "just fullscreen-controller --dpad"],
     ["vtables", "2011 virtual dispatch", "verified", "347 engine and game tables contain 6,454 entries. All 511 methods also identified by the code search agree on address. The 281 complete body comparisons add 184 starts, including two compiler fallback bodies.", "just match"],
     ["pad-display", "Fullscreen with a controller", "verified", "A virtual pad canceled and applied Video changes, switched to a 3024 × 1898 desktop, relaunched in fullscreen and returned to a 2048 × 1536 window. Both editions paused and resumed walking. Release and ASan with MSAA and supersampling passed.", "just fullscreen-controller --antialias"],
     ["registered-code", "Code at event and factory addresses", "verified", "Excluding prior search and call results, complete comparisons recover 167 additional starts in 2011, 104 on the disc and 100 in the demo. All 221 remaster factories agree on fixed bytes and base fixups, with unresolved references remaining.", "just match"],

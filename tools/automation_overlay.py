@@ -5,6 +5,14 @@ straight to stdout. Scene and exit probes require explicit test commands.
 """
 
 HOOKS = {
+    "common/uiwindowmanager.cpp": [
+        (
+            "m_activeControl = control;",
+            r"""        printf("MENU focus=%d kind=%s group=%s link=%s title=%s\n",
+                control->getOrderNumber(), control->getClassname(), control->m_groupId.c_str(),
+                control->m_cvarName.c_str(), control->getTitle());""",
+        ),
+    ],
     "common/menumanager.cpp": [
         (
             'menu->PostEvent( new Event( "showmenu" ), delay );',

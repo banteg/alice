@@ -839,7 +839,7 @@ qboolean UI_MenuUp( void ) {""",
         )
     # The 2000 media has the original UI and configuration inside pak0.
     if path == "common/uilayout.cpp":
-        s = "#include <string>\n" + s
+        s = "#include <algorithm>\n#include <string>\n#include <vector>\n" + s
         s = replace(
             s,
             "UILayout::UILayout( const char *name ) {",
@@ -858,6 +858,7 @@ qboolean UI_MenuUp( void ) {""",
             const std::string pane = NativeSettings(g_eLanguage);
             m_script->Parse(pane.c_str(), (int)pane.size(), "native-settings");
             ProcessCommands();
+            CompleteSettingsOrder(m_currentContainer);
         }
         delete m_script;""",
         )

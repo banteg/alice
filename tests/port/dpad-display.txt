@@ -1,0 +1,73 @@
+# Use Start to skip the conversation and to pause the village.
+30 pad attach
+58 pad start 1
+61 pad start 0
+100 pad start 1
+103 pad start 0
+
+# Use only the D-pad and confirm button to open Settings and Video.
+127 pad dpdown 1
+129 pad dpdown 0
+135 pad dpdown 1
+137 pad dpdown 0
+145 pad a 1
+147 pad a 0
+180 pad dpdown 1
+182 pad dpdown 0
+190 pad a 1
+192 pad a 0
+235 sample before
+
+# Change the resolution, check Fullscreen and wrap up to Cancel.
+238 pad dpright 1
+240 pad dpright 0
+245 pad dpdown 1
+247 pad dpdown 0
+252 pad dpdown 1
+254 pad dpdown 0
+259 pad a 1
+261 pad a 0
+267 pad dpup 1
+269 pad dpup 0
+273 pad dpup 1
+275 pad dpup 0
+279 pad dpup 1
+281 pad dpup 0
+288 pad a 1
+290 pad a 0
+315 sample cancel
+
+# Reopen Video, make the same changes and go one past Cancel to Apply.
+320 pad dpdown 1
+322 pad dpdown 0
+330 pad a 1
+332 pad a 0
+365 pad dpright 1
+367 pad dpright 0
+372 pad dpdown 1
+374 pad dpdown 0
+379 pad dpdown 1
+381 pad dpdown 0
+386 pad a 1
+388 pad a 0
+393 pad dpup 1
+395 pad dpup 0
+399 pad dpup 1
+401 pad dpup 0
+405 pad dpup 1
+407 pad dpup 0
+411 pad dpup 1
+413 pad dpup 0
+416 pad a 1
+419 pad a 0
+446 sample applied
+
+# Close Settings and the pause menu. Walk with the left stick.
+453 pad start 1
+455 pad start 0
+494 pad start 1
+496 pad start 0
+525 sample resumed
+542 pad lefty -32768
+571 pad lefty 0
+577 sample moved

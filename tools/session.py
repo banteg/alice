@@ -19,6 +19,14 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def pad_focus(log, frame):
+    """Read the last widget activated before the requested controller action."""
+    before, action, _ = log.partition(f"INPUT frame={frame} pad ")
+    _, marker, record = before.rpartition("\nMENU focus=")
+    require(action and marker, f"Missing controller action or focus at frame {frame}")
+    return record.partition("\n")[0]
+
+
 def vector(row, name="origin"):
     v = tuple(map(float, row[name].split(",")))
     require(len(v) == 3 and all(map(math.isfinite, v)), f"Invalid {name} in {row}")
