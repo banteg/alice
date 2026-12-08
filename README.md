@@ -81,7 +81,7 @@ Press the backtick key to open and close the console during play. New profiles a
 
 The pointer scales with the menu. Clear **Settings → Advanced → Scale cursor** or pass `+set ui_scaleCursor 0` to keep the original 16 × 32 pixels. D-pad navigation hides the pointer until you use the mouse or left stick again.
 
-The mouse uses SDL relative motion, with the two side buttons available as `MOUSE4` and `MOUSE5`. Each full wheel notch sends one press and release, including combined scrolls. Fractional movements accumulate until a full step, a direction change or focus loss. Losing focus releases held input and stops gyro calibration. `just mouse` checks these paths with virtual input on both editions.
+The mouse uses SDL relative motion, with the two side buttons available as `MOUSE4` and `MOUSE5`. Slow motion carries fractional movement forward on each axis. Opening or leaving a menu resets it so pointer motion cannot turn the camera. Each full wheel notch sends one press and release, including combined scrolls. Partial wheel steps reset when the direction changes. Losing focus clears partial steps, releases held input and stops gyro calibration. `just mouse` checks these paths with virtual input on both editions.
 
 ### Controllers
 

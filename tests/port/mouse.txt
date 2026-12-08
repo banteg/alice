@@ -54,3 +54,15 @@
 216 sample released
 229 sample settled
 232 pad detach
+# Small motion must turn the camera just as far as one integer event.
+235 move 0.75 -0.5
+236 move 0.75 -0.5
+237 move 0.75 -0.5
+238 move 0.75 -0.5
+239 move 0.75 -0.5
+240 move 0.75 -0.5
+241 move 0.75 -0.5
+242 move 0.75 -0.5
+248 sample turned
+250 move -6 4
+257 sample centered

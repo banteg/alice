@@ -14,7 +14,7 @@ from session import distance, drive, require, same_player, vector
 def test(binary, media, out):
     with tempfile.TemporaryDirectory() as profile:
         rows, log = drive(
-            binary, media, Path(profile), out, "mouse", 235, ["+map", "gvillage"]
+            binary, media, Path(profile), out, "mouse", 260, ["+map", "gvillage"]
         )
 
     # Inspect the output of the bindings. A wheel key that wasn't released
@@ -57,6 +57,13 @@ def test(binary, media, out):
         "Mouse 4 did not resume after regaining focus",
     )
     same_player(rows["released"], rows["settled"])
+    start = vector(rows["settled"], "angles")
+    turned = vector(rows["turned"], "angles")
+    require(
+        all(abs(start[i] - turned[i]) > 0.1 for i in (0, 1)),
+        "Subpixel motion failed to turn both camera axes",
+    )
+    same_player(rows["settled"], rows["centered"])
 
 
 def pointer(binary, media, out, w, h):
@@ -72,7 +79,18 @@ def pointer(binary, media, out, w, h):
         path = run / "input.txt"
         path.write_text(
             f"""280 pad attach
-310 move {x + index * round(80 * scale)} {y}
+298 move 8 8
+299 move 0.25 -0.25
+300 move 0.6 -0.6
+301 move 0.15 -0.15
+302 move -0.4 0.4
+303 move 0.4 -0.4
+304 move 0.8 -0.8
+305 focus lost
+306 focus gained
+307 move 0.2 -0.2
+308 move -0.2 0.2
+310 move {x + index * round(80 * scale) - 9} {y - 7}
 315 capture {run}/scaled.png
 317 cmd set ui_scaleCursor 0
 319 capture {run}/fixed.png
@@ -98,6 +116,11 @@ def pointer(binary, media, out, w, h):
                 script=path,
                 size=f"{w}x{h}",
             )
+        require(
+            rows[300]["cursor"] == "8,8"
+            and all(rows[i]["cursor"] == "9,7" for i in range(302, 310)),
+            "Menu lost fractional motion or leaked a partial step across focus",
+        )
         require(
             rows[315]["cursor"] == rows[319]["cursor"] == rows[326]["cursor"],
             "Cursor scaling or D-pad navigation moved the pointer",
@@ -137,7 +160,7 @@ def main():
         for w, h in ((640, 480), (1280, 720), (1366, 768), (1920, 1080)):
             pointer(args.binary, media, out, w, h)
         print(
-            f"PASS {edition} wheel, side buttons, focus, cursor scaling and D-pad navigation"
+            f"PASS {edition} fractional motion, wheel, side buttons, focus, cursor scaling and D-pad navigation"
         )
 
 

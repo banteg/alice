@@ -7,6 +7,9 @@
 
 static double wheel_fraction;
 static int wheel_steps, wheel_release;
+static double motion_x, motion_y;
+static bool motion_gui;
+static float motion_scale;
 static bool suspended;
 static bool toggle_fullscreen, display_changed, return_consumed;
 
@@ -108,8 +111,21 @@ static int Mouse(int b) {
     }
 }
 
+// SDL can deliver subpixel deltas. Quantize only when crossing the integer
+// engine boundary, keeping each signed remainder for the next event.
+static int whole_delta(double *remainder, double delta) {
+    if (!isfinite(delta)) return 0;
+    double value = *remainder + SDL_clamp(delta, -65536.0, 65536.0);
+    double nearest = round(value);
+    if (fabs(value - nearest) < 1e-6) value = nearest;
+    int steps = (int)value;
+    *remainder = value - steps;
+    return steps;
+}
+
 void InputFrame(void) {
     if (window && !hidden) update_display(-1, -1, 0);
+    if (motion_gui != !!in_guimouse) motion_x = motion_y = 0;
     bool focus = window && (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS);
     PadFrame(!suspended && (focus || hidden));
     if (hidden || !window || ReplayActive()) return;
@@ -128,12 +144,7 @@ static void scroll(const SDL_MouseWheelEvent *event) {
     double amount = event->direction == SDL_MOUSEWHEEL_FLIPPED ? -event->y : event->y;
     if (!isfinite(amount) || !amount) return;
     if (amount * wheel_fraction < 0) wheel_fraction = 0;
-    wheel_fraction += SDL_clamp(amount, -256.0, 256.0);
-    // SDL's floats can leave a decimal sum just short of a whole notch.
-    double nearest = round(wheel_fraction);
-    if (fabs(wheel_fraction - nearest) < 1e-6) wheel_fraction = nearest;
-    wheel_steps = (int)wheel_fraction;
-    wheel_fraction -= wheel_steps;
+    wheel_steps = whole_delta(&wheel_fraction, SDL_clamp(amount, -256.0, 256.0));
 }
 
 sysEvent_t Sys_GetEvent(void) {
@@ -197,6 +208,7 @@ sysEvent_t Sys_GetEvent(void) {
         case SDL_EVENT_WINDOW_FOCUS_LOST:
             suspended = true;
             wheel_fraction = 0;
+            motion_x = motion_y = 0;
             return_consumed = false;
             Key_ClearStates();
             break;
@@ -225,7 +237,15 @@ sysEvent_t Sys_GetEvent(void) {
             // Menus consume drawable pixels. Camera sensitivity is independent
             // of pixel density, and the gamepad cursor already uses vidHeight.
             float scale = in_guimouse && window ? SDL_GetWindowPixelDensity(window) : 1.0f;
-            return Event(SE_MOUSE, (int)(e.motion.xrel * scale), (int)(e.motion.yrel * scale));
+            if (motion_gui != !!in_guimouse || motion_scale != scale) {
+                motion_gui = !!in_guimouse;
+                motion_scale = scale;
+                motion_x = motion_y = 0;
+            }
+            int dx = whole_delta(&motion_x, e.motion.xrel * scale);
+            int dy = whole_delta(&motion_y, e.motion.yrel * scale);
+            if (dx || dy) return Event(SE_MOUSE, dx, dy);
+            break;
         }
         case SDL_EVENT_MOUSE_BUTTON_DOWN: case SDL_EVENT_MOUSE_BUTTON_UP:
             code = Mouse(e.button.button);

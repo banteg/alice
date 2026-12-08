@@ -31,6 +31,15 @@ static long number(const char *text, char **end, long low, long high) {
     return value;
 }
 
+static float motion_delta(const char *text, char **end) {
+    errno = 0;
+    float value = strtof(text, end);
+    if (errno || *end == text || (**end && !isspace((unsigned char)**end)) ||
+        !isfinite(value) || value < -32768 || value > 32767)
+        Sys_Error("Invalid mouse movement at replay line %d", line_number);
+    return value;
+}
+
 static void next_action(void) {
     char line[1152];
     while (fgets(line, sizeof(line), file)) {
@@ -146,8 +155,8 @@ bool ReplayFrame(int frame) {
             event.key.down = down;
         } else if (!strcmp(action, "move")) {
             event.type = SDL_EVENT_MOUSE_MOTION;
-            event.motion.xrel = (float)number(arg, &end, -32768, 32767);
-            event.motion.yrel = (float)number(end, &end, -32768, 32767);
+            event.motion.xrel = motion_delta(arg, &end);
+            event.motion.yrel = motion_delta(end, &end);
             if (*end) Sys_Error("Invalid mouse movement at line %d", line_number);
         } else if (!strcmp(action, "wheel")) {
             event.type = SDL_EVENT_MOUSE_WHEEL;
