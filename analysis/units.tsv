@@ -369,13 +369,13 @@ demo-2000	cgamex86	listener.cpp	compiled	146	39	23	13	0	71	71	13296
 demo-2000	cgamex86	str.cpp	compiled	31	0	6	2	0	23	23	3104
 demo-2000	cgamex86	container.cpp	compiled	59	19	36	2	0	2	2	160
 demo-2000	cgamex86	win_bounds.cpp	compiled	2	2	0	0	0	0	0	0
-disc-2000	fgamex86	actor.cpp	compiled	1315	726	196	52	0	341	341	113344
+disc-2000	fgamex86	actor.cpp	compiled	1315	726	196	47	0	346	346	117312
 disc-2000	fgamex86	ammo.cpp	compiled	43	14	7	3	0	19	19	3952
 disc-2000	fgamex86	animate.cpp	compiled	107	53	14	6	0	34	34	7696
 disc-2000	fgamex86	archive.cpp	compiled	70	12	18	16	0	24	24	3280
 disc-2000	fgamex86	armor.cpp	compiled	20	3	2	2	0	13	13	3088
 disc-2000	fgamex86	beam.cpp	compiled	172	87	29	1	0	55	55	13536
-disc-2000	fgamex86	behavior.cpp	compiled	1002	321	251	100	0	330	330	89968
+disc-2000	fgamex86	behavior.cpp	compiled	1001	321	254	38	0	388	388	107760
 disc-2000	fgamex86	bg_misc.c	compiled	2	0	0	0	0	2	2	560
 disc-2000	fgamex86	bg_pmove.c	compiled	31	0	0	3	0	28	28	11904
 disc-2000	fgamex86	bspline.cpp	compiled	96	40	16	0	0	40	40	11840
@@ -407,7 +407,7 @@ disc-2000	fgamex86	globalcmd.cpp	compiled	395	240	64	9	0	82	82	20256
 disc-2000	fgamex86	gravpath.cpp	compiled	115	49	19	2	0	45	45	11216
 disc-2000	fgamex86	health.cpp	compiled	71	36	10	1	0	24	24	5888
 disc-2000	fgamex86	interpreter.cpp	compiled	52	9	8	7	0	28	28	5072
-disc-2000	fgamex86	inventoryitem.cpp	compiled	136	66	20	9	0	41	41	20800
+disc-2000	fgamex86	inventoryitem.cpp	compiled	137	67	20	9	0	41	41	20800
 disc-2000	fgamex86	ipfilter.cpp	compiled	7	0	0	2	0	5	5	816
 disc-2000	fgamex86	item.cpp	compiled	176	92	23	7	0	54	54	10912
 disc-2000	fgamex86	jacks.cpp	compiled	74	23	11	3	0	37	37	9920
@@ -439,7 +439,7 @@ disc-2000	fgamex86	shield.cpp	compiled	28	9	3	0	0	16	16	4256
 disc-2000	fgamex86	soundman.cpp	compiled	141	87	10	1	0	43	43	18816
 disc-2000	fgamex86	spawners.cpp	compiled	153	66	32	7	0	48	48	11456
 disc-2000	fgamex86	specialfx.cpp	compiled	202	113	37	2	0	50	50	11328
-disc-2000	fgamex86	steering.cpp	compiled	161	41	37	8	0	75	75	14624
+disc-2000	fgamex86	steering.cpp	compiled	161	41	37	7	0	76	76	14784
 disc-2000	fgamex86	trigger.cpp	compiled	546	312	127	9	0	98	98	21840
 disc-2000	fgamex86	viewthing.cpp	compiled	198	115	26	4	0	53	53	11376
 disc-2000	fgamex86	weapon.cpp	compiled	390	211	57	6	0	116	116	29616
@@ -452,13 +452,13 @@ disc-2000	fgamex86	listener.cpp	compiled	168	40	32	17	0	79	79	16176
 disc-2000	fgamex86	str.cpp	compiled	31	0	6	2	0	23	23	3104
 disc-2000	fgamex86	q_shared.c	compiled	50	14	0	11	0	25	25	3504
 disc-2000	fgamex86	win_bounds.cpp	compiled	2	2	0	0	0	0	0	0
-demo-2000	fgamex86	actor.cpp	compiled	1315	726	196	55	0	338	338	112944
+demo-2000	fgamex86	actor.cpp	compiled	1315	726	196	50	0	343	343	116912
 demo-2000	fgamex86	ammo.cpp	compiled	43	14	7	3	0	19	19	3952
 demo-2000	fgamex86	animate.cpp	compiled	107	53	14	6	0	34	34	7696
 demo-2000	fgamex86	archive.cpp	compiled	70	12	18	16	0	24	24	3280
 demo-2000	fgamex86	armor.cpp	compiled	20	3	2	2	0	13	13	3088
 demo-2000	fgamex86	beam.cpp	compiled	172	87	29	1	0	55	55	13536
-demo-2000	fgamex86	behavior.cpp	compiled	1002	321	249	133	0	299	298	81568
+demo-2000	fgamex86	behavior.cpp	compiled	1001	321	252	71	0	357	356	99360
 demo-2000	fgamex86	bg_misc.c	compiled	2	0	0	0	0	2	2	560
 demo-2000	fgamex86	bg_pmove.c	compiled	31	0	0	3	0	28	28	11904
 demo-2000	fgamex86	bspline.cpp	compiled	96	40	16	0	0	40	40	11840
@@ -490,7 +490,7 @@ demo-2000	fgamex86	globalcmd.cpp	compiled	395	240	64	9	0	82	82	20256
 demo-2000	fgamex86	gravpath.cpp	compiled	115	49	19	2	0	45	45	11216
 demo-2000	fgamex86	health.cpp	compiled	71	36	10	1	0	24	24	5888
 demo-2000	fgamex86	interpreter.cpp	compiled	52	9	8	7	0	28	28	5072
-demo-2000	fgamex86	inventoryitem.cpp	compiled	136	66	18	16	0	36	35	6192
+demo-2000	fgamex86	inventoryitem.cpp	compiled	137	67	18	16	0	36	35	6192
 demo-2000	fgamex86	ipfilter.cpp	compiled	7	0	0	2	0	5	5	816
 demo-2000	fgamex86	item.cpp	compiled	176	92	23	7	0	54	54	10912
 demo-2000	fgamex86	jacks.cpp	compiled	74	23	10	12	0	29	29	3584
@@ -522,7 +522,7 @@ demo-2000	fgamex86	shield.cpp	compiled	28	9	3	0	0	16	16	4256
 demo-2000	fgamex86	soundman.cpp	compiled	141	87	10	1	0	43	43	18816
 demo-2000	fgamex86	spawners.cpp	compiled	153	66	32	7	0	48	48	11456
 demo-2000	fgamex86	specialfx.cpp	compiled	202	113	37	2	0	50	50	11328
-demo-2000	fgamex86	steering.cpp	compiled	161	41	37	8	0	75	75	14624
+demo-2000	fgamex86	steering.cpp	compiled	161	41	37	7	0	76	76	14784
 demo-2000	fgamex86	trigger.cpp	compiled	546	312	127	9	0	98	98	21840
 demo-2000	fgamex86	viewthing.cpp	compiled	198	115	26	4	0	53	53	11376
 demo-2000	fgamex86	weapon.cpp	compiled	390	211	57	7	0	115	115	29584

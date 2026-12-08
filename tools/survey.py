@@ -22,6 +22,8 @@ from pathlib import Path
 
 from alias_evidence import compare_aliases
 from call_targets import follow_calls
+from game_classes import HEADER as CLASS_HEADER
+from game_classes import verify_classes
 from link_audit import Evidence, audit, contributions, image_parts
 from match_overlays import renderer_source, vc6_compatibility, vc6_player_events
 from player_events import declarations, verify_player_events
@@ -529,7 +531,10 @@ def main():
         (args.out / "string-calls.tsv").open("w") as calls,
         (args.out / "player-events.tsv").open("w") as responses,
         (args.out / "callees.tsv").open("w") as destinations,
+        (args.out / "game-classes.tsv").open("w") as registrations,
     ):
+        classes = csv.writer(registrations, delimiter="\t", lineterminator="\n")
+        classes.writerow(CLASS_HEADER)
         ledger, details, links, issues, strings, events, callees = [
             csv.writer(f, delimiter="\t", lineterminator="\n")
             for f in [units, rows, summaries, findings, calls, responses, destinations]
@@ -685,6 +690,9 @@ def main():
                             callees,
                         )
                         if mod == "fgamex86":
+                            verify_classes(
+                                build, objects, located, regions, data, classes
+                            )
                             verify_player_events(
                                 build,
                                 dict(objects)["player.cpp"],

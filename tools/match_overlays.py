@@ -66,10 +66,38 @@ def vc6_string_calls(root):
         raise ValueError(f"Unexpected CRT string comparison counts {totals}")
 
 
+def vc6_classes(root):
+    # Both 2000 DLLs allocate 604 bytes for Chase. The later, unsaved
+    # path_failed flag also shifts nine behaviors that contain a Chase.
+    change(root, "fgame/steering.h", b"\tqboolean path_failed;\n", b"")
+    for value in (b"qtrue", b"qfalse"):
+        change(root, "fgame/steering.cpp", b"path_failed = " + value + b";", b"")
+    change(
+        root,
+        "fgame/behavior.cpp",
+        b'\t\tif ( chase.path_failed && !self.model.cmp( "models/alice.tik" ) && movegoal ) {\n'
+        b"\t\t\tself.setOrigin( movegoal->origin );\n\t\t}\n",
+        b"",
+    )
+    # The original factory constructs Aim in place. Without inlining, the
+    # masked search finds the unrelated CameraManager factory instead.
+    change(root, "fgame/behavior.cpp", b"Aim::Aim() {\n}", b"inline Aim::Aim() {\n}")
+    # useinvitem dispatches through slot 0x10c for each 2000 subclass.
+    for blank, count in ((b" ", 4), (b" " * 9, 1)):
+        change(
+            root,
+            "fgame/inventoryitem.cpp",
+            b"\tvoid" + blank + b"Use( Event *ev );",
+            b"\tvirtual void Use( Event *ev );",
+            count,
+        )
+
+
 def vc6_compatibility(stage, sdk):
     root = stage / "src"
     vc6_string_calls(root)
     constructors(root)
+    vc6_classes(root)
     demo_aliases(root)
     demo_engine(root)
     change(

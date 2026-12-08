@@ -47,7 +47,7 @@ python3 -m zipfile -e "$demo" "$work/demo"
 python3 tools/survey.py --source "$src" --demo "$work/demo" --disc "$disc" \
   --remaster "$remaster" --vc9 "$sdk" --jobs 5 --out "$work/survey"
 python3 tools/pair_candidates.py "$work/survey" > "$work/survey/pairs.tsv"
-for t in units renderer pairs linked link-issues string-calls player-events callees; do
+for t in units renderer pairs linked link-issues string-calls player-events callees game-classes; do
   diff -u "analysis/$t.tsv" "$work/survey/$t.tsv"
 done
 python3 tools/probe_pmove.py --source "$src" --disc "$disc" \
@@ -91,6 +91,12 @@ The [call pass](call_targets.py) revisits sections that were too short to search
 At the inferred address the checker compares the whole body, applies the same PE fixup rule as the original search and requires an independent anchor for every outgoing reference. Newly found callees cannot supply those anchors. The demo executable lacks a base relocation directory, so its absolute fixups cannot be checked. See `call_target`, `caller_starts` and `callee_check` in the local `candidates.tsv` for unresolved operands, differing bytes, fixup failures and out-of-range addresses.
 
 [callees.tsv](../analysis/callees.tsv) contains each successful object contribution. Group by build, module and address when counting starts. The summary also subtracts code already covered by the first pass. A one-byte return can be verified here even though its bytes alone cannot identify the function.
+
+### Game classes
+
+The [class checker](game_classes.py) first locates the six-argument `ClassDef` constructor by its code. Each original registration pushes the size, factory pointer, response table, parent, optional spawn ID and class name, then loads the class object into ECX and calls that constructor. The checker verifies the address operands against the PE fixups, reads each name from the image and checks the factory and data addresses against their sections.
+
+Independently, the checker reads the compiler's registration code and COFF relocations from `.text` and VC9's `.text$yc`. It requires matching class names on the factory, table and class object. Every class must agree on size, parent and ID. The demo omits 12 named classes. An [observed factory](../analysis/game-classes.tsv) is known by its pointer alone. A located factory also agrees with the primary code survey. Sizes constrain object layouts but tell us little about the order of individual fields.
 
 ### Player events
 
