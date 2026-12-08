@@ -629,6 +629,15 @@ qboolean UI_MenuUp( void ) {""",
             s, "CheckRestart( void );", "CheckRestart( const char *group = NULL );"
         )
     if path == "common/menu.cpp":
+        # The console can change m_pitch after CL_Init. Snapshot its current
+        # sign when opening Settings, before saving the checkbox for Cancel.
+        s = replace(
+            s,
+            "void Menu::SaveCVars( const char *name ) {",
+            """void Menu::SaveCVars( const char *name ) {
+    if (!name && m_name == "controls")
+        UI_SetCvarInt("m_invert_pitch", UI_GetCvarFloat("m_pitch", 0.022f) < 0);""",
+        )
         s = replace(
             s,
             "void Menu::CheckRestart( void )",
@@ -641,6 +650,20 @@ qboolean UI_MenuUp( void ) {""",
         )
         # The SDL input devices survive renderer and sound restarts.
         s = replace(s, "; in_restart\\n", "\\n", 2)
+    if path == "common/uicheckbox.cpp":
+        # The mouse checkbox has two hard-coded commands outside the normal
+        # cvar snapshot. ApplyMenuPitch handles them when the page is saved.
+        s = replace(
+            s,
+            "m_checked = !m_checked;\n\tif ( m_checked ) {",
+            """m_checked = !m_checked;
+    if (m_cvarName == "m_invert_pitch") {
+        m_pressed = false;
+        UpdateCvar();
+        return;
+    }
+    if ( m_checked ) {""",
+        )
     if path == "common/uilist.cpp":
         # The disc ships with seven hard-coded Win32 indices. The client
         # supplies the native mode list after both menu layouts have loaded.
@@ -922,8 +945,11 @@ qboolean UI_MenuUp( void ) {""",
         s = replace(
             s,
             "void UI_SetCvars( void ) {",
-            'extern "C" void ApplyMenuDisplay(void);\nvoid UI_SetCvars( void ) {\n'
-            '\tif (Cmd_Argc() <= 1 || !strcmp(Cmd_Argv(1), "group_video")) ApplyMenuDisplay();',
+            """extern "C" void ApplyMenuDisplay(void);
+extern "C" void ApplyMenuPitch(void);
+void UI_SetCvars( void ) {
+    if (Cmd_Argc() <= 1 || !strcmp(Cmd_Argv(1), "group_video")) ApplyMenuDisplay();
+    if (Cmd_Argc() <= 1 || !strcmp(Cmd_Argv(1), "group_game")) ApplyMenuPitch();""",
         )
         s = replace(
             s,

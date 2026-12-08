@@ -1,0 +1,83 @@
+# Skip the village opening and open Settings with the D-pad.
+30 pad attach
+58 pad start 1
+60 pad start 0
+100 pad start 1
+102 pad start 0
+130 pad dpdown 1
+132 pad dpdown 0
+138 pad dpdown 1
+140 pad dpdown 0
+146 pad a 1
+148 pad a 0
+181 sample entered
+182 cmd m_pitch;m_invert_pitch;joy_invertY
+
+# Change Invert mouse and back out.
+186 pad a 1
+188 pad a 0
+221 pad dpdown 1
+223 pad dpdown 0
+229 pad a 1
+231 pad a 0
+237 sample toggled-back
+238 cmd m_pitch;m_invert_pitch;joy_invertY
+242 pad b 1
+244 pad b 0
+280 sample after-back
+281 cmd m_pitch;m_invert_pitch;joy_invertY
+
+# Repeat and choose Cancel.
+285 pad a 1
+287 pad a 0
+320 pad dpdown 1
+322 pad dpdown 0
+328 pad a 1
+330 pad a 0
+336 sample toggled-cancel
+337 cmd m_pitch;m_invert_pitch;joy_invertY
+341 pad dpup 1
+343 pad dpup 0
+349 pad dpup 1
+351 pad dpup 0
+357 pad a 1
+359 pad a 0
+395 sample after-cancel
+396 cmd m_pitch;m_invert_pitch;joy_invertY
+
+# Apply the change and return to gameplay.
+400 pad a 1
+402 pad a 0
+435 pad dpdown 1
+437 pad dpdown 0
+443 pad a 1
+445 pad a 0
+451 sample toggled-apply
+452 cmd m_pitch;m_invert_pitch;joy_invertY
+456 pad dpup 1
+458 pad dpup 0
+464 pad dpup 1
+466 pad dpup 0
+472 pad dpup 1
+474 pad dpup 0
+480 pad a 1
+482 pad a 0
+518 sample after-apply
+519 cmd m_pitch;m_invert_pitch;joy_invertY
+523 pad b 1
+525 pad b 0
+567 pad b 1
+569 pad b 0
+627 sample resumed
+628 cmd m_pitch;m_invert_pitch;joy_invertY
+
+# Center the camera, tilt the stick down, then move the mouse down.
+632 pad rightstick 1
+634 pad rightstick 0
+640 sample centered
+643 pad righty 20000
+647 pad righty 0
+658 sample tilted
+662 move 0 40
+672 sample moved
+675 pad detach

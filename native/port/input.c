@@ -71,6 +71,18 @@ void ApplyMenuDisplay(void) {
     if (window && (index >= 0 || requested >= 0)) update_display(index, requested, old);
 }
 
+// The retail checkbox queues "set m_pitch ±0.022" immediately, but the
+// Settings snapshot only covers its boolean. Commit just the sign on Apply
+// so a custom magnitude (including a very small one) survives the round trip.
+void ApplyMenuPitch(void) {
+    bool inverted = m_invert_pitch->integer != 0;
+    if (!m_pitch->value || inverted == (m_pitch->value < 0)) return;
+    const char *amount = m_pitch->string;
+    while (isspace((unsigned char)*amount)) ++amount;
+    if (*amount == '-' || *amount == '+') ++amount;
+    Cvar_Set("m_pitch", va("%s%s", inverted ? "-" : "", amount));
+}
+
 static int Key(SDL_KeyboardEvent *key) {
     if (key->key >= 32 && key->key <= 126) return tolower(key->key);
     if (key->key >= SDLK_F1 && key->key <= SDLK_F12) return K_F1 + (key->key - SDLK_F1);

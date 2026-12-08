@@ -1,4 +1,4 @@
-"""Exercise wheel resolution, mouse buttons and focus loss through SDL."""
+"""Exercise mouse motion, buttons, settings and focus loss through SDL."""
 
 import argparse
 import re
@@ -8,7 +8,7 @@ from pathlib import Path
 from check_widescreen import pixels
 from control import BINARY
 from playtest import MEDIA, ROOT
-from session import distance, drive, require, same_player, vector
+from session import SCRIPTS, distance, drive, require, same_player, vector
 
 
 def test(binary, media, out):
@@ -64,6 +64,50 @@ def test(binary, media, out):
         "Subpixel motion failed to turn both camera axes",
     )
     same_player(rows["settled"], rows["centered"])
+
+
+def options(binary, media, out):
+    # Set a non-default, negative pitch after startup so the menu must
+    # refresh its checkbox. The next launch must read the saved positive one.
+    out.mkdir(parents=True, exist_ok=True)
+    fixture = SCRIPTS / "mouse-pitch.txt"
+    first = out / "initial.txt"
+    first.write_text("10 cmd set m_pitch -0.035\n" + fixture.read_text())
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, script, sign in (("initial", first, -1), ("reopen", fixture, 1)):
+            rows, log = drive(
+                binary,
+                media,
+                Path(tmp),
+                out,
+                name,
+                680,
+                ["+set", "sensitivity", "5", "+map", "gvillage"],
+                script=script,
+            )
+            before, after = str(sign * 0.035), str(-sign * 0.035)
+            old, new = str(int(sign < 0)), str(int(sign > 0))
+            for cvar, expected in (
+                ("m_pitch", [before] * 6 + [after] * 2),
+                ("m_invert_pitch", [old, new] * 3 + [new, new]),
+                ("joy_invertY", ["-1"] * 8),
+            ):
+                values = re.findall(rf'^"{cvar}" is:"([^"]+)"', log, re.MULTILINE)
+                require(
+                    values == expected,
+                    f"{name} {cvar} after Back, Cancel and Apply: {values}",
+                )
+            center, stick, mouse = (
+                vector(rows[k], "angles")[0] for k in ("centered", "tilted", "moved")
+            )
+            # Four ticks at 140 deg/s, 20% dead zone, then 40 mouse counts.
+            delta = round((20000 - 0.2 * 32767) / 0.8) * (4 * 0.05 * 140) / 32768
+            require(
+                abs(center) < 0.02
+                and abs(stick + sign * delta) < 0.03
+                and abs(mouse - stick + sign * 7) < 0.03,
+                f"{name} applied pitch: {center=}, {stick=}, {mouse=}",
+            )
 
 
 def pointer(binary, media, out, w, h):
@@ -157,10 +201,11 @@ def main():
     for edition, path in MEDIA.items():
         media, out = ROOT / ".local/refs" / path, args.out.resolve() / edition
         test(args.binary, media, out)
+        options(args.binary, media, out / "pitch")
         for w, h in ((640, 480), (1280, 720), (1366, 768), (1920, 1080)):
             pointer(args.binary, media, out, w, h)
         print(
-            f"PASS {edition} fractional motion, wheel, side buttons, focus, cursor scaling and D-pad navigation"
+            f"PASS {edition} fractional motion, wheel, side buttons, focus, pitch, cursor scaling and D-pad navigation"
         )
 
 
