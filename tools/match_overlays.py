@@ -105,6 +105,43 @@ def vc6_string_calls(root):
 
 
 def vc6_classes(root):
+    # The earlier SDK has no exception specification on Class::operator
+    # new. VC6 then restores its unwind state between allocations in the
+    # inlined window constructors, as in the original demo.
+    for ext, count in (("h", 1), ("cpp", 2)):
+        change(
+            root,
+            "common/class." + ext,
+            b"operator new( size_t s ) throw()",
+            b"operator new( size_t s )",
+            count,
+        )
+    # Register Class before its constructor so the factory includes
+    # exception cleanup. The original factories in all five 2000 images
+    # use the 96-byte form and call a separate constructor.
+    registration = b"CLASS_DECLARATION( NULL, Class, NULL ) {\n\t{ NULL, NULL }\n};"
+    change(root, "common/class.cpp", registration, b"")
+    change(
+        root,
+        "common/class.cpp",
+        b"Class::Class() {",
+        registration + b"\n\nClass::Class() {",
+    )
+    # The original factories for these types initialize members in place.
+    for path, name in (
+        ("common/uilistbase.cpp", b"UIListBox"),
+        ("fgame/PlayerStart.cpp", b"PlayerStart"),
+        ("fgame/behavior.cpp", b"TorsoTurn"),
+        ("fgame/gamescript.cpp", b"ScriptLibrarian"),
+    ):
+        ctor = name + b"::" + name + b"() {"
+        change(root, path, ctor, b"inline " + ctor)
+    change(
+        root,
+        "fgame/program.h",
+        b" {\n\t\ttype = t;\n\t\tdef = d;\n\t\tnext = n;\n\t\taux_type = aux;\n\t}",
+        b" : type(t), def(d), next(n), aux_type(aux) {}",
+    )
     # Both 2000 Player display methods end at the same empty method as
     # two independently located calls. The event handler calls it and
     # returns with stack cleanup. The virtual override tail-calls it.
@@ -199,6 +236,12 @@ def demo_ui(root):
     start = data.index(b"UIFloatingWindow::UIFloatingWindow()")
     ctor = data[start : data.index(b"\n}", start) + 2]
     change(root, file, ctor, b"")
+    # Using the existing inline setter on the three child widgets keeps
+    # EAX for each store in the larger UINotepad factory. The direct
+    # assignments leave two different register choices in that caller.
+    if ctor.count(b"->m_noRescale = true;") != 3:
+        raise ValueError("Unexpected number of floating window children")
+    ctor = ctor.replace(b"->m_noRescale = true;", b"->setNoRescale( true );")
     header = "common/uifloatingwindow.h"
     change(
         root,
@@ -207,6 +250,20 @@ def demo_ui(root):
         b'#include "uiwidget.h"\n#include "uibutton.h"',
     )
     change(root, header, b"\tUIFloatingWindow();", b"\t" + ctor.split(b"::", 1)[1])
+    # Use the store order in the demo's 784-byte widget constructor.
+    # Its table shares slot zero with four derived widgets.
+    change(
+        root,
+        "common/uiwidget3d.cpp",
+        b"\tm_posX = 0;\n\tm_posY = 0;\n\tm_width = 64.0f;\n\tm_playerStat = -1;",
+        b"\tm_playerStat = -1;\n\tm_posX = 0;\n\tm_posY = 0;\n\tm_width = 64.0f;",
+    )
+    change(
+        root,
+        "common/uiwidget3d.cpp",
+        b"\tm_animTime = 0;\n\tm_animFrame = 0;\n\tm_startFrame = 0;\n\tm_numFrames = 1;",
+        b"\tm_startFrame = 0;\n\tm_numFrames = 1;\n\tm_animTime = 0;\n\tm_animFrame = 0;",
+    )
     change(
         root,
         "common/uinotepad.cpp",

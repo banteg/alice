@@ -116,6 +116,8 @@ The two 2000 images have one boundary exception. The first `PuffDaddy` pair occu
 
 ### Registered code
 
+The VC6 comparison places the base class registration before its constructor. This retains the exception cleanup in the five original factories. Removing the later allocation exception specification also preserves cleanup between adjacent window button allocations. The comparison inlines the empty player start and script librarian constructors, the torso turn constructor and the list box initialization. One older project setting is inferred from the output. For `armor.cpp`, `/Ob1` preserves the separate 192-byte constructor and the 96-byte factory that calls it. The later `/Ob2` build expands the constructor inside the factory. These edits apply only to temporary comparison sources.
+
 The last three columns of [classes.tsv](../analysis/classes.tsv) and [responses.tsv](../analysis/responses.tsv) describe code at the pointer supplied by the original image. `body_bytes` is the COFF length. The [checker](call_targets.py) requires all definitions of a symbol to agree on length and result, and all registrations of the same symbol to agree on its address.
 
 The `body_check` value `equal` requires a complete byte comparison including independently resolved operands. For `unresolved`, every fixed byte and base fixup matches but one or more operands still lack independent support. A `different` result means that fixed code, a known reference or a literal differs. A `fixups` result means the PE base relocations differ. An unbound handler has no code.

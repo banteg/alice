@@ -128,6 +128,10 @@ def project(stage, module, vc9):
             if "/Ob0" in props.get("AdditionalOptions", "")
             else props["InlineFunctionExpansion"]
         )
+        # Both 2000 factories call the separate 192-byte constructor.
+        # The later /Ob2 setting also inlines it at the allocation site.
+        if not vc9 and rel.endswith("/armor.cpp"):
+            inline = "1"
         flags = [
             "/c",
             "/O" + ("d" if props["Optimization"] == "0" else props["Optimization"]),

@@ -418,6 +418,7 @@ disc-2000	fgamex86	0x1003e730	0x1002faa0	179	1	behavior.cpp	?SetArgs@HeadWatch@@
 disc-2000	fgamex86	0x1003e880	0x1002af60	92	1	behavior.cpp	?Begin@HeadWatch@@UAEXAAVActor@@@Z
 disc-2000	fgamex86	0x1003e8f0	0x1002fbb0	1017	1	behavior.cpp	?Evaluate@HeadWatch@@UAE?AW4qboolean@@AAVActor@@@Z
 disc-2000	fgamex86	0x1003ee90	0x10030010	36	1	behavior.cpp	?End@HeadWatch@@UAEXAAVActor@@@Z
+disc-2000	fgamex86	0x1003ef40	0x1003f7a0	74	1	behavior.cpp	?_newInstance@TorsoTurn@@SAPAVClass@@XZ
 disc-2000	fgamex86	0x1003eff0	0x10030110	102	1	behavior.cpp	??1TorsoTurn@@UAE@XZ
 disc-2000	fgamex86	0x1003f0c0	0x10030190	269	1	behavior.cpp	?SetArgs@TorsoTurn@@QAEXPAVEvent@@@Z
 disc-2000	fgamex86	0x1003f280	0x1002aff0	85	1	behavior.cpp	?Begin@TorsoTurn@@UAEXAAVActor@@@Z
@@ -1099,6 +1100,7 @@ disc-2000	fgamex86	0x100a47f0	0x10073600	129	1	g_main.cpp	_G_LevelArchiveValid
 disc-2000	fgamex86	0x100a4990	0x100736b0	64	1	g_main.cpp	_G_ClientEndServerFrames
 disc-2000	fgamex86	0x100a4fc0	0x10074b20	545	1	g_main.cpp	_G_RunFrame
 disc-2000	fgamex86	0x100a52e0	0x10073800	87	1	g_main.cpp	_G_ClientThink
+disc-2000	fgamex86	0x100a5380	0x10073880	185	1	g_main.cpp	_G_ClientBegin
 disc-2000	fgamex86	0x100a54b0	0x10075180	303	1	g_main.cpp	_G_ClientUserinfoChanged
 disc-2000	fgamex86	0x100a57e0	0x10075310	302	1	g_main.cpp	_G_ClientConnect
 disc-2000	fgamex86	0x100a5980	0x10073980	100	1	g_main.cpp	_G_ClientDisconnect
@@ -1409,6 +1411,7 @@ disc-2000	fgamex86	0x100d2a10	0x10093f80	61	1	lexer.cpp	?Check@Lexer@@QAE_NPBD@Z
 disc-2000	fgamex86	0x100d2a70	0x10093fd0	59	1	lexer.cpp	?ParseName@Lexer@@QAEPADXZ
 disc-2000	fgamex86	0x100d2b50	0x10093a30	301	1	lexer.cpp	?CheckType@Lexer@@QAEPAVtype_t@@XZ
 disc-2000	fgamex86	0x100d2cf0	0x10094080	26	1	lexer.cpp	?ParseType@Lexer@@QAEPAVtype_t@@XZ
+disc-2000	fgamex86	0x100d2d20	0x10059fb0	40	1	lexer.cpp	??0type_t@@QAE@W4etype_t@@PAVdef_t@@PAV0@2@Z
 disc-2000	fgamex86	0x100d30b0	0x100940c0	66	1	light.cpp	??0Light@@QAE@XZ
 disc-2000	fgamex86	0x100d3360	0x10104ba0	125	1	listener.cpp	??0EventVar@@QAE@PBD@Z
 disc-2000	fgamex86	0x100d3570	0x10104cd0	128	1	listener.cpp	??0EventVar@@QAE@PAVEntity@@@Z
@@ -1877,6 +1880,7 @@ disc-2000	fgamex86	0x101194d0	0x100c2650	159	1	portal.cpp	??0PortalSurface@@QAE@
 disc-2000	fgamex86	0x10119740	0x100c2730	130	1	portal.cpp	??0PortalCamera@@QAE@XZ
 disc-2000	fgamex86	0x10119880	0x100c2eb0	74	1	program.cpp	?_newInstance@dfunction_t@@SAPAVClass@@XZ
 disc-2000	fgamex86	0x10119930	0x100c2d30	103	1	program.cpp	?Archive@dfunction_t@@UAEXAAVArchiver@@@Z
+disc-2000	fgamex86	0x10119a50	0x100c2a20	101	1	program.cpp	?_newInstance@type_t@@SAPAVClass@@XZ
 disc-2000	fgamex86	0x10119ad0	0x100c36a0	166	1	program.cpp	?Archive@type_t@@UAEXAAVArchiver@@@Z
 disc-2000	fgamex86	0x10119c30	0x100c3770	74	1	program.cpp	?_newInstance@def_t@@SAPAVClass@@XZ
 disc-2000	fgamex86	0x10119d10	0x100c4490	77	1	program.cpp	?_newInstance@Program@@SAPAVClass@@XZ
@@ -3263,6 +3267,7 @@ demo-2000	alice	0x0040ed80	0x00449780	57	1	cl_ui.cpp	?UI_CenterPrint_f@@YAXXZ
 demo-2000	alice	0x0040ede0	0x004497e0	118	1	cl_ui.cpp	?UI_LocationPrint_f@@YAXXZ
 demo-2000	alice	0x0040eed0	0x004498d0	341	1	cl_ui.cpp	?UI_CheckRestart@@YAXXZ
 demo-2000	alice	0x0040f300	0x00449bf0	223	1	cl_ui.cpp	?UI_ToggleConsole_f@@YAXXZ
+demo-2000	alice	0x0040f470	0x0044d3a0	547	1	cl_ui.cpp	?UI_TestListCtrl_f@@YAXXZ
 demo-2000	alice	0x0040fbd0	0x00449d70	60	1	cl_ui.cpp	?UI_Hud_f@@YAXXZ
 demo-2000	alice	0x0040fec0	0x00449ee0	184	1	cl_ui.cpp	?CL_GetCurrentWeaponsStringCommand@@YAPBDXZ
 demo-2000	alice	0x0040ffd0	0x0044d930	227	1	cl_ui.cpp	?UI_SaveWeapons_f@@YAXXZ
@@ -4702,6 +4707,7 @@ demo-2000	alice	0x004c19a0	0x004acb70	129	1	ui_init.cpp	?UI_Init@@YAXXZ
 demo-2000	alice	0x004c1a70	0x004acc80	24	1	ui_init.cpp	?UI_Shutdown@@YAXXZ
 demo-2000	alice	0x004c1ae0	0x004acf60	92	3	ui_init.cpp	??1?$UList@Vstr@@@@QAE@XZ
 demo-2000	alice	0x004c1c70	0x004b8880	67	1	uifloatingwindow.cpp	?_newInstance@UIChildSpaceWidget@@SAPAVClass@@XZ
+demo-2000	alice	0x004c1e10	0x004b8fd0	77	1	uifloatingwindow.cpp	?_newInstance@UIFloatingWindow@@SAPAVClass@@XZ
 demo-2000	alice	0x004c1fd0	0x004b8900	116	1	uifloatingwindow.cpp	??1UIFloatingWindow@@UAE@XZ
 demo-2000	alice	0x004c2050	0x004b9030	158	1	uifloatingwindow.cpp	?Create@UIFloatingWindow@@QAEXPAVUIWidget@@ABVUIRect2D@@PBDABUUColor@@3@Z
 demo-2000	alice	0x004c2970	0x004b8db0	150	1	uifloatingwindow.cpp	?Dragged@UIFloatingWindow@@QAEXPAVEvent@@@Z
@@ -4748,6 +4754,7 @@ demo-2000	alice	0x004c5e70	0x004bd8f0	36	1	uiconsole.cpp	?setConsoleHandler@UIFl
 demo-2000	alice	0x004c60c0	0x004bd920	111	1	uiconsole.cpp	?OnChildSizeChanged@UIFloatingConsole@@QAEXPAVEvent@@@Z
 demo-2000	alice	0x004c6150	0x004bd9a0	80	1	uiconsole.cpp	?setConsoleColor@UIFloatingConsole@@QAEXABUUColor@@@Z
 demo-2000	alice	0x004c61a0	0x004bda00	128	1	uiconsole.cpp	?setConsoleBackground@UIFloatingConsole@@QAEXABUUColor@@M@Z
+demo-2000	alice	0x004c6230	0x004bebb0	229	1	uiconsole.cpp	??0UIConsole@@QAE@XZ
 demo-2000	alice	0x004c64c0	0x004becd0	184	1	uiconsole.cpp	??1UIConsole@@UAE@XZ
 demo-2000	alice	0x004c6630	0x004bd620	93	1	uiconsole.cpp	?getNextItem@UIConsole@@QAEHH@Z
 demo-2000	alice	0x004c6690	0x004bd680	29	1	uiconsole.cpp	?getLastItem@UIConsole@@QAEHXZ
@@ -4755,7 +4762,9 @@ demo-2000	alice	0x004c6db0	0x004bd6a0	72	1	uiconsole.cpp	?Clear@UIConsole@@QAEXX
 demo-2000	alice	0x004c6f00	0x004bd6f0	64	1	uiconsole.cpp	?AddLine@UIConsole@@QAEHXZ
 demo-2000	alice	0x004c8750	0x004bedb0	135	1	uiconsole.cpp	?AddHistory@UIConsole@@QAEXXZ
 demo-2000	alice	0x004c8930	0x004bd810	44	6	uibutton.cpp	??H@YA?AVstr@@ABV0@D@Z
+demo-2000	alice	0x004c8d00	0x004bc350	77	1	uinotepad.cpp	?_newInstance@UINotepad@@SAPAVClass@@XZ
 demo-2000	alice	0x004c9060	0x004bd3c0	67	1	uinotepad.cpp	?_newInstance@UINotepadEdit@@SAPAVClass@@XZ
+demo-2000	alice	0x004c91e0	0x004bd420	158	1	uinotepad.cpp	?UI_LoadNotepadFile@@YA_NPBD@Z
 demo-2000	alice	0x004c9430	0x004bc8d0	380	1	uinotepad.cpp	??1UINotepad@@UAE@XZ
 demo-2000	alice	0x004c9670	0x004bc420	92	1	uinotepad.cpp	?OpenFile@UINotepad@@QAE_NPBD@Z
 demo-2000	alice	0x004ca3b0	0x004bb2a0	39	1	uinotepad.cpp	?TimeMessage@UINotepad@@QAEXPBDH@Z
@@ -4806,12 +4815,14 @@ demo-2000	alice	0x004d1630	0x004c5230	137	1	uibindbutton.cpp	?KeyEvent@UIBindBut
 demo-2000	alice	0x004d16e0	0x004c52d0	221	1	uibindbutton.cpp	?Clear@UIBindButton@@QAEXXZ
 demo-2000	alice	0x004d17f0	0x004c4d80	265	1	uibindbutton.cpp	?UI_LoadTransTable@@YAXPBD@Z
 demo-2000	alice	0x004d2240	0x004c6bf0	77	1	uiwidget3d.cpp	?_newInstance@UIWidget3D@@SAPAVClass@@XZ
+demo-2000	alice	0x004d22b0	0x004c63c0	292	1	uiwidget3d.cpp	??0UIWidget3D@@QAE@XZ
 demo-2000	alice	0x004d25e0	0x004c6c70	62	1	uiwidget3d.cpp	?setAnimEvent@UIWidget3D@@QAEXPAVEvent@@@Z
 demo-2000	alice	0x004d2690	0x004c5df0	33	1	uiwidget3d.cpp	?setAngles@UIWidget3D@@QAEXQAM@Z
 demo-2000	alice	0x004d2af0	0x004c5fe0	71	1	uiwidget3d.cpp	?Draw@UIWidget3D@@UAEXXZ
 demo-2000	alice	0x004d2c10	0x004c6cd0	77	1	uiwidget3d.cpp	?_newInstance@UIAlice3D@@SAPAVClass@@XZ
 demo-2000	alice	0x004d2c80	0x004c65c0	24	1	uiwidget3d.cpp	??0UIAlice3D@@QAE@XZ
 demo-2000	alice	0x004d3830	0x004c5d30	75	1	uiwidget3d.cpp	?setupRefdef@@YA?AUrefdef_t@@MMMMM@Z
+demo-2000	alice	0x004d3b50	0x004c7fe0	77	1	uilistbase.cpp	?_newInstance@UIListBox@@SAPAVClass@@XZ
 demo-2000	alice	0x004d3c00	0x004c7ae0	67	1	uilistbase.cpp	??1UIListBox@@UAE@XZ
 demo-2000	alice	0x004d3c90	0x004c8060	174	1	uilistbase.cpp	?LayoutAddListItem@UIListBox@@QAEXPAVEvent@@@Z
 demo-2000	alice	0x004d3ee0	0x004c72a0	68	1	uilistbase.cpp	?FrameInitialized@UIListBox@@UAEXXZ
@@ -4826,6 +4837,7 @@ demo-2000	alice	0x004d53c0	0x004c8450	134	1	uilabel.cpp	?MouseEntered@UILabel@@Q
 demo-2000	alice	0x004d5480	0x004c8b60	370	1	uilabel.cpp	?LinkString@UILabel@@QAEXPAVEvent@@@Z
 demo-2000	alice	0x004d57f0	0x004c85d0	206	1	uilabel.cpp	?FindLinkString@UILabel@@QAEHVstr@@@Z
 demo-2000	alice	0x004d5d90	0x004c82f0	156	1	uilabel.cpp	??0linkstring@@QAE@Vstr@@0@Z
+demo-2000	alice	0x004d6280	0x004c9f20	120	1	uipulldownmenucontainer.cpp	??0UIPulldownMenuContainer@@QAE@XZ
 demo-2000	alice	0x004d6350	0x004ca330	204	1	uipulldownmenucontainer.cpp	??1UIPulldownMenuContainer@@UAE@XZ
 demo-2000	alice	0x004d6570	0x004c8f00	44	1	uipulldownmenucontainer.cpp	?FrameInitialized@UIPulldownMenuContainer@@UAEXXZ
 demo-2000	alice	0x004d65a0	0x004c8f30	30	1	uipulldownmenucontainer.cpp	?setBackgroundAlpha@UIPulldownMenuContainer@@UAEXM@Z
@@ -4934,6 +4946,7 @@ demo-2000	alice	0x004e33b0	0x004d1220	149	1	uipulldownmenu.cpp	?setPopupFGColor@
 demo-2000	alice	0x004e3570	0x004d01d0	43	1	uipulldownmenu.cpp	?setHighlightFGColor@UIPopupMenu@@QAEXUUColor@@@Z
 demo-2000	alice	0x004e35a0	0x004d0200	43	1	uipulldownmenu.cpp	?setHighlightBGColor@UIPopupMenu@@QAEXUUColor@@@Z
 demo-2000	alice	0x004e3710	0x004d2d70	101	1	uifakkbindlist.cpp	??1UIFakkBindList@@UAE@XZ
+demo-2000	alice	0x004e37d0	0x004d2e10	229	1	uifakkbindlist.cpp	??0UIFakkBindList@@QAE@XZ
 demo-2000	alice	0x004e3bb0	0x004d2f30	1276	1	uifakkbindlist.cpp	?CreateBindWidgets@UIFakkBindList@@QAEXXZ
 demo-2000	alice	0x004e42a0	0x004d2460	66	1	uifakkbindlist.cpp	?SetAnimState@UIFakkBindList@@QAEXXZ
 demo-2000	alice	0x004e4670	0x004d2320	144	1	uifakkbindlist.cpp	?DrawPressKey@UIFakkBindList@@QAEXVUIRect2D@@@Z

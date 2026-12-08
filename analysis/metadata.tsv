@@ -2,6 +2,7 @@ build	module	address	bytes	entry_via	unit	symbol	targets
 demo-2000	alice	0x004b4050	48	search	uiwindowmanager.cpp	?DeactivateCurrentControl@UIWindowManager@@QAEXXZ	?W_Deactivated@@3VEvent@@A=0x00aa4c30
 demo-2000	alice	0x004bc470	128	search	uiwidget.cpp	?Disable@UIWidget@@QAEXXZ	?EV_Widget_Hide@@3VEvent@@A=0x00aa6278
 demo-2000	alice	0x004ce860	32	search	uilistctrl.cpp	?FrameInitialized@UIListCtrl@@UAEXXZ	?FrameInitialized@UIListBase@@UAEXXZ=0x004d3e40 ?OnSizeChanged@UIListCtrl@@QAEXPAVEvent@@@Z=0x004ce880
+demo-2000	alice	0x004d2c80	32	search	uiwidget3d.cpp	??0UIAlice3D@@QAE@XZ	??_7UIAlice3D@@6B@=0x005009c0
 demo-2000	alice	0x004d65c0	48	search	uipulldownmenucontainer.cpp	?setBackgroundColor@UIPulldownMenuContainer@@UAEXABUUColor@@_N@Z	?setBackgroundColor@UIWidget@@UAEXABUUColor@@_N@Z=0x004bc6e0
 demo-2000	alice	0x004e13a0	32	search	uistatusbar.cpp	?EnableSizeBox@UIStatusBar@@QAEXPAVUIWidget@@@Z	?SelfSized@UIStatusBar@@QAEXPAVEvent@@@Z=0x004e13c0
 demo-2000	alice	0x004e5170	32	search	uifakkbindlist.cpp	??0UIFakkBindListLabel@@QAE@XZ	??_7UIFakkBindListLabel@@6B@=0x00500e7c
@@ -119,6 +120,7 @@ disc-2000	fgamex86	0x100ca9e0	160	search	item.cpp	?altarDetach@Item@@QAEXXZ	?EV_
 disc-2000	fgamex86	0x100caa80	144	search	item.cpp	?altarDetach@Item@@QAEXPAVEvent@@@Z	?EV_Detach@@3VEvent@@A=0x101e5cf8 ?EV_Remove@@3VEvent@@A=0x101fce60
 disc-2000	fgamex86	0x100cba20	192	search	item.cpp	?SetOwner@Item@@UAEXPAVSentient@@@Z	?EV_Item_DropToFloor@@3VEvent@@A=0x101fbbb0 ?EV_Remove@@3VEvent@@A=0x101fce60 ?EV_Touch@@3VEvent@@A=0x101e5510
 disc-2000	fgamex86	0x100cde30	96	search	jacks.cpp	??0Jacks@@QAE@XZ	??_7Jacks@@6B@=0x1019cba8
+disc-2000	fgamex86	0x100d2d20	48	search	lexer.cpp	??0type_t@@QAE@W4etype_t@@PAVdef_t@@PAV0@2@Z	??_7type_t@@6B@=0x1019b5b4
 disc-2000	fgamex86	0x100e12c0	32	search	misc.cpp	?ActivateEvent@UseObject@@QAEXPAVEvent@@@Z	?EV_UseObject_SetActiveState@@3VEvent@@A=0x101fd838
 disc-2000	fgamex86	0x100e12e0	32	search	misc.cpp	?DeactivateEvent@UseObject@@QAEXPAVEvent@@@Z	?EV_UseObject_SetActiveState@@3VEvent@@A=0x101fd838
 disc-2000	fgamex86	0x100e6ab0	144	search	mover.cpp	??0Mover@@QAE@XZ	??_7Mover@@6B@=0x1019d658
@@ -405,6 +407,7 @@ demo-2000	fgamex86	0x100b6fd0	48	search	inventoryitem.cpp	??0ShellOfTheMockTurtl
 demo-2000	fgamex86	0x100b9020	160	search	item.cpp	?altarDetach@Item@@QAEXXZ	?EV_Detach@@3VEvent@@A=0x101ca6e0 ?EV_Remove@@3VEvent@@A=0x101e1068
 demo-2000	fgamex86	0x100b90c0	144	search	item.cpp	?altarDetach@Item@@QAEXPAVEvent@@@Z	?EV_Detach@@3VEvent@@A=0x101ca6e0 ?EV_Remove@@3VEvent@@A=0x101e1068
 demo-2000	fgamex86	0x100ba060	192	search	item.cpp	?SetOwner@Item@@UAEXPAVSentient@@@Z	?EV_Item_DropToFloor@@3VEvent@@A=0x101dffa0 ?EV_Remove@@3VEvent@@A=0x101e1068 ?EV_Touch@@3VEvent@@A=0x101c9ef8
+demo-2000	fgamex86	0x100bebd0	48	search	lexer.cpp	??0type_t@@QAE@W4etype_t@@PAVdef_t@@PAV0@2@Z	??_7type_t@@6B@=0x10183454
 demo-2000	fgamex86	0x100cd170	32	search	misc.cpp	?ActivateEvent@UseObject@@QAEXPAVEvent@@@Z	?EV_UseObject_SetActiveState@@3VEvent@@A=0x101e1a40
 demo-2000	fgamex86	0x100cd190	32	search	misc.cpp	?DeactivateEvent@UseObject@@QAEXPAVEvent@@@Z	?EV_UseObject_SetActiveState@@3VEvent@@A=0x101e1a40
 demo-2000	fgamex86	0x100d2960	144	search	mover.cpp	??0Mover@@QAE@XZ	??_7Mover@@6B@=0x10184f10
