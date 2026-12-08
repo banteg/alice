@@ -110,6 +110,51 @@ def exercise(binary, media, profile, out):
     )
 
 
+def travel(binary, media, profile, out):
+    # PM_CmdScale bases speed on the largest component. Check the actual
+    # signed movement bytes delivered to the server after each angle change.
+    cases = [
+        (4500, -4500, 0, 0),
+        (0, -19660, 63, 0),
+        (13902, -13902, 63, 63),
+        (0, -32768, 127, 0),
+        (23170, -23170, 127, 127),
+        (19661, -26214, 127, 95),
+        (-26214, 19661, -95, -127),
+        (-32768, 32767, -127, -127),
+        (0, 0, 0, 0),
+    ]
+    lines = ["20 pad attach", "58 pad start 1", "60 pad start 0"]
+    for i, (x, y, _, _) in enumerate(cases):
+        tick = 90 + 6 * i
+        lines += [f"{tick} pad leftx {x}", f"{tick} pad lefty {y}"]
+    lines.append(f"{tick + 6} pad detach")
+    script = out / "travel.txt"
+    script.write_text("\n".join(lines) + "\n")
+    _, log = drive(
+        binary,
+        media,
+        profile,
+        out,
+        "travel",
+        tick + 10,
+        ["+map", "gvillage"],
+        script=script,
+    )
+    for i, (x, y, forward, side) in enumerate(cases):
+        tick = 90 + 6 * i
+        _, found, text = log.partition(f"INPUT frame={tick} pad lefty {y}\n")
+        block, end, _ = text.partition(f"INPUT frame={tick + 6} ")
+        commands = re.findall(r"^CONTROL time=\d+ move=([^ ]+)", block, re.MULTILINE)
+        require(
+            found
+            and end
+            and len(commands) >= 5
+            and set(commands[-4:]) == {f"{forward},{side},0"},
+            f"Unexpected stick travel at {x}, {y}: {commands}",
+        )
+
+
 def pitch(binary, media, profile, out):
     # Exercise the sign of each input on its own, in the same session. The
     # original code inherits the mouse's pitch setting in automatic mode.
@@ -294,6 +339,8 @@ def main():
             exercise(args.binary, media, Path(tmp), folder)
             shortcut(args.binary, media, Path(tmp), folder)
             pitch(args.binary, media, Path(tmp), folder)
+        with tempfile.TemporaryDirectory(dir=folder) as tmp:
+            travel(args.binary, media, Path(tmp), folder)
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
             route = campaign(args.binary, media, Path(tmp), folder, controller=True)
         with tempfile.TemporaryDirectory(dir=folder) as tmp:

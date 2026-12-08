@@ -329,14 +329,17 @@ void PadEvent(const SDL_Event *event) {
     }
 }
 
-// Radial dead zones preserve direction. Normalize diagonals before mapping the
-// travel above the dead zone onto the full analog range.
-static void stick(SDL_GamepadAxis first, float *x, float *y) {
+// Keep the dead zone and amount of travel radial. PM_CmdScale takes the
+// largest command component as speed and normalizes direction separately.
+// Give that component the full travel, even at 45 degrees. Camera and menu
+// motion instead use the Euclidean length of the two components directly.
+static void stick(SDL_GamepadAxis first, bool movement, float *x, float *y) {
     float dx = SDL_GetGamepadAxis(pad, first) / 32767.0f;
     float dy = SDL_GetGamepadAxis(pad, first + 1) / 32767.0f;
     float length = hypotf(dx, dy);
     float dz = SDL_clamp(deadzone->value, 0.0f, 0.95f);
-    float scale = length > dz ? (SDL_min(length, 1.0f) - dz) / ((1.0f - dz) * length) : 0;
+    float divisor = movement ? fmaxf(fabsf(dx), fabsf(dy)) : length;
+    float scale = length > dz ? (SDL_min(length, 1.0f) - dz) / ((1.0f - dz) * divisor) : 0;
     *x = dx * scale;
     *y = dy * scale;
 }
@@ -371,8 +374,8 @@ void PadFrame(bool focus) {
     last_time = now;
     GyroFrame(true, !menu && cls.state == CA_ACTIVE, dt);
     float x, y, rx, ry;
-    stick(SDL_GAMEPAD_AXIS_LEFTX, &x, &y);
-    stick(SDL_GAMEPAD_AXIS_RIGHTX, &rx, &ry);
+    stick(SDL_GAMEPAD_AXIS_LEFTX, !menu, &x, &y);
+    stick(SDL_GAMEPAD_AXIS_RIGHTX, false, &rx, &ry);
     if (x || y || (!menu && (rx || ry))) last_pad = true;
     if (menu) {
         if (in_guimouse && (x || y)) {

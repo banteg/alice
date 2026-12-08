@@ -108,6 +108,8 @@ The table shows the Xbox and PlayStation layout. **Settings → Gamepad → Swap
 | D-pad | Select an item, hold the left stick button and press a direction to assign the held item |
 | Right stick button + bottom / right | Quickload / quicksave |
 
+Left-stick speed follows how far you tilt it. A diagonal reaches the same full movement command as straight ahead. Inside the radial dead zone Alice stays still. Adjust **Settings → Gamepad → Stick dead zone** if she moves when you release the stick.
+
 In **Load/Save**, move between thumbnails with the D-pad and turn pages with the shoulders. Confirm loads the selected slot. During play, press the left face button (X on Xbox, Square on PlayStation) for a new save. With automatic Nintendo mapping use X at the top. The title screen lets you browse and load. Opening Pause with Start restores focus to your last selection. Move the left stick to switch to the pointer.
 
 To reassign a button, open **Settings → Controls**, select an action and press the new button. Start cancels the prompt. Moving a gamepad button to another action keeps your keyboard and mouse bindings. Editing a keyboard key also leaves the gamepad alone. For example, you can add the left shoulder to Jump and keep using Space and the bottom face button. These choices are saved in the current profile.
