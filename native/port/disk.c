@@ -1,6 +1,7 @@
 // Filesystem quotas are a host concern. The game checks for 4 MiB before saving.
-#include <stdint.h>
 #include "disk.h"
+#include <stdlib.h>
+#include <string.h>
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -29,19 +30,26 @@ int NativeRemove(const char *path) {
 #include <sys/statvfs.h>
 #endif
 
+// The engine's signed KiB count saturates just below 2 TiB. Check the
+// limit before multiplying so even the largest block counts cannot wrap.
+int NativeAvailableKB(uint64_t blocks, uint64_t bytes_per_block) {
+    if (!bytes_per_block) return 0;
+    if (blocks > (uint64_t)INT32_MAX * 1024 / bytes_per_block) return INT32_MAX;
+    return (int)(blocks * bytes_per_block / 1024);
+}
+
 int NativeFreeSpaceKB(const char *directory) {
 #ifdef _WIN32
     WCHAR path[32768];
     ULARGE_INTEGER available;
     if (!wide(directory, path, 32768) ||
         !GetDiskFreeSpaceExW(path, &available, NULL, NULL)) return 0;
-    uint64_t kb = available.QuadPart / 1024;
+    return NativeAvailableKB(available.QuadPart, 1);
 #else
     struct statvfs info;
     if (statvfs(directory, &info)) return 0;
-    uint64_t kb = (uint64_t)info.f_bavail * info.f_frsize / 1024;
+    return NativeAvailableKB(info.f_bavail, info.f_frsize);
 #endif
-    return kb > INT32_MAX ? INT32_MAX : (int)kb;
 }
 
 // A saved installation must still resolve when the next launch has a different cwd.

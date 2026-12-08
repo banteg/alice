@@ -1,5 +1,6 @@
 #pragma once
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <sys/stat.h>
 
@@ -17,4 +18,5 @@ typedef struct stat NativeFileInfo;
 #endif
 
 bool NativeAbsolutePath(const char *directory, char *out, size_t size);
+int NativeAvailableKB(uint64_t blocks, uint64_t bytes_per_block);
 int NativeFreeSpaceKB(const char *directory);
