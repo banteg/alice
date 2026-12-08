@@ -20,11 +20,30 @@ I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-dec
 
 All 247 entries now compile in both profiles. The [VC6 accommodations](tools/match_overlays.py) close 11 compilation gaps. They include specializations using the original constructor bodies, an SDK declaration header and the loading images generated from the 2011 reference. These are comparison inputs, so the 2000 results do not establish the original input implementation or splash artwork.
 
-**Interpretation.** These percentages measure where to start auditing. They include masked relocation operands and any compiler padding. No percentage here measures recovered source, runtime fidelity or remaining effort. The survey stops at objects. Native movement is tested separately below. Full Win32 linking and original-engine gameplay equivalence remain open.
+**Interpretation.** These percentages measure where to start auditing. They include masked relocation operands and any compiler padding. No percentage here measures recovered source, runtime fidelity or remaining effort. The next pass checks the masked operands. Native movement is tested separately below. Full Win32 linking and original-engine gameplay equivalence remain open.
 
 * The scan takes a complete COFF `.text` contribution with one function symbol at offset zero. It requires at least 24 fixed bytes and a contiguous anchor of five. It compares every fixed byte, including local branch displacements. It excludes only the four bytes of each `DIR32` or `REL32` reference. The x86 SEH slot `__except_list` is a fixed zero at `FS:[0]` and stays in the comparison.
 * Each candidate must occur exactly once in that PE’s `.text`. In DLLs its absolute relocation sites must also equal the PE’s `HIGHLOW` fixups within the span. Duplicate starts are counted once and overlapping spans are unioned. Short functions, repeated bodies and inlined code limit coverage. A unique byte pattern still needs independent bounds, symbol and reference checks.
 * The 2000 CD engine has extra executable sections, an entry point outside ordinary `.text` and unrecognizable code at the expected client call site. The same objects give 1,733 candidates in the demo. Treat the CD result as a limitation of static comparison against this particular wrapped image. The demo cannot establish retail engine parity.
+
+## Which functions still match with the addresses filled in?
+
+The [link audit](tools/link_audit.py) reconstructs the bytes of individual contributions at their original addresses. It accepts a location for each target from a local label, an independently located function or the unique occurrence of a complete literal section. It applies the COFF addends, encodes absolute and relative operands, then checks every byte. This includes functions whose entire body matched during the first search.
+
+| Image | Distinct starts with every byte checked | Union of those spans |
+|---|---:|---:|
+| 2011 engine | 436 | 47,993 B |
+| 2011 game | 464 | 43,987 B |
+| 2011 client | 132 | 11,720 B |
+| 2000 disc game | 430 | 38,176 B |
+| 2000 disc client | 133 | 10,928 B |
+| 2000 demo engine | 390 | 43,667 B |
+| 2000 demo game | 426 | 38,128 B |
+| 2000 demo client | 133 | 10,928 B |
+
+For 2011 that gives **1,032 distinct starts and 103,700 bytes**. The [results](analysis/linked.tsv) separate another tier where several addresses contain the right literal bytes, or two or more independent callers imply the same target. Including those weaker observations brings the 2011 total to 4,434 starts. A matching call operand establishes where that call goes. Each callee needs its own check. The renderer library is compared separately and overlaps the engine.
+
+The [disagreements](analysis/link-issues.tsv) show why the distinction matters. In the 2000 demo, two calls in `FS_ReadFileEx` at offsets `0xec` and `0x227` go to `Com_DPrintf` while the input source names `Com_Printf`. The masked body matches anyway. The 2011 audit found no conflicting code targets and one changed literal, the build date in `Player::GameVersion`. That leaves many singly referenced or inferred addresses. See [the evidence grades](tools/README.md#link-evidence) and the individual results in `build/match/candidates.tsv` after running `just match`.
 
 ## How much source can be shared?
 

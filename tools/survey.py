@@ -1,7 +1,7 @@
 """Survey the pinned Alice reconstruction against 2000 and 2011 Windows images.
 
-Search complete emitted .text sections with only i386 COFF relocations masked.
-This is a candidate inventory, not a matching-decompilation progress counter.
+Locate complete .text sections with i386 COFF relocations masked, then check
+the operands independently where possible. Grades apply to code contributions.
 """
 
 import argparse
@@ -19,11 +19,11 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
-from struct import unpack_from as get
 
 from alias_evidence import compare_aliases
+from link_audit import Evidence, audit, contributions, image_parts
 from match_overlays import renderer_source, vc6_compatibility
-from probe_pmove import ROOT, coff, image, sections, u32, verify
+from probe_pmove import ROOT, coff, image, u32, verify
 
 REV = "9266deaeffdd553f525b863ee0f1ca5936e5c6d0"
 PINS = json.loads((ROOT / "decomp/builds.json").read_text())
@@ -53,64 +53,9 @@ def archive_members(data):
             yield name, body
 
 
-def functions(data):
-    machine, count, _, ptr, ns, opt, _ = get("<HHIIIHH", data)
-    if machine != 0x14C or opt:
-        raise ValueError("expected i386 COFF")
-    names = defaultdict(list)
-    except_list = None
-    i = 0
-    while i < ns:
-        raw, val, sec, kind, _, aux = get("<8sIhHBB", data, ptr + 18 * i)
-        if raw[:4] == bytes(4):
-            start = ptr + ns * 18 + u32(raw, 4)
-            raw = data[start : data.index(b"\0", start)]
-        if raw == b"__except_list" and sec == val == 0:
-            except_list = i
-        if sec > 0 and val == 0 and kind == 32:
-            names[sec].append(raw.rstrip(b"\0").decode("latin1"))
-        i += 1 + aux
-    for idx, (seg, _, blob, reloc, nr) in enumerate(sections(data, 20, count), 1):
-        if seg != b".text" or len(names[idx]) != 1:
-            continue
-        pos = 0
-        parts = []
-        absolute = []
-        for off, target, kind in sorted(
-            get("<IIH", data, reloc + 10 * j) for j in range(nr)
-        ):
-            if kind not in (6, 20) or off < pos or off + 4 > len(blob):
-                raise ValueError("unsupported relocation")
-            # The x86 SEH chain head is at FS:[0]. Require the actual zero
-            # bytes here. This absolute constant has no PE base fixup.
-            if kind == 6 and target == except_list and u32(blob, off) == 0:
-                continue
-            if kind == 6:
-                absolute.append(off)
-            if off > pos:
-                parts.append((pos, blob[pos:off]))
-            pos = off + 4
-        if pos < len(blob):
-            parts.append((pos, blob[pos:]))
-        yield (
-            names[idx][0],
-            len(blob),
-            tuple(sorted(parts, key=lambda p: -len(p[1]))),
-            tuple(absolute),
-        )
-
-
-def matcher(data):
+def matcher(data, region):
     pe = u32(data, 60)
-    count, size = get("<H12xH", data, pe + 6)
-    start = pe + 24 + size
-    for i, (name, rva, raw, _, _) in enumerate(sections(data, start, count)):
-        if name == b".text":
-            base = u32(data, pe + 52) + rva
-            text = raw[: u32(data, start + 40 * i + 8)]
-            break
-    else:
-        raise ValueError("no PE text")
+    base, text, _ = region
     fixups = sorted(image(data)[1]) if u32(data, pe + 24 + 96 + 5 * 8 + 4) else None
 
     @lru_cache(None)
@@ -273,8 +218,10 @@ def loading_headers(repo, stage, remaster):
     )
 
 
-def scan(build, module, data, objects, ledger, details):
-    size, find = matcher(data)
+def scan(build, module, data, objects, ledger, details, links, issues):
+    image_sections = image_parts(data)
+    size, find = matcher(data, image_sections[b".text"])
+    located, rows = [], []
     all_spans = set()
     for unit, obj in objects:
         if obj is None:
@@ -282,15 +229,18 @@ def scan(build, module, data, objects, ledger, details):
             continue
         counts = Counter()
         spans = set()
-        for name, length, parts, absolute in functions(obj):
+        for body in contributions(unit, obj):
+            name = body.entry.name
+            length, parts, absolute = body.signature()
             result = find(length, parts, absolute)
             if isinstance(result, int):
+                located.append((body, result))
                 spans.add((result, length))
                 result = f"0x{result:08x}"
                 counts["unique"] += 1
             else:
                 counts[result] += 1
-            details.writerow(
+            rows.append(
                 [
                     build,
                     module,
@@ -316,6 +266,51 @@ def scan(build, module, data, objects, ledger, details):
                 counts["unique"],
                 len({a for a, _ in spans}),
                 union(spans),
+            ]
+        )
+    results, word_counts, conflicts = audit(located, image_sections)
+    for row in rows:
+        level = results.get((row[2], row[3]))
+        details.writerow([*row, level.name.lower() if level is not None else "-"])
+
+    cumulative = set()
+    for level in Evidence:
+        spans = [
+            (addr, len(body.code))
+            for body, addr in located
+            if results[body.unit, body.entry.name] == level
+        ]
+        cumulative.update(spans)
+        links.writerow(
+            [
+                build,
+                module,
+                level.name.lower(),
+                word_counts[level],
+                len(spans),
+                len({a for a, _ in spans}),
+                union(spans),
+                len({a for a, _ in cumulative}),
+                union(cumulative),
+            ]
+        )
+    if cumulative != all_spans:
+        raise ValueError("link audit lost candidates")
+    for (level, key, actual, expected), site in sorted(conflicts.items()):
+        unit, name, address, offset, count = site
+        issues.writerow(
+            [
+                build,
+                module,
+                level.name.lower(),
+                unit,
+                name,
+                f"0x{address:08x}",
+                f"0x{offset:x}",
+                key[2],
+                f"0x{actual:08x}",
+                "-" if expected is None else f"0x{expected:08x}",
+                count,
             ]
         )
     print(
@@ -357,7 +352,7 @@ def compare_renderer(library, objects, path):
             ]
         )
         for member, original in archive_members(library):
-            if not any(functions(original)):
+            if not any(contributions(member, original)):
                 continue
             [(unit, rebuilt)] = by_stem[Path(member).stem]
             compiler = 0x00847809 if unit.endswith(".cpp") else 0x00837809
@@ -368,7 +363,7 @@ def compare_renderer(library, objects, path):
                 coff(rebuilt, compiler, resolve_labels=True)[0] if rebuilt else {}
             )
             for obj, bodies in [(original, before), (rebuilt, after)]:
-                if obj and len(bodies) != sum(1 for _ in functions(obj)):
+                if obj and len(bodies) != sum(1 for _ in contributions(member, obj)):
                     raise ValueError(f"ambiguous function identities in {member}")
             for name, (blob, refs) in before.items():
                 if rebuilt is None:
@@ -424,10 +419,41 @@ def main():
     with (
         (args.out / "units.tsv").open("w") as units,
         (args.out / "candidates.tsv").open("w") as rows,
+        (args.out / "linked.tsv").open("w") as summaries,
+        (args.out / "link-issues.tsv").open("w") as findings,
     ):
-        ledger, details = [
-            csv.writer(f, delimiter="\t", lineterminator="\n") for f in [units, rows]
+        ledger, details, links, issues = [
+            csv.writer(f, delimiter="\t", lineterminator="\n")
+            for f in [units, rows, summaries, findings]
         ]
+        links.writerow(
+            [
+                "build",
+                "module",
+                "evidence",
+                "references",
+                "contributions",
+                "starts",
+                "span_bytes",
+                "cumulative_starts",
+                "cumulative_bytes",
+            ]
+        )
+        issues.writerow(
+            [
+                "build",
+                "module",
+                "evidence",
+                "unit",
+                "source",
+                "address",
+                "offset",
+                "target",
+                "observed",
+                "expected",
+                "referring_starts",
+            ]
+        )
         ledger.writerow(
             [
                 "build",
@@ -445,7 +471,16 @@ def main():
             ]
         )
         details.writerow(
-            ["build", "module", "unit", "symbol", "bytes", "fixed", "result"]
+            [
+                "build",
+                "module",
+                "unit",
+                "symbol",
+                "bytes",
+                "fixed",
+                "result",
+                "link_evidence",
+            ]
         )
         if args.remaster:
             library = load(args.remaster, "win-2011", "lib/renderer.lib")
@@ -456,6 +491,8 @@ def main():
                 list(archive_members(library)),
                 ledger,
                 details,
+                links,
+                issues,
             )
         for vc9 in [False, True]:
             targets = (
@@ -501,6 +538,8 @@ def main():
                             objects,
                             ledger,
                             details,
+                            links,
+                            issues,
                         )
 
 

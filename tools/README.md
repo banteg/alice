@@ -47,7 +47,7 @@ python3 -m zipfile -e "$demo" "$work/demo"
 python3 tools/survey.py --source "$src" --demo "$work/demo" --disc "$disc" \
   --remaster "$remaster" --vc9 "$sdk" --jobs 5 --out "$work/survey"
 python3 tools/pair_candidates.py "$work/survey" > "$work/survey/pairs.tsv"
-for t in units renderer pairs; do
+for t in units renderer pairs linked link-issues; do
   diff -u "analysis/$t.tsv" "$work/survey/$t.tsv"
 done
 python3 tools/probe_pmove.py --source "$src" --disc "$disc" \
@@ -62,6 +62,27 @@ done
 The survey exports `src` and `vs2008` from the pinned Git revision into temporary directories. For both profiles the full survey runs that revision's SHA-checked [asset generator](https://github.com/Wemino/Alice1-decomp/blob/9266deaeffdd553f525b863ee0f1ca5936e5c6d0/extract_assets.py) against the pinned 2011 executable to supply loading screens and resources. It reads the Release Win32 project definitions, include paths, optimization and inline overrides. It builds objects only. For VC6 it forces `math.h` before C++ headers, removes four `<>` friend qualifiers in `SafePtr` and casts away const at one `Container` assignment. These temporary accommodations measure compilability. Review each before using it in a port. The [comparison overlays](match_overlays.py) also make the constructor and destructor specializations explicit using their original bodies, align a callback declaration, use VC6 loop scope and enum syntax, and supply old SDK constants and inline debug-break syntax. With the full references VC6 can compile the 2011 splash data and the XInput declarations in the pinned SDK. A demo-only run without these inputs still records compilation gaps. The VC9 sky portal uses the shared vector parser. The native stager leaves these comparison edits out.
 
 `candidates.tsv` retains the search result for every eligible code section. `units.tsv` summarizes by project entry. `renderer.tsv` compares raw code bytes and sorted COFF relocation tuples against original library members, including short bodies. The `result` column preserves the strict name comparison. For `resolved_result`, only VC9 `$LN` labels followed by decimal digits can be compared by offset. The reader uses the COFF symbol index, verifies a zero-addend DIR32 reference to an untyped local label in the same code section, and compares its storage class and offset. A label that fails those checks stops the survey. All other references keep their original names. `pairs.tsv` joins by module, filename and decorated name. The pairing tool prints distinct counts for both sides so that repeated aliases can be distinguished from one-to-one pairs.
+
+### Link evidence
+
+The [link audit](link_audit.py) starts with the survey's unique candidates. It reads each COFF symbol by index, keeps static names local to the object and section, and decodes the 32-bit operand in the PE. It subtracts the COFF addend and, for a PC-relative reference, adds the address immediately after the operand. References to two different fields of a structure can therefore agree on the same base.
+
+[linked.tsv](../analysis/linked.tsv) gives each code contribution the weakest grade among its references. The `references` column counts individual operands of that grade, even in contributions with a weaker overall grade. `starts` and `span_bytes` remove repeated starts and overlapping bytes within each grade. The cumulative columns do that again over all rows through the current grade in the same image. Use those columns to avoid double counting aliases. The separate `renderer.lib` rows use the original objects as inputs and overlap the engine.
+
+| Grade | Evidence |
+|---|---|
+| fixed | Every byte matched during the original search. There are no masked operands. |
+| anchored | All targets come from a symbol within this contribution, another separately located function or one unique occurrence of an entire relocation-free COFF read-only data section in PE data. The audit applies the relocations and compares every byte again. |
+| repeated_data | The original target holds all the expected data bytes, with other possible locations for the same bytes. |
+| corroborated | At least two distinct source starts yield the same address for a symbol. Several references or folded copies at one start count once. |
+| single | An address has only one referring start and no independent location. |
+| split | References to one symbol imply competing addresses. Examples include changed structure layouts and different runtime helpers. |
+| changed_data | The original destination lacks the expected constant bytes. The compiler's build date is one such difference. |
+| contradiction | A function or local target disagrees with an independently determined address. |
+
+[link-issues.tsv](../analysis/link-issues.tsv) lists each concrete disagreement and a representative site for each competing inference. An offset identifies the first byte of the operand relative to the source function. Changed literals are identified by their referring instruction so the table remains reproducible when the compiler expands `__DATE__`. The complete local `candidates.tsv` includes a `link_evidence` column.
+
+The search for constants checks both `.rdata` and `.data`, including zero-initialized tails. VC6 placed many strings in the latter. An anchored call verifies the destination address of that call. The destination's own body and outgoing references have their own grade. A relinked body alone cannot establish matching global layouts or runtime behavior.
 
 ### Pack comparison
 
