@@ -132,7 +132,7 @@ static void reset(void) {
 static void connect_pad(SDL_JoystickID id) {
     if (pad || !enabled->integer) return;
     // Automated runs must be isolated from any physical devices on this Mac.
-    if (hidden && !SDL_IsJoystickVirtual(id)) return;
+    if ((hidden || ReplayActive()) && !SDL_IsJoystickVirtual(id)) return;
     pad = SDL_OpenGamepad(id);
     if (!pad) return;
     device = id;
@@ -161,7 +161,7 @@ void PadRegisterSettings(void) {
 
 void PadInit(void) {
     if (initialized) return;
-    if (hidden) SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    if (hidden || ReplayActive()) SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) {
         Com_Printf("Gamepad input unavailable: %s\n", SDL_GetError());
         return;

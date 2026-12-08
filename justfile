@@ -242,6 +242,10 @@ save-io *args: automation
 fullscreen-check *args: port
     uv run --frozen tools/fullscreen.py {{args}}
 
+# Visible test. Switch desktop modes in Settings with an SDL virtual gamepad.
+fullscreen-controller *args: automation
+    uv run --frozen tools/fullscreen.py --gamepad --binary build/automation/alice {{args}}
+
 # Start all four 2011 localizations and check profile language pack priority.
 localization *args: automation
     uv run --frozen tools/localization.py {{args}}

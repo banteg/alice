@@ -185,7 +185,6 @@ bool ReplayFrame(int frame) {
             event.type = SDL_EVENT_TEXT_INPUT;
             event.text.text = text;
         } else if (!strcmp(action, "pad")) {
-            if (!hidden) Sys_Error("Virtual controllers need --hidden");
             VirtualPad(arg);
         } else if (!strcmp(action, "sample") && !strcmp(arg, "models")) {
             sample_models = true;

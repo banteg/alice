@@ -127,7 +127,9 @@ void InputFrame(void) {
     if (window && !hidden) update_display(-1, -1, 0);
     if (motion_gui != !!in_guimouse) motion_x = motion_y = 0;
     bool focus = window && (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS);
-    PadFrame(!suspended && (focus || hidden));
+    // A scripted pad follows recorded focus changes, including across a
+    // desktop Space switch. Live play still requires actual window focus.
+    PadFrame(!suspended && (focus || hidden || ReplayActive()));
     if (hidden || !window || ReplayActive()) return;
     if (focus != SDL_GetWindowRelativeMouseMode(window))
         SDL_SetWindowRelativeMouseMode(window, focus);

@@ -187,9 +187,91 @@ def custom_window(binary, media, out):
         )
 
 
-def verify(binary, edition, out, antialias):
+def pad_settings(binary, media, out, options):
+    """Visit Video and toggle the desktop mode in both directions by pad alone."""
+    script = (SCRIPTS / "controller-display.txt").read_text()
+    for line in script.splitlines():
+        if line and not line.startswith("#"):
+            require(line.split()[1] in ("pad", "sample"), f"Unexpected action {line}")
+    desktop = None
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        profile = Path(tmp)
+        for tag, states, window, mode in (
+            ("pad-enter", "01", (640, 480), 2),
+            ("pad-exit", "10", (1024, 768), 3),
+        ):
+            start = ["--windowed", "+set", "r_mode", "0"] if desktop is None else []
+            text = trial(
+                binary,
+                media,
+                profile,
+                out,
+                tag,
+                585,
+                [*start, *options, "+map", "gvillage"],
+                script,
+            )
+            check(text, "gvillage", 585)
+            sizes = display(text, states, window)
+            if desktop is None:
+                desktop = sizes[-1]
+            else:
+                require(sizes[0] == desktop, "Lost fullscreen bounds across relaunch")
+            if options:
+                verify_targets(text, sizes)
+            require(
+                text.count("Gamepad connected: Alice test controller") == 1
+                and text.index("INPUT frame=416 pad a 1")
+                < text.index("DISPLAY changed")
+                and text.count("RE_Shutdown(") == 1,
+                "Controller disconnected or Video changed the mode before Apply",
+            )
+            rows = {int(row["frame"]): row for row in snapshots(text)}
+            require(
+                all(
+                    rows[i]["menu"] == "1" and rows[i]["time"] == rows[235]["time"]
+                    for i in (235, 315, 416, 446)
+                )
+                and rows[525]["menu"] == rows[577]["menu"] == "0"
+                and distance(rows[525], rows[577]) > 150,
+                "Game advanced in Settings or left stick did not resume movement",
+            )
+            w, h = sizes[-1]
+            x, y = map(int, rows[446]["cursor"].split(","))
+            logical = (x * 640 / min(w, 4 * h // 3), y * 480 / h)
+            require(math.dist(logical, (94, 415)) < 3, f"Lost pad cursor at {logical}")
+            cfg = (profile / "base/config.cfg").read_text()
+            require(
+                f'seta r_fullscreen "{states[-1]}"' in cfg
+                and f'seta r_mode "{mode}"' in cfg,
+                f"{tag}: lost controller display selection",
+            )
+    return desktop
+
+
+def verify(binary, edition, out, antialias, gamepad=False):
     media = ROOT / ".local/refs" / MEDIA[edition]
     out.mkdir(parents=True, exist_ok=True)
+    options = []
+    if antialias:
+        options = [
+            "+set",
+            "r_multisamples",
+            "4",
+            "+set",
+            "r_ssaa",
+            "1.5",
+            "+set",
+            "r_ignoreGLErrors",
+            "0",
+        ]
+    if gamepad:
+        w, h = pad_settings(binary, media, out, options)
+        print(
+            f"PASS {edition} gamepad: Cancel, Apply to {w}x{h}, relaunch, windowed and walking",
+            flush=True,
+        )
+        return
     menu = out / "menu.png"
     game = out / "game.png"
     for path in [menu, game]:
@@ -205,19 +287,7 @@ def verify(binary, edition, out, antialias):
     script += f"700 capture {game}\n"
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         profile = Path(tmp)
-        args = ["--windowed"]
-        if antialias:
-            args += [
-                "+set",
-                "r_multisamples",
-                "4",
-                "+set",
-                "r_ssaa",
-                "1.5",
-                "+set",
-                "r_ignoreGLErrors",
-                "0",
-            ]
+        args = ["--windowed", *options]
         text = trial(
             binary,
             media,
@@ -282,6 +352,11 @@ def main():
     p.add_argument("--binary", type=Path, default=ROOT / "build/port/alice")
     p.add_argument("--edition", choices=MEDIA)
     p.add_argument(
+        "--gamepad",
+        action="store_true",
+        help="Use only a virtual pad in the automation build",
+    )
+    p.add_argument(
         "--antialias",
         action="store_true",
         help="Exercise MSAA and SSAA during each resize",
@@ -289,7 +364,13 @@ def main():
     p.add_argument("--out", type=Path, default=ROOT / "build/fullscreen")
     args = p.parse_args()
     for edition in [args.edition] if args.edition else MEDIA:
-        verify(args.binary, edition, args.out.resolve() / edition, args.antialias)
+        verify(
+            args.binary,
+            edition,
+            args.out.resolve() / edition,
+            args.antialias,
+            args.gamepad,
+        )
 
 
 if __name__ == "__main__":

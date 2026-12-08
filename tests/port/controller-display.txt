@@ -1,0 +1,83 @@
+# Use Start to skip the conversation and to pause the village.
+30 pad attach
+58 pad start 1
+61 pad start 0
+100 pad start 1
+103 pad start 0
+
+# Move the stick into the top-left corner, then select Settings and Video.
+125 pad leftx -23170
+125 pad lefty -23170
+159 pad leftx 0
+159 pad lefty 0
+163 pad leftx 18736
+163 pad lefty 25486
+171 pad leftx 0
+171 pad lefty 0
+177 pad a 1
+180 pad a 0
+205 pad leftx 16687
+205 pad lefty -25586
+206 pad leftx 0
+206 pad lefty 0
+209 pad a 1
+212 pad a 0
+235 sample before
+
+# Choose the next resolution and switch fullscreen. Cancel the change.
+239 pad leftx 28338
+239 pad lefty -12841
+244 pad leftx 0
+244 pad lefty 0
+247 pad a 1
+250 pad a 0
+258 pad leftx -4349
+258 pad lefty 24511
+261 pad leftx 0
+261 pad lefty 0
+264 pad a 1
+267 pad a 0
+276 pad leftx -2959
+276 pad lefty 30698
+285 pad leftx 0
+285 pad lefty 0
+288 pad a 1
+291 pad a 0
+315 sample cancel
+
+# Return to Video. Make the same selections and apply them.
+320 pad leftx -11290
+320 pad lefty -30714
+329 pad leftx 0
+329 pad lefty 0
+332 pad a 1
+335 pad a 0
+365 pad leftx 28338
+365 pad lefty -12841
+370 pad leftx 0
+370 pad lefty 0
+373 pad a 1
+376 pad a 0
+384 pad leftx -4349
+384 pad lefty 24511
+387 pad leftx 0
+387 pad lefty 0
+390 pad a 1
+393 pad a 0
+402 pad leftx -17575
+402 pad lefty 25151
+413 pad leftx 0
+413 pad lefty 0
+416 pad a 1
+419 pad a 0
+446 sample applied
+
+# Close Settings and the pause menu. Walk with the left stick.
+453 pad start 1
+455 pad start 0
+494 pad start 1
+496 pad start 0
+525 sample resumed
+542 pad lefty -32768
+571 pad lefty 0
+577 sample moved
