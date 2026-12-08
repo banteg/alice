@@ -1,6 +1,7 @@
 """Compare controller captions against the same frames with hints disabled."""
 
 import argparse
+import re
 import tempfile
 from pathlib import Path
 
@@ -179,6 +180,117 @@ def layout(binary, media, out, switch):
     )
 
 
+def binding_labels(binary, media, out):
+    out.mkdir(parents=True, exist_ok=True)
+    script = out / "controls.txt"
+    # Select Jump, enter capture mode and assign a second button.
+    lines = [
+        line
+        for line in (SCRIPTS / "bindings.txt").read_text().splitlines()
+        if line and line[0].isdigit() and int(line.split()[0]) <= 344
+    ]
+    # Clear the first assignment, cancel a change, then reconnect with the
+    # Nintendo layout. Confirm with physical east and clear with north.
+    lines += """350 pad x 1
+352 pad x 0
+360 sample cleared
+368 pad a 1
+370 pad a 0
+378 pad start 1
+380 pad start 0
+388 sample canceled
+393 pad detach
+397 pad attach-nintendo
+404 pad dpleft 1
+406 pad dpleft 0
+412 sample switched
+419 pad b 1
+421 pad b 0
+432 pad b 1
+434 pad b 0
+440 sample assigned
+446 pad y 1
+448 pad y 0
+454 pad dpdown 1
+456 pad dpdown 0
+462 pad y 1
+464 pad y 0
+470 sample split
+473 cmd bind JOY14; bind JOY15; bind JOY11
+480 pad detach
+486 pad attach
+491 cmd joy_labels 3
+496 pad dpup 1
+498 pad dpup 0
+505 sample playstation
+512 down Left Shift
+514 up Left Shift
+523 sample keyboard
+531 pad detach""".splitlines()
+    captures = (314, 327, 344, 360, 388, 412, 440, 470, 505, 523)
+    lines += [f"{n} capture {out / f'{n}.png'}" for n in captures]
+    lines.sort(key=lambda s: int(s.split()[0]))
+    script.write_text("\n".join(lines) + "\n")
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        rows, log = drive(
+            binary,
+            media,
+            Path(tmp),
+            out,
+            "controls",
+            535,
+            ["+map", "gvillage"],
+            script=script,
+            level=None,
+        )
+    require(all(rows[n]["menu"] == "1" for n in captures), "Lost the Controls list")
+
+    def labels(n):
+        frame = log.split(f"INPUT frame={n} capture ", 1)[1].split("INPUT frame=", 1)[0]
+        return dict(
+            re.findall(r"^BIND command=\[(.+?)\] label=\[(.+?)\]", frame, re.MULTILINE)
+        )
+
+    for tick, jump, attack in (
+        (314, "A", "X/RT"),
+        (344, "A/LB", "X/RT"),
+        (360, "LB", "X/RT"),
+        (388, "LB", "X/RT"),
+        (412, "L", "X/ZR"),
+        (440, "A/L", "X/ZR"),
+        (470, "L", "X/ZR"),
+        (505, "L1", "Sq/R2"),
+    ):
+        drawn = labels(tick)
+        require(
+            drawn.get("+moveup") == jump and drawn.get("+attackright") == attack,
+            f"Unexpected Controls labels at {tick}: {drawn}",
+        )
+    require(
+        labels(470).get("+movedown") == "--"
+        and labels(470).get("+use") == "B"
+        and {'"JOY14" = "+use"', '"JOY15" = ""', '"JOY11" = "+moveup"'}
+        <= set(log.splitlines())
+        and not labels(523),
+        "Clearing Swim Down changed Use or the keyboard did not regain the list",
+    )
+
+    def region(tick, x, y, width, height):
+        image = pixels(out / f"{tick}.png")
+        return b"".join(
+            image[(j * 640 + x) * 3 : (j * 640 + x + width) * 3]
+            for j in range(y, y + height)
+        )
+
+    keys = {n: region(n, 211, 180, 61, 20) for n in (314, 344, 360, 388, 412, 440, 505)}
+    require(
+        keys[360] == keys[388]
+        and len(set(keys.values())) == 6
+        and region(314, 210, 442, 220, 28) != region(327, 210, 442, 220, 28),
+        "The selected binding or cancel prompt did not update on screen",
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--binary", type=Path, default=BINARY)
@@ -200,6 +312,14 @@ def main():
                 args.out.resolve() / edition / device,
                 device == "switch",
             )
+        binding_labels(
+            args.binary,
+            ROOT / ".local/refs" / MEDIA[edition],
+            args.out.resolve() / edition / "controls",
+        )
+        print(
+            f"PASS {edition} Controls labels, assignment, clear and cancel across devices"
+        )
         print(
             f"PASS {edition} {size} menu, stick shortcuts, input switching, unplug, opt-out, button swaps and labels"
         )

@@ -5,6 +5,12 @@ straight to stdout. Scene and exit probes require explicit test commands.
 """
 
 HOOKS = {
+    "common/uibindbutton.cpp": [
+        (
+            "str text(label);",
+            r"""            printf("BIND command=[%s] label=[%s]\n", m_bindCommand.c_str(), text.c_str());""",
+        ),
+    ],
     "common/uiwindowmanager.cpp": [
         (
             "m_activeControl = control;",

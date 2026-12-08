@@ -46,7 +46,7 @@ The table separates the default argument in the upstream reader from the behavio
 
 | Upstream key | Default | In INI | Mac behavior | Related check |
 |---|---|---|---|---|
-| `CustomControllerBindings` | `1` | yes | Stick presses provide item assignment, centering, quickload and quicksave. Profiles retain remaps and unbinds. | controller |
+| `CustomControllerBindings` | `1` | yes | Stick presses provide item assignment, centering, quickload and quicksave. The Controls menu shows and edits pad assignments separately from the keyboard and mouse. | controller |
 | `UseMouseRawInput` | `1` | yes | SDL relative motion uses unscaled deltas and keeps subpixel remainders on both axes. | mouse |
 | `EnableMouse45` | `1` | yes | The two side buttons bind as `MOUSE4` and `MOUSE5`. | mouse |
 | `CameraSmoothingFactor` | `0.685` | yes | Fresh profiles use the retail factor 0.8. Choose 0.685 in Advanced for the VorpalFix setting, equivalent to `cg_camerascale 0.315`. | settings |

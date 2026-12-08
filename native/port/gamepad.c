@@ -17,7 +17,6 @@ static cvar_t *enabled, *deadzone, *look, *prompts;
 static cvar_t *swap_faces, *labels;
 static float cursor_x, cursor_y;
 static int last_time;
-enum { LT = SDL_GAMEPAD_BUTTON_COUNT, RT };
 
 static const int buttons[] = {
     [SDL_GAMEPAD_BUTTON_SOUTH] = K_JOY15, [SDL_GAMEPAD_BUTTON_EAST] = K_JOY14,
@@ -27,7 +26,7 @@ static const int buttons[] = {
     [SDL_GAMEPAD_BUTTON_LEFT_SHOULDER] = K_JOY11, [SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER] = K_JOY12,
     [SDL_GAMEPAD_BUTTON_DPAD_UP] = K_JOY5, [SDL_GAMEPAD_BUTTON_DPAD_RIGHT] = K_JOY6,
     [SDL_GAMEPAD_BUTTON_DPAD_DOWN] = K_JOY7, [SDL_GAMEPAD_BUTTON_DPAD_LEFT] = K_JOY8,
-    [LT] = K_JOY9, [RT] = K_JOY10,
+    [PAD_LT] = K_JOY9, [PAD_RT] = K_JOY10,
 };
 
 static void defaults(void) {
@@ -81,6 +80,59 @@ static int layout(int b) {
     }
 }
 
+// The Controls list has one narrow column. Show the first two assigned
+// buttons and a + for further assignments. Clear removes the leftmost one.
+static int next_binding(const char *command, int after) {
+    for (int i = after + 1; i < SDL_arraysize(buttons); ++i) {
+        if (buttons[i] < K_JOY1 || buttons[i] > K_JOY32) continue;
+        const char *value = Key_GetBinding(buttons[i]);
+        if (!value || !*value) continue;
+        if (!Q_stricmp(command, value)) return i;
+        if (!Q_stricmp(value, "+UseAndDown") &&
+            (!Q_stricmp(command, "+use") || !Q_stricmp(command, "+movedown"))) return i;
+    }
+    return -1;
+}
+
+static const char *button_name(int logical) {
+    return PadButtonName(pad, labels->integer, layout(logical));
+}
+
+const char *PadBindingLabel(const char *command) {
+    if (!pad || !last_pad) return NULL;
+    int a = next_binding(command, -1);
+    if (a != -1) {
+        int b = next_binding(command, a);
+        if (b == -1) return button_name(a);
+        return va("%s/%s%s", button_name(a), button_name(b),
+                  next_binding(command, b) == -1 ? "" : "+");
+    }
+    // Always available, independently of the editable JOY bindings.
+    if (!Q_stricmp(command, "+forward") || !Q_stricmp(command, "+back") ||
+        !Q_stricmp(command, "+moveleft") || !Q_stricmp(command, "+moveright")) return "LS";
+    if (!Q_stricmp(command, "+left") || !Q_stricmp(command, "+right")) return "RS";
+    if (!Q_stricmp(command, "pause")) return button_name(SDL_GAMEPAD_BUTTON_START);
+    if (!Q_stricmp(command, "loadgame quicksave"))
+        return va("R3+%s", button_name(SDL_GAMEPAD_BUTTON_SOUTH));
+    if (!Q_stricmp(command, "savegame quicksave"))
+        return va("R3+%s", button_name(SDL_GAMEPAD_BUTTON_EAST));
+    return "--";
+}
+
+bool PadClearBinding(const char *command) {
+    if (!pad || !last_pad) return false;
+    int b = next_binding(command, -1);
+    if (b == -1) return true;
+    int key = buttons[b];
+    // The stock B binding appears on two different rows. Leave the other
+    // action available when removing one of them.
+    const char *replacement = "";
+    if (!Q_stricmp(Key_GetBinding(key), "+UseAndDown"))
+        replacement = !Q_stricmp(command, "+use") ? "+movedown" : "+use";
+    Key_SetBinding(key, replacement);
+    return true;
+}
+
 static bool can_save(void) {
     extern int sv_saveDisabled;
     return cls.state == CA_ACTIVE && cl.snap.valid && cl.snap.ps.stats[STAT_HEALTH] > 0 &&
@@ -112,6 +164,10 @@ static void button(int b, bool down) {
         // Only the focused save list should receive its retail JOY shortcuts.
         // In Settings JOY16 would immediately apply the current page.
         case SDL_GAMEPAD_BUTTON_WEST:
+            if (navigating && UI_BindListActive()) {
+                key = K_BACKSPACE;
+                break;
+            }
             if (!can_save() || !UI_SaveGridActive()) return;
             break;
         case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:
@@ -230,7 +286,7 @@ void PadEvent(const SDL_Event *event) {
         if (!pad || event->gaxis.which != device) break;
         if (event->gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ||
             event->gaxis.axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) {
-            int trigger = event->gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ? LT : RT;
+            int trigger = event->gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ? PAD_LT : PAD_RT;
             button(trigger, event->gaxis.value > (held[trigger] ? 4096 : 8192));
         }
         break;
@@ -317,8 +373,8 @@ void PadFrame(bool focus) {
     CL_JoystickEvent(AXIS_ROLL, lroundf(ry * speed), now);
 }
 
-// Called after the retail UI has drawn its views. Keep binding dialogs, movies
-// and save thumbnails free of prompts. Normal gameplay has no permanent strip.
+// Called after the retail UI has drawn its views. Keep movies and save
+// thumbnails free of prompts. Normal gameplay has no permanent strip.
 static void hints(pad_hints_t mode) {
     DrawPadHints(pad, mode, layout(SDL_GAMEPAD_BUTTON_SOUTH), labels->integer);
 }
@@ -328,14 +384,16 @@ bool PadNavigatingMenu(void) {
 }
 
 void PadDrawHints(void) {
-    if (!focused || UI_BindActive() || cls.takingScreenshot || cls.state == CA_CINEMATIC) return;
+    if (!focused || cls.takingScreenshot || cls.state == CA_CINEMATIC) return;
     if (GyroStatus() != GYRO_IDLE) {
         DrawGyroStatus(GyroStatus());
         return;
     }
     if (!pad || !last_pad || !prompts->integer) return;
     if (menu && UI_MenuUp()) {
-        if (navigating && UI_SaveGridActive()) hints(can_save() ? PAD_GRID : PAD_BROWSE);
+        if (UI_BindActive()) hints(PAD_WAIT);
+        else if (navigating && UI_BindListActive()) hints(PAD_BIND);
+        else if (navigating && UI_SaveGridActive()) hints(can_save() ? PAD_GRID : PAD_BROWSE);
         else hints(PAD_MENU);
     } else if (!menu && cls.state == CA_ACTIVE && cl.snap.valid &&
                !(cl.snap.ps.stats[STAT_CINEMATIC] & 1)) {

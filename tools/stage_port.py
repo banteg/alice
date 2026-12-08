@@ -516,6 +516,60 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
 
     if ( command == "" ) {""",
         )
+    if path == "common/uibindbutton.cpp":
+        s = replace(
+            s,
+            "void UIBindButton::Clear( void ) {",
+            """extern "C" const char *PadBindingLabel(const char *);
+extern "C" bool PadClearBinding(const char *);
+
+void UIBindButton::Clear( void ) {
+    if (PadClearBinding(m_bindCommand.c_str())) return;""",
+        )
+        # The retail key art includes arrow icons. Clear the cached image
+        # when switching to controller labels and restore it on mouse input.
+        s = replace(
+            s,
+            "if ( m_bindingIndex > 0 ) {\n\t\tstr path;",
+            """if ( m_bindingIndex > 0 ) {
+        if (const char *label = PadBindingLabel(m_bindCommand.c_str())) {
+            str text(label);
+            if (m_hasKeyImage) {
+                m_material = uWinMan.RegisterShader("ui/load/blank");
+                m_hasKeyImage = false;
+                m_keyString = "";
+            }
+            m_font->setColor(m_foregroundColor);
+            int width = m_font->getWidth(text.c_str(), -1);
+            float scale = width > frame.size.width - 4 ? (frame.size.width - 4) / width : 1;
+            PrintJustified(m_font, frame, m_fontJustifyHoriz, m_fontJustifyVert,
+                           text.c_str(), 0, 0, 0, scale, 1);
+            return;
+        }
+        str path;""",
+        )
+    if path == "common/uifakkbindlist.cpp":
+        # The white active label disappears on the light part of the paper.
+        # Give D-pad focus a contrasting band, below the fixed header row.
+        s = 'extern "C" bool PadNavigatingMenu(void);\n' + s
+        s = replace(
+            s,
+            "if ( m_activeRow == row ) {",
+            """if ( m_activeRow == row ) {
+                if (PadNavigatingMenu() && row >= top && row < top + m_vertScroll->m_pageHeight) {
+                    float h = m_bind->commandheight;
+                    DrawBox(0, (row - top + 1) * h, m_bind->commandwidth + m_bind->primarykeywidth,
+                            h, UColor(0.12f, 0.08f, 0.04f, 0.68f), m_screenAlpha);
+                }""",
+        )
+        # Clear the selected row from either column, as Enter already does.
+        s = replace(
+            s,
+            "if ( key == K_BACKSPACE || key == K_DEL ) {\n"
+            "\t\twidget = m_bindWidgets.ObjectAt( m_activeColumn + 2 * m_activeRow );",
+            "if ( key == K_BACKSPACE || key == K_DEL ) {\n"
+            "\t\twidget = m_bindWidgets.ObjectAt( 2 + 2 * m_activeRow );",
+        )
     if path == "common/ulist.h":
         s = replace(s, "AddTail( T &tail", "AddTail( const T &tail", 2)
     if path == "common/uilistctrl.cpp":
@@ -532,6 +586,14 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
             "qboolean UI_MenuUp( void ) {",
             """qboolean UI_MenuTransition( void ) {
     return menuManager.isLocked() ? qtrue : qfalse;
+}
+
+qboolean UI_BindListActive( void ) {
+    Menu *menu = menuManager.CurrentMenu();
+    UIWidget *list = uWinMan.ActiveControl();
+    if (list && !strcmp(list->getClassname(), "UIBindButton")) list = list->getParent();
+    return menu && menu->m_name == "controls" && list && !menuManager.isLocked() &&
+           !strcmp(list->getClassname(), "UIFakkBindList") ? qtrue : qfalse;
 }
 
 qboolean UI_SaveGridActive( void ) {
@@ -1271,7 +1333,7 @@ void UI_SetCvars( void ) {
             s,
             "qboolean    UI_MenuUp( void );",
             "qboolean    UI_MenuUp( void );\nqboolean    UI_MenuTransition( void );\n"
-            "qboolean    UI_SaveGridActive( void );",
+            "qboolean    UI_SaveGridActive( void );\nqboolean    UI_BindListActive( void );",
         )
         s = replace(
             s,

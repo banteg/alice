@@ -6,8 +6,12 @@ void PadInit(void);
 void PadEvent(const SDL_Event *event);
 void PadFrame(bool focus);
 void PadShutdown(void);
-typedef enum { PAD_MENU, PAD_SAVE, PAD_ASSIGN, PAD_BROWSE, PAD_GRID } pad_hints_t;
+enum { PAD_LT = SDL_GAMEPAD_BUTTON_COUNT, PAD_RT };
+typedef enum { PAD_MENU, PAD_SAVE, PAD_ASSIGN, PAD_BROWSE, PAD_GRID, PAD_BIND, PAD_WAIT } pad_hints_t;
 void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm, int labels);
+const char *PadButtonName(SDL_Gamepad *pad, int labels, int physical);
+const char *PadBindingLabel(const char *command);
+bool PadClearBinding(const char *command);
 void PadDrawHints(void);
 bool PadNavigatingMenu(void);
 

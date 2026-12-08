@@ -7,33 +7,58 @@
 
 typedef struct {
     const char *select, *back, *load, *save, *assign;
-    const char *open, *write, *page;
+    const char *open, *write, *page, *bind, *clear, *cancel;
 } captions_t;
 
 // The common Verdana atlas in both releases contains printable ASCII.
 static const captions_t captions[MAX_LANGUAGES] = {
     [LANGUAGE_ENGLISH] = {"Select", "Back", "Quickload", "Quicksave", "Assign item",
-                         "Load", "Save", "Page"},
+                         "Load", "Save", "Page", "Assign", "Clear", "Cancel"},
     [LANGUAGE_GERMAN] = {"Auswahl", "Abbruch", "Schnellladen", "Schnellspeichern", "Gegenstand zuweisen",
-                        "Laden", "Speichern", "Seite"},
+                        "Laden", "Speichern", "Seite", "Belegen", "Loeschen", "Abbruch"},
     [LANGUAGE_FRENCH] = {"Valider", "Retour", "Chargement rapide", "Sauvegarde rapide", "Assigner un objet",
-                        "Charger", "Sauver", "Page"},
+                        "Charger", "Sauver", "Page", "Assigner", "Effacer", "Annuler"},
     [LANGUAGE_SPANISH] = {"Elegir", "Volver", "Cargar partida", "Guardar partida", "Asignar objeto",
-                         "Cargar", "Guardar", "Pagina"},
+                         "Cargar", "Guardar", "Pagina", "Asignar", "Borrar", "Cancelar"},
 };
 
-static const char *const *buttons(SDL_Gamepad *pad, int labels) {
-    // South, east, west, north and the shoulder pair.
-    static const char *const xbox[] = {"A", "B", "X", "Y", "LB/RB"};
-    static const char *const nintendo[] = {"B", "A", "Y", "X", "L/R"};
-    static const char *const playstation[] = {"X", "O", "Sq", "Tri", "L1/R1"};
-    if (labels == 1) return xbox;
-    if (labels == 2) return nintendo;
-    if (labels == 3) return playstation;
+typedef struct {
+    const char *face[4], *pair, *lb, *rb, *lt, *rt, *back, *start;
+} buttons_t;
+
+static const buttons_t *buttons(SDL_Gamepad *pad, int labels) {
+    // SDL reports the face buttons in south, east, west, north order.
+    static const buttons_t xbox = {{"A", "B", "X", "Y"}, "LB/RB", "LB", "RB", "LT", "RT", "View", "Start"};
+    static const buttons_t nintendo = {{"B", "A", "Y", "X"}, "L/R", "L", "R", "ZL", "ZR", "-", "+"};
+    static const buttons_t playstation = {{"X", "O", "Sq", "Tri"}, "L1/R1", "L1", "R1", "L2", "R2", "Share", "Options"};
+    if (labels == 1) return &xbox;
+    if (labels == 2) return &nintendo;
+    if (labels == 3) return &playstation;
     switch (SDL_GetGamepadButtonLabel(pad, SDL_GAMEPAD_BUTTON_SOUTH)) {
-    case SDL_GAMEPAD_BUTTON_LABEL_B: return nintendo;
-    case SDL_GAMEPAD_BUTTON_LABEL_CROSS: return playstation;
-    default: return xbox;
+    case SDL_GAMEPAD_BUTTON_LABEL_B: return &nintendo;
+    case SDL_GAMEPAD_BUTTON_LABEL_CROSS: return &playstation;
+    default: return &xbox;
+    }
+}
+
+const char *PadButtonName(SDL_Gamepad *pad, int labels, int physical) {
+    const buttons_t *set = buttons(pad, labels);
+    if (physical >= SDL_GAMEPAD_BUTTON_SOUTH && physical <= SDL_GAMEPAD_BUTTON_NORTH)
+        return set->face[physical];
+    switch (physical) {
+    case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: return set->lb;
+    case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: return set->rb;
+    case PAD_LT: return set->lt;
+    case PAD_RT: return set->rt;
+    case SDL_GAMEPAD_BUTTON_LEFT_STICK: return "L3";
+    case SDL_GAMEPAD_BUTTON_RIGHT_STICK: return "R3";
+    case SDL_GAMEPAD_BUTTON_DPAD_UP: return "D-Up";
+    case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: return "D-R";
+    case SDL_GAMEPAD_BUTTON_DPAD_DOWN: return "D-Dn";
+    case SDL_GAMEPAD_BUTTON_DPAD_LEFT: return "D-L";
+    case SDL_GAMEPAD_BUTTON_BACK: return set->back;
+    case SDL_GAMEPAD_BUTTON_START: return set->start;
+    default: return "";
     }
 }
 
@@ -41,11 +66,21 @@ void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm,
     const captions_t *text = &captions[g_eLanguage];
     SDL_GamepadButton back = confirm == SDL_GAMEPAD_BUTTON_SOUTH
                             ? SDL_GAMEPAD_BUTTON_EAST : SDL_GAMEPAD_BUTTON_SOUTH;
-    const char *const *button = buttons(pad, labels);
+    const buttons_t *set = buttons(pad, labels);
+    const char *const *button = set->face;
     const char *keys[4] = {button[confirm], button[back]};
     const char *names[4] = {text->select, text->back};
     int count = 2;
-    if (mode == PAD_SAVE) {
+    if (mode == PAD_WAIT) {
+        keys[0] = set->start;
+        names[0] = text->cancel;
+        count = 1;
+    } else if (mode == PAD_BIND) {
+        names[0] = text->bind;
+        keys[count] = button[confirm == SDL_GAMEPAD_BUTTON_SOUTH
+                             ? SDL_GAMEPAD_BUTTON_WEST : SDL_GAMEPAD_BUTTON_NORTH];
+        names[count++] = text->clear;
+    } else if (mode == PAD_SAVE) {
         names[0] = text->load;
         names[1] = text->save;
     } else if (mode == PAD_ASSIGN) {
@@ -59,7 +94,7 @@ void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm,
                                  ? SDL_GAMEPAD_BUTTON_WEST : SDL_GAMEPAD_BUTTON_NORTH];
             names[count++] = text->write;
         }
-        keys[count] = button[4];
+        keys[count] = set->pair;
         names[count++] = text->page;
     }
 
