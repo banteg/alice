@@ -84,7 +84,7 @@ def record(edition, name, passed):
 
 
 def run(args, edition, name):
-    out = ROOT / "build/evidence" / edition
+    out = args.out / edition
     out.mkdir(parents=True, exist_ok=True)
     log = out / f"{name}.log"
     image = out / f"{name}.png"
@@ -99,6 +99,10 @@ def run(args, edition, name):
             "--hidden",
             "--frames",
             str(args.frames),
+            # G_InitGame also seeds the simulation from Com_Milliseconds.
+            # fixedtime alone left that clock tied to the real loading time.
+            "--step",
+            "33",
             "--size",
             args.size,
             "--capture",
@@ -106,12 +110,6 @@ def run(args, edition, name):
             "+set",
             "s_initsound",
             "0",
-            "+set",
-            "fixedtime",
-            "33",
-            "+set",
-            "com_maxfps",
-            "180",
             "+set",
             "r_mode",
             "0",
@@ -125,7 +123,7 @@ def run(args, edition, name):
             cmd, stdout=f, stderr=subprocess.STDOUT, timeout=args.timeout, check=False
         )
     if proc.returncode:
-        raise ValueError(f"exit {proc.returncode} (see {log.relative_to(ROOT)})")
+        raise ValueError(f"exit {proc.returncode} (see {log})")
     row = check(log.read_text(errors="replace"), name, args.frames)
     if not image.is_file() or not image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
         raise ValueError("Missing framebuffer capture")
@@ -142,6 +140,7 @@ def main():
     p.add_argument("--edition", choices=MEDIA)
     p.add_argument("--frames", type=int, default=120)
     p.add_argument("--size", default="800x600")
+    p.add_argument("--out", type=Path, default=ROOT / "build/evidence")
     p.add_argument("--binary", type=Path, default=ROOT / "build/port/alice")
     p.add_argument("--timeout", type=int, default=120)
     args = p.parse_args()

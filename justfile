@@ -142,6 +142,19 @@ profiles *args: port
 checkpoints *args: port
     uv run --frozen tools/checkpoints.py {{args}}
 
+# Compare the signed Mac app and the instrumented host on every map.
+map-grid: app
+    cmake -S native -B build/automation-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DALICE_ASAN=ON -DALICE_AUTOMATION=ON
+    cmake --build build/automation-asan
+    ctest --test-dir build/automation-asan --output-on-failure
+    codesign --verify --deep --strict build/Alice.app
+    uv run --frozen tools/playtest.py --binary build/Alice.app/Contents/MacOS/Alice --all
+    uv run --frozen tools/playtest.py --binary build/automation-asan/alice --all --out build/evidence-asan
+    uv run --frozen tools/checkpoints.py --binary build/Alice.app/Contents/MacOS/Alice --out build/checkpoints-app
+    uv run --frozen tools/checkpoints.py --binary build/automation-asan/alice --out build/checkpoints-asan
+    codesign --verify --deep --strict build/Alice.app
+    uv run --frozen tools/map_grid.py
+
 # Run the same sessions with the host, engine and both libraries instrumented.
 # On this Mac use CC and CXX from Homebrew LLVM 22 on the first configure.
 sanitize *args:

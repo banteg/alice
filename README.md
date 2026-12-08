@@ -198,6 +198,10 @@ This uses the same staging, engine, modules and SDL releases as the Mac install.
 
 ### Play and save checks
 
+`just map-grid` checks all 36 levels with both retail data sets in the signed Mac app and a Debug build with AddressSanitizer. On this Mac the first sanitizer configure uses Homebrew LLVM 22 for `CC` and `CXX`. Each combination uses three fresh processes per build, one for a clean launch, one to save and one to restore. The launch clock advances by 33 ms per frame so the game gets the same random seed on fast and slow starts.
+
+The [comparison](tools/map_grid.py) checks the saved player fields against the fresh load, every release snapshot against the corresponding Debug frame, the audio reports and all three final PNGs on the same GPU. The [launch table](progress/launches.tsv) and [restore table](progress/checkpoints.tsv) contain only the measured state. The dashboard reads local images from `build/evidence` and `build/checkpoints-asan`.
+
 Level saves buffer the small writes and backward seeks used to fill in each object's size, then write the finished `.sav` on close. `just save-io` measures direct and buffered writes separately. A third run mirrors each call to a temporary file and checks the file on disk before a fresh process loads it. All three independent processes must produce identical level archives. To compare builds too, add `--reference-binary build/automation-asan/alice` after building the sanitizer target. The timings cover the archive writer, excluding thumbnail capture. Logs stay in `build/save-io`.
 
 `just session` exercises both English data sets with a disposable profile and an offline stereo mix. The [title replay](tests/port/title.txt) clicks through New Game and medium difficulty, starts the opening movie and walks in the village. The [control replay](tests/port/session.txt) jumps, looks, walks, pauses and saves with F4. It moves away and reloads with F1 twice. A new process opens the save and continues. The checks compare map, position, view angles, difficulty and health. The logs, final frames and WAV files stay in `build/sessions/<edition>`. Use `--edition disc-2000` or `--edition win-2011` for one installation. Use a separate profile for this port. Interchange with original Windows saves is unverified.
@@ -233,7 +237,7 @@ The easy route finished on both editions with keyboard and mouse events, includi
 
 `just campaign` runs both difficulties and the assisted probe against both editions using disposable profiles. Use `--mode input` for the two input routes. Add `--restore` to reopen every automatic save in a fresh process, or `--edition disc-2000` or `--edition win-2011` to select one edition. The easy run writes 40 saves including the opening village and the checkpoint between the Queens. Each run leaves a log, a replay script and a verified visit table under `build/campaign/<edition>/` in `input/` (medium), `input/easy/` or `probe/`. The [test driver](tools/README.md#campaign-driver) is built separately from the app.
 
-Run `just seek` after the easy campaign to check the same journal while drawing every 60th frame. The rehearsal matches 296,826 observations per edition, including every tick of player state.
+Run `just seek` after the easy campaign to check the same journal while drawing every 60th frame. The rehearsal matches 296,915 observations per edition, including every tick of player state.
 
 To check the signed Mac build, run `just campaign --difficulty easy` followed by `just campaign-app --restore`. The app plays the same journal without the test hooks. Both editions matched 11,670 sampled states, all save events and the mixer counts. All 40 saves on each edition reopened in fresh app processes.
 
