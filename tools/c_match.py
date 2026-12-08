@@ -1,4 +1,4 @@
-"""Compare C candidates for Alice's naked x86 routines with the two visible engines."""
+"""Compare C candidates for Alice's naked x86 routines with the original images."""
 
 import argparse
 import csv
@@ -31,17 +31,42 @@ def compile_unit(args, stage, vc9, unit, tag):
     return {body.entry.name: body for body in contributions(name, obj)}
 
 
-def compare(args, stage, vc9):
-    build, exe = ("win-2011", "bin/alice.exe") if vc9 else ("demo-2000", "alice.exe")
-    data = load(args.refs / build, build, exe)
+def compare_image(args, build, path, functions):
+    data = load(args.refs / build, build, path)
     sections = image_parts(data)
     _, find, _ = matcher(data, sections[b".text"])
+    module = Path(path).stem
     with (ROOT / "analysis/pairs.tsv").open() as table:
+        column = "va_2011" if build == "win-2011" else "va_2000"
         expected = {
-            row["representative_symbol"]: int(row["va_2011" if vc9 else "va_2000"], 16)
+            row["representative_symbol"]: int(row[column], 16)
             for row in csv.DictReader(table, delimiter="\t")
-            if row["module"] == "alice" and row["reference"] == "demo-2000"
+            if row["module"] == module
         }
+    for name, (ref, body) in functions.items():
+        if module != "alice" and name not in UNITS["q_math"]:
+            continue
+        address = find(*ref.signature())
+        # pairs.tsv uses retail DLLs for 2000. The demo DLLs have their
+        # own layout, so locate their full sections independently.
+        paired = module == "alice" or build != "demo-2000"
+        if not isinstance(address, int) or (paired and address != expected[name]):
+            raise ValueError(f"{name} reference in {build}/{module}: {address}")
+        status = "different"
+        if body.signature() == ref.signature():
+            status = "equal with relocations masked"
+        print(
+            f"{build}/{module} {name} at {address:#010x} · original {len(ref.code)} B · "
+            f"C {len(body.code)} B · {status}"
+        )
+        if args.replay:
+            from replay_c import replay
+
+            replay(sections, ref, address, body)
+
+
+def compare(args, stage, vc9):
+    functions = {}
     stage_sources(args.source, stage)
     if vc9:
         overlays.apply_to(stage / "src", "match/renderer")
@@ -60,27 +85,28 @@ def compare(args, stage, vc9):
         shutil.copyfile(args.candidates / path.name, path)
         candidate = compile_unit(args, stage, vc9, unit, "c")
         for name in names:
-            ref, body = original[name], candidate[name]
-            address = find(*ref.signature())
-            if address != expected[name]:
-                raise RuntimeError(f"{name} reference in {build}: {address}")
-            # The usual survey mask gives a location, never an exact link proof.
-            hit = find(*body.signature())
-            status = "same location" if hit == address else "different"
-            print(
-                f"{build} {name} at {address:#010x} · original {len(ref.code)} B · "
-                f"C {len(body.code)} B · {status}"
-            )
-            if args.replay:
-                from replay_c import replay
+            functions[name] = original[name], candidate[name]
 
-                replay(sections, ref, address, body)
+    build, exe = ("win-2011", "bin/alice.exe") if vc9 else ("demo-2000", "alice.exe")
+    compare_image(args, build, exe, functions)
+    if args.dlls:
+        editions = (
+            [("win-2011", "bin")]
+            if vc9
+            else [("demo-2000", "demo"), ("disc-2000", "base")]
+        )
+        for edition, directory in editions:
+            for module in ("fgamex86", "cgamex86"):
+                compare_image(args, edition, f"{directory}/{module}.dll", functions)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
         "--replay", action="store_true", help="compare results in the x86 emulator"
+    )
+    p.add_argument(
+        "--dlls", action="store_true", help="also check math in the six original DLLs"
     )
     p.add_argument("--source", type=Path, default=LOCAL / "upstream")
     p.add_argument("--refs", type=Path, default=LOCAL / "refs")
