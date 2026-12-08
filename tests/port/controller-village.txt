@@ -113,4 +113,4 @@
 2310 sample walking
 2320 pad lefty 0
 2340 sample stopped
-2380 sample arrived
+2369 sample arrived

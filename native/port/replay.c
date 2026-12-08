@@ -171,6 +171,8 @@ bool ReplayFrame(int frame) {
             event.button.button = (Uint8)number(arg, &end, 1, 5);
             event.button.down = down;
             if (*end) Sys_Error("Invalid mouse button at line %d", line_number);
+        } else if (!strcmp(action, "pad")) {
+            VirtualPad(arg);
 #ifdef ALICE_AUTOMATION
         } else if (!strcmp(action, "focus") && !driving) {
             if (!strcmp(arg, "lost")) event.type = SDL_EVENT_WINDOW_FOCUS_LOST;
@@ -184,8 +186,6 @@ bool ReplayFrame(int frame) {
             SDL_strlcpy(text, arg, sizeof(text));
             event.type = SDL_EVENT_TEXT_INPUT;
             event.text.text = text;
-        } else if (!strcmp(action, "pad")) {
-            VirtualPad(arg);
         } else if (!strcmp(action, "sample") && !strcmp(arg, "models")) {
             sample_models = true;
 #endif

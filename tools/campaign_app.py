@@ -4,6 +4,7 @@ import argparse
 import tempfile
 from pathlib import Path
 
+import campaign_pad
 from campaign import check_slots, reopen, route, saves, validate
 from control import events
 from playtest import MEDIA, ROOT, check_run
@@ -21,19 +22,26 @@ def records(text):
     ]
 
 
-def play(binary, edition, reference, out, restore):
+def play(binary, edition, reference, out, restore, *, controller=False):
     media = ROOT / ".local/refs" / MEDIA[edition]
     journal = reference / "input.txt"
     actions = list(events(journal))
     require(actions, f"No input events in {journal}")
     frames, final = actions[-1]
-    require(
-        final == "sample main-menu"
-        and all(not op.startswith("capture ") for _, op in actions),
-        "Expected a completed easy input journal",
-    )
     source = (reference / "game.log").read_text()
-    visits = validate(source, route(), False, media)
+    path = route()
+    if controller:
+        require(final == "sample control", "Expected a completed gamepad journal")
+        campaign_pad.check_inputs(actions)
+        campaign_pad.check_play(source)
+        path = path[: len(campaign_pad.LEGS) + 1]
+    else:
+        require(
+            final == "sample main-menu"
+            and all(not op.startswith(("capture ", "pad ")) for _, op in actions),
+            "Expected a completed easy input journal",
+        )
+    visits = validate(source, path, False, media)
     # The packaged build reports every input tick, plus frame 1 and each
     # 60th frame. Compare all fields including angle, inventory and velocity.
     wanted = {1, *range(60, frames + 1, 60), *(n for n, _ in actions)}
@@ -53,7 +61,7 @@ def play(binary, edition, reference, out, restore):
             out,
             "campaign",
             frames,
-            ["+set", "sensitivity", "5", "+set", "m_yaw", "0.02"],
+            [] if controller else ["+set", "sensitivity", "5", "+set", "m_yaw", "0.02"],
             level=None,
             script=journal,
             voices=("effects", "music", "dialog", "cinematic"),
@@ -72,8 +80,9 @@ def play(binary, edition, reference, out, restore):
         if restore:
             reopen(binary, media, profile, out, text, visits)
     count = len(list(saves(visits)))
+    finish = "gamepad to fortress2" if controller else "credits to main menu"
     print(
-        f"PASS {edition} app: {frames} ticks, {len(rows)} equal samples, credits to main menu"
+        f"PASS {edition} app: {frames} ticks, {len(rows)} equal samples, {finish}"
         + (f", {count} fresh restores" if restore else ""),
         flush=True,
     )
@@ -86,12 +95,21 @@ def main():
     p.add_argument("--edition", choices=MEDIA)
     p.add_argument("--out", type=Path, default=ROOT / "build/campaign-app")
     p.add_argument("--restore", action="store_true")
+    p.add_argument(
+        "--controller",
+        action="store_true",
+        help="Compare the gamepad route through three exits",
+    )
     args = p.parse_args()
     app = args.app.resolve()
     binary = app / audit_app(app)
     for edition in [args.edition] if args.edition else MEDIA:
-        reference = args.reference.resolve() / edition / "input/easy"
-        play(binary, edition, reference, args.out.resolve() / edition, args.restore)
+        reference = args.reference.resolve() / edition / "input"
+        out = args.out.resolve() / edition
+        if args.controller:
+            out = out / "controller"
+        reference = reference / ("controller" if args.controller else "easy")
+        play(binary, edition, reference, out, args.restore, controller=args.controller)
     audit_app(app)
 
 

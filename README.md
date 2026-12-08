@@ -124,6 +124,8 @@ Run `just controller` for both editions. The separate automation build connects 
 
 The [gamepad route](tests/port/controller-village.txt) also plays the village on medium from a fresh profile. It uses both sticks, the right trigger and the jump button, crosses the gap and holds the left stick through the transition into Pandemonium. A second process reopens the automatic save and continues with a newly connected pad.
 
+Run `just campaign --controller --restore` to keep playing with the same pad through [Pandemonium](tests/port/controller-pandemonium.txt) and [the splitting room](tests/port/controller-fortress1.txt). The route starts with the default stick settings, picks up the gnome key, boards the airship and reaches Fortress 2. Follow it with `just campaign-app --controller --restore` to replay that journal in the signed app. Both checks use a virtual SDL device. Physical controller feel and motion-sensor accuracy still need a hands-on check.
+
 ### Widescreen
 
 Choose **Settings → Video → Fullscreen → Apply** or use **F11**, **Command-Return**, **Option-Return** or the green window button. The resolution selector sets the windowed size. Fullscreen uses the desktop size. Alice remembers the selection in each profile. The window is resizable. To choose a mode on launch use `just play --fullscreen` or `just play --windowed --size 1280x720 +set r_mode 0`. Hidden runs always stay off screen.
@@ -198,6 +200,8 @@ The server saves while Alice is moving. Time, health, mana, position, velocity a
 
 To replay a file yourself, use `--frames N --step 50 --script path.txt`. Each non-comment line gives the frame (starting at 1), action and argument. Frames must be in order. Use `down W`, `up W`, `move dx dy`, `press 1`, `release 1` or `wheel -1` for SDL events. Wheel amounts can include fractions and multiple steps. Append `flipped` to simulate an inverted SDL direction. Use `sample label` to log the resulting snapshot, `capture path.png` for the next rendered frame or `cmd text` for an engine console command. During a scripted run, the window ignores live keyboard, mouse and gamepad input. You can still resize or close it. The optional step advances both input timestamps and the movie clock by a fixed number of milliseconds. Normal play uses real time.
 
+Gamepad journals start with `pad attach`. Send buttons as `pad a 1` and `pad a 0`, and axes as signed values between −32768 and 32767. Center sticks with zero. Release a trigger with `pad righttrigger -32768`. A zero trigger value is half pressed. Use `pad detach` to disconnect during playback. The virtual device stays local to the game process.
+
 For AddressSanitizer, run the following on the first configure. The module test intermittently crashed inside the Apple sanitizer when reopening a dynamic library, even without game data. Upstream LLVM 22 passed the same test and both retail sessions with instrumentation enabled.
 
 ```sh
@@ -214,6 +218,7 @@ Both original runs follow the same [39 visits to 36 maps](tests/port/campaign.ts
 | `just campaign-reference` | Checks all 105 [original recordings](tools/README.md#recordings) against the native client and compares both routes with the fixture. Requires the two local ZIPs and 2000 media. |
 | `just campaign --difficulty easy` | Plays from New Game through all 38 exits, [the mirror rooms](tests/port/easy/keep-exit.txt), [both Queens](tests/port/easy/qlair-ending.txt), the entire ending movie and credits, then returns to the main menu. |
 | `just campaign --difficulty medium` | Plays New Game on medium through the village, [Pandemonium](tests/port/pandemonium-exit.txt) and the [splitting room](tests/port/fortress1-exit.txt) to `fortress2`. Uses keyboard and mouse events, including Escape to skip some scenes. |
+| `just campaign --controller --restore` | Plays the same three exits on medium with an SDL gamepad, checks the key and ship sequence, then reopens all four saves. Results go under `input/controller/`. |
 | `just campaign --mode probe --restore` | Exercises all 38 transitions in order and opens each automatic save in a fresh process. It invokes 26 level-change effects and twelve script map commands directly, bypassing the puzzles, fights and trigger conditions that lead to them. |
 
 The easy route finished on both editions with keyboard and mouse events, including Escape for some earlier scenes. It takes 125,192 fixed 50 ms ticks and uses no console commands, reloads or assisted exits. The [ending checks](tools/campaign_ending.py) follow the attached Queen as she moves, verify combat damage and the second Queen’s scripted death, and require all 1,952 movie frames before the credits. The final Escape returns to the main menu.

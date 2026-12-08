@@ -12,7 +12,17 @@ from playtest import MEDIA, ROOT, snapshots
 from session import require
 
 BINARY = ROOT / "build/automation/alice"
-ACTIONS = {"down", "up", "move", "press", "release", "wheel", "sample", "capture"}
+ACTIONS = {
+    "down",
+    "up",
+    "move",
+    "press",
+    "release",
+    "wheel",
+    "sample",
+    "capture",
+    "pad",
+}
 
 
 def check_action(action):
@@ -178,6 +188,7 @@ def drive(
     limit=20000,
     step=50,
     draw_every=None,
+    default_input=False,
 ):
     """Use a dedicated profile, hidden window, offline audio and fixed input clock."""
     out = Path(out).resolve()
@@ -206,14 +217,10 @@ def drive(
         "+set",
         "s_initsound",
         "1",
-        "+set",
-        "sensitivity",
-        "5",
-        "+set",
-        "m_yaw",
-        "0.02",
-        *start,
     ]
+    if not default_input:
+        settings += ["+set", "sensitivity", "5", "+set", "m_yaw", "0.02"]
+    settings.extend(start)
     with (
         tempfile.TemporaryDirectory(dir=out) as tmp,
         (out / "game.log").open("w") as log,

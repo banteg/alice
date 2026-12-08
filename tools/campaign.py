@@ -9,6 +9,7 @@ from itertools import pairwise
 from pathlib import Path
 from zipfile import ZipFile
 
+import campaign_pad
 from campaign_ending import check_ending
 from campaign_route import level, route
 from chess_course import check_boards, path_nodes
@@ -1045,8 +1046,10 @@ def recording(name, difficulty):
     return head + tail
 
 
-def play(edition, profile, out, binary, rows, difficulty, legs):
+def play(edition, profile, out, binary, rows, difficulty, legs, *, controller=False):
     scripts = [(name, recording(name, difficulty)) for name in legs]
+    if controller:
+        campaign_pad.check_inputs(action for _, script in scripts for action in script)
     ending = (
         recording(ENDING, difficulty)
         if level(rows[-1]["destination"]) == "qlair"
@@ -1059,7 +1062,12 @@ def play(edition, profile, out, binary, rows, difficulty, legs):
     # script deliberately leaves the Escape handler disabled.
     arrival_budget = 1800 if level(rows[-1]["destination"]) == "garden2" else 500
     with drive(
-        edition, profile, out, binary=binary, limit=ticks + arrival_budget + 10
+        edition,
+        profile,
+        out,
+        binary=binary,
+        limit=ticks + arrival_budget + 10,
+        default_input=controller,
     ) as game:
         for (name, script), arrival in zip(scripts, rows[1:], strict=True):
             game.replay_events(script)
@@ -1074,8 +1082,8 @@ def play(edition, profile, out, binary, rows, difficulty, legs):
         else:
             # Escape during live play opens a menu. Skip only an arrival scene.
             if game.state["cinematic"] != "0":
-                game.step(2, "down Escape")
-                game.step(1, "up Escape")
+                game.step(2, "pad start 1" if controller else "down Escape")
+                game.step(1, "pad start 0" if controller else "up Escape")
             game.until(
                 lambda s: s["cinematic"] == "0" and int(s["health"]) > 0, arrival_budget
             )
@@ -1086,7 +1094,11 @@ def play(edition, profile, out, binary, rows, difficulty, legs):
     else:
         check(text, rows[-1]["destination"], game.frame)
     # Re-read the emitted script with the restricted grammar too.
-    require(list(events(out / "input.txt")), "Empty input journal")
+    journal = list(events(out / "input.txt"))
+    require(journal, "Empty input journal")
+    if controller:
+        campaign_pad.check_inputs(journal)
+        campaign_pad.check_play(text)
     return text
 
 
@@ -1095,6 +1107,8 @@ def run(args, edition, mode, difficulty=None):
     out = args.out.resolve() / edition / mode
     if difficulty == "easy":
         out = out / "easy"
+    if args.controller:
+        out = out / "controller"
     out.mkdir(parents=True, exist_ok=True)
     table = out / "visits.tsv"
     table.unlink(missing_ok=True)
@@ -1103,8 +1117,19 @@ def run(args, edition, mode, difficulty=None):
         profile = Path(tmp)
         if mode == "input":
             legs = EASY if difficulty == "easy" else MEDIUM
+            if args.controller:
+                legs = campaign_pad.LEGS
             rows = rows[: len(legs) + 1]
-            text = play(edition, profile, out, args.binary, rows, difficulty, legs)
+            text = play(
+                edition,
+                profile,
+                out,
+                args.binary,
+                rows,
+                difficulty,
+                legs,
+                controller=args.controller,
+            )
         else:
             script = out / "probe.txt"
             frames = probe_script(rows, media, script)
@@ -1136,8 +1161,9 @@ def run(args, edition, mode, difficulty=None):
         else results[-1]["destination"]
     )
     slots = len(list(saves(results)))
+    description = "controller medium" if args.controller else difficulty or mode
     print(
-        f"PASS {edition} {difficulty or mode}: {len(results) - 1} exits to {finish}, "
+        f"PASS {edition} {description}: {len(results) - 1} exits to {finish}, "
         f"{slots} save slots" + (f", {slots} fresh restores" if args.restore else ""),
         flush=True,
     )
@@ -1150,6 +1176,11 @@ def main():
     p.add_argument("--out", type=Path, default=ROOT / "build/campaign")
     p.add_argument("--mode", choices=("input", "probe"))
     p.add_argument(
+        "--controller",
+        action="store_true",
+        help="Play the medium route using only a virtual SDL gamepad",
+    )
+    p.add_argument(
         "--difficulty", choices=("easy", "medium"), help="Select an input-only route"
     )
     p.add_argument(
@@ -1158,6 +1189,10 @@ def main():
         help="Reopen each automatic save in a fresh process",
     )
     args = p.parse_args()
+    if args.controller:
+        if args.mode == "probe" or args.difficulty == "easy":
+            p.error("--controller plays the medium input route")
+        args.difficulty = "medium"
     if args.mode == "probe" and args.difficulty:
         p.error(
             "--difficulty selects an input route and cannot be used with --mode probe"

@@ -23,6 +23,5 @@ void GyroFrame(bool focus, bool playing, float dt);
 gyro_status_t GyroStatus(void);
 void DrawGyroStatus(gyro_status_t status);
 
-#ifdef ALICE_AUTOMATION
 void VirtualPad(const char *command);
-#endif
+void VirtualPadShutdown(void);

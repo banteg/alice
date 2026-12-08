@@ -1,14 +1,27 @@
-// Exercise the SDL device layer, hotplug and the same events as a real pad.
-// Only linked into the automation executable.
+// Scripted gamepads use SDL's local device layer and the normal input queue.
 #include "q_shared.h"
 #include "qcommon.h"
 #include "gamepad.h"
 
 static bool SDLCALL sensors(void *user, bool on) { return true; }
 
+static SDL_JoystickID id;
+static SDL_Joystick *joystick;
+
+static bool detach(void) {
+    if (joystick) SDL_CloseJoystick(joystick);
+    joystick = NULL;
+    bool ok = !id || SDL_DetachVirtualJoystick(id);
+    id = 0;
+    return ok;
+}
+
+void VirtualPadShutdown(void) {
+    // SDL may already be shutting down on an error path.
+    detach();
+}
+
 void VirtualPad(const char *command) {
-    static SDL_JoystickID id;
-    static SDL_Joystick *joystick;
     bool other = !strcmp(command, "attach-other");
     bool basic = !strcmp(command, "attach-basic");
     bool nintendo = !strcmp(command, "attach-nintendo");
@@ -48,10 +61,7 @@ void VirtualPad(const char *command) {
     }
     if (!id) Sys_Error("Expected pad attach before %s", command);
     if (!strcmp(command, "detach")) {
-        SDL_CloseJoystick(joystick);
-        joystick = NULL;
-        if (!SDL_DetachVirtualJoystick(id)) Sys_Error("Detaching controller: %s", SDL_GetError());
-        id = 0;
+        if (!detach()) Sys_Error("Detaching controller: %s", SDL_GetError());
         return;
     }
     char key[32], extra;

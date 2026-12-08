@@ -201,6 +201,7 @@ void PadShutdown(void) {
     GyroDisconnect();
     if (pad) SDL_CloseGamepad(pad);
     pad = NULL;
+    VirtualPadShutdown();
     if (initialized) SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
     initialized = false;
 }

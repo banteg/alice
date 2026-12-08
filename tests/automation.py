@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
+import campaign_pad
 from campaign import (
     EASY,
     ENDING,
@@ -78,6 +79,25 @@ class AutomationTests(unittest.TestCase):
                             keys.remove(arg)
                     self.assertGreater(last, 0)
                     self.assertFalse(keys)
+
+    def test_controller_route(self):
+        actions = [
+            event for name in campaign_pad.LEGS for event in recording(name, "medium")
+        ]
+        campaign_pad.check_inputs(actions)
+        for command in (
+            "down W",
+            "move 1 0",
+            "cmd map keep",
+            "pad a 1",
+            "pad start 3",
+            "pad attach",
+            "pad rightx 32768",
+            "pad righttrigger 0",
+            "pad lefty -1",
+        ):
+            with self.subTest(command=command), self.assertRaises(ValueError):
+                campaign_pad.check_inputs([*actions, (1, command)])
 
     def test_driver_guard(self):
         help_text = subprocess.check_output([BINARY, "--help"], text=True)
