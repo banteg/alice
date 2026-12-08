@@ -9,16 +9,18 @@ static bool SDLCALL sensors(void *user, bool on) { return true; }
 void VirtualPad(const char *command) {
     static SDL_JoystickID id;
     static SDL_Joystick *joystick;
-    if (!strcmp(command, "attach") && !id) {
+    bool other = !strcmp(command, "attach-other");
+    bool basic = !strcmp(command, "attach-basic");
+    if ((!strcmp(command, "attach") || other || basic) && !id) {
         PadInit();
         SDL_VirtualJoystickSensorDesc sensor = {SDL_SENSOR_GYRO, 100};
         SDL_VirtualJoystickDesc desc;
         SDL_INIT_INTERFACE(&desc);
         desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
-        desc.name = "Alice test controller";
+        desc.name = other ? "Other test controller" : basic ? "Basic test controller" : "Alice test controller";
         desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
         desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
-        desc.nsensors = 1;
+        desc.nsensors = basic ? 0 : 1;
         desc.sensors = &sensor;
         desc.SetSensorsEnabled = sensors;
         id = SDL_AttachVirtualJoystick(&desc);

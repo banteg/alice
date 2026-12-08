@@ -88,3 +88,38 @@ void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm,
     }
     re.SetColor(colorWhite);
 }
+
+// Calibration is an explicit action. Show the result even if prompts are off
+// or the user opened Settings with the mouse and no controller is attached.
+void DrawGyroStatus(gyro_status_t status) {
+    static const char *messages[MAX_LANGUAGES][GYRO_CLEARED + 1] = {
+        [LANGUAGE_ENGLISH] = {NULL, "Place the controller on a still surface", "Gyro calibrated",
+            "Controller moved. Try again.", "No gyroscope available", "Calibration interrupted", "Calibration cleared"},
+        [LANGUAGE_GERMAN] = {NULL, "Gamepad ruhig ablegen", "Gyro kalibriert",
+            "Gamepad bewegt. Erneut versuchen.", "Kein Gyro gefunden", "Kalibrierung abgebrochen", "Kalibrierung entfernt"},
+        [LANGUAGE_FRENCH] = {NULL, "Poser la manette sans la bouger", "Gyroscope calibre",
+            "Manette en mouvement. Reessayer.", "Aucun gyroscope", "Calibrage interrompu", "Calibrage efface"},
+        [LANGUAGE_SPANISH] = {NULL, "Deja el mando en una superficie estable", "Giroscopio calibrado",
+            "El mando se ha movido. Reintenta.", "Giroscopio no disponible", "Calibracion interrumpida", "Calibracion borrada"},
+    };
+    const char *message = messages[g_eLanguage][status];
+    fontheader_t *font = re.LoadFont("verdana-12");
+    if (!font || !message) return;
+    int height = cls.glconfig.vidHeight;
+    int width = AliceUIWidth(cls.glconfig.vidWidth, height);
+    float size = fminf(width / 640.0f, height / 480.0f);
+    float line = re.GetFontHeight(font);
+    if (size <= 0 || line <= 0) return;
+    float scale = 16 * size / line;
+    float span = re.GetFontStringWidth(font, message) * scale + 20 * size;
+    float x = roundf((width - span) / 2), y = height - 24 * size;
+    const vec4_t ink = {0.045f, 0.032f, 0.025f, 0.88f};
+    const vec4_t parchment = {1.0f, 0.92f, 0.75f, 1.0f};
+    re.SetFull2DWindow(qfalse);
+    re.SetColor(ink);
+    re.DrawBox(x, y - 14 * size, span, 28 * size);
+    re.SetColor(parchment);
+    re.DrawString(font, message, roundf(x + 10 * size), roundf(y - 8 * size),
+                  0, 0, 0, scale, scale, -1);
+    re.SetColor(colorWhite);
+}

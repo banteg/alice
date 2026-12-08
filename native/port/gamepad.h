@@ -9,6 +9,19 @@ void PadShutdown(void);
 typedef enum { PAD_MENU, PAD_SAVE, PAD_ASSIGN } pad_hints_t;
 void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm, int labels);
 void PadDrawHints(void);
+
+typedef enum {
+    GYRO_IDLE, GYRO_STILL, GYRO_OK, GYRO_MOVED, GYRO_UNAVAILABLE,
+    GYRO_INTERRUPTED, GYRO_CLEARED
+} gyro_status_t;
+void GyroRegister(void);
+void GyroConnect(SDL_Gamepad *pad, SDL_JoystickID device);
+void GyroDisconnect(void);
+void GyroSample(const SDL_GamepadSensorEvent *event);
+void GyroFrame(bool focus, bool playing, float dt);
+gyro_status_t GyroStatus(void);
+void DrawGyroStatus(gyro_status_t status);
+
 #ifdef ALICE_AUTOMATION
 void VirtualPad(const char *command);
 #endif

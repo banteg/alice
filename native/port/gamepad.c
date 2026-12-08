@@ -11,9 +11,9 @@
 
 static SDL_Gamepad *pad;
 static SDL_JoystickID device;
-static bool initialized, focused, menu, navigating, gyro_on, last_pad;
+static bool initialized, focused, menu, navigating, last_pad;
 static int held[SDL_GAMEPAD_BUTTON_COUNT + 2];
-static cvar_t *enabled, *deadzone, *look, *gyro, *gyro_scale, *prompts;
+static cvar_t *enabled, *deadzone, *look, *prompts;
 static cvar_t *swap_faces, *labels;
 static float cursor_x, cursor_y;
 static int last_time;
@@ -129,6 +129,7 @@ static void connect_pad(SDL_JoystickID id) {
     pad = SDL_OpenGamepad(id);
     if (!pad) return;
     device = id;
+    GyroConnect(pad, id);
     last_pad = false;
     defaults();
     Com_Printf("Gamepad connected: %s\n", SDL_GetGamepadName(pad));
@@ -148,8 +149,7 @@ void PadRegisterSettings(void) {
     labels = Cvar_Get("joy_labels", "0", CVAR_ARCHIVE);
     deadzone = Cvar_Get("joy_deadzone", "0.2", CVAR_ARCHIVE);
     look = Cvar_Get("joy_sensitivity", "1", CVAR_ARCHIVE);
-    gyro = Cvar_Get("joy_gyro", "0", CVAR_ARCHIVE);
-    gyro_scale = Cvar_Get("joy_gyroSensitivity", "1", CVAR_ARCHIVE);
+    GyroRegister();
 }
 
 void PadInit(void) {
@@ -166,14 +166,15 @@ void PadInit(void) {
 static void disconnect(void) {
     if (!pad) return;
     reset();
+    GyroDisconnect();
     SDL_CloseGamepad(pad);
     pad = NULL;
     device = 0;
-    gyro_on = false;
     Com_Printf("Gamepad disconnected\n");
 }
 
 void PadShutdown(void) {
+    GyroDisconnect();
     if (pad) SDL_CloseGamepad(pad);
     pad = NULL;
     if (initialized) SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
@@ -196,6 +197,9 @@ void PadEvent(const SDL_Event *event) {
     case SDL_EVENT_GAMEPAD_BUTTON_UP:
         if (pad && event->gbutton.which == device && event->gbutton.button < SDL_GAMEPAD_BUTTON_COUNT)
             button(event->gbutton.button, event->gbutton.down);
+        break;
+    case SDL_EVENT_GAMEPAD_SENSOR_UPDATE:
+        if (pad && event->gsensor.which == device) GyroSample(&event->gsensor);
         break;
     case SDL_EVENT_GAMEPAD_AXIS_MOTION:
         if (!pad || event->gaxis.which != device) break;
@@ -241,15 +245,22 @@ void PadFrame(bool focus) {
         else if (!pad) discover();
     }
     focused = focus;
-    if (!pad) return;
+    if (!pad) {
+        GyroFrame(focus, false, 0);
+        return;
+    }
     bool ui = in_guimouse || UI_MenuUp();
     if (ui != menu || !focused) reset();
     menu = ui;
-    if (!focused) return;
+    if (!focused) {
+        GyroFrame(false, false, 0);
+        return;
+    }
     SDL_UpdateGamepads();
     int now = Sys_Milliseconds();
     float dt = last_time ? SDL_clamp(now - last_time, 0, 100) * 0.001f : 0;
     last_time = now;
+    GyroFrame(true, !menu && cls.state == CA_ACTIVE, dt);
     float x, y, rx, ry;
     stick(SDL_GAMEPAD_AXIS_LEFTX, &x, &y);
     stick(SDL_GAMEPAD_AXIS_RIGHTX, &rx, &ry);
@@ -273,15 +284,6 @@ void PadFrame(bool focus) {
     float speed = SDL_clamp(look->value, 0.0f, 4.0f) * 32767;
     CL_JoystickEvent(AXIS_UP, lroundf(rx * speed), now);
     CL_JoystickEvent(AXIS_ROLL, lroundf(ry * speed), now);
-    if (gyro_on != !!gyro->integer && SDL_GamepadHasSensor(pad, SDL_SENSOR_GYRO)) {
-        if (SDL_SetGamepadSensorEnabled(pad, SDL_SENSOR_GYRO, !gyro_on)) gyro_on = !gyro_on;
-    }
-    float rate[3];
-    if (gyro_on && cls.state == CA_ACTIVE && SDL_GetGamepadSensorData(pad, SDL_SENSOR_GYRO, rate, 3)) {
-        float factor = dt * (180.0f / SDL_PI_F) * SDL_clamp(gyro_scale->value, 0.0f, 8.0f);
-        if (fabsf(rate[1]) > 0.025f) cl.viewangles[YAW] += rate[1] * factor;
-        if (fabsf(rate[0]) > 0.025f) cl.viewangles[PITCH] -= rate[0] * factor;
-    }
 }
 
 // Called after the retail UI has drawn its views. Keep binding dialogs, movies
@@ -291,8 +293,12 @@ static void hints(pad_hints_t mode) {
 }
 
 void PadDrawHints(void) {
-    if (!pad || !last_pad || !focused || !prompts->integer || UI_BindActive() ||
-        cls.takingScreenshot || cls.state == CA_CINEMATIC) return;
+    if (!focused || UI_BindActive() || cls.takingScreenshot || cls.state == CA_CINEMATIC) return;
+    if (GyroStatus() != GYRO_IDLE) {
+        DrawGyroStatus(GyroStatus());
+        return;
+    }
+    if (!pad || !last_pad || !prompts->integer) return;
     if (menu && UI_MenuUp()) {
         hints(PAD_MENU);
     } else if (!menu && cls.state == CA_ACTIVE && cl.snap.valid &&

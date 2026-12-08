@@ -14,10 +14,10 @@ struct SettingsPane {
                   "font asrafel\ngroupid " + group + "\nfadein 0.5\n" + attributes + "\n}\n";
     }
 
-    void button(int x, int width, const char *title, const string &action) {
-        widget("Button", x, 400, width, 35,
+    void button(int x, int width, const char *title, const string &action, int y = 400, int height = 35) {
+        widget("Button", x, y, width, height,
                string("shader ui/buttons/apply\nhovershader ui/buttons/apply_hover\n"
-                      "fontjustify center center\nfontpos 37 8\ntitle \"") + title +
+                      "fontjustify center center\nfontpos ") + (width > 150 ? "57" : "37") + " 8\ntitle \"" + title +
                "\"\nstuffcommand \"" + action + "\\n\"");
     }
     void page(const char *name, int x, const char *title, const char *apply, const char *cancel) {
@@ -51,29 +51,29 @@ static std::string NativeSettings(int language) {
     struct Labels {
         const char *more, *pad, *apply, *cancel, *off;
         const char *fps, *smoothing, *sync, *letterbox, *hud, *logos, *title;
-        const char *prompts, *icons, *swap, *look, *deadzone, *gyro, *motion;
+        const char *prompts, *icons, *swap, *look, *deadzone, *gyro, *motion, *calibrate;
     };
     static const Labels labels[MAX_LANGUAGES] = {
         {"Advanced", "Gamepad", "Apply", "Cancel", "Off",
          "Frame limit", "Camera smoothing", "Vertical sync", "Letterbox",
          "Console HUD", "Studio logos", "Console title",
          "Show prompts", "Button icons", "Swap A/B and X/Y", "Look speed",
-         "Stick dead zone", "Gyro aiming", "Gyro speed"},
+         "Stick dead zone", "Gyro aiming", "Gyro speed", "Calibrate gyro"},
         {"Erweitert", "Gamepad", "OK", "Abbruch", "Aus",
          "FPS-Limit", "Kameraglaettung", "VSync", "Kinobalken",
          "Konsolen-HUD", "Studio-Logos", "Konsolentitel",
          "Tastenhinweise", "Tastensymbole", "A/B, X/Y tauschen", "Blicktempo",
-         "Stick-Totzone", "Gyro-Zielen", "Gyro-Tempo"},
+         "Stick-Totzone", "Gyro-Zielen", "Gyro-Tempo", "Gyro kalibrieren"},
         {"Avance", "Manette", "Valider", "Annuler", "Non",
          "Limite IPS", "Lissage camera", "Synchro verticale", "Bandes noires",
          "ATH console", "Logos studios", "Titre console",
          "Aide manette", "Icones touches", "Inverser A/B, X/Y", "Vitesse de vue",
-         "Zone morte", "Visee gyro", "Vitesse gyro"},
+         "Zone morte", "Visee gyro", "Vitesse gyro", "Calibrer gyro"},
         {"Avanzado", "Mando", "Aceptar", "Cancelar", "No",
          "Limite de FPS", "Suavizar camara", "Sinc. vertical", "Barras negras",
          "HUD de consola", "Logos de inicio", "Titulo consola",
          "Ayuda del mando", "Iconos de botones", "Cambiar A/B, X/Y", "Velocidad de vista",
-         "Zona muerta", "Apuntar con giro", "Velocidad de giro"},
+         "Zona muerta", "Apuntar con giro", "Velocidad de giro", "Calibrar giro"},
     };
     const Labels &text = labels[language >= 0 && language < MAX_LANGUAGES ? language : 0];
     SettingsPane pane;
@@ -110,5 +110,6 @@ static std::string NativeSettings(int language) {
          "additem 0.2 0.2\nadditem 0.25 0.25\nadditem 0.3 0.3\nadditem 0.4 0.4");
     pane.check(274, text.gyro, "joy_gyro");
     pane.list(304, text.motion, "joy_gyroSensitivity", speed);
+    pane.button(78, 196, text.calibrate, "joy_calibrate", 343);
     return pane.layout;
 }
