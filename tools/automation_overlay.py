@@ -5,6 +5,13 @@ straight to stdout. Scene and exit probes require explicit test commands.
 """
 
 HOOKS = {
+    "common/uilabel.cpp": [
+        (
+            "if (DiagramTitle(this, caption)) {",
+            r"""            printf("DIAGRAM x=%d y=%d title=%s\n",
+                (int)m_frame.pos.x, (int)m_frame.pos.y, caption.c_str());""",
+        ),
+    ],
     "common/uibindbutton.cpp": [
         (
             "str text(label);",

@@ -98,6 +98,28 @@ static const char *button_name(int logical) {
     return PadButtonName(pad, labels->integer, layout(logical));
 }
 
+// The illustration has fixed physical callouts. Look up the logical JOY
+// key currently emitted at that position, including face-button swaps.
+static int diagram_button(int key) {
+    for (int i = 0; i < SDL_arraysize(buttons); ++i) {
+        if (buttons[i] == key) return i;
+    }
+    return -1;
+}
+
+const char *PadDiagramCommand(int key) {
+    int b = diagram_button(key);
+    return b < 0 ? NULL : Key_GetBinding(buttons[layout(b)]);
+}
+
+const char *PadDiagramGlyph(int key) {
+    // Leave the original Xbox artwork intact when it matches the device.
+    if (!strcmp(PadButtonName(pad, labels->integer, SDL_GAMEPAD_BUTTON_SOUTH), "A"))
+        return NULL;
+    int b = diagram_button(key);
+    return b < 0 ? NULL : PadButtonName(pad, labels->integer, b);
+}
+
 const char *PadBindingLabel(const char *command) {
     if (!pad || !last_pad) return NULL;
     int a = next_binding(command, -1);

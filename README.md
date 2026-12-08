@@ -114,6 +114,8 @@ To reassign a button, open **Settings → Controls**, select an action and press
 
 The right column follows the last device you used. When navigating with the D-pad, press the button labeled **Clear** in the footer to remove the first displayed gamepad assignment. The column fits two buttons and adds a `+` if there are more. Clearing Swim Down from the shared button leaves Use in place. The sticks (`LS` and `RS`), Start and the right-stick save shortcuts are always available.
 
+On the 2011 edition, **Controls → Controller** shows the current actions for the four face buttons, triggers and shoulders. The illustration uses the selected icon style. A cleared assignment reads `--`, and a custom command without a name in the retail menu reads `...`. The 2000 edition has the binding list only.
+
 Menu prompts follow the last input device. They use the face-button labels SDL reports for the pad. Set `joy_labels` to 1 for Xbox, 2 for Nintendo, or 3 for PlayStation. The default 0 uses automatic detection. This changes only the labels. During play, hold the left stick button for the D-pad shortcut or the right stick button for quickload and quicksave. Use `+set joy_prompts 0` to hide prompts.
 
 **Settings → Gamepad → Invert stick Y** defaults to Auto (`joy_invertY -1`), which follows the mouse preference. Choose Off (`0`) or On (`1`) to set the right stick independently. The choice leaves mouse and gyro motion unchanged.

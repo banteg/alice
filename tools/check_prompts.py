@@ -5,6 +5,7 @@ import re
 import tempfile
 from pathlib import Path
 
+from check_diagram import check_diagrams
 from check_widescreen import pixels
 from control import BINARY
 from playtest import MEDIA, ROOT
@@ -305,6 +306,12 @@ def main():
             args.out.resolve() / edition,
             size,
         )
+        if edition == "win-2011":
+            check_diagrams(
+                args.binary,
+                ROOT / ".local/refs" / MEDIA[edition],
+                args.out.resolve() / edition / "diagram",
+            )
         for device in ("generic", "switch"):
             layout(
                 args.binary,

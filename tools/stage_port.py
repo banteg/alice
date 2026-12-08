@@ -516,6 +516,40 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
 
     if ( command == "" ) {""",
         )
+    if path == "common/uilabel.cpp":
+        s = replace(
+            s,
+            "void UILabel::Draw( void ) {",
+            '#include "pad_legend.inc"\nvoid UILabel::Draw( void ) {',
+        )
+        s = replace(
+            s,
+            "if ( text && *text ) {",
+            """if (m_groupId == "group_control") {
+        if (m_material && m_material->name == "controls_pc" &&
+            m_frame.size.width == 640 && m_frame.size.height == 480)
+            DiagramGlyphs(this, m_screenAlpha);
+        str caption;
+        if (DiagramTitle(this, caption)) {
+            if (!caption.length()) return;
+            UIRect2D frame = getClientFrame();
+            float width = m_font->getWidth(caption.c_str(), -1) * m_fontScale;
+            float scale = width > frame.size.width - 6 ? (frame.size.width - 6) / width : 1;
+            m_font->setColor(UColor(m_foregroundColor.r, m_foregroundColor.g,
+                                    m_foregroundColor.b, m_screenAlpha * m_foregroundColor.a));
+            PrintJustified(m_font, frame, m_fontJustifyHoriz, m_fontJustifyVert, caption.c_str(),
+                           m_fontAngle, m_fontSpacingX, m_fontSpacingY, scale, 1);
+            return;
+        }
+    }
+    if ( text && *text ) {""",
+        )
+    if path == "common/uibindbutton.h":
+        s = replace(
+            s,
+            "void         CreateBindWidgets( void );",
+            "void         CreateBindWidgets( void );\n\tconst char *ActionTitle(const char *command);",
+        )
     if path == "common/uibindbutton.cpp":
         s = replace(
             s,
@@ -549,6 +583,15 @@ void UIBindButton::Clear( void ) {
         str path;""",
         )
     if path == "common/uifakkbindlist.cpp":
+        s += """
+const char *UIFakkBindList::ActionTitle(const char *command) {
+    for (int i = 1; m_bind && i <= m_bind->binds.NumObjects(); ++i) {
+        bind_item_t *item = m_bind->binds.ObjectAt(i);
+        if (!Q_stricmp(item->command.c_str(), command)) return item->name.c_str();
+    }
+    return "...";
+}
+"""
         # The white active label disappears on the light part of the paper.
         # Give D-pad focus a contrasting band, below the fixed header row.
         s = 'extern "C" bool PadNavigatingMenu(void);\n' + s

@@ -34,6 +34,7 @@ static const buttons_t *buttons(SDL_Gamepad *pad, int labels) {
     if (labels == 1) return &xbox;
     if (labels == 2) return &nintendo;
     if (labels == 3) return &playstation;
+    if (!pad) return &xbox;
     switch (SDL_GetGamepadButtonLabel(pad, SDL_GAMEPAD_BUTTON_SOUTH)) {
     case SDL_GAMEPAD_BUTTON_LABEL_B: return &nintendo;
     case SDL_GAMEPAD_BUTTON_LABEL_CROSS: return &playstation;

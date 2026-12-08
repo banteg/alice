@@ -11,6 +11,8 @@ typedef enum { PAD_MENU, PAD_SAVE, PAD_ASSIGN, PAD_BROWSE, PAD_GRID, PAD_BIND, P
 void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm, int labels);
 const char *PadButtonName(SDL_Gamepad *pad, int labels, int physical);
 const char *PadBindingLabel(const char *command);
+const char *PadDiagramCommand(int key);
+const char *PadDiagramGlyph(int key);
 bool PadClearBinding(const char *command);
 void PadDrawHints(void);
 bool PadNavigatingMenu(void);
