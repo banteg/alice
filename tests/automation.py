@@ -20,6 +20,7 @@ from campaign import (
     check_handoff,
     check_lair,
     check_maze,
+    check_spike_gear,
     recording,
     validate,
 )
@@ -350,6 +351,29 @@ class AutomationTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_first_tower(bad)
+
+    def test_walking_between_the_moving_spikes(self):
+        # A roll can wrap at zero while Alice walks south at 64 units/s.
+        active = [
+            {"frame": str(n), "time": str(1000 + n * 2250), "origin": f"3806,{y},360"}
+            for n, y in enumerate((-1889, -2033, -2177))
+        ]
+        models = [
+            f"MODEL frame={n} entity=89 parent=1023 origin=4050.000,-2048.000,752.000 "
+            f"angles=0.000,0.000,{roll}.000 anim=0 pose=0 name=*11\n"
+            for n, roll in enumerate((32, 5, 338))
+        ]
+        valid = "".join(models)
+        check_spike_gear(valid, active, 500, 6000)
+        for bad, states in (
+            (valid.replace("name=*11", "name=*10"), active),
+            (valid.replace("338.000", "5.000"), active),
+            (valid.replace(models[1], ""), active),
+            (valid, [active[0], active[1] | {"origin": "3806,-1950,360"}, active[2]]),
+            (valid, [active[0], active[1], active[2] | {"time": "6000"}]),
+        ):
+            with self.assertRaises(ValueError):
+                check_spike_gear(bad, states, 500, 6000)
 
     def test_water_requires_three_switches_and_completed_moves(self):
         rises = [

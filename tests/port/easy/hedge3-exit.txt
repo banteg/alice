@@ -1,0 +1,620 @@
+# Jump the lava rail and the sinking gear. Take the essence and pull up onto the stone sill.
+1 down 9
+6 up 9
+6 down W
+6 move 110 0
+37 down Space
+40 up Space
+40 move -260 0
+41 move 580 0
+42 move -720 0
+43 move 820 0
+44 move -890 0
+45 move 940 0
+46 move -990 0
+47 move 1030 0
+48 move -1060 0
+49 move 1090 0
+50 move -1120 0
+51 move 1150 0
+52 move -1170 0
+53 move 1190 0
+54 move -1210 0
+55 move 1220 0
+56 move -1230 0
+57 move 1250 0
+58 move -1270 0
+59 move 1280 0
+60 move -1290 0
+61 move 1300 0
+62 move -1310 0
+63 move 1170 0
+65 move -520 145
+76 move -10 -145
+85 down Space
+88 up Space
+88 move -260 0
+89 move 580 0
+90 move -720 0
+91 move 820 0
+92 move -890 0
+93 move 940 0
+94 move -990 0
+95 move 1030 0
+96 move -1060 0
+97 move 1090 0
+98 move -1120 0
+99 move 1150 0
+100 move -1170 0
+101 move 1190 0
+102 move -1210 0
+103 move 580 109
+111 move -320 -109
+116 move 290 0
+121 down Space
+124 up Space
+124 move 260 0
+125 move -580 0
+126 move 720 0
+127 move -820 0
+128 move 890 0
+129 move -940 0
+130 move 990 0
+131 move -1030 0
+132 move 1060 0
+133 move -1090 0
+134 move 1120 0
+135 move -1150 0
+136 move 1170 0
+137 move -1190 0
+138 move 610 45
+144 move -350 -18
+154 move -200 0
+167 move -100 28
+186 move -680 -46
+195 move 1240 9
+199 down Space
+204 up Space
+228 up W
+233 down W
+301 up W
+305 down W
+371 down D
+371 up W
+464 up D
+467 down W
+526 move -990 0
+551 move 90 0
+615 move 260 0
+620 move 530 0
+
+# Pass the Fire Imps and get back to the gear room from the lower steam vent.
+624 down Space
+624 move 120 0
+629 up Space
+653 move 130 0
+666 move 360 0
+683 move 120 0
+687 move -400 -18
+690 down Space
+693 up Space
+693 move -260 0
+694 move 580 0
+695 move -720 0
+696 move 820 0
+697 move -890 0
+698 move 940 0
+699 move -990 0
+700 move 1030 0
+701 move -1060 0
+702 move 1090 0
+703 move -1120 0
+704 move 1150 0
+705 move -1170 0
+706 move 1190 0
+707 move -1210 0
+708 move 430 45
+716 move -140 -9
+738 move -480 0
+745 move -280 0
+769 move -560 -36
+776 move 520 0
+821 move 420 0
+833 move 490 0
+847 move 590 73
+862 down Space
+862 move 265 0
+867 up Space
+883 move 225 -64
+893 move 65 9
+940 move -1660 -9
+948 move -280 0
+979 move 530 0
+994 move 300 0
+1011 move 1110 100
+
+# Take the large essence and time the openings through the two bellows.
+1023 down Space
+1026 up Space
+1026 move 3340 0
+1027 move 580 0
+1028 move -720 0
+1029 move 820 0
+1030 move -890 0
+1031 move 940 0
+1032 move -990 0
+1033 move 1030 0
+1034 move -1060 0
+1035 move 1090 0
+1036 move -1120 0
+1037 move 1150 0
+1038 move -1170 0
+1039 move 1190 0
+1040 move -1210 0
+1041 move 1220 0
+1042 move -1230 0
+1043 move 590 18
+1052 move -1010 -36
+1076 move -360 0
+1082 move -230 -82
+1095 move -210 0
+1118 move 750 0
+1134 move -1010 9
+1144 move 200 0
+1163 move 860 0
+1190 move 460 18
+1197 move -470 -18
+1226 move -20 9
+1296 down Space
+1296 move 70 28
+1301 up Space
+1328 move 60 -55
+1356 move -40 27
+1397 move 1795 0
+1408 move 760 0
+1429 down Space
+1429 move 320 9
+1435 up Space
+1435 move -270 0
+1457 move -830 -18
+1462 down Space
+1462 move 810 0
+1466 up Space
+1492 move -1660 37
+1500 up W
+1506 move 1680 0
+1571 down W
+1571 move 200 -28
+1577 down Space
+1577 move -180 0
+1582 up Space
+1613 move 90 0
+1641 move -890 -9
+1650 move 690 0
+1659 move -810 0
+1673 up W
+
+# Follow the spiral, defeat the first Clockwork and drop into the outdoor maze.
+1682 down W
+1682 move -1100 0
+1686 move -450 0
+1698 move -250 -9
+1756 move -130 -9
+1785 move 310 27
+1797 move 750 37
+1831 move -10 -55
+1873 up W
+1873 move 440 18
+1881 press 1
+1906 release 1
+1917 move -170 0
+1923 down W
+1923 move -160 0
+1979 move 420 0
+2003 move 280 0
+2034 move 1330 -9
+2040 move 440 0
+2056 move -190 0
+2079 move 850 -18
+2100 move 850 45
+2112 move -470 -36
+2153 move -420 0
+2168 move -450 0
+2181 move -210 0
+2204 move -400 0
+2214 move -360 27
+2245 move -390 -18
+2253 move 450 0
+2266 move 490 18
+2285 move 610 -18
+2299 move -270 46
+2331 move -670 -46
+2340 move 750 -9
+2357 move -950 27
+2372 move -690 9
+2397 down Space
+2397 move 140 -9
+2402 up Space
+2402 move -330 0
+2422 move 1150 28
+2426 move 290 0
+2435 move -470 0
+2453 move -70 -28
+2467 move -840 0
+2486 move -100 0
+2529 move 620 -18
+2536 move 280 -18
+2579 move 400 36
+2585 move -380 -18
+2625 move -510 0
+2638 move 550 0
+2700 move -270 0
+2714 up W
+2714 move -620 9
+
+# Clear the Jabberspawn. Stop time and jump the guards on the way back inside.
+2729 down 6
+2733 up 6
+2733 move -220 9
+2750 press 1
+2810 release 1
+2815 down W
+2815 move 80 -18
+2866 move -580 18
+2882 move -240 19
+2903 down 0
+2907 up 0
+2928 press 1
+2951 release 1
+2959 move 940 -28
+3005 move 860 -9
+3033 down Space
+3039 up Space
+3080 move -720 0
+3096 move -190 0
+3153 move -700 0
+3177 move -190 0
+3225 move 320 9
+3236 move 550 0
+3249 down Space
+3249 move 20 0
+3254 up Space
+3254 move 20 0
+3316 move 690 -9
+3330 move 180 9
+3379 move -100 0
+3395 move -870 -18
+3408 move -830 27
+3477 move -110 0
+3492 move -810 -18
+3521 move -870 0
+3537 move 910 0
+3579 move -40 27
+3594 move 970 -18
+3635 move -20 9
+
+# Wait for the gap between steam bursts, then walk in step with the turning spikes.
+3662 up W
+3662 move -20 0
+4063 down W
+4088 down Left Shift
+4125 sample models
+4170 sample models
+4215 sample models
+4241 up Left Shift
+4281 up W
+4281 move -390 9
+
+# Defeat the second Clockwork and cross to the first pair of rising vents.
+4291 down 6
+4296 up 6
+4296 move -510 -27
+4317 down W
+4351 move 530 0
+4369 move 380 0
+4424 up W
+4424 move 930 0
+4434 down W
+4434 move -700 9
+4446 move 560 -9
+4459 up W
+4465 move 250 -9
+4469 press 1
+4534 release 1
+4552 press 1
+4574 release 1
+4628 press 1
+4680 release 1
+4702 down 1
+4706 up 1
+4706 move -170 27
+4715 press 3
+4760 release 3
+4776 move 70 -18
+4781 down W
+4822 up W
+4822 move 890 18
+4831 down W
+4831 move -210 -18
+4836 down Space
+4836 move -110 0
+4841 up Space
+4869 move 250 -18
+4877 down Space
+4877 move -32 0
+4880 up Space
+4880 move 260 0
+4881 move -580 0
+4882 move 720 0
+4883 move -820 0
+4884 move 890 0
+4885 move -940 0
+4886 move 990 0
+4887 move -1030 0
+4888 move 1060 0
+4889 move -1090 0
+4890 move 1120 0
+4891 move -1150 0
+4892 move 670 36
+4901 up W
+4911 move 1140 -18
+4940 move -50 37
+4990 down W
+5005 up W
+5016 down S
+5016 move 40 -37
+5019 up S
+5019 move -200 9
+5071 down W
+5071 move -40 28
+5099 move 70 0
+
+# Use the Jacks in the gallery. Ride the second pair and climb off the moving gear.
+5123 down 6
+5128 up 6
+5128 move -30 -46
+5146 move 90 0
+5156 move 790 27
+5169 up W
+5169 move -10 -27
+5177 move 210 36
+5180 press 1
+5222 release 1
+5253 move -40 -18
+5258 down W
+5278 move -120 9
+5321 move 790 0
+5337 move 220 -9
+5353 move -160 37
+5368 up W
+5368 move -150 0
+5375 down W
+5375 move 0 -19
+5393 up W
+5416 down Space
+5416 down W
+5416 move 150 -27
+5420 up Space
+5429 up W
+5462 move -450 46
+5466 down W
+5471 up W
+5471 move 1790 -37
+5519 down W
+5528 move 260 0
+5529 move -580 0
+5530 move 720 0
+5531 move -820 0
+5532 move 890 0
+5533 move -940 0
+5534 move 990 0
+5535 move -1030 0
+5536 move 1060 0
+5537 move -1090 0
+5538 move 545 0
+5547 move 221 9
+5553 move 394 -18
+5567 up W
+5567 move -95 9
+5575 down W
+5575 move -788 -9
+5583 move 411 9
+5599 down Space
+5599 move 564 0
+5604 up Space
+5604 move 319 -18
+5627 up W
+5632 down W
+5685 move -130 27
+5694 move -710 0
+5715 move -840 0
+5731 up W
+5731 move -120 0
+5738 down W
+5738 move -20 0
+5741 down Space
+5746 up Space
+5746 move 0 -18
+5770 move -10 0
+5797 move -140 -73
+
+# Clear the Boojum, jump onto the upper gear and pull up on the opposite ledge.
+5802 press 1
+5830 release 1
+5830 move 170 64
+5856 move 770 9
+5868 move -880 0
+5891 move -720 0
+5925 move 540 0
+5943 move 760 18
+5950 move -490 37
+5959 up W
+5959 move -390 -9
+5969 down W
+5969 move 0 -64
+5972 down Space
+5975 up Space
+5975 move 260 0
+5976 move -580 0
+5977 move 720 0
+5978 move -820 0
+5979 move 890 0
+5980 move -940 0
+5981 move 990 0
+5982 move -1030 0
+5983 move 1060 0
+5984 move -1090 0
+5985 move 1120 0
+5986 move -1150 0
+5987 move 1170 0
+5988 move -1190 0
+5989 move 1210 0
+5990 move -1220 0
+5991 move 560 36
+6002 move -750 37
+6024 move 392 -46
+6035 move 140 -27
+6037 down Space
+6037 move 2 0
+6040 up Space
+6040 move -260 0
+6041 move 4180 0
+6042 move -4320 0
+6043 move 4420 0
+6044 move -4490 0
+6045 move 4540 0
+6046 move -4590 0
+6047 move 4630 0
+6048 move -4660 0
+6049 move 4690 0
+6050 move -4720 0
+6051 move 4750 0
+6052 move -4770 0
+6053 move 4790 0
+6054 move -4810 0
+6055 move 580 0
+6062 up W
+6065 down W
+6111 move -200 18
+6130 move -890 55
+6152 move -340 -55
+6159 move 330 55
+6218 move 520 9
+6223 move -520 -46
+6296 move -150 -18
+6308 move -730 36
+6372 move -50 0
+
+# Climb to the essence above the bend and defeat the first Spade through the arch.
+6403 down 9
+6407 up 9
+6407 move 820 -27
+6442 move 110 -9
+6446 down Space
+6446 move 70 0
+6451 up Space
+6464 up W
+6464 move -1140 64
+6475 down W
+6530 move -1520 0
+6545 move 580 36
+6549 press 1
+6572 release 1
+6577 move 1630 -36
+6622 move 0 18
+6643 move -1680 9
+
+# Use the Jacks in the courtyard. Pass both crushers and the two swinging blades.
+6648 down 6
+6653 up 6
+6688 move 100 -27
+6727 move -690 9
+6774 move 710 -9
+6803 up W
+6803 move -280 9
+6807 press 1
+6838 release 1
+6861 down W
+6861 move 300 -9
+6884 move -200 0
+6914 move 220 0
+6959 move 70 0
+6984 move -140 18
+7041 move -290 9
+7060 move -580 9
+7096 move -30 -27
+7141 move 0 18
+7187 move 0 18
+7218 up W
+7218 move -730 10
+
+# Climb the ramp, jump into the steam and steer through all three updrafts.
+7226 down W
+7226 move 760 -37
+7258 up W
+7258 move -980 -18
+7266 down W
+7266 move 820 36
+7275 move -930 82
+7295 up W
+7295 move -160 -9
+7302 down W
+7302 move -260 -36
+7304 down Space
+7309 up Space
+7326 up W
+7333 down W
+7333 move 1650 18
+7338 up W
+7338 move -930 -73
+7357 down W
+7357 move 450 18
+7365 up W
+7365 move -380 -9
+7384 move -290 -9
+7396 down W
+7403 up W
+7403 move 140 0
+7429 move -100 27
+7446 down W
+7469 up W
+7469 move 410 0
+
+# Follow the passage and recover the large essence from the last Boojum.
+7475 down W
+7475 move 310 -27
+7510 move -230 9
+7525 move -310 -18
+7543 move -650 9
+7561 move -370 -245
+7564 press 1
+7578 up W
+7605 release 1
+7605 move -1560 236
+7636 down W
+7636 move 140 9
+7655 up W
+7655 move 1650 18
+7662 down W
+7662 move -50 0
+7693 move 730 -27
+
+# Wait for a gap under each overhead gear before walking up the ramp to the portal.
+7709 up W
+7709 move -50 9
+7733 down W
+7733 move 10 0
+7766 up W
+7766 move 60 -9
+7786 down W
+7786 move -40 0
+7820 up W
+7820 move -40 0
+7844 down W
+7844 move 10 9
+7882 move 180 0
+7894 move 720 -18
+7919 move 60 18
+7974 move -40 -18
+7979 up W
+8046 sample tower3-arrival

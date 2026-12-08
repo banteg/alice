@@ -5,6 +5,7 @@ import csv
 import math
 import re
 import tempfile
+from itertools import pairwise
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -48,6 +49,7 @@ EASY = (
     "tower1-exit.txt",
     "hedge2-exit.txt",
     "tower2-exit.txt",
+    "hedge3-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -127,6 +129,7 @@ ENCOUNTERS = {
     "tower1": {"c_boojum": 4},
     "hedge2": {"c_snark": 2},
     "tower2": {"c_snark": 4},
+    "hedge3": {"c_boojum": 2, "c_clockwork": 2, "c_jabberspawn": 2},
 }
 
 
@@ -458,6 +461,81 @@ def check_first_tower(section):
     )
 
 
+def check_last_maze(section, active):
+    # The retail demos jump from the lower wheel to the last vent. Follow
+    # the sky-camera triggers through the maze and both galleries instead.
+    before_exit = section.partition("EXIT request ")[0]
+    skies = {}
+    for time, model, sky in re.findall(
+        r"^TRIGGER time=(\d+) entity=\d+ model=\*(\d+) thread=change_to_sky(\d+)$",
+        before_exit,
+        re.MULTILINE,
+    ):
+        skies.setdefault((int(model), int(sky)), int(time))
+    require(
+        list(skies)
+        == [
+            (86, 1),
+            (87, 2),
+            (88, 2),
+            (96, 6),
+            (98, 6),
+            (97, 5),
+            (99, 5),
+            (89, 2),
+            (100, 2),
+            (101, 3),
+            (103, 3),
+            (102, 2),
+            (90, 2),
+            (91, 3),
+            (92, 3),
+            (93, 4),
+            (94, 4),
+            (95, 6),
+            (109, 6),
+            (110, 7),
+        ],
+        f"Missing or out-of-order maze passages: {skies}",
+    )
+    start = watch_time(before_exit)
+    require(
+        skies[97, 5] < start < start + 20_000 < skies[99, 5],
+        "Expected the Watch during the lower hedge ambush",
+    )
+    check_spike_gear(before_exit, active, skies[89, 2], skies[100, 2])
+
+
+def check_spike_gear(section, active, begin, end):
+    # SpikeGearsMesh rotates *11 through half a turn in 15 seconds. Pair
+    # actual model samples with the player snapshot from the same tick.
+    positions = {s["frame"]: s for s in active if begin < int(s["time"]) < end}
+    crossing = []
+    for frame, roll in re.findall(
+        r"^MODEL frame=(\d+) entity=\d+ parent=1023 origin=4050\.000,-2048\.000,752\.000 "
+        r"angles=0\.000,0\.000,(-?[\d.]+) anim=\d+ pose=\d+ name=\*11$",
+        section,
+        re.MULTILINE,
+    ):
+        if frame in positions:
+            state = positions[frame]
+            x, y, z = vector(state)
+            if 3750 < x < 3848 and -2260 < y < -1840 and abs(z - 360) < 1:
+                crossing.append((int(state["time"]), y, float(roll)))
+    require(
+        len(crossing) >= 3 and crossing[0][1] > -1920 and crossing[-1][1] < -2170,
+        f"Missing spike gear crossing: {crossing}",
+    )
+    for (t0, y0, r0), (t1, y1, r1) in pairwise(crossing):
+        dt = (t1 - t0) / 1000
+        require(
+            dt > 0
+            and abs(y0 - y1 - 64 * dt) < 1
+            and abs((r0 - r1) % 360 - 12 * dt) < 0.2,
+            f"Expected a walk in step with the turning gear: {crossing}",
+        )
+
+
 def validate(text, rows, assisted, media=None):
     """Check the ordered handoffs and first active snapshot of each visit."""
     sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
@@ -529,6 +607,8 @@ def validate(text, rows, assisted, media=None):
                     check_maze(section, active)
                 if level(target) == "tower1":
                     check_first_tower(section)
+                if level(target) == "hedge3":
+                    check_last_maze(section, active)
                 pickups = {
                     "wforest$wforest_start1": ("Eyestaff_staff",),
                     "wchess1$wchess1_start1": ("mallet",),
