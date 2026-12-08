@@ -1,0 +1,392 @@
+reconstruction	lines	shared_lines	sdk	sdk_notice	pair_lines	alice_start	sdk_start	longest	run_sha256
+cgame/cg_beam.cpp	1115	260	cgame/cg_beam.cpp	Ritual Entertainment	260	1056	1379	33	455e20e0e3c9418973d5937d7a06f20ba7397de61f24707093cd71958f27ae5a
+cgame/cg_commands.cpp	5504	503	cgame/cg_commands.cpp	Ritual Entertainment	491	1140	1577	55	4977f94c2e5c3817e1a2e650bbe11111cd68421d541c1122616fd2bb3c8cbcc7
+cgame/cg_commands.cpp	5504	503	cgame/cg_commands.h	Ritual Entertainment	12	1949	456	12	7442dea6b314433fc47aeec43a3100dd605ede666bd6fb1ffa0fbd091266780d
+cgame/cg_commands.h	668	93	cgame/cg_commands.h	Ritual Entertainment	93	423	737	26	fd69b2e1849203735593b98efca2a4046c89779bfb205e7c72ecb6d90234e3f3
+cgame/cg_consolecmds.c	281	93	cgame/cg_consolecmds.c	Ritual Entertainment	93	77	113	41	f3c9a988164e46195d48a1ddf0fc1a3936b98d663873a9dd9dc186bba54838e8
+cgame/cg_drawtools.cpp	122	52	cgame/cg_drawtools.cpp	Ritual Entertainment	52	67	99	22	b1d909f598787361b78503c98a56ea23c0a2164077546a61751903f52d9a26eb
+cgame/cg_ents.c	732	142	cgame/cg_ents.c	-	142	649	815	44	8f20556a21ea753b533f3092a4bc09abb773c62070e2d8a940f51f47b3695a70
+cgame/cg_lightstyles.cpp	541	38	cgame/cg_lightstyles.cpp	Ritual Entertainment	38	200	258	19	1682f2a9e4d7d01176fe587552f76a386635ba9a351101574ce53cecede57e14
+cgame/cg_local.h	690	64	cgame/cg_local.h	Ritual Entertainment	64	582	795	27	295a9a8f727b39db39eacc8c72dde5d65103bc04588feadbfced47609a3143d1
+cgame/cg_main.c	492	98	cgame/cg_main.c	Ritual Entertainment	98	412	419	22	3ed108b5da32d8fef0667bbd67f0c3b344397288d65183ec0447671e878b1741
+cgame/cg_marks.c	327	61	cgame/cg_marks.c	Ritual Entertainment	61	57	92	19	f9ea3cb09cc9160a0e349aef937f588d193cb04466200bf024dff830a0667378
+cgame/cg_modelanim.c	1016	161	cgame/cg_modelanim.c	Ritual Entertainment	161	839	1248	20	87fe17bd4a77cc40fe5ad97110e285911cde68db6a2932a7f7963c25ab6f3ed2
+cgame/cg_player.cpp	61	21	cgame/cg_player.cpp	Ritual Entertainment	21	38	78	21	c7b62f14c5a78a8e84a2070a5f6ab8b81d4f161ded235b5c75b5720ad3a07806
+cgame/cg_playerstate.c	22	16	cgame/cg_playerstate.c	Ritual Entertainment	16	5	18	16	8dd51c6df9a29db1bd2e9d546e3f9eac4128595b35232f8c905a8c8c446f72e8
+cgame/cg_predict.c	550	124	cgame/cg_predict.c	Ritual Entertainment	124	308	445	28	1754c4fbc76784ec0bd30e8ed91cf38f37a80f90c318110b2a8c224bf48e768c
+cgame/cg_public.h	297	12	cgame/cg_public.h	Ritual Entertainment	12	269	383	12	a957730309333c1d11883774e4619463439ef6b73cdcbbbf0d8690fbb7f506de
+cgame/cg_servercmds.c	128	27	cgame/cg_servercmds.c	Ritual Entertainment	27	71	106	14	c7398a614ad8e25ad6c2a0834d5bc5cfec41dcf6c9378579f793d3a55e0b36bf
+cgame/cg_snapshot.c	433	90	cgame/cg_snapshot.c	Ritual Entertainment	90	332	498	25	9d80fad8283ec3f2c37354eabe5b2ce7f5ff06ec3675afaefcf4fb450df0fb44
+cgame/cg_sound.cpp	18	0	-	-	0	-	-	0	-
+cgame/cg_specialfx.cpp	305	24	cgame/cg_specialfx.cpp	Ritual Entertainment	24	235	170	24	e4099c1a20f4902ee4aa62782de5e448ebe4f11e349af2b1b2f8cc94fed417d1
+cgame/cg_swipe.cpp	227	0	-	-	0	-	-	0	-
+cgame/cg_testemitter.cpp	524	167	cgame/cg_testemitter.cpp	Ritual Entertainment	167	74	539	64	8951ed99943fbf4dd355fa2ec150d270ed599e036c4c71ff4822ec9005207440
+cgame/cg_view.c	670	89	cgame/cg_view.c	-	89	266	266	16	0f1e4ef2965dae731b728198a119ccdfd97550ba2478b6f9d63adf6b60dad9c0
+cgame/tr_types.h	268	45	cgame/tr_types.h	Ritual Entertainment	45	247	324	19	969b299929ad0bd26cb3771a31786a0f2769fbb11a9e4fec218ed466bf088017
+common/alicehud.cpp	424	0	-	-	0	-	-	0	-
+common/alicehud.h	83	0	-	-	0	-	-	0	-
+common/class.cpp	756	92	qcommon/class.cpp	Ritual Entertainment	92	687	836	22	9cb298a6aa0814091a36f87cde883a97db1f2f8a29a38586e64db2f972d7f63d
+common/class.h	325	12	cgame/cg_class.h	Ritual Entertainment	12	66	87	12	585f3cba81896c3b5c5bf32bc87c4d2a7bcbe0a6ab37a8922c75fb2b4554a906
+common/class.h	325	12	qcommon/class.h	Ritual Entertainment	12	66	163	12	585f3cba81896c3b5c5bf32bc87c4d2a7bcbe0a6ab37a8922c75fb2b4554a906
+common/container.cpp	311	0	-	-	0	-	-	0	-
+common/container.h	303	0	-	-	0	-	-	0	-
+common/fakkinventory.cpp	996	0	-	-	0	-	-	0	-
+common/fakkminiconsole.cpp	160	0	-	-	0	-	-	0	-
+common/fakkminiconsole.h	38	0	-	-	0	-	-	0	-
+common/filepickerclass.cpp	202	0	-	-	0	-	-	0	-
+common/filepickerclass.h	52	0	-	-	0	-	-	0	-
+common/inventory.h	117	0	-	-	0	-	-	0	-
+common/invlistener.cpp	883	0	-	-	0	-	-	0	-
+common/linklist.h	36	0	-	-	0	-	-	0	-
+common/listener.cpp	2566	219	qcommon/listener.cpp	Ritual Entertainment	219	167	376	23	347cbbfa041480d20b4b883e8e2a5b23ebdcefb033834d6e106db13d4fb32283
+common/listener.h	707	12	qcommon/listener.h	Ritual Entertainment	12	649	782	12	48a3974ca48c0b6d7479ba1a38375be589042603ed2ce2506000dd341aa6c9b2
+common/maprunnerclass.cpp	78	0	-	-	0	-	-	0	-
+common/maprunnerclass.h	20	0	-	-	0	-	-	0	-
+common/menu.cpp	326	0	-	-	0	-	-	0	-
+common/menu.h	43	0	-	-	0	-	-	0	-
+common/menumanager.cpp	380	0	-	-	0	-	-	0	-
+common/menumanager.h	48	0	-	-	0	-	-	0	-
+common/script.cpp	1379	128	cgame/script.cpp	Ritual Entertainment	61	310	317	21	28e18ce52e416df3055181a4288efc3a0b331639010fd63c4d73b5e3a704aae7
+common/script.cpp	1379	128	fgame/script.cpp	Ritual Entertainment	128	310	290	21	28e18ce52e416df3055181a4288efc3a0b331639010fd63c4d73b5e3a704aae7
+common/script.h	158	0	-	-	0	-	-	0	-
+common/soundpickerclass.cpp	41	0	-	-	0	-	-	0	-
+common/soundpickerclass.h	15	0	-	-	0	-	-	0	-
+common/stack.h	110	0	-	-	0	-	-	0	-
+common/str.cpp	474	81	qcommon/str.cpp	Ritual Entertainment	81	431	525	26	1cb754c692dd662bdf481eb9c62fecba6723124d8755c9ce6b40a4a01ed6063d
+common/str.h	523	16	qcommon/str.h	Ritual Entertainment	16	275	477	16	2aff73888327aeaee253f01c83f86f6d252824b06772c7fe7ed5a4584aa41ba5
+common/ucolor.cpp	106	0	-	-	0	-	-	0	-
+common/ucolor.h	98	0	-	-	0	-	-	0	-
+common/ui_init.cpp	131	0	-	-	0	-	-	0	-
+common/ui_init.h	13	0	-	-	0	-	-	0	-
+common/uiautoscroll.h	37	0	-	-	0	-	-	0	-
+common/uibindbutton.cpp	250	0	-	-	0	-	-	0	-
+common/uibindbutton.h	94	0	-	-	0	-	-	0	-
+common/uibutton.cpp	221	0	-	-	0	-	-	0	-
+common/uibutton.h	65	0	-	-	0	-	-	0	-
+common/uicheckbox.cpp	170	0	-	-	0	-	-	0	-
+common/uicheckbox.h	37	0	-	-	0	-	-	0	-
+common/uiconsole.cpp	750	0	-	-	0	-	-	0	-
+common/uiconsole.h	68	0	-	-	0	-	-	0	-
+common/uidialog.cpp	111	0	-	-	0	-	-	0	-
+common/uidialog.h	25	0	-	-	0	-	-	0	-
+common/uifakkbindlist.cpp	425	0	-	-	0	-	-	0	-
+common/uifakklabel.cpp	282	0	-	-	0	-	-	0	-
+common/uifakklabel.h	44	0	-	-	0	-	-	0	-
+common/uifakkloadgameclass.cpp	563	0	-	-	0	-	-	0	-
+common/uifakkloadgameclass.h	50	0	-	-	0	-	-	0	-
+common/uifield.cpp	205	0	-	-	0	-	-	0	-
+common/uifield.h	28	0	-	-	0	-	-	0	-
+common/uifloatingconsole.h	39	0	-	-	0	-	-	0	-
+common/uifloatingwindow.cpp	255	0	-	-	0	-	-	0	-
+common/uifloatingwindow.h	53	0	-	-	0	-	-	0	-
+common/uifont.cpp	204	0	-	-	0	-	-	0	-
+common/uifont.h	33	0	-	-	0	-	-	0	-
+common/uilabel.cpp	139	0	-	-	0	-	-	0	-
+common/uilabel.h	28	0	-	-	0	-	-	0	-
+common/uilayout.cpp	217	0	-	-	0	-	-	0	-
+common/uilayout.h	32	0	-	-	0	-	-	0	-
+common/uilist.cpp	265	0	-	-	0	-	-	0	-
+common/uilist.h	79	0	-	-	0	-	-	0	-
+common/uilistbase.cpp	315	0	-	-	0	-	-	0	-
+common/uilistbase.h	34	0	-	-	0	-	-	0	-
+common/uilistbox.h	38	0	-	-	0	-	-	0	-
+common/uilistctrl.cpp	417	0	-	-	0	-	-	0	-
+common/uilistctrl.h	80	0	-	-	0	-	-	0	-
+common/uimultilineedit.cpp	763	0	-	-	0	-	-	0	-
+common/uimultilineedit.h	69	0	-	-	0	-	-	0	-
+common/uinotepad.cpp	527	0	-	-	0	-	-	0	-
+common/uinotepad.h	85	0	-	-	0	-	-	0	-
+common/uipickfileclass.h	20	0	-	-	0	-	-	0	-
+common/uipopupmenu.cpp	380	0	-	-	0	-	-	0	-
+common/uipopupmenu.h	94	0	-	-	0	-	-	0	-
+common/uipulldownmenu.cpp	416	0	-	-	0	-	-	0	-
+common/uipulldownmenu.h	68	0	-	-	0	-	-	0	-
+common/uipulldownmenucontainer.cpp	225	0	-	-	0	-	-	0	-
+common/uislider.cpp	414	0	-	-	0	-	-	0	-
+common/uislider.h	68	0	-	-	0	-	-	0	-
+common/uistatusbar.cpp	173	0	-	-	0	-	-	0	-
+common/uistatusbar.h	52	0	-	-	0	-	-	0	-
+common/uivertscroll.cpp	275	0	-	-	0	-	-	0	-
+common/uivertscroll.h	99	0	-	-	0	-	-	0	-
+common/uiwidget.cpp	2454	0	-	-	0	-	-	0	-
+common/uiwidget.h	632	0	-	-	0	-	-	0	-
+common/uiwidget3d.cpp	321	0	-	-	0	-	-	0	-
+common/uiwidget3d.h	152	0	-	-	0	-	-	0	-
+common/uiwindowmanager.cpp	840	0	-	-	0	-	-	0	-
+common/uiwindowmanager.h	86	0	-	-	0	-	-	0	-
+common/ulist.h	211	25	fgame/ulinklist.h	Ritual Entertainment	25	184	262	13	b6f2c7b903ba2515eaf399b8ffa3ef43d18f06d36c13bb7a78801d739eb93c42
+common/usignal.cpp	159	0	-	-	0	-	-	0	-
+common/vector.h	370	15	cgame/cg_vector.h	Ritual Entertainment	15	338	409	15	8354238e3fd7da02cc3b8c162fb41fc8ddde72b263900509469395c38bfa1af6
+common/vector.h	370	15	qcommon/vector.h	Ritual Entertainment	15	338	572	15	8354238e3fd7da02cc3b8c162fb41fc8ddde72b263900509469395c38bfa1af6
+fgame/PlayerStart.cpp	89	26	fgame/PlayerStart.cpp	Ritual Entertainment	26	11	73	13	2f8e0f43a10dfffb25fa8e894ad704d44b6e3cbc65097509e65ef816bb0bad13
+fgame/PlayerStart.h	52	0	-	-	0	-	-	0	-
+fgame/actor.cpp	10929	770	fgame/actor.cpp	Ritual Entertainment	642	8438	8886	25	294460787791aa810f3cfb15ed6f4803c9beb02e340b43d0a17f378def863331
+fgame/actor.cpp	10929	770	fgame/actor.h	Ritual Entertainment	128	2189	1326	39	234c0ebe4dc09a731a20e29b954b0bc4495d11e724fa6004356a2318f092d5d6
+fgame/actor.h	957	12	fgame/actor.h	Ritual Entertainment	12	945	2079	12	db7e857edbfc4a7b741da3d651e7a831c1ccd6013e43cef890df259d6a67adea
+fgame/ammo.cpp	119	25	fgame/ammo.cpp	Ritual Entertainment	25	5	51	13	eded97ee261c6bc31a40383d459fcb4250440d12f1d63950835daea191cc6777
+fgame/ammo.h	59	0	-	-	0	-	-	0	-
+fgame/animate.cpp	793	120	fgame/animate.cpp	Ritual Entertainment	120	177	331	30	8588f1af4fbfef9f1a04850bba5ec4878c536170703093d779c06a946f5cddff
+fgame/animate.h	216	64	fgame/animate.h	Ritual Entertainment	64	30	118	13	6a4e386b9659e6f05710c04bf4576a608061a23b99783b1d15e0eb1b0c2f351d
+fgame/archive.cpp	935	27	fgame/archive.cpp	Ritual Entertainment	27	179	296	15	d85640791b6b84c7c17fe11551a2bf0f50a76bc85d55dea2c6a5fdff031eddfa
+fgame/archive.h	189	13	fgame/archive.h	Ritual Entertainment	13	81	116	13	d8fc98d666c905b5254fd34f099d7b3e591482eb305dc882a2f3fd1cd84666da
+fgame/armor.cpp	63	0	-	-	0	-	-	0	-
+fgame/armor.h	27	0	-	-	0	-	-	0	-
+fgame/beam.cpp	640	88	fgame/beam.cpp	Ritual Entertainment	88	14	138	36	a397ac184a27225982ed3b492188a495926406dbe718f000f0b30199a5fda459
+fgame/beam.h	86	38	fgame/beam.h	Ritual Entertainment	38	29	105	38	5fd27b8a0cd8f27ca7e4cfa321faa3ab8d491bb56cdf1d5493fcb9e48f63eea9
+fgame/behavior.cpp	7015	476	fgame/behavior.cpp	Ritual Entertainment	476	4089	5138	29	876ce3b75f1449d50aa88374d9a94659ef886269ea574d821ccda8b331af15dc
+fgame/behavior.h	1866	174	fgame/behavior.h	Ritual Entertainment	174	969	1202	15	0c918def814d2b146e379b9856b21d98af7f7c87febec546cbee87b2205aa4b1
+fgame/bg_misc.c	99	28	fgame/bg_misc.c	Ritual Entertainment	28	5	21	15	915dd33e2bb4073c90d0783962ff8b4020cd7a35078e257bf9f9bdb04302e51f
+fgame/bg_pmove.c	1950	341	fgame/bg_pmove.c	Ritual Entertainment	341	122	272	19	6af4a5e2dcd0bf4452d722d1f0e7228f665db7a8f73a257b9a3c7483f2724fee
+fgame/bg_public.h	337	92	fgame/bg_public.h	Ritual Entertainment	92	209	637	33	f30385095087bcf27f9abee4c0692f9581b03e560dcac05ee07c887796addd8a
+fgame/bspline.cpp	694	0	-	-	0	-	-	0	-
+fgame/bspline.h	391	23	fgame/bspline.h	Ritual Entertainment	23	322	417	23	a9cb6fe625a2a8a00104c882c9863e89a98671d2cad6faff88b7b0963d635181
+fgame/bubbles.cpp	44	0	-	-	0	-	-	0	-
+fgame/camera.cpp	2787	206	fgame/camera.cpp	Ritual Entertainment	206	591	842	40	cd937b3170a7f38ac7602ebec381f0b55e727f111e5fdebd4b22393344360dce
+fgame/camera.h	405	188	fgame/camera.h	Ritual Entertainment	188	332	426	50	ada54ce4671d8ee73a716ebe072b140e44bd1df64d6c4cc169105fc70542ed68
+fgame/cannonball.cpp	96	0	-	-	0	-	-	0	-
+fgame/characterstate.cpp	931	75	fgame/characterstate.cpp	Ritual Entertainment	57	14	182	25	925c18873dcf903677540a8e08fc1337ad0595893afb8ed62492599583222913
+fgame/characterstate.cpp	931	75	fgame/characterstate.h	Ritual Entertainment	18	156	284	18	c4547375dc76a8ce78c90165e2c2a0135390cee99e7ae6d39fe7b0cd7bb3fb57
+fgame/characterstate.h	311	40	fgame/characterstate.h	Ritual Entertainment	40	30	173	24	f75853ae7d59b68f77df5d978b7b13771f30c4ae61272232191cb4a982130d99
+fgame/compiler.cpp	882	0	-	-	0	-	-	0	-
+fgame/compiler.h	38	0	-	-	0	-	-	0	-
+fgame/crossbow.cpp	58	0	-	-	0	-	-	0	-
+fgame/crossbow.h	24	0	-	-	0	-	-	0	-
+fgame/debuglines.cpp	571	179	fgame/debuglines.cpp	Ritual Entertainment	179	510	592	62	8540ebf4210530ae599e1fab5cc3d3cd778500536d04acc381e0fb1990b0a9d5
+fgame/debuglines.h	45	22	fgame/debuglines.h	Ritual Entertainment	22	5	23	22	ed05353fb6ad481cd1915cd4f287683369cc5210d555c9381c351807d7be6f30
+fgame/decals.cpp	52	0	-	-	0	-	-	0	-
+fgame/decals.h	39	0	-	-	0	-	-	0	-
+fgame/demondice.cpp	443	0	-	-	0	-	-	0	-
+fgame/demondice.h	58	0	-	-	0	-	-	0	-
+fgame/dialog.cpp	998	0	-	-	0	-	-	0	-
+fgame/dialog.h	188	0	-	-	0	-	-	0	-
+fgame/doors.cpp	1108	129	fgame/doors.cpp	Ritual Entertainment	129	989	1224	32	d4aaa5177cd282030ca60c7d683ff94ffd0155de0df165168c42dea67f4f8133
+fgame/doors.h	162	48	fgame/doors.h	Ritual Entertainment	48	87	133	18	33ceb9ebf703588750640c9dd5aa8b297daf55b0a1c4956b11823771be755c0b
+fgame/earthquake.cpp	166	0	-	-	0	-	-	0	-
+fgame/earthquake.h	45	12	fgame/earthquake.h	Ritual Entertainment	12	5	34	12	1e12b2c9d2baa5cfec25f2cd0721658debb57083c9d8f7521bf2f4aa31f0486f
+fgame/entity.cpp	4302	425	fgame/entity.cpp	Ritual Entertainment	425	1346	1473	34	43748bd94abdc4383d97cae20c51dfed4f0bb2af83913b4b75fa6ef65376b58d
+fgame/entity.cpp	4302	425	fgame/entity.h	Ritual Entertainment	25	5	252	25	50845662e9a1031041d65793786938a98d9ae11f09a80a608dcef9bfee352a7b
+fgame/entity.h	732	79	fgame/entity.cpp	Ritual Entertainment	25	5	520	25	50845662e9a1031041d65793786938a98d9ae11f09a80a608dcef9bfee352a7b
+fgame/entity.h	732	79	fgame/entity.h	Ritual Entertainment	79	5	252	28	67ffe349441483e1f39e92ab1e0d02f41fcea60bdfcd310b54a32201d9509a50
+fgame/explosion.cpp	495	77	fgame/explosion.cpp	Ritual Entertainment	77	153	268	28	7b3431373e5fa21db847729cc30a5b2ae35a5e924768ad440e23eb98d6bd2c7c
+fgame/explosion.h	104	50	fgame/explosion.h	Ritual Entertainment	50	39	92	20	a160801753236fe005d35909f5c78beabafb3744b3dfde72892236662688c7a3
+fgame/eyestaff.cpp	573	0	-	-	0	-	-	0	-
+fgame/eyestaff.h	118	0	-	-	0	-	-	0	-
+fgame/flashbang.cpp	101	15	fgame/flashbang.cpp	Ritual Entertainment	15	77	120	15	1cbd004ebb08ff04a1458b910fa7f5c8bc82730a40f5e6c343408c1b0c7bb0c8
+fgame/flashbang.h	45	0	-	-	0	-	-	0	-
+fgame/g_local.h	39	0	-	-	0	-	-	0	-
+fgame/g_main.cpp	1424	300	fgame/g_main.cpp	Ritual Entertainment	300	785	1114	35	b09ce04a87ebcba47578886d26e5d5b4d1dfa79e9a1036b19877ad10bb410795
+fgame/g_main.h	64	0	-	-	0	-	-	0	-
+fgame/g_phys.cpp	1289	172	fgame/g_phys.cpp	Ritual Entertainment	172	1245	1548	21	3d07540f3b954fbd2fd4356f55dad6d56b5d843387659e2822eec2398f67d311
+fgame/g_phys.h	57	14	fgame/g_phys.h	Ritual Entertainment	14	31	71	14	2f68398c9d2d4c047089f7440d37638d83d632057c4fe82aac71a436370815ab
+fgame/g_public.h	397	12	fgame/g_public.h	Ritual Entertainment	12	378	505	12	b8df14e5a6601ba0ecc8c15a4604de6003cb619d0cfd7e98b014ce8856fd8a55
+fgame/g_spawn.cpp	391	42	fgame/g_spawn.cpp	Ritual Entertainment	42	265	422	16	6f30a4f9912eae8b186854143e7ee2ef159b30ca76c5ea87e9cf944dc8e06c47
+fgame/g_spawn.h	56	0	-	-	0	-	-	0	-
+fgame/g_utils.cpp	1646	269	fgame/g_utils.cpp	Ritual Entertainment	269	25	347	33	ae8b9cc2ea27b7befc3678f6a16c09c16255ff6c3cf115a9e7157172a09f9cde
+fgame/g_utils.h	228	45	fgame/g_utils.h	Ritual Entertainment	45	62	174	20	098b4c4af39a095eba133e49a6983283961a7a01ab6371b14c6c3b87a211ad7f
+fgame/game.cpp	45	0	-	-	0	-	-	0	-
+fgame/game.h	38	0	-	-	0	-	-	0	-
+fgame/gamecmds.cpp	401	26	fgame/gamecmds.cpp	Ritual Entertainment	26	26	56	13	2494f3dc987d882368a19da23b7e188449549ff2e718140b5da3b40aa597b296
+fgame/gamecmds.h	36	12	fgame/gamecmds.h	Ritual Entertainment	12	22	44	12	7cf9010b6981d3fe435a6d809368ff4c9c2bead13defe12c8cb053850719dec5
+fgame/gamecvars.cpp	162	59	fgame/gamecvars.cpp	Ritual Entertainment	59	85	175	29	763d07070eadfb2a7fc8fe8360accc9766b445d3d0b62c7cae464976413498cb
+fgame/gamecvars.h	87	0	-	-	0	-	-	0	-
+fgame/gamescript.cpp	441	0	-	-	0	-	-	0	-
+fgame/gamescript.h	91	0	-	-	0	-	-	0	-
+fgame/gibs.cpp	230	18	fgame/gibs.cpp	Ritual Entertainment	18	143	248	18	e36f60d9e9fa0edb27185b0f2dbd9db05a9d98e03e932d40b7058992e9589ce9
+fgame/gibs.h	69	0	-	-	0	-	-	0	-
+fgame/globalcmd.cpp	1810	0	-	-	0	-	-	0	-
+fgame/globalcmd.h	129	0	-	-	0	-	-	0	-
+fgame/gravpath.cpp	617	39	fgame/gravpath.cpp	Ritual Entertainment	39	20	205	14	cc9abdd540f59a9f5e17a032fcaf0f799def655cd3cef5a2c6f18275ae82594a
+fgame/gravpath.h	163	14	fgame/gravpath.h	Ritual Entertainment	14	105	149	14	71ec7316fc5d8d90d202c3035f8241fb21d42d22385a1ec78f698ee6218cf131
+fgame/health.cpp	260	0	-	-	0	-	-	0	-
+fgame/health.h	44	0	-	-	0	-	-	0	-
+fgame/interpreter.cpp	939	0	-	-	0	-	-	0	-
+fgame/interpreter.h	92	0	-	-	0	-	-	0	-
+fgame/inventoryitem.cpp	951	0	-	-	0	-	-	0	-
+fgame/inventoryitem.h	37	0	-	-	0	-	-	0	-
+fgame/ipfilter.cpp	274	55	fgame/ipfilter.cpp	Ritual Entertainment	55	5	17	41	2f5e47b5f47e48cf2e7cc94606c77ee32b2e0b15a4d4dec3c5a992db552b6e8d
+fgame/ipfilter.h	16	0	-	-	0	-	-	0	-
+fgame/item.cpp	770	62	fgame/item.cpp	Ritual Entertainment	62	296	281	20	e26073f55bf1b6552ea9e2ab5b449cf4d961813fe185c586d36a07148e2e837b
+fgame/item.h	133	0	-	-	0	-	-	0	-
+fgame/jacks.cpp	340	0	-	-	0	-	-	0	-
+fgame/jacks.h	44	0	-	-	0	-	-	0	-
+fgame/level.cpp	768	129	fgame/level.cpp	Ritual Entertainment	129	578	781	23	50b8c978dd06ab63188bfc8ae77c554dc87e43919ec7240e2b5b1740cba8c2ad
+fgame/level.h	143	0	-	-	0	-	-	0	-
+fgame/levelmarks.cpp	97	0	-	-	0	-	-	0	-
+fgame/levelmarks.h	30	0	-	-	0	-	-	0	-
+fgame/lexer.cpp	406	0	-	-	0	-	-	0	-
+fgame/lexer.h	82	0	-	-	0	-	-	0	-
+fgame/light.cpp	91	0	-	-	0	-	-	0	-
+fgame/light.h	21	0	-	-	0	-	-	0	-
+fgame/magmaman.cpp	211	0	-	-	0	-	-	0	-
+fgame/magmaman.h	24	0	-	-	0	-	-	0	-
+fgame/misc.cpp	2506	274	fgame/misc.cpp	Ritual Entertainment	274	301	918	36	fcae1b907ff362cbf1f2e3a402d6754ccd2851100a643ca915d463de98c900e8
+fgame/misc.h	453	100	fgame/misc.h	Ritual Entertainment	100	134	320	17	e3b8259a410b3d14ec3509e9554e3ca93817836ad6ecb3bad257b427cd22be2e
+fgame/mover.cpp	289	29	fgame/mover.cpp	Ritual Entertainment	29	85	129	16	446711d58786245b2d757b41db65c2d9fee7357313c9dac07a043c500d74d26b
+fgame/mover.h	57	0	-	-	0	-	-	0	-
+fgame/nature.cpp	110	0	-	-	0	-	-	0	-
+fgame/nature.h	55	0	-	-	0	-	-	0	-
+fgame/navigate.cpp	1934	291	fgame/navigate.cpp	Ritual Entertainment	291	1055	1288	26	2190129dffc689de7c3dbc6f40a0ee604d17011e370d72ebac73907241df000d
+fgame/navigate.h	672	80	fgame/navigate.h	Ritual Entertainment	80	491	587	21	69a133912eaa91d2583a2794d7491f3532611464b031e326d69e8d32c7cb862a
+fgame/object.cpp	355	81	fgame/object.cpp	Ritual Entertainment	81	293	397	26	47210238f05b366159f099f18d8b2a4f1ec909acab7f427a772388e385e4c22d
+fgame/object.h	52	0	-	-	0	-	-	0	-
+fgame/path.cpp	342	12	fgame/path.cpp	Ritual Entertainment	12	262	313	12	9db4720505419e1d53734afcd4b16fdc707e20b812b61d7653cf9e2f9edfc5ad
+fgame/path.h	84	28	fgame/path.h	Ritual Entertainment	28	17	47	14	bba507e6f16829dfcce573cd55a87b87e79c396d391c2bad13cf8415fd26fdc9
+fgame/player.cpp	8401	628	fgame/player.cpp	Ritual Entertainment	535	1030	3762	39	8808435692729107bc8bd6353d0fe823618504688a6a5551da33753aed6fa5a6
+fgame/player.cpp	8401	628	fgame/player.h	Ritual Entertainment	93	2735	1505	28	be22d61101ca7d11190d8bd6eb5fcf827bbca9cad76696d428c0bc74ee3c3d6a
+fgame/player.h	686	0	-	-	0	-	-	0	-
+fgame/player_combat.cpp	679	0	-	-	0	-	-	0	-
+fgame/player_util.cpp	658	57	fgame/player_util.cpp	Ritual Entertainment	57	311	426	18	0d59b8a3477b6db2bd37a6994ed67f46e940295809de80a784f8b92eb650bd03
+fgame/portal.cpp	138	27	fgame/portal.cpp	Ritual Entertainment	27	97	125	15	2d434069e679b7de6ffff11e25a1731fc23c00b91c6a106cd4a30275245e9029
+fgame/portal.h	31	0	-	-	0	-	-	0	-
+fgame/program.cpp	642	0	-	-	0	-	-	0	-
+fgame/program.h	297	0	-	-	0	-	-	0	-
+fgame/q_math.c	2132	183	fgame/q_math.c	Ritual Entertainment	183	136	811	41	99c1dfac4de002adf195bce36818e9fba6e38d0957e1b4fd40e379f2c441ad32
+fgame/q_mathsys.c	142	18	fgame/q_mathsys.c	-	18	124	126	18	b202e6a50b90ab2c2722cef7b230a1809d75b698dbd0bdeabbdf709150c83876
+fgame/rope.cpp	1367	202	fgame/rope.cpp	2015	202	971	1119	24	1f342d5436fc4dd4c0ef9e2a138bcdd50627d482a60c005e53ee6d2f8700f844
+fgame/rope.h	181	47	fgame/rope.h	-	47	116	124	32	a35af37e6ec37e8276cebe135d077bb25b3229750643694d3d149b2f97106172
+fgame/scriptmaster.cpp	303	0	-	-	0	-	-	0	-
+fgame/scriptmaster.h	64	0	-	-	0	-	-	0	-
+fgame/scriptslave.cpp	2245	129	fgame/scriptslave.cpp	Ritual Entertainment	129	767	702	64	8d5acfb5a949b8e11f3881b34764cd358192e876914173664c0c5873fe3f95d1
+fgame/scriptslave.h	250	39	fgame/scriptslave.h	Ritual Entertainment	39	164	192	25	9f2fc11d2d12c922fc2e13832aa0b29d381ffc30e729ce731f14151a0f0f163d
+fgame/sentient.cpp	3152	163	fgame/sentient.cpp	Ritual Entertainment	163	1593	2406	35	247df205c9307189edab1633661e5634c1d78ac7f105c2df38e2764711465260
+fgame/sentient.h	244	16	fgame/sentient.h	Ritual Entertainment	16	24	259	16	3d4188b8d47f3a5a5ed1e3f9503e1131c7bee33eafc97cced778529c9ae0b7b1
+fgame/shield.cpp	43	0	-	-	0	-	-	0	-
+fgame/shield.h	38	0	-	-	0	-	-	0	-
+fgame/soundman.cpp	1430	164	fgame/soundman.cpp	Ritual Entertainment	164	1364	1627	34	f4c626c2e1128fcca93456d3a0555ef4b36ba561fb8ec79f01833809024f5760
+fgame/soundman.h	87	36	fgame/soundman.h	Ritual Entertainment	36	20	65	36	10f653a931015c3ed43e6b6ece0c015ba287713bc81c0af1251d021ef18a0c91
+fgame/spawners.cpp	543	28	fgame/spawners.cpp	Ritual Entertainment	28	5	66	15	1f16778d81c40f7087ef664817509a69b42ec54092b1dddd4df5ee83dc00b964
+fgame/spawners.h	130	31	fgame/spawners.h	Ritual Entertainment	31	18	54	19	11c3a4249668433b9b269153f4e4fc03f0a42df75021510de9fd3577b93539b9
+fgame/specialfx.cpp	795	112	fgame/specialfx.cpp	Ritual Entertainment	112	162	657	22	796418a8f090c28d647f1d46a2938fabbcedf495b4a074902644a3a236caf367
+fgame/specialfx.h	146	50	fgame/specialfx.h	Ritual Entertainment	50	129	214	18	f97b36e09b361eb0642793bc3a05fc37565c822b18ba757c52de1c601fef2e9b
+fgame/stack.h	101	12	fgame/stack.h	Ritual Entertainment	12	5	23	12	0904841e1371db64d112dfa7b3c40104117927996f6f16b2b8edcd74b4b9bd91
+fgame/steering.cpp	1094	139	fgame/steering.cpp	Ritual Entertainment	139	117	224	28	93641b25dcc3e20520f30e413be8a56800cf9b0c843b350cdb7d89994cb91525
+fgame/steering.h	273	54	fgame/steering.h	Ritual Entertainment	54	245	312	29	236fe05ad9bd815478759e167874f85e159860563af730bb25d064c8f0af9b23
+fgame/trigger.cpp	2315	447	fgame/trigger.cpp	Ritual Entertainment	447	708	1070	37	a0ca1e442f76b5b26b5fa695c86bd31dca544b944de6c8d833051feb184c2a77
+fgame/trigger.h	527	33	fgame/trigger.h	Ritual Entertainment	33	35	119	17	958f9e9f62bb470762973b130c18a95b9aa30e6161e99ad8aaa6cee64b65ebcc
+fgame/viewthing.cpp	835	100	fgame/viewthing.cpp	Ritual Entertainment	100	299	520	25	aee7e8d785f83d82dc7a863f1c95ee54cac6c37678be0cfa5eb699da1cc4ccd9
+fgame/viewthing.h	90	35	fgame/viewthing.h	Ritual Entertainment	35	58	172	22	e31c11cf5465dfa04fccc4034c8212ead429255726194795d9fd03728e4fcffb
+fgame/weapon.cpp	2521	295	fgame/weapon.cpp	Ritual Entertainment	295	526	810	51	6c1d7c652a5d9ec9160f177e073ffa4888488cc835f6445ed3ec8f312160fd6e
+fgame/weapon.h	357	96	fgame/weapon.h	Ritual Entertainment	96	309	508	26	37da6cf0a42bd59e264062fb4d4f227b08f8b7d87f02469740d27685e2606bc1
+fgame/weaputils.cpp	1800	205	fgame/goo.cpp	Ritual Entertainment	15	809	186	15	e79b83a0fd8aaeb19967acd85bbddab4c32dc051f804960065dab8f9ccf94280
+fgame/weaputils.cpp	1800	205	fgame/weaputils.cpp	Ritual Entertainment	205	484	954	31	ce09f1321cb5b8c0508678f91c5bb464652d42d3c17088c9500a60f297f04ab6
+fgame/weaputils.h	304	14	fgame/weaputils.h	Ritual Entertainment	14	156	284	14	3ba23c4674fb3ef2ce007047fd35ddd65a4e9834050342f9dd3ccfe102f336b9
+fgame/worldspawn.cpp	625	110	fgame/worldspawn.cpp	Ritual Entertainment	110	22	123	36	aa6757c71227dc7c565754ec6b8b9e516efe36b2dcd4d0f2eae412f308ad38b4
+fgame/worldspawn.h	155	13	fgame/worldspawn.h	Ritual Entertainment	13	5	50	13	704b6826c4709f64eceb14efd108657ec9a5f5f20cbed5ef2049db34d713e0af
+qcommon/alias.c	744	0	-	-	0	-	-	0	-
+qcommon/alias.h	100	19	qcommon/alias.h	Ritual Entertainment	19	46	102	19	98056d0f73a9119e6c35ff4ce5919d3a2941098f4a130cb0a593771b79bb41d0
+qcommon/cdapfn.h	17	0	-	-	0	-	-	0	-
+qcommon/cl_cgame.c	786	0	-	-	0	-	-	0	-
+qcommon/cl_cin.c	1338	0	-	-	0	-	-	0	-
+qcommon/cl_consolecmds.cpp	85	0	-	-	0	-	-	0	-
+qcommon/cl_input.c	882	0	-	-	0	-	-	0	-
+qcommon/cl_keys.c	948	0	-	-	0	-	-	0	-
+qcommon/cl_main.c	2448	0	-	-	0	-	-	0	-
+qcommon/cl_parse.c	520	0	-	-	0	-	-	0	-
+qcommon/cl_scrn.c	198	0	-	-	0	-	-	0	-
+qcommon/cl_ui.cpp	2325	0	-	-	0	-	-	0	-
+qcommon/cl_ui.h	24	0	-	-	0	-	-	0	-
+qcommon/cl_uibind.cpp	710	0	-	-	0	-	-	0	-
+qcommon/cl_uibind.h	85	0	-	-	0	-	-	0	-
+qcommon/cl_uiview3d.cpp	335	0	-	-	0	-	-	0	-
+qcommon/cl_uiview3d.h	41	0	-	-	0	-	-	0	-
+qcommon/client.h	411	0	-	-	0	-	-	0	-
+qcommon/cm_load.c	855	0	-	-	0	-	-	0	-
+qcommon/cm_local.h	171	0	-	-	0	-	-	0	-
+qcommon/cm_marks.c	230	0	-	-	0	-	-	0	-
+qcommon/cm_patch.c	1586	0	-	-	0	-	-	0	-
+qcommon/cm_patch.h	42	0	-	-	0	-	-	0	-
+qcommon/cm_polylib.c	708	0	-	-	0	-	-	0	-
+qcommon/cm_polylib.h	50	0	-	-	0	-	-	0	-
+qcommon/cm_public.h	63	0	-	-	0	-	-	0	-
+qcommon/cm_test.c	518	0	-	-	0	-	-	0	-
+qcommon/cm_trace.c	838	0	-	-	0	-	-	0	-
+qcommon/cmd.c	749	0	-	-	0	-	-	0	-
+qcommon/common.c	1514	0	-	-	0	-	-	0	-
+qcommon/crc.c	71	0	-	-	0	-	-	0	-
+qcommon/cvar.c	874	0	-	-	0	-	-	0	-
+qcommon/files.c	2481	0	-	-	0	-	-	0	-
+qcommon/keycodes.h	135	0	-	-	0	-	-	0	-
+qcommon/keys.h	29	0	-	-	0	-	-	0	-
+qcommon/lip.c	104	0	-	-	0	-	-	0	-
+qcommon/localization.cpp	240	0	-	-	0	-	-	0	-
+qcommon/md4.c	261	0	-	-	0	-	-	0	-
+qcommon/memory.c	311	0	-	-	0	-	-	0	-
+qcommon/msg.c	1407	0	-	-	0	-	-	0	-
+qcommon/net_chan.c	629	0	-	-	0	-	-	0	-
+qcommon/q_shared.c	1075	140	fgame/q_shared.c	Ritual Entertainment	140	26	91	30	306426eef7a84a431947e80d3daa721f5d61b61fbcdc91edaa23bae07952bd4c
+qcommon/q_shared.h	1128	152	fgame/q_shared.h	Ritual Entertainment	152	616	1295	37	438ebcdca88efc2d25d241c9eb4ef7c87a5db18f57bc4bbcfcb50b389fca6c00
+qcommon/qcommon.h	781	235	qcommon/qcommon.h	Ritual Entertainment	235	272	470	53	6c358dae3ee9695be21ba3117fd022cb352e4e2daaf9c46134d481d2cef606c0
+qcommon/qfiles.h	874	183	qcommon/qfiles.h	Ritual Entertainment	183	538	803	42	d29ea95e1e83f1ca352f8901b07802f01aa05af4bacada81971398c72a315f9f
+qcommon/server.h	307	0	-	-	0	-	-	0	-
+qcommon/snd_dma.c	986	0	-	-	0	-	-	0	-
+qcommon/snd_info.cpp	128	0	-	-	0	-	-	0	-
+qcommon/snd_local.h	196	0	-	-	0	-	-	0	-
+qcommon/snd_mem.c	367	0	-	-	0	-	-	0	-
+qcommon/snd_mix.c	332	0	-	-	0	-	-	0	-
+qcommon/snd_music.c	376	0	-	-	0	-	-	0	-
+qcommon/snd_public.h	58	0	-	-	0	-	-	0	-
+qcommon/sv_ccmds.c	768	0	-	-	0	-	-	0	-
+qcommon/sv_client.c	860	0	-	-	0	-	-	0	-
+qcommon/sv_game.c	1034	0	-	-	0	-	-	0	-
+qcommon/sv_init.c	662	0	-	-	0	-	-	0	-
+qcommon/sv_main.c	742	0	-	-	0	-	-	0	-
+qcommon/sv_snapshot.c	727	0	-	-	0	-	-	0	-
+qcommon/sv_world.c	667	0	-	-	0	-	-	0	-
+qcommon/tiki.h	69	0	-	-	0	-	-	0	-
+qcommon/tiki_main.cpp	5247	0	-	-	0	-	-	0	-
+qcommon/tiki_script.cpp	790	0	-	-	0	-	-	0	-
+qcommon/tiki_script.h	71	0	-	-	0	-	-	0	-
+qcommon/unzip.c	4480	0	-	-	0	-	-	0	-
+qcommon/unzip.h	299	0	-	-	0	-	-	0	-
+renderer/qgl.h	424	0	-	-	0	-	-	0	-
+renderer/surfaceflags.c	68	0	-	-	0	-	-	0	-
+renderer/tr_animation.c	147	0	-	-	0	-	-	0	-
+renderer/tr_backend.c	1072	0	-	-	0	-	-	0	-
+renderer/tr_bsp.c	1416	0	-	-	0	-	-	0	-
+renderer/tr_cmds.c	399	0	-	-	0	-	-	0	-
+renderer/tr_container.h	241	0	-	-	0	-	-	0	-
+renderer/tr_curve.c	436	0	-	-	0	-	-	0	-
+renderer/tr_draw.c	394	0	-	-	0	-	-	0	-
+renderer/tr_flares.c	396	0	-	-	0	-	-	0	-
+renderer/tr_font.cpp	318	0	-	-	0	-	-	0	-
+renderer/tr_ghost.cpp	677	0	-	-	0	-	-	0	-
+renderer/tr_ghost.h	147	0	-	-	0	-	-	0	-
+renderer/tr_image.c	1816	17	cgame/cg_lightstyles.cpp	Ritual Entertainment	17	920	260	17	5621e5a73af5819d4b19e6e75d946c825234266c3cfbb7a5a5966cd25663f4a8
+renderer/tr_init.c	1272	0	-	-	0	-	-	0	-
+renderer/tr_light.c	336	0	-	-	0	-	-	0	-
+renderer/tr_local.h	1710	0	-	-	0	-	-	0	-
+renderer/tr_main.c	1698	0	-	-	0	-	-	0	-
+renderer/tr_marks.c	423	0	-	-	0	-	-	0	-
+renderer/tr_mesh.c	1903	0	-	-	0	-	-	0	-
+renderer/tr_model.c	934	0	-	-	0	-	-	0	-
+renderer/tr_noise.c	74	0	-	-	0	-	-	0	-
+renderer/tr_public.h	176	0	-	-	0	-	-	0	-
+renderer/tr_scene.c	435	0	-	-	0	-	-	0	-
+renderer/tr_shade.c	1346	0	-	-	0	-	-	0	-
+renderer/tr_shade_calc.c	2153	0	-	-	0	-	-	0	-
+renderer/tr_shader.c	3450	0	-	-	0	-	-	0	-
+renderer/tr_shadows.c	637	0	-	-	0	-	-	0	-
+renderer/tr_sky.c	807	0	-	-	0	-	-	0	-
+renderer/tr_sky_portal.cpp	175	0	-	-	0	-	-	0	-
+renderer/tr_sphere_shade.cpp	816	0	-	-	0	-	-	0	-
+renderer/tr_sprite.c	179	0	-	-	0	-	-	0	-
+renderer/tr_sun_flare.cpp	537	0	-	-	0	-	-	0	-
+renderer/tr_surface.c	1097	0	-	-	0	-	-	0	-
+renderer/tr_swipe.cpp	125	0	-	-	0	-	-	0	-
+renderer/tr_util.cpp	253	0	-	-	0	-	-	0	-
+renderer/tr_world.c	617	0	-	-	0	-	-	0	-
+win32/glw_win.h	30	0	-	-	0	-	-	0	-
+win32/mss.h	23	0	-	-	0	-	-	0	-
+win32/resource.h	19	0	-	-	0	-	-	0	-
+win32/win_bounds.cpp	165	30	win32/win_bounds.cpp	Ritual Entertainment	30	13	33	30	4278a2fb082d2d6b8fb5f35f84b36b5db6fb26dd0fb7360fe0f5095076d5b12f
+win32/win_gamma.c	177	0	-	-	0	-	-	0	-
+win32/win_glimp.c	1877	0	-	-	0	-	-	0	-
+win32/win_input.c	1386	0	-	-	0	-	-	0	-
+win32/win_local.h	54	0	-	-	0	-	-	0	-
+win32/win_main.c	1042	0	-	-	0	-	-	0	-
+win32/win_net.c	939	0	-	-	0	-	-	0	-
+win32/win_qgl.c	4483	0	-	-	0	-	-	0	-
+win32/win_shared.c	216	0	-	-	0	-	-	0	-
+win32/win_snd.c	2653	0	-	-	0	-	-	0	-
+win32/win_syscon.c	555	0	-	-	0	-	-	0	-
+win32/win_wndproc.c	478	0	-	-	0	-	-	0	-

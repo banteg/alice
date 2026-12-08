@@ -72,6 +72,23 @@ python3 tools/compare_paks.py --disc "$disc" --remaster "$remaster" > "$work/tex
 diff -u analysis/textures.tsv "$work/textures.tsv"
 ```
 
+## Source inventory
+
+The optional offline audit uses the same pinned reconstruction and 2011 library as the survey. Fetch the [Ritual SDK](https://github.com/a1batross/fakk2-sdk/tree/445026040df3131e5ee696b1675370269b363818) once into an ignored directory. The tool reads both revisions with `git archive`, regardless of the checked-out files.
+
+```sh
+git init -q .local/fakk2-sdk
+git -C .local/fakk2-sdk fetch --depth 1 --no-tags https://github.com/a1batross/fakk2-sdk.git 445026040df3131e5ee696b1675370269b363818
+git -C .local/fakk2-sdk checkout --detach FETCH_HEAD
+just provenance
+```
+
+[Source overlap](../analysis/source-overlap.tsv) compares every `.c`, `.cpp` and `.h` under `src` to all such SDK files under `source/source`, including renamed files. It normalizes CRLF to LF, finds equal windows of 12 consecutive lines with at least 128 non-whitespace bytes, then extends each match in both directions while the lines remain identical. Comments and blank lines count. It preserves trailing whitespace and final newlines.
+
+Each file pair lists the longest run's 1-based start lines, length and SHA-256 over the normalized bytes. Ties favor the earliest reconstruction line and then the earliest SDK line. `pair_lines` counts the union of covered reconstruction lines for that pair. `shared_lines` counts the union across all SDK files and repeats for every row with the same reconstruction path. Count it once per path. `sdk_notice` marks the literal written-permission phrase in the SDK file. A dash means the scan found no such phrase or no qualifying run. See the [provenance limits](../PRIOR_ART.md#source-inventory).
+
+[Renderer inputs](../analysis/renderer-inputs.tsv) groups project filenames and MD5 values from the original COFF CodeView C13 checksum records. Each row counts distinct objects naming the file. Match columns search both entire trees by checksum, with `@git` for unmodified Git bytes and `@lf` or `@crlf` for converted line endings. The comparison writes no source text. Use `just provenance --write` only to regenerate the reviewed tables.
+
 ## Device calls
 
 Use the same `work` and `demo` variables as above. The scanner uses `git archive` to read the pinned source tree directly from that repository. It ignores changes in your checkout.

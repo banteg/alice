@@ -45,6 +45,10 @@ check: verify test replay match
 renderer unit *args:
     uv run --frozen tools/renderer.py {{unit}} {{args}}
 
+# Check shared text and VC9 source checksums against the two pinned Git trees.
+provenance *args:
+    uv run --frozen tools/provenance.py {{args}}
+
 # Follow live recovery progress on http://127.0.0.1:4186/.
 dashboard:
     uv run --frozen tools/dashboard.py

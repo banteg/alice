@@ -1,8 +1,9 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Resolve the remaining renderer differences and document source provenance and VorpalFix coverage.",
+  "focus": "Resolve the remaining renderer differences and document VorpalFix coverage.",
   "milestones": [
+    ["source-history", "Source comparison", "verified", "121 of 381 reconstruction files share 13,064 lines with the older SDK under the exact-run rule. One of 66 original renderer checksums matches after CRLF conversion.", "just provenance"],
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["original-objects", "Win32 comparison objects", "verified", "Both VC6 and VC9 compiled all 247 project entries with the comparison overlays. Of 985 renderer sections, 978 match by bytes and relocation names. Four more match after resolving all 207 local references to section offsets. Three differ in code. Candidate addresses require further verification.", "just match"],
     ["movement", "Native movement", "verified", "Five synthetic scenarios agree with all six x86 DLLs within 0.0001.", "just replay"],
@@ -107,6 +108,7 @@
     ["72 / 72", "Fresh save restores", "Two processes per map · AddressSanitizer"]
   ],
   "limits": [
+    "The text inventory only covers exact runs in two pinned trees. Distribution permissions remain unresolved. Keep the app and external inputs private pending review.",
     "The level grid verifies fresh startup. Client recordings omit the original inputs. The assisted sweep bypasses trigger conditions, fights and puzzles. Windows save interchange remains unverified.",
     "Gameplay tested on macOS arm64. Windows x64 is cross-compiled only. The stereo driver approximates spatial sound and omits EAX effects."
   ]
