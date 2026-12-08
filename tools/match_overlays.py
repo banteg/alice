@@ -99,7 +99,7 @@ def vc6_string_calls(root):
                     totals[i] += lines[index].count(old)
                     lines[index] = lines[index].replace(old, new)
             path.write_bytes(b"".join(lines))
-    if totals != [170, 6]:
+    if totals != [171, 6]:
         raise ValueError(f"Unexpected CRT string comparison counts {totals}")
 
 
@@ -130,6 +130,74 @@ def vc6_classes(root):
         )
 
 
+def demo_ui(root):
+    # In the demo, UIWidget and UILabel register as 464 and 480 bytes.
+    # The highlighttextwidget and dropshadow responses, and the separate
+    # highlight material, only appear in the 2011 image.
+    def omit(file, pattern, count=1):
+        path = root / "common" / file
+        updated, n = re.subn(pattern, b"", path.read_bytes(), flags=re.MULTILINE)
+        if n != count:
+            raise ValueError(f"Expected {count} matches for {pattern!r} in {file}")
+        path.write_bytes(updated)
+
+    omit(
+        "uiwidget.h",
+        rb"^\t.*(?:m_highlightTextWidget|LayoutHighlightTextWidget).*\n",
+        2,
+    )
+    omit("uiwidget.cpp", rb"^.*EV_Widget_HighlightTextWidget.*\n", 2)
+    omit(
+        "uiwidget.cpp",
+        rb"^void UIWidget::LayoutHighlightTextWidget\([^\n]+\n(?s:.*?)^}\n",
+    )
+    omit("uiwindowmanager.h", rb"^extern UIReggedMaterial \*highlight_material;\n")
+    omit("uicheckbox.cpp", rb"^UIReggedMaterial \*highlight_material;\n")
+    for file, name in (
+        ("uicheckbox.cpp", b"text"),
+        ("uislider.cpp", b"text"),
+        ("uilist.cpp", b"widget"),
+    ):
+        omit(file, rb"^\tUIWidget \*" + name + rb";\n")
+        omit(
+            file,
+            rb"^\t"
+            + name
+            + rb" = uWinMan.FindWidget\( m_highlightTextWidget \);\n(?s:.*?)^\t}\n",
+        )
+        if file != "uilist.cpp":
+            omit(file, rb"^\tif \( .*highlight_material.* \) {\n[^\n]*\n\t}\n", 2)
+
+    omit("uilabel.h", rb"^\t.*(?:m_shadow|SetDropShadow).*\n", 2)
+    omit("uilabel.cpp", rb"^.*EV_UILabel_DropShadow.*\n", 2)
+    omit("uilabel.cpp", rb"^\tm_shadow = 0;\n")
+    omit("uilabel.cpp", rb"^void UILabel::SetDropShadow\([^\n]+\n[^\n]*\n}\n")
+    omit("uilabel.cpp", rb"^\t\tif \( m_shadow \) {\n(?s:.*?)^\t\t}\n")
+
+    # Both registered factories call UIWidget directly and allocate the
+    # window buttons in place. A separate UIFloatingWindow constructor
+    # gives the factory a spurious match with UIFakkLabel instead.
+    file = "common/uifloatingwindow.cpp"
+    data = (root / file).read_bytes()
+    start = data.index(b"UIFloatingWindow::UIFloatingWindow()")
+    ctor = data[start : data.index(b"\n}", start) + 2]
+    change(root, file, ctor, b"")
+    header = "common/uifloatingwindow.h"
+    change(
+        root,
+        header,
+        b'#include "uiwidget.h"',
+        b'#include "uiwidget.h"\n#include "uibutton.h"',
+    )
+    change(root, header, b"\tUIFloatingWindow();", b"\t" + ctor.split(b"::", 1)[1])
+    change(
+        root,
+        "common/uinotepad.cpp",
+        b"UINotepad::UINotepad()",
+        b"inline UINotepad::UINotepad()",
+    )
+
+
 def vc6_compatibility(stage, sdk):
     root = stage / "src"
     vc6_string_calls(root)
@@ -137,6 +205,7 @@ def vc6_compatibility(stage, sdk):
     vc6_classes(root)
     demo_aliases(root)
     demo_engine(root)
+    demo_ui(root)
     change(
         root,
         "common/uiwidget3d.h",

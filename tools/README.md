@@ -47,7 +47,7 @@ python3 -m zipfile -e "$demo" "$work/demo"
 python3 tools/survey.py --source "$src" --demo "$work/demo" --disc "$disc" \
   --remaster "$remaster" --vc9 "$sdk" --jobs 5 --out "$work/survey"
 python3 tools/pair_candidates.py "$work/survey" > "$work/survey/pairs.tsv"
-for t in units renderer pairs linked link-issues string-calls player-events callees game-classes game-events; do
+for t in units renderer pairs linked link-issues string-calls player-events callees classes game-events vtables virtual-methods; do
   diff -u "analysis/$t.tsv" "$work/survey/$t.tsv"
 done
 python3 tools/probe_pmove.py --source "$src" --disc "$disc" \
@@ -96,9 +96,9 @@ At the inferred address the checker compares the whole body, applies the same PE
 
 ### Game classes
 
-The [class checker](game_classes.py) first locates the six-argument `ClassDef` constructor by its code. Each original registration pushes the size, factory pointer, response table, parent, optional spawn ID and class name, then loads the class object into ECX and calls that constructor. The checker verifies the address operands against the PE fixups, reads each name from the image and checks the factory and data addresses against their sections.
+The [class checker](game_classes.py) first locates the six-argument `ClassDef` constructor by its code. Each original registration pushes the size, factory pointer, response table, parent, optional spawn ID and class name, then loads the class object into ECX and calls that constructor. The checker reads the names and checks the factory and data addresses against their sections. In the DLLs it also verifies every address operand against the PE fixups. The two fixed-base executables lack that directory. The wrapped retail disc engine is excluded.
 
-Independently, the checker reads the compiler's registration code and COFF relocations from `.text` and VC9's `.text$yc`. It requires matching class names on the factory, table and class object. Every class must agree on size, parent and ID. The demo omits 12 named classes. An [observed factory](../analysis/game-classes.tsv) is known by its pointer alone. A located factory also agrees with the primary code survey. Sizes constrain object layouts but tell us little about the order of individual fields.
+Independently, the checker reads the compiler's registration code and COFF relocations from `.text` and VC9's `.text$yc`. It requires matching class names on the factory, table and class object. Every class must agree on size, parent and ID. The demo omits 12 named classes. An [observed factory](../analysis/classes.tsv) is known by its pointer alone. A located factory also agrees with the primary code survey. Sizes constrain object layouts but tell us little about the order of individual fields.
 
 ### Game events
 
@@ -110,7 +110,7 @@ The two 2000 images have one boundary exception. The first `PuffDaddy` pair occu
 
 ### Registered code
 
-The last three columns of [game-classes.tsv](../analysis/game-classes.tsv) and [game-events.tsv](../analysis/game-events.tsv) describe code at the pointer supplied by the original image. `body_bytes` is the COFF length. The [checker](call_targets.py) requires all definitions of a symbol to agree on length and result, and all registrations of the same symbol to agree on its address.
+The last three columns of [classes.tsv](../analysis/classes.tsv) and [game-events.tsv](../analysis/game-events.tsv) describe code at the pointer supplied by the original image. `body_bytes` is the COFF length. The [checker](call_targets.py) requires all definitions of a symbol to agree on length and result, and all registrations of the same symbol to agree on its address.
 
 The `body_check` value `equal` requires a complete byte comparison including independently resolved operands. For `unresolved`, every fixed byte and base fixup matches but one or more operands still lack independent support. A `different` result means that fixed code, a known reference or a literal differs. A `fixups` result means the PE base relocations differ. An unbound handler has no code.
 

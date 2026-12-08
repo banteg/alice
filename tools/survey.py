@@ -318,7 +318,7 @@ def scan(
         spans = set()
         for body in contributions(unit, obj):
             name = body.entry.name
-            if body.entry.storage == 2 and (module == "fgamex86" or vtable_writers):
+            if body.entry.storage == 2:
                 definitions[name].append(body)
             length, parts, absolute = body.signature()
             result = find(length, parts, absolute)
@@ -457,7 +457,7 @@ def scan(
         flush=True,
     )
     check = None
-    if module == "fgamex86":
+    if module in PROJECTS and (build, module) != ("disc-2000", "alice"):
         check = registered_check(
             located, definitions, exact, image_sections, correct_fixups
         )
@@ -569,7 +569,7 @@ def main():
         (args.out / "string-calls.tsv").open("w") as calls,
         (args.out / "player-events.tsv").open("w") as responses,
         (args.out / "callees.tsv").open("w") as destinations,
-        (args.out / "game-classes.tsv").open("w") as registrations,
+        (args.out / "classes.tsv").open("w") as registrations,
         (args.out / "game-events.tsv").open("w") as handlers,
         (args.out / "vtables.tsv").open("w") as tables,
         (args.out / "virtual-methods.tsv").open("w") as virtuals,
@@ -749,10 +749,12 @@ def main():
                             # The client disables RTTI for every C++ file.
                             vtable_writers if vc9 and mod != "cgamex86" else None,
                         )
+                        if check is None:
+                            continue
+                        registered = verify_classes(
+                            build, mod, objects, located, regions, data, classes, check
+                        )
                         if mod == "fgamex86":
-                            registered = verify_classes(
-                                build, objects, located, regions, data, classes, check
-                            )
                             verify_events(
                                 build,
                                 stage / "src",

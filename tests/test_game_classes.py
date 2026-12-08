@@ -23,6 +23,7 @@ class ClassTests(unittest.TestCase):
         info=DATA + 16,
         target=TEXT,
         wrong_fixups=False,
+        fixed_base=False,
     ):
         code = bytearray()
         fixups = set()
@@ -49,7 +50,7 @@ class ClassTests(unittest.TestCase):
             Region(TEXT, bytes(code), len(code)),
             Region(DATA, bytes(8), 24),
             Region(STRINGS, strings, len(strings)),
-            fixups,
+            None if fixed_base else fixups,
             TEXT,
         )
 
@@ -66,6 +67,11 @@ class ClassTests(unittest.TestCase):
 
     def test_different_constructor_is_skipped(self):
         self.assertEqual(self.read(target=TEXT + 1), {})
+
+    def test_fixed_base_still_checks_addresses(self):
+        self.assertEqual(self.read(fixed_base=True), self.read())
+        with self.assertRaises(ValueError):
+            self.read(fixed_base=True, info=DATA + 20)
 
     def test_reject_invalid_addresses_sizes_and_fixups(self):
         for kwargs in (

@@ -29,6 +29,7 @@ DEMO_MISSING = {
 }
 HEADER = [
     "build",
+    "module",
     "class",
     "parent",
     "id",
@@ -90,9 +91,10 @@ def registrations(text, data, strings, fixups, ctor):
         if any(len(match[i]) != 5 for i in pointers):
             raise ValueError(f"Bad class pointer encoding at {start:#x}")
         offsets = {text.start + match.start(i) + 1 for i in pointers}
-        actual = {p for p in range(start, text.start + match.end()) if p in fixups}
-        if offsets != actual:
-            raise ValueError(f"Bad class initializer fixups at {start:#x}")
+        if fixups is not None:
+            actual = {p for p in range(start, text.start + match.end()) if p in fixups}
+            if offsets != actual:
+                raise ValueError(f"Bad class initializer fixups at {start:#x}")
         if not (0 < size and 0 <= factory - text.start < len(text.raw)):
             raise ValueError(f"Bad class size or factory at {start:#x}")
         for address in (table, info):
@@ -158,7 +160,7 @@ def compiled_entry(match, refs, sections):
     )
 
 
-def verify_classes(build, objects, located, regions, dll, writer, check):
+def verify_classes(build, module, objects, located, regions, binary, writer, check):
     known = defaultdict(set)
     for body, address in located:
         if body.entry.storage == 2:
@@ -168,7 +170,8 @@ def verify_classes(build, objects, located, regions, dll, writer, check):
         regions[b".text"],
         regions[b".data"],
         regions[b".rdata" if build == "win-2011" else b".data"],
-        image(dll)[1],
+        # Fixed-base executables have no relocation directory. Both DLLs do.
+        None if module == "alice" else image(binary)[1],
         ctor,
     )
     expected = {}
@@ -179,8 +182,9 @@ def verify_classes(build, objects, located, regions, dll, writer, check):
             if key in expected:
                 raise ValueError(f"Duplicate class definition {key}")
             expected[key] = record
-    missing = DEMO_MISSING if build == "demo-2000" else set()
-    if len(expected) != 221 or expected.keys() - missing != classes.keys():
+    missing = DEMO_MISSING if (build, module) == ("demo-2000", "fgamex86") else set()
+    total = {"alice": 59, "cgamex86": 6, "fgamex86": 221}[module]
+    if len(expected) != total or expected.keys() - missing != classes.keys():
         raise ValueError(
             f"{build} class inventory changed: {expected.keys() ^ classes.keys()}"
         )
@@ -203,6 +207,7 @@ def verify_classes(build, objects, located, regions, dll, writer, check):
         writer.writerow(
             [
                 build,
+                module,
                 name,
                 parent,
                 alias or "-",
@@ -216,7 +221,7 @@ def verify_classes(build, objects, located, regions, dll, writer, check):
             ]
         )
     print(
-        f"{build}: {len(classes)} class registrations, {count} independently located factories",
+        f"{build} {module}: {len(classes)} class registrations, {count} independently located factories",
         flush=True,
     )
     return classes
