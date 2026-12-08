@@ -6,6 +6,7 @@ from pathlib import Path
 from struct import pack
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from call_targets import Callee, follow_calls
 from link_audit import Contribution, Evidence, Reference, Region, Symbol, audit
 from probe_pmove import DIR32, REL32
 
@@ -28,6 +29,73 @@ def compare(text, located, ro=b"", rw=b"", zero=0):
             b".data": Region(DATA + 4096, rw, len(rw) + zero),
         },
     )
+
+
+class CallTargetTests(unittest.TestCase):
+    def setUp(self):
+        self.text = bytearray(128)
+        self.located = []
+        self.pending = []
+
+    def put(self, start, name, target=None, *, pending=False, opcode=0xE8):
+        if target is None:
+            fn = body(name, b"\xc3")
+        else:
+            symbol, dest = target
+            ref = Reference(1, REL32, Symbol(symbol, 0, 0, 32, 2))
+            fn = body(name, bytes([opcode]) + bytes(4) + b"\xc3", [ref])
+            self.text[start + 1 : start + 5] = pack("<i", dest - start - 5)
+        self.text[start] = fn.code[0]
+        self.text[start + len(fn.code) - 1] = 0xC3
+        if pending:
+            self.pending.append((name, fn))
+        else:
+            self.located.append((fn, BASE + start))
+
+    def check(self, fixups=lambda *_: True):
+        parts = {b".text": Region(BASE, bytes(self.text), len(self.text))}
+        return dict(follow_calls(self.located, self.pending, parts, fixups))
+
+    def test_relink_only_from_original_search(self):
+        self.put(0, "caller", ("wrapper", 20))
+        self.put(10, "other", ("wrapper", 20), opcode=0xE9)
+        self.put(20, "wrapper", ("worker", 40), pending=True)
+        self.put(40, "worker")
+        self.assertEqual(self.check(), {"wrapper": Callee(BASE + 20, 2, "equal")})
+        self.assertEqual(self.check(lambda *_: False)["wrapper"].evidence, "fixups")
+        for byte in (20, 21, 25):
+            self.text[byte] ^= 1
+            self.assertEqual(self.check()["wrapper"].evidence, "different")
+            self.text[byte] ^= 1
+        # The worker also matches as a called body. It cannot supply the
+        # wrapper's operand once it leaves the set of primary candidates.
+        self.located.pop()
+        self.put(40, "worker", pending=True)
+        self.put(60, "third", ("worker", 40))
+        found = self.check()
+        self.assertEqual(found["wrapper"].evidence, "unresolved")
+        self.assertEqual(found["worker"].evidence, "equal")
+
+    def test_ignore_conflicting_or_reused_evidence(self):
+        self.put(0, "first", ("test", 40))
+        self.put(0, "folded", ("test", 40))
+        self.put(40, "test", pending=True)
+        self.assertEqual(self.check()["test"].callers, 1)
+        # One instruction, two different symbols. Neither gets a vote.
+        self.put(0, "diff", ("alternative", 40))
+        self.assertFalse(self.check())
+        self.put(10, "second", ("test", 40))
+        self.put(20, "third", ("test", 50))
+        self.assertFalse(self.check())
+
+    def test_reject_addends_non_calls_and_out_of_range_targets(self):
+        self.put(0, "jump_if", ("test", 40), opcode=0x85)
+        self.put(10, "address_inside", ("test", 40))
+        self.located[-1][0].code = b"\xe8\x01\x00\x00\x00\xc3"
+        self.put(40, "test", pending=True)
+        self.assertFalse(self.check())
+        self.put(20, "call", ("test", 130))
+        self.assertEqual(self.check()["test"].evidence, "outside")
 
 
 class LinkAuditTests(unittest.TestCase):

@@ -47,6 +47,12 @@ No call now contradicts an independently located target in this survey. The [dis
 
 The [demo overlay](tools/match_overlays.py) restores the `demo` directory, `music/intro`, joystick threshold 0.15 and four diagnostic calls. In `FS_ReadFileEx`, the journal messages at offsets `0xec` and `0x227` call `Com_DPrintf`. The cache hit still uses `Com_Printf`. The recursion warning in `CL_Shutdown` and winding coordinates in `pw` use CRT `printf` at `0x004e766f`. The [survey](tools/survey.py) checks the selected stdout stream and three shared calls against the `fprintf` destination used by OpenGL logging. The masked instructions alone could not distinguish any of these choices.
 
+### Short and repeated callees
+
+Following direct calls and jumps from the first search recovered **406 additional starts covering 9,332 bytes** in the 2011 images. The engine contributes 199, the game 181 and the client 26. Two or more distinct callers agree on 226 starts. The earlier search had skipped 337 as too short and found several possible locations for 69. The new check includes all 23 one-byte returns. The target bytes match at the address the original caller uses, but these counts depend on identifying that caller. They remain separate from the 1,032 above.
+
+The [same check](tools/README.md#short-and-repeated-callees) recovered 41 starts in the demo engine, 112 in its game DLL and 115 in the disc game DLL, plus 12 in each 2000 client. See the [individual results](analysis/callees.tsv). All five 2000 copies of `Q_stricmp` now match at their call destinations.
+
 ### Player events
 
 All **298 player registrations** in the [three arrays](analysis/player-events.tsv) agree with the script names in the original DLLs. The disc and remaster register the same 103 events in different orders. The demo registers 92. Rebuilding the smaller demo initializer gained a 672-byte candidate at `0x100dfb00`. Reordering the disc assignments resolved ten conflicts with known function addresses.

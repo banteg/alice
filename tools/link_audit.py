@@ -179,30 +179,21 @@ def image_parts(data):
     return result
 
 
-def audit(located, parts):
-    """Classify every masked word, then rebuild the independently anchored bodies."""
-    base, text, _ = parts[b".text"]
+def anchors(located, parts):
+    """Resolve operands from the primary search, without borrowing any call votes."""
     # VC6 merged many constants into the writable section. Check both,
     # including the loader's zero-fill, before calling a location unique.
     data = [area for name, area in parts.items() if name in (b".rdata", b".data")]
     entries = defaultdict(set)
-    uses = defaultdict(lambda: defaultdict(set))
-    records = []
     for body, address in located:
         entries[body.entry.key(body.unit)].add(address)
-        words = []
-        for ref in body.refs:
-            actual = ref.target(body.code, address, text, base)
-            uses[ref.symbol.key(body.unit)][actual].add(address)
-            words.append((ref, actual))
-        records.append((body, address, words))
 
     @lru_cache(None)
     def location(blob):
         matches = [pos for area in data for pos in area.positions(blob)]
         return matches[0] if len(matches) == 1 else None
 
-    def evidence(body, address, ref, actual):
+    def resolve(body, address, ref, actual):
         sym = ref.symbol
         key = sym.key(body.unit)
         if sym.section == body.section:
@@ -218,7 +209,33 @@ def audit(located, parts):
             if first is not None:
                 return Evidence.ANCHORED, first + sym.value
             return Evidence.REPEATED_DATA, None
-        if len(uses[key]) > 1 or len(entries[key]) > 1:
+        if len(entries[key]) > 1:
+            return Evidence.SPLIT, None
+        return None, None
+
+    return resolve
+
+
+def audit(located, parts):
+    """Classify every masked word, then rebuild the independently anchored bodies."""
+    base, text, _ = parts[b".text"]
+    resolve = anchors(located, parts)
+    uses = defaultdict(lambda: defaultdict(set))
+    records = []
+    for body, address in located:
+        words = []
+        for ref in body.refs:
+            actual = ref.target(body.code, address, text, base)
+            uses[ref.symbol.key(body.unit)][actual].add(address)
+            words.append((ref, actual))
+        records.append((body, address, words))
+
+    def evidence(body, address, ref, actual):
+        level, expected = resolve(body, address, ref, actual)
+        if level is not None:
+            return level, expected
+        key = ref.symbol.key(body.unit)
+        if len(uses[key]) > 1:
             return Evidence.SPLIT, None
         if len(uses[key][actual]) > 1:
             return Evidence.CORROBORATED, None

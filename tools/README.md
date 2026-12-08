@@ -47,7 +47,7 @@ python3 -m zipfile -e "$demo" "$work/demo"
 python3 tools/survey.py --source "$src" --demo "$work/demo" --disc "$disc" \
   --remaster "$remaster" --vc9 "$sdk" --jobs 5 --out "$work/survey"
 python3 tools/pair_candidates.py "$work/survey" > "$work/survey/pairs.tsv"
-for t in units renderer pairs linked link-issues string-calls player-events; do
+for t in units renderer pairs linked link-issues string-calls player-events callees; do
   diff -u "analysis/$t.tsv" "$work/survey/$t.tsv"
 done
 python3 tools/probe_pmove.py --source "$src" --disc "$disc" \
@@ -83,6 +83,14 @@ The [link audit](link_audit.py) starts with the survey's unique candidates. It r
 [link-issues.tsv](../analysis/link-issues.tsv) lists each concrete disagreement and a representative site for each competing inference. An offset identifies the first byte of the operand relative to the source function. Changed literals are identified by their referring instruction so the table remains reproducible when the compiler expands `__DATE__`. The complete local `candidates.tsv` includes a `link_evidence` column.
 
 The search for constants checks both `.rdata` and `.data`, including zero-initialized tails. VC6 placed many strings in the latter. An anchored call verifies the destination address of that call. The destination's own body and outgoing references have their own grade. A relinked body alone cannot establish matching global layouts or runtime behavior.
+
+### Short and repeated callees
+
+The [call pass](call_targets.py) revisits sections that were too short to search for or matched in several places. It decodes direct `E8` calls and `E9` jumps with a zero-addend COFF REL32 operand in a caller located by the first pass. A folded caller can give a physical operand several symbolic meanings. Those operands, self references and targets with conflicting addresses are excluded. Repeated calls from the same start count once.
+
+At the inferred address the checker compares the whole body, applies the same PE fixup rule as the original search and requires an independent anchor for every outgoing reference. Newly found callees cannot supply those anchors. The demo executable lacks a base relocation directory, so its absolute fixups cannot be checked. See `call_target`, `caller_starts` and `callee_check` in the local `candidates.tsv` for unresolved operands, differing bytes, fixup failures and out-of-range addresses.
+
+[callees.tsv](../analysis/callees.tsv) contains each successful object contribution. Group by build, module and address when counting starts. The summary also subtracts code already covered by the first pass. A one-byte return can be verified here even though its bytes alone cannot identify the function.
 
 ### Player events
 

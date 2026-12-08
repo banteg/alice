@@ -21,6 +21,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from alias_evidence import compare_aliases
+from call_targets import follow_calls
 from link_audit import Evidence, audit, contributions, image_parts
 from match_overlays import renderer_source, vc6_compatibility, vc6_player_events
 from player_events import declarations, verify_player_events
@@ -59,6 +60,13 @@ def matcher(data, region):
     base, text, _ = region
     fixups = sorted(image(data)[1]) if u32(data, pe + 24 + 96 + 5 * 8 + 4) else None
 
+    def correct_fixups(address, length, absolute):
+        if fixups is None:
+            return True
+        lo = bisect_left(fixups, address)
+        hi = bisect_left(fixups, address + length)
+        return fixups[lo:hi] == [address + x for x in absolute]
+
     @lru_cache(None)
     def find(length, parts, absolute):
         if sum(len(b) for _, b in parts) < 24 or len(parts[0][1]) < 5:
@@ -78,13 +86,11 @@ def matcher(data, region):
             hit = base + p
         if hit is None:
             return "absent"
-        if fixups is not None:
-            lo, hi = bisect_left(fixups, hit), bisect_left(fixups, hit + length)
-            if fixups[lo:hi] != [hit + x for x in absolute]:
-                return "fixups"
+        if not correct_fixups(hit, length, absolute):
+            return "fixups"
         return hit
 
-    return len(text), find
+    return len(text), find, correct_fixups
 
 
 def union(spans):
@@ -275,10 +281,12 @@ def string_calls(build, module, located, region, writer):
         writer.writerow([build, module, name, f"0x{target:08x}", count])
 
 
-def scan(build, module, data, objects, ledger, details, links, issues, strings):
+def scan(
+    build, module, data, objects, ledger, details, links, issues, strings, callees
+):
     image_sections = image_parts(data)
-    size, find = matcher(data, image_sections[b".text"])
-    located, rows = [], []
+    size, find, correct_fixups = matcher(data, image_sections[b".text"])
+    located, rows, pending = [], [], []
     all_spans = set()
     for unit, obj in objects:
         if obj is None:
@@ -297,6 +305,8 @@ def scan(build, module, data, objects, ledger, details, links, issues, strings):
                 counts["unique"] += 1
             else:
                 counts[result] += 1
+                if result in ("short", "multiple"):
+                    pending.append((len(rows), body))
             rows.append(
                 [
                     build,
@@ -330,9 +340,42 @@ def scan(build, module, data, objects, ledger, details, links, issues, strings):
         demo_output(located, image_sections)
     if build.endswith("-2000"):
         string_calls(build, module, located, image_sections[b".text"], strings)
-    for row in rows:
+    called = dict(follow_calls(located, pending, image_sections, correct_fixups))
+    exact = set()
+    for i, row in enumerate(rows):
         level = results.get((row[2], row[3]))
-        details.writerow([*row, level.name.lower() if level is not None else "-"])
+        record = called.get(i)
+        extra = ["-", "-", "-"]
+        if record:
+            extra = [f"0x{record.address:08x}", record.callers, record.evidence]
+            if record.evidence == "equal":
+                exact.add((record.address, row[4]))
+                callees.writerow(
+                    [
+                        build,
+                        module,
+                        extra[0],
+                        row[4],
+                        record.callers,
+                        row[6],
+                        row[2],
+                        row[3],
+                    ]
+                )
+        details.writerow(
+            [*row, level.name.lower() if level is not None else "-", *extra]
+        )
+    if exact:
+        additional = len({a for a, _ in exact} - {a for a, _ in all_spans})
+        print(
+            build,
+            module,
+            "additional call targets",
+            additional,
+            "bytes",
+            union(all_spans | exact) - union(all_spans),
+            flush=True,
+        )
 
     cumulative = set()
     for level in Evidence:
@@ -485,11 +528,24 @@ def main():
         (args.out / "link-issues.tsv").open("w") as findings,
         (args.out / "string-calls.tsv").open("w") as calls,
         (args.out / "player-events.tsv").open("w") as responses,
+        (args.out / "callees.tsv").open("w") as destinations,
     ):
-        ledger, details, links, issues, strings, events = [
+        ledger, details, links, issues, strings, events, callees = [
             csv.writer(f, delimiter="\t", lineterminator="\n")
-            for f in [units, rows, summaries, findings, calls, responses]
+            for f in [units, rows, summaries, findings, calls, responses, destinations]
         ]
+        callees.writerow(
+            [
+                "build",
+                "module",
+                "address",
+                "bytes",
+                "callers",
+                "search",
+                "unit",
+                "symbol",
+            ]
+        )
         events.writerow(
             ["build", "slot", "event", "object", "method", "callback", "target"]
         )
@@ -548,6 +604,9 @@ def main():
                 "fixed",
                 "result",
                 "link_evidence",
+                "call_target",
+                "caller_starts",
+                "callee_check",
             ]
         )
         if args.remaster:
@@ -562,6 +621,7 @@ def main():
                 links,
                 issues,
                 strings,
+                callees,
             )
         for vc9 in [False, True]:
             targets = (
@@ -622,6 +682,7 @@ def main():
                             links,
                             issues,
                             strings,
+                            callees,
                         )
                         if mod == "fgamex86":
                             verify_player_events(
