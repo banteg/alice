@@ -106,6 +106,35 @@ def object_parts(data):
     return symbols, list(sections(data, 20, count))
 
 
+def code_references(data, symbols, parts, idx):
+    """Read the operands of one code section, including multi-entry assembly."""
+    _, _, code, reloc, nr = parts[idx - 1]
+    refs = []
+    pos = 0
+    for off, target, kind in sorted(
+        unpack_from("<IIH", data, reloc + 10 * j) for j in range(nr)
+    ):
+        if kind not in (DIR32, REL32) or off < pos or off + 4 > len(code):
+            raise ValueError("unsupported relocation")
+        pos = off + 4
+        sym = symbols[target]
+        # The x86 SEH chain head at FS:[0] has no PE base fixup. Require
+        # the actual zero operand in the image instead of masking it.
+        if (
+            kind == DIR32
+            and sym.name == "__except_list"
+            and sym.section == sym.value == u32(code, off) == 0
+        ):
+            continue
+        literal = None
+        if sym.section > 0:
+            name, _, blob, _, n = parts[sym.section - 1]
+            if name == b".rdata" and not n and sym.value < len(blob):
+                literal = blob
+        refs.append(Reference(off, kind, sym, literal))
+    return refs
+
+
 def contributions(unit, data):
     """Yield the same single-entry .text sections used by the candidate survey."""
     symbols, parts = object_parts(data)
@@ -113,32 +142,10 @@ def contributions(unit, data):
     for sym in symbols.values():
         if sym.section > 0 and sym.value == 0 and sym.type == 32:
             entries[sym.section].append(sym)
-    for idx, (seg, _, code, reloc, nr) in enumerate(parts, 1):
+    for idx, (seg, _, code, _, _) in enumerate(parts, 1):
         if seg != b".text" or len(entries[idx]) != 1:
             continue
-        refs = []
-        pos = 0
-        for off, target, kind in sorted(
-            unpack_from("<IIH", data, reloc + 10 * j) for j in range(nr)
-        ):
-            if kind not in (DIR32, REL32) or off < pos or off + 4 > len(code):
-                raise ValueError("unsupported relocation")
-            pos = off + 4
-            sym = symbols[target]
-            # The x86 SEH chain head at FS:[0] has no PE base fixup. Require
-            # the actual zero operand in the image instead of masking it.
-            if (
-                kind == DIR32
-                and sym.name == "__except_list"
-                and sym.section == sym.value == u32(code, off) == 0
-            ):
-                continue
-            literal = None
-            if sym.section > 0:
-                name, _, blob, _, n = parts[sym.section - 1]
-                if name == b".rdata" and not n and sym.value < len(blob):
-                    literal = blob
-            refs.append(Reference(off, kind, sym, literal))
+        refs = code_references(data, symbols, parts, idx)
         yield Contribution(unit, idx, entries[idx][0], code, refs)
 
 

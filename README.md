@@ -300,7 +300,7 @@ The five fixtures cover noclip, walking, falling, landing and swimming. The test
 
 ## Work on matching
 
-The Windows comparison builds use Wibo and the sibling [Crimson compiler wrapper](../crimson/tools/match/cl.sh) with its `msvc6.3` profile. Set `ALICE_CL` for a compatible wrapper elsewhere. The VC9 root is `.local/vc9`, with `VC/bin/cl.exe` and `WinSDK/Include`. To extract it locally, install `msiextract` from msitools and run `just vc9`. This checks the [MSI fingerprint](https://phab.mercurial-scm.org/D8466?id=21168) before extraction.
+The Windows comparison builds use Wibo and the sibling [Crimson compiler wrapper](../crimson/tools/match/cl.sh) with its `msvc6.3` profile. Set `ALICE_CL` for a compatible wrapper elsewhere. The VC9 root is `.local/vc9`, with `VC/bin/cl.exe`, `VC/lib/libcmt.lib` and `WinSDK/Include`. To extract it locally, install `msiextract` from msitools and run `just vc9`. This checks the [MSI fingerprint](https://phab.mercurial-scm.org/D8466?id=21168) before extraction.
 
 | Command | Result |
 |---|---|

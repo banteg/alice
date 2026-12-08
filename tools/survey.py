@@ -25,6 +25,7 @@ import confirmed
 import dll_api
 import renderer_blocks
 import renderer_debug
+import runtime_links
 import string_exports
 import vtables
 from alias_evidence import compare_aliases
@@ -500,7 +501,17 @@ def scan(
     metadata = confirmed.Metadata()
     calls = [(body, called[i]) for i, body in pending if i in called]
 
-    def finish(registered, vtable_writers, api, exports):
+    def finish(registered, vtable_writers, api, exports, runtime, runtime_rows):
+        if build == "win-2011":
+            runtime.verify(
+                module,
+                located,
+                image_sections[b".text"],
+                find,
+                correct_fixups,
+                metadata,
+                runtime_rows,
+            )
         string_exports.verify(
             build,
             module,
@@ -665,6 +676,16 @@ def main():
         api.writerow(dll_api.HEADER)
         exports = table("string-exports")
         exports.writerow(string_exports.HEADER)
+        runtime_rows = table("runtime")
+        runtime_rows.writerow(runtime_links.HEADER)
+        runtime = None
+        if args.vc9:
+            crt = verify(
+                (args.vc9 / "VC/lib/libcmt.lib").read_bytes(),
+                runtime_links.DIGEST,
+                "VC9 i386 libcmt.lib",
+            )
+            runtime = runtime_links.Runtime(archive_members(crt))
         rejected = table("rejected")
         rejected.writerow(
             [
@@ -906,7 +927,14 @@ def main():
                             check,
                             metadata,
                         )
-                        for row in finish(registered, vtable_writers, api, exports):
+                        for row in finish(
+                            registered,
+                            vtable_writers,
+                            api,
+                            exports,
+                            runtime,
+                            runtime_rows,
+                        ):
                             additional.writerow([build, mod, *row])
                         if mod == "fgamex86":
                             verify_player_events(

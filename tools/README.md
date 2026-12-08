@@ -36,7 +36,7 @@ Use the Git repository fetched above and Python 3.13. The [study](../BUILDS.md) 
 
 * `disc` contains the 2000 CD's `alice.exe` and `base/{fgamex86,cgamex86}.dll`. The other installed retail sample has different hashes.
 * `remaster` contains the 2011 `bin/alice.exe`, both `bin/*gamex86.dll` files and `lib/renderer.lib`.
-* `sdk` is the extracted Microsoft Visual C++ Compiler for Python 2.7 directory containing `VC/bin/cl.exe` and `WinSDK/Include`. I used VC9 15.00.30729.01 from the 87,891,968-byte MSI with SHA-256 `070474db76a2e625513a5835df4595df9324d820f9cc97eab2a596dcbc2f5cbf`. The same Crimson wrapper runs both compiler profiles.
+* `sdk` is the extracted Microsoft Visual C++ Compiler for Python 2.7 directory containing `VC/bin/cl.exe`, `VC/lib/libcmt.lib` and `WinSDK/Include`. I used VC9 15.00.30729.01 from the 87,891,968-byte MSI with SHA-256 `070474db76a2e625513a5835df4595df9324d820f9cc97eab2a596dcbc2f5cbf`. The same Crimson wrapper runs both compiler profiles.
 
 The survey expects an extracted demo directory. The movement and device probes take the original self-extracting ZIP. Use fresh output paths.
 
@@ -156,9 +156,17 @@ The [export check](string_exports.py) compares the 2000 string implementation's 
 
 Each record in [string-exports.tsv](../analysis/string-exports.tsv) identifies an ordinal and address. The checker compares each data symbol's complete initialized bytes, including the one-byte zero-fill, and checks method bodies at those addresses. The `api` step includes only complete bodies. Exported data can resolve operands but contributes no code bytes.
 
+### VC9 runtime targets
+
+[The runtime check](runtime_links.py) reads the SHA-256-pinned x86 `libcmt.lib` from the same compiler installation. It handles multiple public labels in a single assembly section and leaves multiply defined names out. It skips import records and the thread-local destructor section with unsupported section-relative operands.
+
+[The results](../analysis/runtime.tsv) report one target per symbol per image. `unique` uses the ordinary fixed-byte search and the image's base fixups. `linked` requires a unique match after accounting for known runtime operands. `callers` requires at least two unambiguous, separately located runtime callers to agree and checks the candidate body at that destination. These last two grades also check section-local references and repeated symbol bases. They locate runtime code without claiming that all its own references are known.
+
+The runtime search receives only the list of requested symbols. Its caller evidence is fixed before following short wrappers. Original game operands are checked against the resulting addresses afterward. Only the compared Alice bodies count toward coverage.
+
 ### Combined coverage
 
-The [final pass](confirmed.py) uses the DLL interfaces, named exports, class records, event arrays and virtual tables as an address book for previously unresolved external symbols. It compares each complete body again, checking its fixups, fixed bytes and every relocated operand. It excludes instructions that supplied these DLL addresses or class registrations, or populated event arrays. No address inferred from this pass can become evidence for another result. [metadata.tsv](../analysis/metadata.tsv) gives the entry source and the additional targets used for each successful comparison. Some were already checked as virtual methods.
+The [final pass](confirmed.py) uses runtime targets, the DLL interfaces, named exports, class records, event arrays and virtual tables as an address book for previously unresolved external symbols. It compares each complete body again, checking its fixups, fixed bytes and every relocated operand. It excludes instructions that supplied these DLL addresses or class registrations, or populated event arrays. No address inferred from this pass can become evidence for another result. [metadata.tsv](../analysis/metadata.tsv) gives the entry source and the additional targets used for each successful comparison. Some were already checked as virtual methods.
 
 [confirmed.tsv](../analysis/confirmed.tsv) joins these results with the initial `fixed` and `anchored` candidates, direct callees and complete comparisons at registered, virtual and API addresses. Within each image, the six steps accumulate distinct starts and the union of their byte ranges. `added_starts` counts previously unverified bodies, including bodies that had a tentative search address. `spans` counts distinct address and length pairs for that step before removing overlap with earlier steps. The library overlaps the 2011 engine and is excluded. Zeroes for the on-disc 2000 engine mean there was no comparable code image.
 

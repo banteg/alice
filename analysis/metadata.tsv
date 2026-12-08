@@ -1425,26 +1425,153 @@ demo-2000	fgamex86	0x10103ab0	16	virtual	program.cpp	?classinfo@dfunction_t@@UAE
 demo-2000	fgamex86	0x10103c90	16	virtual	program.cpp	?classinfo@type_t@@UAEPAVClassDef@@XZ	?ClassInfo@type_t@@2VClassDef@@A=0x102f4508
 demo-2000	fgamex86	0x10002cb0	32	export	str.cpp	?tolower@str@@QAEXXZ	?tolower@str@@SAPADPAD@Z=0x1013fda0
 demo-2000	fgamex86	0x10002d30	32	export	str.cpp	?toupper@str@@QAEXXZ	?toupper@str@@SAPADPAD@Z=0x1013fdd0
+win-2011	alice	0x00401000	93	search	alias.c	_AliasListNode_New	_memset=0x004d4950
+win-2011	alice	0x00401060	71	search	alias.c	_AliasList_New	_memset=0x004d4950 _strncpy=0x004d49d0
+win-2011	alice	0x00401400	387	search	alias.c	_Alias_ListSort	_memset=0x004d4950 _strncmp=0x004d4d39
+win-2011	alice	0x00401640	204	search	alias.c	_Alias_ListFindNode	_strncmp=0x004d4d39 _tolower=0x004d4f1b
+win-2011	alice	0x00401730	426	search	alias.c	_Alias_ListFindRandomRange	_strncmp=0x004d4d39 _tolower=0x004d4f1b
+win-2011	alice	0x004019d0	344	search	alias.c	_Alias_ListAdd	_strncmp=0x004d4d39 _strncpy=0x004d49d0 _tolower=0x004d4f1b
+win-2011	alice	0x00405c10	40	search	cl_consolecmds.cpp	??_Gstrdata@@QAEPAXI@Z	??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x00405e40	41	search	cl_consolecmds.cpp	?DelRef@strdata@@QAE_NXZ	??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x00409f80	33	search	cl_main.c	_CL_RefStaticMalloc	_memset=0x004d4950
+win-2011	alice	0x0040e3b0	547	search	cm_marks.c	_CM_ChopPolyBehindPlane	_memcpy=0x004d5030
+win-2011	alice	0x004119f0	367	search	cm_patch.c	_CM_PositionTestInPatchCollide	__chkstk=0x004d53a0
+win-2011	alice	0x004127a0	44	search	cm_polylib.c	_CopyWinding	_memcpy=0x004d5030
+win-2011	alice	0x004131c0	1121	search	cm_polylib.c	_AddWindingToConvexHull	__chkstk=0x004d53a0 _memcpy=0x004d5030
+win-2011	alice	0x00416d40	181	search	common.c	_Com_StringContains	_toupper=0x004d71dc
+win-2011	alice	0x00416e00	234	search	common.c	_Com_Filter	_toupper=0x004d71dc
+win-2011	alice	0x00418ba0	54	search	cvar.c	_Cvar_ValidateString	_strchr=0x004d7350
+win-2011	alice	0x00419c40	87	search	files.c	_FS_WriteMemoryFile	_memcpy=0x004d5030 _realloc=0x004d740e
+win-2011	alice	0x00419e10	58	search	files.c	_FS_filelength	_fseek=0x004d77b1 _ftell=0x004d79d3
+win-2011	alice	0x0041ae60	83	search	files.c	_FS_Printf	__chkstk=0x004d53a0 _vsprintf=0x004d61e4
+win-2011	alice	0x0041bd40	80	search	files.c	_FS_DosDirCompareExtension	__stricmp=0x004d8ae3
+win-2011	alice	0x0041de90	160	search	md4.c	_MD4Update	_memcpy=0x004d5030
+win-2011	alice	0x0041e000	113	search	memory.c	_Z_Free	_free=0x004d7a41
+win-2011	alice	0x0041e4d0	33	search	memory.c	_Hunk_Alloc	_memset=0x004d4950
+win-2011	alice	0x0041e560	33	search	memory.c	_Z_Malloc	_memset=0x004d4950
+win-2011	alice	0x0041e680	34	search	msg.c	_MSG_WriteData	_memcpy=0x004d5030
+win-2011	alice	0x0041f680	342	search	msg.c	_MSG_GetNullEntityState	_memset=0x004d4950
+win-2011	alice	0x00420540	85	search	net_chan.c	_Netchan_Setup	_memset=0x004d4950
+win-2011	alice	0x00420b90	153	search	net_chan.c	_NET_OutOfBandPrint	__chkstk=0x004d53a0 _vsprintf=0x004d61e4
+win-2011	alice	0x004256e0	58	search	q_shared.c	_Q_strlwr	_tolower=0x004d4f1b
+win-2011	alice	0x00425720	80	search	q_shared.c	_Q_strncpyz	_strncpy=0x004d49d0
+win-2011	alice	0x00425830	111	search	q_shared.c	_Com_sprintf	__chkstk=0x004d53a0 _strncpy=0x004d49d0 _vsprintf=0x004d61e4
+win-2011	alice	0x00428100	162	search	snd_mem.c	_ResampleWAV	_memcpy=0x004d5030
+win-2011	alice	0x0042c220	193	search	sv_game.c	_SV_SetBrushModel	_atoi=0x004d4b23
+win-2011	alice	0x00432180	106	search	tiki_main.cpp	_TIKI_ExtractPath	_memcpy=0x004d5030
+win-2011	alice	0x00432400	797	search	tiki_main.cpp	_TIKI_InitTiki	_memcpy=0x004d5030 _memset=0x004d4950
+win-2011	alice	0x00434d70	505	search	tiki_main.cpp	_TIKI_Anim_Random	_rand=0x004d4f59
+win-2011	alice	0x0043cb70	79	search	tiki_script.cpp	??0TikiScript@@QAE@XZ	_memset=0x004d4950
+win-2011	alice	0x0043d170	103	search	tiki_script.cpp	?Close@TikiScript@@QAEXXZ	_memset=0x004d4950
+win-2011	alice	0x0043d210	75	search	tiki_script.cpp	?Parse@TikiScript@@QAEXPBDH0@Z	_strncpy=0x004d49d0
+win-2011	alice	0x0043d260	147	search	tiki_script.cpp	?LoadFile@TikiScript@@QAE?AW4qboolean@@PBDW42@@Z	_memcpy=0x004d5030
+win-2011	alice	0x0043dec0	297	search	unzip.c	_unzlocal_SearchCentralDir	_fread=0x004d8063 _fseek=0x004d77b1 _ftell=0x004d79d3
+win-2011	alice	0x0043e230	814	search	unzip.c	_unzlocal_GetCurrentFileInfoInternal	_fread=0x004d8063 _fseek=0x004d77b1
+win-2011	alice	0x0043e730	456	search	unzip.c	_unzlocal_CheckCurrentFileCoherencyHeader	_fseek=0x004d77b1
+win-2011	alice	0x0043e960	135	search	unzip.c	_unzGetLocalExtrafield	_fread=0x004d8063 _fseek=0x004d77b1
+win-2011	alice	0x0043e9f0	124	search	unzip.c	_unzGetGlobalComment	_fread=0x004d8063 _fseek=0x004d77b1
+win-2011	alice	0x0043eb90	43	search	unzip.c	_inflate_set_dictionary	_memcpy=0x004d5030
+win-2011	alice	0x0043ebd0	238	search	unzip.c	_inflate_flush	_memcpy=0x004d5030
+win-2011	alice	0x00441220	435	search	unzip.c	_unzReadCurrentFile	_fread=0x004d8063 _fseek=0x004d77b1
+win-2011	alice	0x004413e0	163	search	unzip.c	_unzseek	__chkstk=0x004d53a0
+win-2011	alice	0x004416a0	50	search	unzip.c	_unzClose	_fclose=0x004d7d2a
+win-2011	alice	0x00442120	84	search	cl_ui.cpp	??4str@@QAEXABV0@@Z	??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x00459fe0	46	search	cl_uiview3d.cpp	?AddTail@?$UList@PAVUIWidget@@@@QAEXAAPAVUIWidget@@@Z	??2@YAPAXI@Z=0x004da605
+win-2011	alice	0x0045a060	54	search	cl_uiview3d.cpp	?RemoveAllItems@?$UList@PAVUIWidget@@@@QAEXXZ	??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x004213e0	69	search	q_math.c	_erandom	__CIlog=0x004d9b70 _rand=0x004d4f59
+win-2011	alice	0x00422380	103	search	q_math.c	_VectorNormalize	__CIsqrt=0x004d5930
+win-2011	alice	0x00422450	123	search	q_math.c	_VectorNormalize2	__CIsqrt=0x004d5930
+win-2011	alice	0x00422630	42	search	q_math.c	_VectorLength	__CIsqrt=0x004d5930
+win-2011	alice	0x00422920	43	search	q_math.c	_normalize2	__CIsqrt=0x004d5930
+win-2011	alice	0x00422950	62	search	q_math.c	_normalize3	__CIsqrt=0x004d5930
+win-2011	alice	0x00422ec0	174	search	q_math.c	_BoundingBoxToInteger	__ftol2_sse=0x004d4f80
+win-2011	alice	0x00423200	118	search	q_math.c	_NormalizeQuat	__CIsqrt=0x004d5930
+win-2011	alice	0x004235c0	372	search	q_math.c	_SlerpQuaternion	__CIacos=0x004d9ce0 __CIsin=0x004da340
 win-2011	alice	0x00445ea0	78	search	fakkinventory.cpp	??1SafePtrBase@@UAE@XZ	??_7SafePtrBase@@6B@=0x0051f8c8
 win-2011	alice	0x0044f8a0	51	search	alicehud.cpp	??0HUD_ItemFoldout@@QAE@XZ	??_7HUD_ItemFoldout@@6B@=0x0052171c
 win-2011	alice	0x0044f920	48	search	alicehud.cpp	??0HUD_Riser@@QAE@XZ	??_7HUD_Riser@@6B@=0x005217bc
+win-2011	alice	0x0045a7d0	78	search	script.cpp	?Close@Script@@QAEXXZ	_memset=0x004d4950
+win-2011	alice	0x0045aad0	117	search	script.cpp	?GetLine@Script@@QAEPBD_N@Z	_memcpy=0x004d5030
+win-2011	alice	0x0045ab50	103	search	script.cpp	?GetRaw@Script@@QAEPBDXZ	_memcpy=0x004d5030 _memset=0x004d4950
+win-2011	alice	0x0045b730	59	search	usignal.cpp	?FreeObjectList@?$Container@V?$SafePtr@VListener@@@@@@QAEXXZ	??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x0045c620	28	search	class.cpp	?Shutdown@ClassDef@@QAEXXZ	??3@YAXPAX@Z=0x004d53cb
 win-2011	alice	0x0045e4e0	82	search	class.cpp	??$?8VListener@@@@YAHV?$SafePtr@VListener@@@@PAVListener@@@Z	??_7SafePtrBase@@6B@=0x0051f8c8
+win-2011	alice	0x0045d8e0	96	search	listener.cpp	?GetInteger@EventVar@@QAEHAAVEvent@@@Z	__ftol2_sse=0x004d4f80 _atoi=0x004d4b23
+win-2011	alice	0x0045d940	116	search	listener.cpp	?GetFloat@EventVar@@QAEMAAVEvent@@@Z	_atof=0x004d4cab
+win-2011	alice	0x0045da70	90	search	listener.cpp	?IsNumeric@@YA?AW4qboolean@@PBD@Z	_isdigit=0x004dd483
+win-2011	alice	0x0045db30	641	search	listener.cpp	?Setup@EventArgDef@@QAEXPBD000@Z	_atof=0x004d4cab _isupper=0x004dd385 _strchr=0x004d7350 _strncpy=0x004d49d0 _tolower=0x004d4f1b
+win-2011	alice	0x00461d70	96	search	str.cpp	?isNumeric@str@@SA_NPBD@Z	_isdigit=0x004dd483
+win-2011	alice	0x00461dd0	70	search	str.cpp	?snprintf@str@@SAXPADHPBDZZ	__chkstk=0x004d53a0 _strncpy=0x004d49d0 _vsprintf=0x004d61e4
+win-2011	alice	0x00461e20	127	search	str.cpp	?EnsureDataWritable@str@@IAEXXZ	??2@YAPAXI@Z=0x004da605 ??3@YAXPAX@Z=0x004d53cb _strncpy=0x004d49d0
+win-2011	alice	0x00461ea0	203	search	str.cpp	?EnsureAlloced@str@@IAEXH_N@Z	??2@YAPAXI@Z=0x004da605 ??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x004ace30	98	search	ui_init.cpp	?RemoveAllItems@?$UList@Vstr@@@@QAEXXZ	??3@YAXPAX@Z=0x004d53cb
 win-2011	alice	0x004ad7b0	82	search	uiwindowmanager.cpp	??$?9VUIWidget@@@@YAHPAVUIWidget@@V?$SafePtr@VUIWidget@@@@@Z	??_7SafePtrBase@@6B@=0x0051f8c8
+win-2011	alice	0x004b35f0	51	search	uiwidget.cpp	??1UIKeyCmd@@QAE@XZ	??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x004b5720	71	search	uiwidget.cpp	??_GUIKeyCmd@@QAEPAXI@Z	??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x004bb7f0	81	search	uinotepad.cpp	??0uipopup_describe@@QAE@Vstr@@HPAX1@Z	??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x004bf810	388	search	ucolor.cpp	??0UColor@@QAE@VUColorHSV@@@Z	__ftol2_sse=0x004d4f80
 win-2011	alice	0x004bff00	52	search	uibutton.cpp	?setButton@ToggleCVar@@QAEXPAVUIButton@@@Z	?W_Button_Pressed@@3VEvent@@A=0x011c2c10
 win-2011	alice	0x004bff90	52	search	uibutton.cpp	?setButton@ExecCmd@@QAEXPAVUIButton@@@Z	?W_Button_Pressed@@3VEvent@@A=0x011c2c10
+win-2011	alice	0x004c0ad0	216	search	uifont.cpp	?getWidth@UIFont@@QAEHPBDH@Z	__ftol2_sse=0x004d4f80
+win-2011	alice	0x004c0bb0	96	search	uifont.cpp	?getCharWidth@UIFont@@QAEHD@Z	__ftol2_sse=0x004d4f80
 win-2011	alice	0x004c1c90	38	search	uidialog.cpp	??0UIDialog@@QAE@XZ	??_7UIDialog@@6B@=0x005409f4
+win-2011	alice	0x004c2540	45	search	uilistctrl.cpp	?Sort@?$Container@PAVUIListCtrlItem@@@@QAEXP6AHPBX0@Z@Z	_qsort=0x004d9150
+win-2011	alice	0x004c3a80	177	search	uilist.cpp	?FrameInitialized@UIList@@UAEXXZ	??2@YAPAXI@Z=0x004da605
 win-2011	alice	0x004c65c0	32	search	uiwidget3d.cpp	??0UIAlice3D@@QAE@XZ	??_7UIAlice3D@@6B@=0x00540e8c
+win-2011	alice	0x004ca980	43	search	uivertscroll.cpp	?getItemFromHeight@UIVertScroll@@QAEHM@Z	__ftol2_sse=0x004d4f80
+win-2011	alice	0x004cb340	105	search	uislider.cpp	??0str@@QAE@M@Z	_sprintf=0x004d62c7
 win-2011	alice	0x004cdd90	96	search	uimultilineedit.cpp	?MouseDragged@UIMultiLineEdit@@QAEXPAVEvent@@@Z	?EV_Time_Dragged@@3VEvent@@A=0x011c3fe0
+win-2011	alice	0x004cee50	36	search	uifield.cpp	??0UIFieldEdit@@QAE@XZ	_memset=0x004d4950
 win-2011	alice	0x004d1980	46	search	uistatusbar.cpp	??0UIWindowSizer@@QAE@XZ	??_7UIWindowSizer@@6B@=0x00542074
 win-2011	alice	0x004d19c0	54	search	uistatusbar.cpp	??0UIWindowSizer@@QAE@PAVUIWidget@@@Z	??_7UIWindowSizer@@6B@=0x00542074
 win-2011	alice	0x004d1b30	44	search	uistatusbar.cpp	??0UIStatusBar@@QAE@XZ	??_7UIStatusBar@@6B@=0x005420cc
 win-2011	alice	0x004d1d70	72	search	uistatusbar.cpp	?FrameInitialized@UIStatusBar@@UAEXXZ	?W_RealignWidget@@3VEvent@@A=0x011c2278 ?W_SizeChanged@@3VEvent@@A=0x011c1170
 win-2011	alice	0x004d23f0	32	search	uifakkbindlist.cpp	??0UIFakkBindListLabel@@QAE@XZ	??_7UIFakkBindListLabel@@6B@=0x0054213c
+win-2011	alice	0x004751b0	280	search	win_qgl.c	_BlendToName	_sprintf=0x004d62c7
+win-2011	alice	0x0046dbc0	145	search	tr_init.c	_AppendString	__chkstk=0x004d53a0 _vsprintf=0x004d61e4
+win-2011	alice	0x004881b0	44	search	tr_ghost.cpp	?length@Vector@@QAEMXZ	__CIsqrt=0x004d5930
+win-2011	alice	0x004881e0	111	search	tr_ghost.cpp	?normalize@Vector@@QAEMXZ	__CIsqrt=0x004d5930
+win-2011	alice	0x004882b0	48	search	tr_ghost.cpp	?RandomizeRange@ParticleEmitter@@QAEMMM@Z	_rand=0x004d4f59
+win-2011	alice	0x004882e0	49	search	tr_ghost.cpp	?RandomizeAngle@ParticleEmitter@@QAEMMM@Z	_rand=0x004d4f59
+win-2011	alice	0x00488320	57	search	tr_ghost.cpp	?CalculateDirection@ParticleEmitter@@QAE?AVVector@@M@Z	__CIcos=0x004da0c0 __CIsin=0x004da340
+win-2011	alice	0x00488360	228	search	tr_ghost.cpp	?GetVelocity@ParticleEmitter@@QAE?AVVector@@XZ	__CIcos=0x004da0c0 __CIsin=0x004da340 _rand=0x004d4f59
+win-2011	alice	0x00488450	285	search	tr_ghost.cpp	?GetAcceleration@ParticleEmitter@@QAE?AVVector@@XZ	__CIcos=0x004da0c0 __CIsin=0x004da340 _rand=0x004d4f59
+win-2011	alice	0x00488570	64	search	tr_ghost.cpp	?GetRate@ParticleEmitter@@QAEMXZ	_rand=0x004d4f59
+win-2011	alice	0x004885b0	64	search	tr_ghost.cpp	?GetColorRate@ParticleEmitter@@QAEMXZ	_rand=0x004d4f59
+win-2011	alice	0x00488630	64	search	tr_ghost.cpp	?GetWavyDistance@ParticleEmitter@@QAEMXZ	_rand=0x004d4f59
+win-2011	alice	0x00488670	71	search	tr_ghost.cpp	?GetBallLightningRadius@ParticleEmitter@@QAEHXZ	__ftol2_sse=0x004d4f80 _rand=0x004d4f59
+win-2011	alice	0x004886c0	78	search	tr_ghost.cpp	?GetDieTime@ParticleEmitter@@QAEMM@Z	_rand=0x004d4f59
+win-2011	alice	0x00488710	46	search	tr_ghost.cpp	?RandomizeRange@@YAMMM@Z	_rand=0x004d4f59
+win-2011	alice	0x00488d90	743	search	tr_ghost.cpp	?Load@ParticleEmitter@@QAEXPAPAD@Z	__ftol2_sse=0x004d4f80 _atof=0x004d4cab _atoi=0x004d4b23
+win-2011	alice	0x00489330	767	search	tr_ghost.cpp	?ClipAndDrawLine@GhostTexture@@QAEXVVector@@0H@Z	__ftol2_sse=0x004d4f80
+win-2011	alice	0x00489630	101	search	tr_ghost.cpp	?RotateVector@GhostTexture@@QAE?AVVector@@V2@M@Z	__CIcos=0x004da0c0 __CIsin=0x004da340
+win-2011	alice	0x00489960	60	search	tr_ghost.cpp	?ClearObjectList@?$Container@PAVParticle@@@@QAEXXZ	??2@YAPAXI@Z=0x004da605 ??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x00490f00	569	search	tr_marks.c	_R_ChopPolyBehindPlane	_memcpy=0x004d5030
+win-2011	alice	0x00491cf0	256	search	tr_bsp.c	_HSVtoRGB	__ftol2_sse=0x004d4f80 _floor=0x004da8f0
+win-2011	alice	0x00405e70	49	call	cl_consolecmds.cpp	??1str@@QAE@XZ	??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x00419d00	68	call	files.c	_FS_HashFileName	_tolower=0x004d4f1b
+win-2011	alice	0x0043dd00	22	call	tiki_script.cpp	?GetInteger@TikiScript@@QAEHW4qboolean@@@Z	_atoi=0x004d4b23
+win-2011	alice	0x00445c80	27	call	cl_ui.cpp	?floor@@YAMM@Z	_floor=0x004da8f0
+win-2011	alice	0x00441f60	60	call	cl_ui.cpp	?FreeObjectList@?$Container@VEventVar@@@@QAEXXZ	??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x00421e70	43	call	q_math.c	_AngleNormalize360	__ftol2_sse=0x004d4f80
+win-2011	alice	0x00422d60	43	call	q_math.c	_anglemod	__ftol2_sse=0x004d4f80
 win-2011	alice	0x0044eba0	25	call	alicehud.cpp	??0AliceHud@@QAE@XZ	??_7AliceHud@@6B@=0x0052161c
 win-2011	alice	0x00453e10	19	call	filepickerclass.cpp	?CloseWindow@FilePickerClass@@IAEXXZ	?EV_Remove@@3VEvent@@A=0x007cf438
+win-2011	alice	0x0045c990	82	call	class.cpp	?CLASS_Print@@YAXPAU_iobuf@@PBDZZ	_fprintf=0x004dd108 _vsprintf=0x004d61e4
 win-2011	alice	0x0045ca70	20	call	class.cpp	??0Class@@QAE@XZ	??_7Class@@6B@=0x00522db4
 win-2011	alice	0x0045ce50	11	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x00522db4
+win-2011	alice	0x0045d720	82	call	listener.cpp	?EV_Print@@YAXPAU_iobuf@@PBDZZ	_fprintf=0x004dd108 _vsprintf=0x004d61e4
+win-2011	alice	0x0045e390	60	call	listener.cpp	?FreeObjectList@?$Container@VEventArgDef@@@@QAEXXZ	??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x004b18b0	40	call	uiwidget.cpp	?FreeObjectList@?$Container@PAVUIWidget@@@@QAEXXZ	??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x004b18e0	71	call	uiwidget.cpp	?ClearObjectList@?$Container@PAVUIWidget@@@@QAEXXZ	??2@YAPAXI@Z=0x004da605 ??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x004ba110	70	call	menumanager.cpp	?Push@?$Stack@PAVMenu@@@@QAEXPAVMenu@@@Z	??2@YAPAXI@Z=0x004da605
+win-2011	alice	0x004c0c10	24	call	uifont.cpp	?getHeight@UIFont@@QAEHXZ	__ftol2_sse=0x004d4f80
 win-2011	alice	0x004d2420	30	call	uifakkbindlist.cpp	??0UIFakkBindListLabel@@QAE@PAVUIFakkBindList@@@Z	??_7UIFakkBindListLabel@@6B@=0x0054213c
+win-2011	alice	0x0047ce00	68	call	tr_image.c	_generateHashValue	_tolower=0x004d4f1b
+win-2011	alice	0x00482420	68	call	tr_shader.c	_generateHashValue	_tolower=0x004d4f1b
+win-2011	alice	0x004899b0	172	call	tr_ghost.cpp	?Resize@?$Container@PAVParticle@@@@QAEXH@Z	??2@YAPAXI@Z=0x004da605 ??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x00489d90	172	call	tr_ghost.cpp	?Resize@?$Container@PAVParticleEmitter@@@@QAEXH@Z	??2@YAPAXI@Z=0x004da605 ??3@YAXPAX@Z=0x004d53cb
+win-2011	alice	0x00489e70	172	call	tr_ghost.cpp	?Resize@?$Container@PAVGhostTexture@@@@QAEXH@Z	??2@YAPAXI@Z=0x004da605 ??3@YAXPAX@Z=0x004d53cb
 win-2011	alice	0x004b8ed0	21	registration	uifloatingwindow.cpp	?ClosePressed@UIFloatingWindow@@QAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x007cf438
 win-2011	alice	0x004be4c0	30	virtual	uiconsole.cpp	?FrameInitialized@UIConsole@@UAEXXZ	?W_SizeChanged@@3VEvent@@A=0x011c1170
 win-2011	alice	0x004594c0	39	virtual	cl_uiview3d.cpp	?FrameInitialized@View3D@@UAEXXZ	?W_Activated@@3VEvent@@A=0x011c0e00 ?W_Deactivated@@3VEvent@@A=0x011c22d0
@@ -1508,52 +1635,105 @@ win-2011	alice	0x004594b0	6	virtual	cl_uiview3d.cpp	?classinfo@View3D@@UAEPAVCla
 win-2011	alice	0x00457280	6	virtual	maprunnerclass.cpp	?classinfo@ViewSpawnerClass@@UAEPAVClassDef@@XZ	?ClassInfo@ViewSpawnerClass@@2VClassDef@@A=0x007ced78
 win-2011	alice	0x004503f0	6	virtual	cl_uibind.cpp	?classinfo@bindlistener@@UAEPAVClassDef@@XZ	?ClassInfo@bindlistener@@2VClassDef@@A=0x007ce380
 win-2011	alice	0x00441c30	6	virtual	invlistener.cpp	?classinfo@invlistener@@UAEPAVClassDef@@XZ	?ClassInfo@invlistener@@2VClassDef@@A=0x007cb878
+win-2011	alice	0x00455710	22	virtual	uifakkloadgameclass.cpp	?getListItemValue@FAKKLoadGameItem@@UAEHH@Z	_atol=0x004d4af4
+win-2011	alice	0x00454090	22	virtual	filepickerclass.cpp	?getListItemValue@FilePickerItem@@UAEHH@Z	_atol=0x004d4af4
+win-2011	alice	0x0044d300	22	virtual	cl_ui.cpp	?getListItemValue@TestListItem@@UAEHH@Z	_atol=0x004d4af4
+win-2011	cgamex86	0x30026f00	69	search	q_math.c	_erandom	__CIlog=0x30034d90 _rand=0x30033678
+win-2011	cgamex86	0x30027ea0	103	search	q_math.c	_VectorNormalize	__CIsqrt=0x30033470
+win-2011	cgamex86	0x30027f70	123	search	q_math.c	_VectorNormalize2	__CIsqrt=0x30033470
+win-2011	cgamex86	0x30028150	42	search	q_math.c	_VectorLength	__CIsqrt=0x30033470
+win-2011	cgamex86	0x30028440	43	search	q_math.c	_normalize2	__CIsqrt=0x30033470
+win-2011	cgamex86	0x30028470	62	search	q_math.c	_normalize3	__CIsqrt=0x30033470
+win-2011	cgamex86	0x300289e0	174	search	q_math.c	_BoundingBoxToInteger	__ftol2_sse=0x300335b0
+win-2011	cgamex86	0x30028d20	118	search	q_math.c	_NormalizeQuat	__CIsqrt=0x30033470
+win-2011	cgamex86	0x300290e0	372	search	q_math.c	_SlerpQuaternion	__CIacos=0x30034ee0 __CIsin=0x30033250
+win-2011	cgamex86	0x30004a30	44	search	cg_beam.cpp	?length@Vector@@QAEMXZ	__CIsqrt=0x30033470
+win-2011	cgamex86	0x30004a60	111	search	cg_beam.cpp	?normalize@Vector@@QAEMXZ	__CIsqrt=0x30033470
+win-2011	cgamex86	0x30004ae0	40	search	cg_beam.cpp	??_Gstrdata@@QAEPAXI@Z	??3@YAXPAX@Z=0x3003365b
 win-2011	cgamex86	0x30004c80	279	search	cg_beam.cpp	?RenderSegment@@YAXVVector@@000QAEHH@Z	_cgi=0x302c0a00
+win-2011	cgamex86	0x30006780	1543	search	cg_beam.cpp	_CG_Rope	__CIsqrt=0x30033470 _cg=0x302d4080 _cgi=0x302c0a00
+win-2011	cgamex86	0x30006f00	41	search	cg_beam.cpp	?DelRef@strdata@@QAE_NXZ	??3@YAXPAX@Z=0x3003365b
+win-2011	cgamex86	0x30006f30	49	search	cg_beam.cpp	??1str@@QAE@XZ	??3@YAXPAX@Z=0x3003365b
 win-2011	cgamex86	0x300071e0	92	search	cg_beam.cpp	?AddBeamSegmentToList@@YAXHQAUpolyVert_t@@HHH@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x30007240	317	search	cg_beam.cpp	?CG_AddBeamsFromList@@YAXHH@Z	_cg=0x302d4080 _cgi=0x302c0a00
+win-2011	cgamex86	0x30007950	120	search	cg_beam.cpp	??_Estr@@QAEPAXI@Z	??3@YAXPAX@Z=0x3003365b ??_M@YGXPAXIHP6EX0@Z@Z=0x30033c58
+win-2011	cgamex86	0x30008ee0	70	search	cg_commands.cpp	?RandomizeRange@@YAMMM@Z	_rand=0x30033678
 win-2011	cgamex86	0x3000b2e0	43	search	cg_commands.cpp	?AliasResource@@YAXHPBD00@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3000b350	40	search	cg_commands.cpp	_CG_EventHelp_f	_cgi=0x302c0a00
 win-2011	cgamex86	0x3000b380	40	search	cg_commands.cpp	_CG_DumpEventHelp_f	_cgi=0x302c0a00
 win-2011	cgamex86	0x3000b420	46	search	cg_commands.cpp	_CG_ClassEvents_f	_cgi=0x302c0a00
 win-2011	cgamex86	0x3000b450	46	search	cg_commands.cpp	_CG_DumpClassEvents_f	_cgi=0x302c0a00
 win-2011	cgamex86	0x3000b500	52	search	cg_commands.cpp	?ObjectAt@?$Container@VEventVar@@@@QAEAAVEventVar@@H@Z	_cgi=0x302c0a00
+win-2011	cgamex86	0x3000bae0	84	search	cg_commands.cpp	??4str@@QAEXABV0@@Z	??3@YAXPAX@Z=0x3003365b
+win-2011	cgamex86	0x300104d0	1464	search	cg_commands.cpp	??4cg_common_data@@QAEAAV0@ABV0@@Z	??3@YAXPAX@Z=0x3003365b
+win-2011	cgamex86	0x30011900	62	search	cg_commands.cpp	?FreeObjectList@?$Container@Vstr@@@@QAEXXZ	??3@YAXPAX@Z=0x3003365b ??_M@YGXPAXIHP6EX0@Z@Z=0x30033c58
 win-2011	cgamex86	0x30012210	92	search	cg_commands.cpp	?FreeTempModel@ClientGameCommandManager@@AAEXPAVctempmodel_t@@@Z	_cgi=0x302c0a00
+win-2011	cgamex86	0x30019940	285	search	cg_commands.cpp	?AnimateTempModel@ClientGameCommandManager@@AAEXPAVctempmodel_t@@VVector@@PAUrefEntity_t@@@Z	__ftol2_sse=0x300335b0 _cg=0x302d4080 _cgi=0x302c0a00
 win-2011	cgamex86	0x3001ae80	57	search	cg_drawtools.cpp	_CG_AdjustFrom640	_cgs=0x302c0c00
 win-2011	cgamex86	0x3001aec0	154	search	cg_drawtools.cpp	?CG_TileClearBox@@YAXHHHHH@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3001af60	167	search	cg_drawtools.cpp	_CG_TileClear	_cg=0x302d4080 _cgs=0x302c0c00
 win-2011	cgamex86	0x3001b120	463	search	cg_ents.c	_CG_EntityEffects	_cg=0x302d4080 _cgi=0x302c0a00
+win-2011	cgamex86	0x3001b690	216	search	cg_ents.c	_CG_Mover	_cg=0x302d4080 _cgi=0x302c0a00 _cgs=0x302c0c00 _memset=0x30033530
+win-2011	cgamex86	0x3001b770	523	search	cg_ents.c	_CG_Sprite	_cg=0x302d4080 _cgi=0x302c0a00 _cgs=0x302c0c00 _memset=0x30033530
 win-2011	cgamex86	0x3001bba0	154	search	cg_ents.c	_CG_Decal	_cgi=0x302c0a00
 win-2011	cgamex86	0x3001bf00	859	search	cg_ents.c	_CG_CalcEntityLerpPositions	_cg=0x302d4080 _cgi=0x302c0a00
 win-2011	cgamex86	0x3001c3c0	239	search	cg_ents.c	_CG_SetEntitySoundPosition	_cg=0x302d4080 _cgi=0x302c0a00 _cgs=0x302c0c00
 win-2011	cgamex86	0x3001d3b0	66	search	cg_lightstyles.cpp	?CG_RegisterLightStyle@@YAHPBD@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3001d6f0	48	search	cg_main.c	_CG_ConfigString	_cgi=0x302c0a00 _cgs=0x302c0c00
+win-2011	cgamex86	0x3001ed80	565	search	cg_modelanim.c	_CG_SetModelAnimation	__ftol2_sse=0x300335b0 _cg=0x302d4080 _cgi=0x302c0a00
 win-2011	cgamex86	0x30020430	299	search	cg_player.cpp	_CG_ResetPlayerEntity	_cg=0x302d4080
 win-2011	cgamex86	0x30020820	157	search	cg_predict.c	_CG_Trace	_cgi=0x302c0a00
 win-2011	cgamex86	0x30020980	335	search	cg_predict.c	_CG_InterpolatePlayerStateCamera	_cg=0x302d4080
+win-2011	cgamex86	0x30020ad0	333	search	cg_predict.c	_CG_InterpolatePlayerState	__ftol2_sse=0x300335b0 _cg=0x302d4080 _cgi=0x302c0a00
 win-2011	cgamex86	0x300214f0	52	search	cg_servercmds.c	_CG_ExecuteNewServerCommands	_cgi=0x302c0a00 _cgs=0x302c0c00
 win-2011	cgamex86	0x30021530	296	search	cg_snapshot.c	_CG_ResetEntity	_cg=0x302d4080 _cgs=0x302c0c00
 win-2011	cgamex86	0x30021b20	128	search	cg_snapshot.c	_CG_ReadNextSnapshot	_cg=0x302d4080 _cgi=0x302c0a00 _cgs=0x302c0c00
 win-2011	cgamex86	0x30021ba0	312	search	cg_snapshot.c	_CG_ProcessSnapshots	_cg=0x302d4080 _cgi=0x302c0a00
 win-2011	cgamex86	0x30021ce0	75	search	cg_sound.cpp	_CG_ProcessSound	_cgi=0x302c0a00 _cgs=0x302c0c00
+win-2011	cgamex86	0x3002b200	58	search	q_shared.c	_Q_strlwr	_tolower=0x300354e8
+win-2011	cgamex86	0x3002b240	80	search	q_shared.c	_Q_strncpyz	_strncpy=0x30034400
+win-2011	cgamex86	0x3002b350	111	search	q_shared.c	_Com_sprintf	__chkstk=0x300342a0 _strncpy=0x30034400 _vsprintf=0x30034616
+win-2011	cgamex86	0x3002bfc0	79	search	script.cpp	?Close@Script@@QAEXXZ	_cgi=0x302c0a00 _memset=0x30033530
+win-2011	cgamex86	0x3002c2c0	117	search	script.cpp	?GetLine@Script@@QAEPBD_N@Z	_memcpy=0x30034700
+win-2011	cgamex86	0x3002c340	103	search	script.cpp	?GetRaw@Script@@QAEPBDXZ	_memcpy=0x30034700 _memset=0x30033530
+win-2011	cgamex86	0x3002c790	128	search	script.cpp	?LoadFile@Script@@QAEXPBD@Z	_cgi=0x302c0a00 _memcpy=0x30034700
+win-2011	cgamex86	0x3002cd60	28	search	class.cpp	?Shutdown@ClassDef@@QAEXXZ	??3@YAXPAX@Z=0x3003365b
 win-2011	cgamex86	0x3002d040	47	search	class.cpp	?checkInheritance@@YA?AW4qboolean@@PAVClassDef@@PBD@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3002d070	92	search	class.cpp	?checkInheritance@@YA?AW4qboolean@@PBD0@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3002d230	71	search	class.cpp	?inheritsFrom@Class@@QAE?AW4qboolean@@PBD@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3002d280	66	search	class.cpp	?isInheritedBy@Class@@QAE?AW4qboolean@@PBD@Z	_cgi=0x302c0a00
+win-2011	cgamex86	0x3002e210	96	search	listener.cpp	?GetInteger@EventVar@@QAEHAAVEvent@@@Z	__ftol2_sse=0x300335b0 _atoi=0x30034553
+win-2011	cgamex86	0x3002e270	116	search	listener.cpp	?GetFloat@EventVar@@QAEMAAVEvent@@@Z	_atof=0x300340ab
+win-2011	cgamex86	0x3002e3a0	90	search	listener.cpp	?IsNumeric@@YA?AW4qboolean@@PBD@Z	_isdigit=0x30035cd1
+win-2011	cgamex86	0x3002e460	641	search	listener.cpp	?Setup@EventArgDef@@QAEXPBD000@Z	_atof=0x300340ab _cgi=0x302c0a00 _isupper=0x30035bd3 _strchr=0x300341e0 _strncpy=0x30034400 _tolower=0x300354e8
 win-2011	cgamex86	0x3002ed80	52	search	listener.cpp	?ObjectAt@?$Container@VEventArgDef@@@@QAEAAVEventArgDef@@H@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3002ee10	48	search	listener.cpp	?AddressOfObjectAt@?$Container@H@@QAEPAHH@Z	_cgi=0x302c0a00
+win-2011	cgamex86	0x30030980	69	search	listener.cpp	??_Gstr@@QAEPAXI@Z	??3@YAXPAX@Z=0x3003365b
+win-2011	cgamex86	0x300323d0	96	search	str.cpp	?isNumeric@str@@SA_NPBD@Z	_isdigit=0x30035cd1
+win-2011	cgamex86	0x30032430	70	search	str.cpp	?snprintf@str@@SAXPADHPBDZZ	__chkstk=0x300342a0 _strncpy=0x30034400 _vsprintf=0x30034616
+win-2011	cgamex86	0x30032480	127	search	str.cpp	?EnsureDataWritable@str@@IAEXXZ	??2@YAPAXI@Z=0x30033704 ??3@YAXPAX@Z=0x3003365b _strncpy=0x30034400
+win-2011	cgamex86	0x30032500	203	search	str.cpp	?EnsureAlloced@str@@IAEXH_N@Z	??2@YAPAXI@Z=0x30033704 ??3@YAXPAX@Z=0x3003365b
+win-2011	cgamex86	0x30027960	43	call	q_math.c	_AngleMod	__ftol2_sse=0x300335b0
+win-2011	cgamex86	0x30027990	43	call	q_math.c	_AngleNormalize360	__ftol2_sse=0x300335b0
+win-2011	cgamex86	0x30028880	43	call	q_math.c	_anglemod	__ftol2_sse=0x300335b0
 win-2011	cgamex86	0x30006da0	49	call	cg_beam.cpp	?ObjectAt@?$Container@PAUbeamEnt_t@@@@QAEAAPAUbeamEnt_t@@H@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x30006de0	93	call	cg_beam.cpp	?RemoveObjectAt@?$Container@PAUbeamEnt_t@@@@QAEXH@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3000b550	49	call	cg_commands.cpp	?ObjectAt@?$Container@PAVemittertime_t@@@@QAEAAPAVemittertime_t@@H@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3000b5a0	49	call	cg_commands.cpp	?ObjectAt@?$Container@PAVcommandtime_t@@@@QAEAAPAVcommandtime_t@@H@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3000b5f0	49	call	cg_commands.cpp	?ObjectAt@?$Container@Vstr@@@@QAEAAVstr@@H@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3000b690	49	call	cg_commands.cpp	?ObjectAt@?$Container@PAVspawnthing_t@@@@QAEAAPAVspawnthing_t@@H@Z	_cgi=0x302c0a00
+win-2011	cgamex86	0x3000b6d0	71	call	cg_commands.cpp	?ClearObjectList@?$Container@H@@QAEXXZ	??2@YAPAXI@Z=0x30033704 ??3@YAXPAX@Z=0x3003365b
 win-2011	cgamex86	0x3000b730	49	call	cg_commands.cpp	?ObjectAt@?$Container@H@@QAEAAHH@Z	_cgi=0x302c0a00
+win-2011	cgamex86	0x3000b770	60	call	cg_commands.cpp	?FreeObjectList@?$Container@VEventVar@@@@QAEXXZ	??3@YAXPAX@Z=0x3003365b
 win-2011	cgamex86	0x30011e20	93	call	cg_commands.cpp	?RemoveObjectAt@?$Container@PAVcommandtime_t@@@@QAEXH@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x30011f40	93	call	cg_commands.cpp	?RemoveObjectAt@?$Container@PAVemittertime_t@@@@QAEXH@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3001d720	51	call	cg_main.c	_CG_GetRendererConfig	_cgi=0x302c0a00 _cgs=0x302c0c00
+win-2011	cgamex86	0x300213a0	39	call	cg_servercmds.c	_CG_ConfigStringModified	_atoi=0x30034553 _cgi=0x302c0a00 _cgs=0x302c0c00
 win-2011	cgamex86	0x3002d5f0	11	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x3006a234
+win-2011	cgamex86	0x3002ed30	60	call	listener.cpp	?FreeObjectList@?$Container@VEventArgDef@@@@QAEXXZ	??3@YAXPAX@Z=0x3003365b
 win-2011	cgamex86	0x3002edd0	49	call	listener.cpp	?ObjectAt@?$Container@PAVstr@@@@QAEAAPAVstr@@H@Z	_cgi=0x302c0a00
 win-2011	cgamex86	0x3002ee50	49	call	listener.cpp	?ObjectAt@?$Container@PAVEvent@@@@QAEAAPAVEvent@@H@Z	_cgi=0x302c0a00
+win-2011	cgamex86	0x30032250	41	call	str.cpp	?tolower@str@@SAPADPAD@Z	_tolower=0x300354e8
 win-2011	cgamex86	0x30031f90	21	registration	listener.cpp	?ScriptRemove@Listener@@AAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x302b63d0
 win-2011	cgamex86	0x3002d130	6	virtual	class.cpp	?classinfo@Class@@UAEPAVClassDef@@XZ	?ClassInfo@Class@@2VClassDef@@A=0x302b624c
 win-2011	cgamex86	0x30008ed0	6	virtual	cg_commands.cpp	?classinfo@ClientGameCommandManager@@UAEPAVClassDef@@XZ	?ClassInfo@ClientGameCommandManager@@2VClassDef@@A=0x300827e0
@@ -1561,33 +1741,56 @@ win-2011	cgamex86	0x3000b4a0	6	virtual	cg_commands.cpp	?classinfo@EmitterLoader@
 win-2011	cgamex86	0x3002e910	6	virtual	listener.cpp	?classinfo@Event@@UAEPAVClassDef@@XZ	?ClassInfo@Event@@2VClassDef@@A=0x302b62c8
 win-2011	cgamex86	0x3002ebd0	6	virtual	listener.cpp	?classinfo@Listener@@UAEPAVClassDef@@XZ	?ClassInfo@Listener@@2VClassDef@@A=0x302b62f4
 win-2011	cgamex86	0x3002bfb0	6	virtual	script.cpp	?classinfo@Script@@UAEPAVClassDef@@XZ	?ClassInfo@Script@@2VClassDef@@A=0x302b6204
+win-2011	fgamex86	0x10001660	56	search	actor.cpp	??0Vector@@QAE@PBD@Z	_sscanf=0x101099df
+win-2011	fgamex86	0x10001960	44	search	actor.cpp	?length@Vector@@QAEMXZ	__CIsqrt=0x101098b0
+win-2011	fgamex86	0x10001990	111	search	actor.cpp	?normalize@Vector@@QAEMXZ	__CIsqrt=0x101098b0
 win-2011	fgamex86	0x10001de0	78	search	actor.cpp	??1SafePtrBase@@UAE@XZ	??_7SafePtrBase@@6B@=0x1015bca4
+win-2011	fgamex86	0x10001120	40	search	actor.cpp	??_Gstrdata@@QAEPAXI@Z	??3@YAXPAX@Z=0x1010996a
+win-2011	fgamex86	0x10002210	43	search	actor.cpp	?G_Random@@YAMM@Z	_rand=0x10109fd6
 win-2011	fgamex86	0x10002330	115	search	actor.cpp	?AnimName@Animate@@QAEPBDW4bodypart_t@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100024c0	45	search	actor.cpp	?EyebeamStop@Actor@@QAEXPAVEvent@@@Z	?EV_Eyebeam_Stop@@3VEvent@@A=0x101b89b0
 win-2011	fgamex86	0x100029f0	128	search	actor.cpp	?Likes@Actor@@QAE?AW4qboolean@@PAVEntity@@@Z	?ClassInfo@Actor@@2VClassDef@@A=0x101ae13c
 win-2011	fgamex86	0x10002a70	133	search	actor.cpp	?Hates@Actor@@QAE?AW4qboolean@@PAVEntity@@@Z	?ClassInfo@Actor@@2VClassDef@@A=0x101ae13c
+win-2011	fgamex86	0x10003960	58	search	actor.cpp	?NewDialogNode@Actor@@QAEPAUDialogNode_s@@XZ	??2@YAPAXI@Z=0x1010a135 _memset=0x1010a1a0
+win-2011	fgamex86	0x100039f0	49	search	actor.cpp	?FreeDialogList@Actor@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x10003aa0	113	search	actor.cpp	?SetActorFlag@Actor@@QAEXHW4qboolean@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10003b20	123	search	actor.cpp	?GetActorFlag@Actor@@QAE?AW4qboolean@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x100041c0	68	search	actor.cpp	?SetDeltaAngles@Entity@@UAEXXZ	__ftol2_sse=0x1010a220
 win-2011	fgamex86	0x10004750	52	search	actor.cpp	?ObjectAt@?$Container@VEventVar@@@@QAEAAVEventVar@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10004bb0	52	search	actor.cpp	?ObjectAt@?$Container@Upart_t@@@@QAEAAUpart_t@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1001a510	51	search	actor.cpp	?AddressOfObjectAt@?$Container@Upart_t@@@@QAEPAUpart_t@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x100050c0	41	search	actor.cpp	?DelRef@strdata@@QAE_NXZ	??3@YAXPAX@Z=0x1010996a
+win-2011	fgamex86	0x100050f0	49	search	actor.cpp	??1str@@QAE@XZ	??3@YAXPAX@Z=0x1010996a
+win-2011	fgamex86	0x10005130	84	search	actor.cpp	??4str@@QAEXABV0@@Z	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x10006a00	119	search	actor.cpp	?ShouldAttackEntity@Actor@@QAE?AW4qboolean@@PAVEntity@@@Z	?ClassInfo@Actor@@2VClassDef@@A=0x101ae13c ?ClassInfo@Sentient@@2VClassDef@@A=0x103fc30c
 win-2011	fgamex86	0x10007410	38	search	actor.cpp	?NotifyBehavior@Actor@@QAEXPAVEvent@@@Z	?EV_Behavior_AnimDone@@3VEvent@@A=0x101b3550
 win-2011	fgamex86	0x1000ac10	108	search	actor.cpp	?FadeEvent@Actor@@QAEXPAVEvent@@@Z	?EV_DeathSinkStart@@3VEvent@@A=0x101b6da8 ?EV_Fade@@3VEvent@@A=0x101b79b0 ?EV_FadeOut@@3VEvent@@A=0x101b7bc0
 win-2011	fgamex86	0x1000e510	75	search	actor.cpp	?checkenemystunned@Actor@@QAE?AW4qboolean@@AAVConditional@@@Z	?ClassInfo@Sentient@@2VClassDef@@A=0x103fc30c
 win-2011	fgamex86	0x1000f490	264	search	actor.cpp	?SaveMode@Actor@@QAEXXZ	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10011f30	122	search	actor.cpp	?GetRandomSpot@MonsterStart@@SAPAV1@AAVstr@@@Z	__ftol2_sse=0x1010a220 _rand=0x10109fd6
+win-2011	fgamex86	0x100124a0	120	search	actor.cpp	??_Estr@@QAEPAXI@Z	??3@YAXPAX@Z=0x1010996a ??_M@YGXPAXIHP6EX0@Z@Z=0x1010a068
+win-2011	fgamex86	0x10012660	62	search	actor.cpp	?FreeObjectList@?$Container@Vstr@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a ??_M@YGXPAXIHP6EX0@Z@Z=0x1010a068
 win-2011	fgamex86	0x10018240	72	search	actor.cpp	?Finish@Actor@@QAEXH@Z	?EV_Actor_Suicide@@3VEvent@@A=0x101af558 ?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10018290	75	search	actor.cpp	?StartLimbo@Actor@@QAEXXZ	?EV_Actor_Suicide@@3VEvent@@A=0x101af558
 win-2011	fgamex86	0x10018750	88	search	actor.cpp	?Startup@MonsterStart@@QAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x10402ef0
 win-2011	fgamex86	0x10022350	69	search	actor.cpp	?TurnAIOff@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10024330	225	search	animate.cpp	?SetFrame@Animate@@QAEXHW4bodypart_t@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10024420	36	search	animate.cpp	?HasAnim@Animate@@QAE?AW4qboolean@@PBD@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10025b80	116	search	archive.cpp	?Open@FileRead@@QAE?AW4qboolean@@PBD@Z	?gi@@3Ugame_import_t@@A=0x101b9460 _memcpy=0x1010a960
+win-2011	fgamex86	0x10025c00	75	search	archive.cpp	?Read@FileRead@@QAE?AW4qboolean@@PAXI@Z	_memcpy=0x1010a960
 win-2011	fgamex86	0x10025d00	73	search	archive.cpp	?ArchiveData@Archiver@@IAEXHPAXI@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10026270	68	search	archive.cpp	?ArchiveRaw@Archiver@@QAEXPAXI@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10026560	55	search	archive.cpp	?SetObjectAt@?$Container@PAVClass@@@@QAEXHABQAVClass@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10025dd0	59	search	archive.cpp	?ArchiveBoolean@Archiver@@QAEXPAW4qboolean@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10026760	51	search	archive.cpp	??1pointer_fixup_t@@QAE@XZ	??3@YAXPAX@Z=0x1010996a
+win-2011	fgamex86	0x100269e0	71	search	archive.cpp	??_Gpointer_fixup_t@@QAEPAXI@Z	??3@YAXPAX@Z=0x1010996a
+win-2011	fgamex86	0x10026c60	125	search	archive.cpp	?FileError@Archiver@@QAAXPBDZZ	?gi@@3Ugame_import_t@@A=0x101b9460 _vsprintf=0x1010ad43
 win-2011	fgamex86	0x10027e60	100	search	beam.cpp	?Deactivate@FuncBeam@@QAEXPAVEvent@@@Z	?EV_Activate@@3VEvent@@A=0x101b6f60 ?EV_FuncBeam_Activate@@3VEvent@@A=0x101b27d8 ?EV_FuncBeam_UpdateEndpoint@@3VEvent@@A=0x101b2a98 ?EV_FuncBeam_UpdateOrigin@@3VEvent@@A=0x101b2620
 win-2011	fgamex86	0x10027ed0	479	search	beam.cpp	?Shoot@FuncBeam@@QAEXPAVEvent@@@Z	?EV_FuncBeam_Shoot@@3VEvent@@A=0x101b2830
+win-2011	fgamex86	0x1002a6a0	127	search	behavior.cpp	?DistanceTo@Entity@@QAEHVVector@@@Z	__CIsqrt=0x101098b0 __ftol2_sse=0x1010a220
+win-2011	fgamex86	0x1002a720	176	search	behavior.cpp	?DistanceTo@Entity@@QAEHPAV1@@Z	__CIsqrt=0x101098b0 __ftol2_sse=0x1010a220
+win-2011	fgamex86	0x1002a890	60	search	behavior.cpp	?setSize@StandardMovement@@QAEXVVector@@@Z	__ftol2_sse=0x1010a220
+win-2011	fgamex86	0x1002a8d0	173	search	behavior.cpp	?dist@StandardMovement@@QAEHPAVPathNode@@0@Z	__ftol2_sse=0x1010a220
 win-2011	fgamex86	0x1002af60	119	search	behavior.cpp	?Begin@HeadWatch@@UAEXAAVActor@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1002aff0	101	search	behavior.cpp	?Begin@TorsoTurn@@UAEXAAVActor@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1002e0e0	82	search	behavior.cpp	?ShowInfo@Behavior@@UAEXAAVActor@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
@@ -1602,6 +1805,7 @@ win-2011	fgamex86	0x10031220	80	search	behavior.cpp	?Begin@PlayAnim@@UAEXAAVActo
 win-2011	fgamex86	0x10032db0	91	search	behavior.cpp	?Archive@JumpAttack@@UAEXAAVArchiver@@@Z	?Archive@Class@@UAEXAAVArchiver@@@Z=0x10102960
 win-2011	fgamex86	0x10033730	99	search	behavior.cpp	?Archive@FlyCloseToEnemy@@UAEXAAVArchiver@@@Z	?Archive@Class@@UAEXAAVArchiver@@@Z=0x10102960
 win-2011	fgamex86	0x100342c0	80	search	behavior.cpp	?Archive@FlyCircle@@UAEXAAVArchiver@@@Z	?Archive@Class@@UAEXAAVArchiver@@@Z=0x10102960
+win-2011	fgamex86	0x10035b40	115	search	behavior.cpp	?Begin@Land@@UAEXAAVActor@@@Z	_sscanf=0x101099df
 win-2011	fgamex86	0x10036050	94	search	behavior.cpp	?Archive@GetCloseToEnemy@@UAEXAAVArchiver@@@Z	?Archive@Class@@UAEXAAVArchiver@@@Z=0x10102960
 win-2011	fgamex86	0x10036a10	131	search	behavior.cpp	?ShowInfo@Investigate@@UAEXAAVActor@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100373e0	54	search	behavior.cpp	?ShowInfo@TurnInvestigate@@UAEXAAVActor@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
@@ -1617,12 +1821,17 @@ win-2011	fgamex86	0x10039cb0	49	search	behavior.cpp	?End@Shock@@UAEXAAVActor@@@Z
 win-2011	fgamex86	0x1003d980	65	search	behavior.cpp	?End@PhantasmAttack@@UAEXAAVActor@@@Z	?EV_Remove@@3VEvent@@A=0x10402ef0
 win-2011	fgamex86	0x1003e530	40	search	behavior.cpp	?Begin@Summon@@UAEXAAVActor@@@Z	?EV_Actor_NotifyBehavior@@3VEvent@@A=0x101af9b0
 win-2011	fgamex86	0x1003f450	63	search	behavior.cpp	?Archive@Idle@@UAEXAAVArchiver@@@Z	?Archive@Class@@UAEXAAVArchiver@@@Z=0x10102960
+win-2011	fgamex86	0x1004b170	63	search	bspline.cpp	?Clear@BSpline@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
+win-2011	fgamex86	0x1004b1b0	1069	search	bspline.cpp	?EvalNormal@BSpline@@AAEMMAAVVector@@0@Z	__ftol2_sse=0x1010a220
+win-2011	fgamex86	0x1004b5e0	1212	search	bspline.cpp	?EvalLoop@BSpline@@AAEMMAAVVector@@0@Z	__ftol2_sse=0x1010a220 _floor=0x1010ae30
+win-2011	fgamex86	0x1004baa0	600	search	bspline.cpp	?EvalClamp@BSpline@@AAEMMAAVVector@@0@Z	__ftol2_sse=0x1010a220 _floor=0x1010ae30
 win-2011	fgamex86	0x1004c830	109	search	bspline.cpp	?CreatePath@SplinePath@@IAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1004cba0	191	search	bspline.cpp	?Archive@SplinePath@@UAEXAAVArchiver@@@Z	?EV_SplinePath_Create@@3VEvent@@A=0x101b3ab0
 win-2011	fgamex86	0x1004f4d0	115	search	camera.cpp	?Stop@Camera@@QAEXXZ	?EV_Camera_CameraThink@@3VEvent@@A=0x101b3c48
 win-2011	fgamex86	0x10053470	103	search	camera.cpp	?RemoveObjectAt@?$Container@Vstr@@@@QAEXH@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10056210	29	search	characterstate.cpp	??0BulletCam@@QAE@XZ	??_7BulletCam@@6B@=0x101656e4
 win-2011	fgamex86	0x10056350	58	search	characterstate.cpp	?ObjectAt@?$Container@VExpression@@@@QAEAAVExpression@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10060430	50	search	demondice.cpp	?SpecialFireProjectile@Weapon@@UAEXVVector@@000PAVEntity@@Vstr@@M@Z	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100618b0	101	search	doors.cpp	?DoOpen@SlidingDoor@@QAEXPAVEvent@@@Z	?EV_Door_OpenEnd@@3VEvent@@A=0x101b5ae0
 win-2011	fgamex86	0x10061920	101	search	doors.cpp	?DoClose@SlidingDoor@@QAEXPAVEvent@@@Z	?EV_Door_CloseEnd@@3VEvent@@A=0x101b5b90
 win-2011	fgamex86	0x10065000	104	search	entity.cpp	?GetRawTag@Entity@@QAEXHPAUorientation_t@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
@@ -1633,20 +1842,28 @@ win-2011	fgamex86	0x1006eb60	38	search	explosion.cpp	??0Exploder@@QAE@XZ	??_7Exp
 win-2011	fgamex86	0x100706c0	224	search	eyestaff.cpp	?EyestaffAttackStop@Eyestaff@@QAEXPAVEvent@@@Z	?EV_Eyebeam_Stop@@3VEvent@@A=0x101b89b0
 win-2011	fgamex86	0x100707a0	67	search	eyestaff.cpp	?EyestaffSkyAttackStop@Eyestaff@@QAEXPAVEvent@@@Z	?EV_Eyebeam_SecondaryFire@@3VEvent@@A=0x101b8a08
 win-2011	fgamex86	0x10070d80	483	search	eyestaff.cpp	?EyestaffStopEvent@EyestaffBeam@@QAEXPAVEvent@@@Z	?EV_Eyebeam_Fire@@3VEvent@@A=0x101b8c70 ?EV_Eyebeam_Startup@@3VEvent@@A=0x101b8cc8 ?EV_Remove@@3VEvent@@A=0x10402ef0
+win-2011	fgamex86	0x10073130	105	search	g_main.cpp	??0str@@QAE@M@Z	_sprintf=0x1010a5d0
 win-2011	fgamex86	0x10076930	81	search	g_phys.cpp	?G_CheckWater@@YAXPAVEntity@@@Z	?ClassInfo@Actor@@2VClassDef@@A=0x101ae13c ?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10078670	291	search	g_phys.cpp	?G_RunEntity@@YAXPAVEntity@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x100799d0	90	search	g_utils.cpp	?IsNumeric@@YA?AW4qboolean@@PBD@Z	_isdigit=0x1010b6f0
+win-2011	fgamex86	0x10079e20	176	search	g_utils.cpp	?G_PredictPosition@@YA?AVVector@@V1@00M@Z	__CIsqrt=0x101098b0
 win-2011	fgamex86	0x1007a070	177	search	g_utils.cpp	?G_FindConfigstringIndex@@YAHPADHHW4qboolean@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1007a790	47	search	g_utils.cpp	?G_FadeSound@@YAXM@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x1007af30	218	search	g_utils.cpp	?SelectRandomDeathmatchSpawnPoint@@YAPAVEntity@@XZ	_rand=0x10109fd6
+win-2011	fgamex86	0x1007c2c0	53	search	g_utils.cpp	?WeaponHandNameToNum@@YA?AW4weaponhand_t@@Vstr@@@Z	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x1007d090	45	search	gamecmds.cpp	?G_EventHelpCmd@@YA?AW4qboolean@@PAUgentity_s@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1007d0c0	45	search	gamecmds.cpp	?G_DumpEventsCmd@@YA?AW4qboolean@@PAUgentity_s@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1007d0f0	64	search	gamecmds.cpp	?G_ClassEventsCmd@@YA?AW4qboolean@@PAUgentity_s@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1007d130	64	search	gamecmds.cpp	?G_DumpClassEventsCmd@@YA?AW4qboolean@@PAUgentity_s@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1007df60	38	search	gamescript.cpp	??0GameScript@@QAE@XZ	??_7GameScript@@6B@=0x1016c778
+win-2011	fgamex86	0x1007e8f0	57	search	gamescript.cpp	??1script_label_t@@QAE@XZ	??3@YAXPAX@Z=0x1010996a
+win-2011	fgamex86	0x1007f260	77	search	gamescript.cpp	??_Gscript_label_t@@QAEPAXI@Z	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100800c0	45	search	gibs.cpp	?Stop@Gib@@QAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x10402ef0
 win-2011	fgamex86	0x100812a0	53	search	globalcmd.cpp	?DeathCallback@CThread@@QAEXPAVEvent@@@Z	?EV_ScriptThread_Execute@@3VEvent@@A=0x101c8bf0
 win-2011	fgamex86	0x10084f90	96	search	gravpath.cpp	?Activate@GravPathNode@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10084ff0	96	search	gravpath.cpp	?Deactivate@GravPathNode@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100884d0	126	search	interpreter.cpp	?LeaveFunction@Interpreter@@IAEHXZ	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10088560	111	search	interpreter.cpp	?Reset@Interpreter@@IAEXXZ	_memset=0x1010a1a0
 win-2011	fgamex86	0x10088610	126	search	interpreter.cpp	?Goto@Interpreter@@QAE?AW4qboolean@@PBD@Z	?EV_ScriptThread_Execute@@3VEvent@@A=0x101c8bf0 ?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1008a1a0	38	search	inventoryitem.cpp	??0GrasshopperTea@@QAE@XZ	??_7GrasshopperTea@@6B@=0x1016e774
 win-2011	fgamex86	0x1008a210	38	search	inventoryitem.cpp	??0RageBox@@QAE@XZ	??_7RageBox@@6B@=0x1016e884
@@ -1654,67 +1871,124 @@ win-2011	fgamex86	0x1008a2b0	41	search	inventoryitem.cpp	?Effects2@RageBox@@QAEX
 win-2011	fgamex86	0x1008a2e0	38	search	inventoryitem.cpp	??0DarkenedLookingGlass@@QAE@XZ	??_7DarkenedLookingGlass@@6B@=0x1016e994
 win-2011	fgamex86	0x1008a390	38	search	inventoryitem.cpp	??0ShellOfTheMockTurtle@@QAE@XZ	??_7ShellOfTheMockTurtle@@6B@=0x1016eaa4
 win-2011	fgamex86	0x1008a990	57	search	inventoryitem.cpp	?Wearoff@RageBox@@QAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x10402ef0
+win-2011	fgamex86	0x1008db60	164	search	ipfilter.cpp	?StringToFilter@@YA?AW4qboolean@@PBDPAUipfilter_t@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460 _atoi=0x1010a3ba
 win-2011	fgamex86	0x1008e140	61	search	item.cpp	?setName@Item@@UAEXPBD@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1008e320	96	search	item.cpp	?altarDetach@Item@@QAEXXZ	?EV_Detach@@3VEvent@@A=0x101b8248 ?EV_Remove@@3VEvent@@A=0x10402ef0
 win-2011	fgamex86	0x1008e380	100	search	item.cpp	?altarDetach@Item@@QAEXPAVEvent@@@Z	?EV_Detach@@3VEvent@@A=0x101b8248 ?EV_Remove@@3VEvent@@A=0x10402ef0
 win-2011	fgamex86	0x1008ed40	131	search	item.cpp	?SetOwner@Item@@UAEXPAVSentient@@@Z	?EV_Item_DropToFloor@@3VEvent@@A=0x101ccdb0 ?EV_Remove@@3VEvent@@A=0x10402ef0 ?EV_Touch@@3VEvent@@A=0x101b7d20
 win-2011	fgamex86	0x10091040	88	search	jacks.cpp	??0Jacks@@QAE@XZ	??_7Jacks@@6B@=0x1016faf4
+win-2011	fgamex86	0x10093810	69	search	lexer.cpp	?LexNumber@Lexer@@QAEMXZ	_atof=0x1010a542
 win-2011	fgamex86	0x1009c3e0	148	search	mover.cpp	??0Mover@@QAE@XZ	??_7Mover@@6B@=0x10171b9c
 win-2011	fgamex86	0x1009def0	51	search	navigate.cpp	?setOrigin@PathNode@@QAEXVVector@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1009df70	61	search	navigate.cpp	?Setup@PathNode@@QAEXVVector@@@Z	?EV_Path_FindChildren@@3VEvent@@A=0x102decb0
+win-2011	fgamex86	0x1009ee60	240	search	navigate.cpp	?ConnectTo@PathNode@@AAEXPAV1@QAEMPAVDoor@@@Z	__ftol2_sse=0x1010a220
+win-2011	fgamex86	0x1009ef50	220	search	navigate.cpp	?ConnectTo@PathNode@@AAEXPAV1@QAE@Z	__CIsqrt=0x101098b0
+win-2011	fgamex86	0x100a0360	29	search	navigate.cpp	?NodeCoordinate@PathSearch@@AAEHM@Z	__ftol2_sse=0x1010a220
+win-2011	fgamex86	0x100a0380	29	search	navigate.cpp	?GridCoordinate@PathSearch@@AAEHM@Z	__ftol2_sse=0x1010a220
+win-2011	fgamex86	0x100a2ae0	173	search	object.cpp	?Setup@Object@@QAEXPAVEvent@@@Z	__CIsqrt=0x101098b0
 win-2011	fgamex86	0x100a3ce0	55	search	path.cpp	?SetObjectAt@?$Container@M@@QAEXHABM@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100a3b70	104	search	path.cpp	?SetObjectAt@?$Container@VVector@@@@QAEXHABVVector@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100a3be0	52	search	path.cpp	?ObjectAt@?$Container@VVector@@@@QAEAAVVector@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x100a7a20	69	search	player.cpp	?SetDeltaAngles@Player@@UAEXXZ	__ftol2_sse=0x1010a220
+win-2011	fgamex86	0x100aa020	426	search	player.cpp	?SetAnim@Player@@QAEXPBDW4bodypart_t@@@Z	?EV_Player_AnimLoop_Legs@@3VEvent@@A=0x102df218 ?EV_Player_AnimLoop_Torso@@3VEvent@@A=0x102e0e20 ?gi@@3Ugame_import_t@@A=0x101b9460 __CIsqrt=0x101098b0
+win-2011	fgamex86	0x100aa500	406	search	player.cpp	?SetViewAngles@Player@@QAEXVVector@@@Z	__ftol2_sse=0x1010a220
 win-2011	fgamex86	0x100aa6a0	52	search	player.cpp	?DumpState@Player@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100ab270	47	search	player.cpp	?checkatdoor@Player@@QAE?AW4qboolean@@AAVConditional@@@Z	?ClassInfo@Door@@2VClassDef@@A=0x101b5c40
 win-2011	fgamex86	0x100ab2a0	62	search	player.cpp	?checkatuseanim@Player@@QAE?AW4qboolean@@AAVConditional@@@Z	?ClassInfo@UseAnim@@2VClassDef@@A=0x101cef60
 win-2011	fgamex86	0x100ab300	119	search	player.cpp	?checkatuseobject@Player@@QAE?AW4qboolean@@AAVConditional@@@Z	?ClassInfo@UseObject@@2VClassDef@@A=0x101cf2a4
 win-2011	fgamex86	0x100af3d0	373	search	player.cpp	?StartStepUp@Player@@QAEXXZ	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x100b20f0	83	search	player.cpp	?SetReverb@Player@@QAEXVstr@@M@Z	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100b2200	37	search	player.cpp	?EndAnim_Legs@Player@@QAEXPAVEvent@@@Z	?EV_Player_AnimLoop_Legs@@3VEvent@@A=0x102df218
 win-2011	fgamex86	0x100b2230	37	search	player.cpp	?EndAnim_Torso@Player@@QAEXPAVEvent@@@Z	?EV_Player_AnimLoop_Torso@@3VEvent@@A=0x102e0e20
+win-2011	fgamex86	0x100b3790	80	search	player.cpp	?RemovedItem@Player@@UAEXPAVItem@@@Z	??3@YAXPAX@Z=0x1010996a
+win-2011	fgamex86	0x100bac50	238	search	player.cpp	?SetMoveInfo@Player@@QAEXPAUpmove_t@@PAUusercmd_s@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460 _memset=0x1010a1a0
 win-2011	fgamex86	0x100c2ad0	79	search	program.cpp	?AllocString@Program@@QAEHXZ	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100c2b80	77	search	program.cpp	?FinishCompilation@Program@@QAE_NXZ	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100c2c40	52	search	program.cpp	?ObjectAt@?$Container@VEventArgDef@@@@QAEAAVEventArgDef@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x100c3640	51	search	program.cpp	??1localstr_t@@QAE@XZ	??3@YAXPAX@Z=0x1010996a
+win-2011	fgamex86	0x100c4640	69	search	q_math.c	_erandom	__CIlog=0x1010c0b0 _rand=0x10109fd6
+win-2011	fgamex86	0x100c55e0	103	search	q_math.c	_VectorNormalize	__CIsqrt=0x101098b0
+win-2011	fgamex86	0x100c56b0	123	search	q_math.c	_VectorNormalize2	__CIsqrt=0x101098b0
+win-2011	fgamex86	0x100c5890	42	search	q_math.c	_VectorLength	__CIsqrt=0x101098b0
+win-2011	fgamex86	0x100c5b80	43	search	q_math.c	_normalize2	__CIsqrt=0x101098b0
+win-2011	fgamex86	0x100c5bb0	62	search	q_math.c	_normalize3	__CIsqrt=0x101098b0
+win-2011	fgamex86	0x100c6120	174	search	q_math.c	_BoundingBoxToInteger	__ftol2_sse=0x1010a220
+win-2011	fgamex86	0x100c6460	118	search	q_math.c	_NormalizeQuat	__CIsqrt=0x101098b0
+win-2011	fgamex86	0x100c6820	372	search	q_math.c	_SlerpQuaternion	__CIacos=0x1010bf60 __CIsin=0x101097c0
+win-2011	fgamex86	0x100c9710	79	search	dialog.cpp	?SetName@DialogEntry@@QAEXPBD@Z	_free=0x1010b179 _malloc=0x1010b0af
+win-2011	fgamex86	0x100c9770	79	search	dialog.cpp	?SetText@DialogEntry@@QAEXPBD@Z	_free=0x1010b179 _malloc=0x1010b0af
 win-2011	fgamex86	0x100cac70	42	search	dialog.cpp	??0TriggerAccelerate@@QAE@XZ	??_7TriggerAccelerate@@6B@=0x101767cc
 win-2011	fgamex86	0x100cb060	42	search	dialog.cpp	??0TriggerFall@@QAE@XZ	??_7TriggerFall@@6B@=0x10176994
+win-2011	fgamex86	0x100cdbc0	396	search	rope.cpp	?Setup@Rope@@AAEXPAVEvent@@@Z	__CIsqrt=0x101098b0
+win-2011	fgamex86	0x100d0c50	736	search	rope.cpp	?StraightenRope@RopeBase@@QAEXPAVRopePiece@@0@Z	__CIsqrt=0x101098b0 __ftol2_sse=0x1010a220
+win-2011	fgamex86	0x100d0ff0	402	search	rope.cpp	?FixAttachedRope@RopeBase@@QAEXPAVRopePiece@@0@Z	__CIsqrt=0x101098b0
+win-2011	fgamex86	0x100d3280	110	search	scriptslave.cpp	?PhysicsOn@ScriptSlave@@QAEXPAVEvent@@@Z	_sscanf=0x101099df
+win-2011	fgamex86	0x100d93a0	284	search	sentient.cpp	?ShouldGib@Sentient@@IAE?AW4qboolean@@HM@Z	_rand=0x10109fd6
 win-2011	fgamex86	0x100e1db0	88	search	soundman.cpp	?CurrentLostFocus@SoundManager@@IAEXXZ	?ClassInfo@TriggerMusic@@2VClassDef@@A=0x103fe82c ?ClassInfo@TriggerReverb@@2VClassDef@@A=0x103fef0c ?EV_Trigger_SetTriggerable@@3VEvent@@A=0x103fecd0
 win-2011	fgamex86	0x100e1e10	76	search	soundman.cpp	?CurrentGainsFocus@SoundManager@@IAEXXZ	?ClassInfo@TriggerMusic@@2VClassDef@@A=0x103fe82c ?ClassInfo@TriggerReverb@@2VClassDef@@A=0x103fef0c ?EV_Trigger_SetNotTriggerable@@3VEvent@@A=0x103ff358
 win-2011	fgamex86	0x100e3060	173	search	soundman.cpp	?UpdateEvent@SoundManager@@IAEXPAVEvent@@@Z	?ClassInfo@RandomSpeaker@@2VClassDef@@A=0x103fe800 ?ClassInfo@TriggerMusic@@2VClassDef@@A=0x103fe82c ?ClassInfo@TriggerReverb@@2VClassDef@@A=0x103fef0c ?ClassInfo@TriggerSpeaker@@2VClassDef@@A=0x103fe858
+win-2011	fgamex86	0x100e6a20	129	search	spawners.cpp	?Think@RandomSpawn@@AAEXPAVEvent@@@Z	?EV_RandomSpawn_Think@@3VEvent@@A=0x103fd4b0 _rand=0x10109fd6
 win-2011	fgamex86	0x100e7410	44	search	spawners.cpp	?ToggleSpawn@RandomSpawn@@AAEXPAVEvent@@@Z	?EV_RandomSpawn_Think@@3VEvent@@A=0x103fd4b0
 win-2011	fgamex86	0x100ea280	132	search	steering.cpp	?ShowInfo@Steering@@UAEXAAVActor@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100ea5f0	88	search	steering.cpp	?ShowInfo@Seek@@UAEXAAVActor@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100eb750	43	search	steering.cpp	??0ObstacleAvoidance@@QAE@XZ	??_7?$SafePtr@VEntity@@@@6B@=0x1015bf64 ??_7ObstacleAvoidance@@6B@=0x1017bd48
 win-2011	fgamex86	0x100ee820	106	search	trigger.cpp	?respondTo@Trigger@@UAE?AW4qboolean@@PAVEntity@@@Z	?ClassInfo@Actor@@2VClassDef@@A=0x101ae13c ?ClassInfo@Projectile@@2VClassDef@@A=0x10401878
+win-2011	fgamex86	0x100eeb00	113	search	trigger.cpp	?ScheduleSound@RandomSpeaker@@QAEXXZ	?EV_Trigger_Effect@@3VEvent@@A=0x103fec20 _rand=0x10109fd6
 win-2011	fgamex86	0x100eedd0	99	search	trigger.cpp	?respondTo@TriggerByPushObject@@UAE?AW4qboolean@@PAVEntity@@@Z	?ClassInfo@PushObject@@2VClassDef@@A=0x101ce0c4
+win-2011	fgamex86	0x100efe30	73	search	trigger.cpp	?TriggerSound@RandomSpeaker@@QAEXPAVEvent@@@Z	_rand=0x10109fd6
 win-2011	fgamex86	0x100f1a20	54	search	trigger.cpp	??0TouchField@@QAE@XZ	??_7?$SafePtr@VEntity@@@@6B@=0x1015bf64 ??_7TouchField@@6B@=0x1017c164
 win-2011	fgamex86	0x100f25f0	36	search	trigger.cpp	??0TriggerExit@@QAE@XZ	??_7TriggerExit@@6B@=0x1017ca04
 win-2011	fgamex86	0x100f4750	118	search	viewthing.cpp	?NextAnimEvent@Viewthing@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100f47d0	122	search	viewthing.cpp	?PrevAnimEvent@Viewthing@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100f8ab0	51	search	weapon.cpp	?DoneRaising@Weapon@@IAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x10402ef0
 win-2011	fgamex86	0x100fb8a0	208	search	weaputils.cpp	?StunAttack@@YAXVVector@@PAVEntity@@1MM1@Z	?ClassInfo@Actor@@2VClassDef@@A=0x101ae13c
+win-2011	fgamex86	0x10100df0	114	search	worldspawn.cpp	?UpdateFog@World@@QAEXXZ	?gi@@3Ugame_import_t@@A=0x101b9460 __ftol2_sse=0x1010a220
 win-2011	fgamex86	0x10100e70	62	search	worldspawn.cpp	?UpdateSky@World@@QAEXXZ	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100a4430	51	search	container.cpp	?AddressOfObjectAt@?$Container@VVector@@@@QAEPAVVector@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x100d1850	79	search	script.cpp	?Close@Script@@QAEXXZ	?gi@@3Ugame_import_t@@A=0x101b9460 _memset=0x1010a1a0
+win-2011	fgamex86	0x100d1b60	121	search	script.cpp	?GetLine@Script@@QAEPBDW4qboolean@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460 _memcpy=0x1010a960
+win-2011	fgamex86	0x100d1be0	104	search	script.cpp	?GetRaw@Script@@QAEPBDXZ	?gi@@3Ugame_import_t@@A=0x101b9460 _memcpy=0x1010a960 _memset=0x1010a1a0
 win-2011	fgamex86	0x100d1c50	413	search	script.cpp	?GetString@Script@@QAEPBDW4qboolean@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x100d1ed0	122	search	script.cpp	?LoadFile@Script@@QAEXPBD@Z	?gi@@3Ugame_import_t@@A=0x101b9460 _memcpy=0x1010a960
 win-2011	fgamex86	0x100d2130	345	search	script.cpp	?GetToken@Script@@QAEPBDW4qboolean@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x101024f0	28	search	class.cpp	?Shutdown@ClassDef@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x101027d0	47	search	class.cpp	?checkInheritance@@YA?AW4qboolean@@PAVClassDef@@PBD@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10102800	92	search	class.cpp	?checkInheritance@@YA?AW4qboolean@@PBD0@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x101029d0	71	search	class.cpp	?inheritsFrom@Class@@QAE?AW4qboolean@@PBD@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10102a20	66	search	class.cpp	?isInheritedBy@Class@@QAE?AW4qboolean@@PBD@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10103990	96	search	listener.cpp	?GetInteger@EventVar@@QAEHAAVEvent@@@Z	__ftol2_sse=0x1010a220 _atoi=0x1010a3ba
+win-2011	fgamex86	0x101039f0	116	search	listener.cpp	?GetFloat@EventVar@@QAEMAAVEvent@@@Z	_atof=0x1010a542
+win-2011	fgamex86	0x10103c10	641	search	listener.cpp	?Setup@EventArgDef@@QAEXPBD000@Z	?gi@@3Ugame_import_t@@A=0x101b9460 _atof=0x1010a542 _isupper=0x1010b5f2 _strchr=0x1010b350 _strncpy=0x1010b210 _tolower=0x1010c6b8
+win-2011	fgamex86	0x10106230	69	search	listener.cpp	??_Gstr@@QAEPAXI@Z	??3@YAXPAX@Z=0x1010996a
+win-2011	fgamex86	0x10108950	96	search	str.cpp	?isNumeric@str@@SA_NPBD@Z	_isdigit=0x1010b6f0
+win-2011	fgamex86	0x101089b0	70	search	str.cpp	?snprintf@str@@SAXPADHPBDZZ	__chkstk=0x1010a930 _strncpy=0x1010b210 _vsprintf=0x1010ad43
+win-2011	fgamex86	0x10108a00	127	search	str.cpp	?EnsureDataWritable@str@@IAEXXZ	??2@YAPAXI@Z=0x1010a135 ??3@YAXPAX@Z=0x1010996a _strncpy=0x1010b210
+win-2011	fgamex86	0x10108a80	203	search	str.cpp	?EnsureAlloced@str@@IAEXH_N@Z	??2@YAPAXI@Z=0x1010a135 ??3@YAXPAX@Z=0x1010996a
+win-2011	fgamex86	0x100c8940	58	search	q_shared.c	_Q_strlwr	_tolower=0x1010c6b8
+win-2011	fgamex86	0x100c8980	80	search	q_shared.c	_Q_strncpyz	_strncpy=0x1010b210
+win-2011	fgamex86	0x100c8a90	111	search	q_shared.c	_Com_sprintf	__chkstk=0x1010a930 _strncpy=0x1010b210 _vsprintf=0x1010ad43
+win-2011	fgamex86	0x100021f0	31	call	actor.cpp	?G_Random@@YAMXZ	_rand=0x10109fd6
 win-2011	fgamex86	0x100046b0	49	call	actor.cpp	?ObjectAt@?$Container@Vstr@@@@QAEAAVstr@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x1001a490	71	call	actor.cpp	?ClearObjectList@?$Container@H@@QAEXXZ	??2@YAPAXI@Z=0x1010a135 ??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x10004700	49	call	actor.cpp	?ObjectAt@?$Container@H@@QAEAAHH@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1001a4e0	48	call	actor.cpp	?AddressOfObjectAt@?$Container@H@@QAEPAHH@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10004790	41	call	actor.cpp	??0?$SafePtr@VEntity@@@@QAE@ABV0@@Z	??_7?$SafePtr@VEntity@@@@6B@=0x1015bf64
+win-2011	fgamex86	0x10004bf0	40	call	actor.cpp	?FreeObjectList@?$Container@PAVConditional@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x10004a60	49	call	actor.cpp	?ObjectAt@?$Container@PAVActor@@@@QAEAAPAVActor@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10004870	49	call	actor.cpp	?ObjectAt@?$Container@PAVEntity@@@@QAEAAPAVEntity@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10004c20	82	call	actor.cpp	??$?8VEntity@@@@YAHV?$SafePtr@VEntity@@@@PAVEntity@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x10004c80	82	call	actor.cpp	??$?9VCThread@@@@YAHPAVCThread@@V?$SafePtr@VCThread@@@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x10004ce0	82	call	actor.cpp	??$?8VCThread@@@@YAHV?$SafePtr@VCThread@@@@PAVCThread@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x10004d40	82	call	actor.cpp	??$?9VPath@@@@YAHV?$SafePtr@VPath@@@@PAVPath@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
+win-2011	fgamex86	0x10004f30	60	call	actor.cpp	?FreeObjectList@?$Container@VEventVar@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
+win-2011	fgamex86	0x10026390	40	call	archive.cpp	?FreeObjectList@?$Container@PAVClass@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100264a0	49	call	archive.cpp	?ObjectAt@?$Container@PAVClass@@@@QAEAAPAVClass@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x100264e0	40	call	archive.cpp	?FreeObjectList@?$Container@PAUpointer_fixup_t@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x10026520	49	call	archive.cpp	?ObjectAt@?$Container@PAUpointer_fixup_t@@@@QAEAAPAUpointer_fixup_t@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10025d50	59	call	archive.cpp	?ArchiveByte@Archiver@@QAEXPAE@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10025e10	59	call	archive.cpp	?ArchiveBool@Archiver@@QAEXPA_N@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1002d590	41	call	behavior.cpp	??0?$SafePtr@VPathNode@@@@QAE@ABV0@@Z	??_7?$SafePtr@VPathNode@@@@6B@=0x10162324
+win-2011	fgamex86	0x1002d6c0	59	call	behavior.cpp	?FreeObjectList@?$Container@V?$SafePtr@VEntity@@@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x1002d710	52	call	behavior.cpp	?ObjectAt@?$Container@V?$SafePtr@VEntity@@@@@@QAEAAV?$SafePtr@VEntity@@@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1002d790	82	call	behavior.cpp	??$?8VPathNode@@@@YAHPAVPathNode@@V?$SafePtr@VPathNode@@@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x10041230	51	call	behavior.cpp	?AddressOfObjectAt@?$Container@V?$SafePtr@VEntity@@@@@@QAEPAV?$SafePtr@VEntity@@@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
@@ -1723,52 +1997,77 @@ win-2011	fgamex86	0x1004de40	82	call	camera.cpp	??$?9VSplinePath@@@@YAHPAVSpline
 win-2011	fgamex86	0x1004dea0	82	call	camera.cpp	??$?8VSplinePath@@@@YAHV?$SafePtr@VSplinePath@@@@PAVSplinePath@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x1004df00	82	call	camera.cpp	??$?8VSplinePath@@@@YAHPAVSplinePath@@V?$SafePtr@VSplinePath@@@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x10053a40	47	call	camera.cpp	?RemoveObject@?$Container@Vstr@@@@QAEXABVstr@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10056280	40	call	characterstate.cpp	?FreeObjectList@?$Container@Ucondition_t@Expression@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100562c0	49	call	characterstate.cpp	?ObjectAt@?$Container@Ucondition_t@Expression@@@@QBEABUcondition_t@Expression@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10056300	49	call	characterstate.cpp	?ObjectAt@?$Container@Ucondition_t@Expression@@@@QAEAAUcondition_t@Expression@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10056390	40	call	characterstate.cpp	?FreeObjectList@?$Container@PAVState@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100563d0	49	call	characterstate.cpp	?ObjectAt@?$Container@PAVState@@@@QAEAAPAVState@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10056420	49	call	characterstate.cpp	?ObjectAt@?$Container@PAVConditional@@@@QAEAAPAVConditional@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10056470	49	call	characterstate.cpp	?ObjectAt@?$Container@PBD@@QAEAAPBDH@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x100564b0	40	call	characterstate.cpp	?FreeObjectList@?$Container@Ucached_statemap_t@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100564f0	49	call	characterstate.cpp	?ObjectAt@?$Container@Ucached_statemap_t@@@@QAEAAUcached_statemap_t@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10056600	60	call	characterstate.cpp	?FreeObjectList@?$Container@VExpression@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x10061bc0	82	call	doors.cpp	??$?8VDoor@@@@YAHV?$SafePtr@VDoor@@@@PAVDoor@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x10061c20	82	call	doors.cpp	??$?9VDoor@@@@YAHV?$SafePtr@VDoor@@@@PAVDoor@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x10061c80	82	call	doors.cpp	??$?9VDoor@@@@YAHPAVDoor@@V?$SafePtr@VDoor@@@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x10065070	59	call	entity.cpp	?GetRawTag@Entity@@QAE?AW4qboolean@@PBDPAUorientation_t@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100651a0	59	call	entity.cpp	?GetTag@Entity@@QAE?AW4qboolean@@PBDPAUorientation_t@@@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10065c80	21	call	entity.cpp	?StopSound@Entity@@QAEXH@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10066550	40	call	entity.cpp	?FreeObjectList@?$Container@PAVEntity@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x10070350	82	call	eyestaff.cpp	??$?9VEntity@@@@YAHPAVEntity@@V?$SafePtr@VEntity@@@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x10072db0	18	call	flashbang.cpp	??0FlashbangProjectile@@QAE@XZ	??_7FlashbangProjectile@@6B@=0x1016b674
+win-2011	fgamex86	0x100787c0	26	call	g_spawn.cpp	?G_InitClientPersistant@@YAXPAUgclient_s@@@Z	_memset=0x1010a1a0
 win-2011	fgamex86	0x1007a8e0	49	call	g_utils.cpp	?ObjectAt@?$Container@PAVSentient@@@@QAEAAPAVSentient@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x1007dfc0	40	call	gamescript.cpp	?FreeObjectList@?$Container@PAVGameScript@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x1007e000	49	call	gamescript.cpp	?ObjectAt@?$Container@PAVGameScript@@@@QAEAAPAVGameScript@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1007e040	93	call	gamescript.cpp	?RemoveObjectAt@?$Container@PAVGameScript@@@@QAEXH@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x1007e0b0	49	call	gamescript.cpp	?ObjectAt@?$Container@PAUscript_label_t@@@@QAEAAPAUscript_label_t@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10085080	59	call	gravpath.cpp	?FreeObjectList@?$Container@V?$SafePtr@VGravPathNode@@@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100850d0	52	call	gravpath.cpp	?ObjectAt@?$Container@V?$SafePtr@VGravPathNode@@@@@@QAEAAV?$SafePtr@VGravPathNode@@@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10085170	40	call	gravpath.cpp	?FreeObjectList@?$Container@PAVGravPath@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100851b0	49	call	gravpath.cpp	?ObjectAt@?$Container@PAVGravPath@@@@QAEAAPAVGravPath@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10085ac0	51	call	gravpath.cpp	?AddressOfObjectAt@?$Container@V?$SafePtr@VGravPathNode@@@@@@QAEPAV?$SafePtr@VGravPathNode@@@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100886c0	49	call	interpreter.cpp	?ObjectAt@?$Container@PAVTargetList@@@@QAEAAPAVTargetList@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10091d00	71	call	level.cpp	?ClearObjectList@?$Container@PAVCamera@@@@QAEXXZ	??2@YAPAXI@Z=0x1010a135 ??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x1009c480	11	call	mover.cpp	??1Mover@@UAE@XZ	??_7Mover@@6B@=0x10171b9c
+win-2011	fgamex86	0x100a0270	27	call	navigate.cpp	?Init@MapCell@@QAEXXZ	_memset=0x1010a1a0
+win-2011	fgamex86	0x100a3da0	59	call	path.cpp	?FreeObjectList@?$Container@V?$SafePtr@VPathNode@@@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100a3df0	52	call	path.cpp	?ObjectAt@?$Container@V?$SafePtr@VPathNode@@@@@@QAEAAV?$SafePtr@VPathNode@@@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x100a3c20	40	call	path.cpp	?FreeObjectList@?$Container@M@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100a3d60	49	call	path.cpp	?ObjectAt@?$Container@M@@QAEAAMH@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x100a3b40	40	call	path.cpp	?FreeObjectList@?$Container@VVector@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100a44f0	51	call	path.cpp	?AddressOfObjectAt@?$Container@V?$SafePtr@VPathNode@@@@@@QAEPAV?$SafePtr@VPathNode@@@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100aa8e0	49	call	player.cpp	?ObjectAt@?$Container@PAVCamera@@@@QAEAAPAVCamera@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100aa930	49	call	player.cpp	?ObjectAt@?$Container@PAVAmmo@@@@QAEAAPAVAmmo@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100aaa10	82	call	player.cpp	??$?9VCamera@@@@YAHPAVCamera@@V?$SafePtr@VCamera@@@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x100aaa70	82	call	player.cpp	??$?8VActor@@@@YAHPAVActor@@V?$SafePtr@VActor@@@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
+win-2011	fgamex86	0x100c50a0	43	call	q_math.c	_AngleMod	__ftol2_sse=0x1010a220
+win-2011	fgamex86	0x100c50d0	43	call	q_math.c	_AngleNormalize360	__ftol2_sse=0x1010a220
+win-2011	fgamex86	0x100c5fc0	43	call	q_math.c	_anglemod	__ftol2_sse=0x1010a220
+win-2011	fgamex86	0x100d2490	40	call	scriptmaster.cpp	?FreeObjectList@?$Container@PAVCThread@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100d24d0	49	call	scriptmaster.cpp	?ObjectAt@?$Container@PAVCThread@@@@QAEAAPAVCThread@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100d2510	93	call	scriptmaster.cpp	?RemoveObjectAt@?$Container@PAVCThread@@@@QAEXH@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100d3530	82	call	scriptslave.cpp	??$?9VCThread@@@@YAHV?$SafePtr@VCThread@@@@PAVCThread@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
+win-2011	fgamex86	0x100d9710	71	call	sentient.cpp	?ClearObjectList@?$Container@PAVAmmo@@@@QAEXXZ	??2@YAPAXI@Z=0x1010a135 ??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100d9790	82	call	sentient.cpp	??$?8VWeapon@@@@YAHPAVWeapon@@V?$SafePtr@VWeapon@@@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x100d97f0	82	call	sentient.cpp	??$?8VWeapon@@@@YAHV?$SafePtr@VWeapon@@@@PAVWeapon@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
+win-2011	fgamex86	0x100e1ec0	71	call	soundman.cpp	?ClearObjectList@?$Container@PAVEntity@@@@QAEXXZ	??2@YAPAXI@Z=0x1010a135 ??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100e6150	48	call	soundman.cpp	?AddressOfObjectAt@?$Container@PAVEntity@@@@QAEPAPAVEntity@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x100eb280	82	call	steering.cpp	??$?8VEntity@@@@YAHPAVEntity@@V?$SafePtr@VEntity@@@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
 win-2011	fgamex86	0x100f1fa0	18	call	trigger.cpp	??0TriggerSpeaker@@QAE@XZ	??_7TriggerSpeaker@@6B@=0x1017c574
 win-2011	fgamex86	0x100f6350	37	call	weapon.cpp	?PutAway@Weapon@@QAEXXZ	?EV_Resize@@3VEvent@@A=0x101b6640 ?EV_Show@@3VEvent@@A=0x101b7958
 win-2011	fgamex86	0x100f6760	82	call	weapon.cpp	??$?8VSentient@@@@YAHPAVSentient@@V?$SafePtr@VSentient@@@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
+win-2011	fgamex86	0x10100ec0	40	call	worldspawn.cpp	?FreeObjectList@?$Container@PAVTargetList@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x101047c0	49	call	container.cpp	?ObjectAt@?$Container@PAVstr@@@@QAEAAPAVstr@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
 win-2011	fgamex86	0x10104810	49	call	container.cpp	?ObjectAt@?$Container@PAVEvent@@@@QAEAAPAVEvent@@H@Z	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10104770	60	call	container.cpp	?FreeObjectList@?$Container@VEventArgDef@@@@QAEXXZ	??3@YAXPAX@Z=0x1010996a
 win-2011	fgamex86	0x100d1980	31	call	script.cpp	?CheckOverflow@Script@@IAEXXZ	?gi@@3Ugame_import_t@@A=0x101b9460
+win-2011	fgamex86	0x10102860	83	call	class.cpp	?CLASS_Print@@YAXPAU_iobuf@@PBDZZ	?gi@@3Ugame_import_t@@A=0x101b9460 _fprintf=0x1010bc4b _vsprintf=0x1010ad43
 win-2011	fgamex86	0x10102940	20	call	class.cpp	??0Class@@QAE@XZ	??_7Class@@6B@=0x101812cc
 win-2011	fgamex86	0x10102d30	11	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x101812cc
 win-2011	fgamex86	0x10104850	82	call	class.cpp	??$?8VListener@@@@YAHV?$SafePtr@VListener@@@@PAVListener@@@Z	??_7SafePtrBase@@6B@=0x1015bca4
+win-2011	fgamex86	0x10103780	83	call	listener.cpp	?EV_Print@@YAXPAU_iobuf@@PBDZZ	?gi@@3Ugame_import_t@@A=0x101b9460 _fprintf=0x1010bc4b _vsprintf=0x1010ad43
+win-2011	fgamex86	0x101087d0	41	call	str.cpp	?tolower@str@@SAPADPAD@Z	_tolower=0x1010c6b8
 win-2011	fgamex86	0x10095830	31	registration	misc.cpp	?ActivateEvent@UseObject@@QAEXPAVEvent@@@Z	?EV_UseObject_SetActiveState@@3VEvent@@A=0x101ce148
 win-2011	fgamex86	0x1002b080	16	registration	behavior.cpp	?AnimDone@GotoPathNode@@QAEXPAVEvent@@@Z	?EV_Behavior_AnimDone@@3VEvent@@A=0x101b3550
 win-2011	fgamex86	0x1002b130	16	registration	behavior.cpp	?AnimDone@Talk@@QAEXPAVEvent@@@Z	?EV_Behavior_AnimDone@@3VEvent@@A=0x101b3550

@@ -147,17 +147,23 @@ The demo engine and four 2000 DLLs each publish [48 methods and four data symbol
 
 The earlier assignment operator retains the incoming reference and releases the previous one without testing either pointer first. Restoring this in the comparison tree and supplying the four absent overloads adds 328 distinct starts across the five images. Every earlier start is still present. The native build keeps its existing string implementation.
 
+### Calls to the VC9 runtime
+
+The 2011 images reference [151 named runtime code targets](analysis/runtime.tsv) with a single definition in the pinned x86 library. Searching the library independently located 118 by their fixed code. Another 28 became unique when checked against known destinations, including the 11-byte C++ deallocation wrapper that jumps to `free`. Five needed independent calls from the runtime itself. In the engine, ten such callers distinguish `memcpy` from four that select `memmove`, despite their identical fixed code.
+
+All 5,850 game operands in this set agree with the resulting addresses. That resolves the last unknown operands in **299 more Alice bodies covering 45,514 bytes**. No runtime library body or library byte is added to the Alice totals.
+
 ### How much linked code has a complete comparison?
 
-The [combined count](analysis/confirmed.tsv) includes a function only after the checker compares the entire body with every operand resolved. It counts a shared address once per image and takes the union of the byte ranges. The [last pass](tools/README.md#combined-coverage) uses DLL entry points, class records, events and virtual tables to resolve more operands, excluding the initialization code that supplied those addresses.
+The [combined count](analysis/confirmed.tsv) includes a function only after the checker compares the entire body with every operand resolved. It counts a shared address once per image and takes the union of the byte ranges. The [last pass](tools/README.md#combined-coverage) uses DLL entry points, class records, events, virtual tables and runtime targets to resolve more operands, excluding the initialization code that supplied those addresses.
 
 | Build | Engine starts | Client starts | Game starts | Total starts | Bytes |
 |---|---:|---:|---:|---:|---:|
 | 2000 demo | 709 | 233 | 1,462 | 2,404 | 176,040 |
 | 2000 disc | Unknown | 233 | 1,515 | 1,748 | 120,115 |
-| 2011 | 794 | 237 | 1,418 | 2,449 | 146,523 |
+| 2011 | 924 | 287 | 1,537 | 2,748 | 192,037 |
 
-In 2011, the virtual tables add complete comparisons for 198 starts. The DLL tables add one more. The [additional operands](analysis/metadata.tsv) then account for **582 more starts and 26,935 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.
+In 2011, the virtual tables add complete comparisons for 198 starts. The DLL tables add one more. The [additional operands](analysis/metadata.tsv) then account for **881 more starts and 72,449 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.
 
 ### Player events
 
