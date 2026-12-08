@@ -64,7 +64,14 @@ static void bind_item(int key) {
 // Swapping twice restores the original position. The hints use this same
 // mapping in reverse to find the printed label for each logical action.
 static int layout(int b) {
-    if (!swap_faces->integer) return b;
+    if (b < SDL_GAMEPAD_BUTTON_SOUTH || b > SDL_GAMEPAD_BUTTON_NORTH) return b;
+    // Ask the device, independently of any override for the on-screen icons.
+    // Automatic mode keeps A as confirm on a Switch Pro or paired Joy-Cons.
+    if (swap_faces->integer < 0) {
+        if (!pad || SDL_GetGamepadButtonLabel(pad, SDL_GAMEPAD_BUTTON_SOUTH) != SDL_GAMEPAD_BUTTON_LABEL_B ||
+            SDL_GetGamepadButtonLabel(pad, SDL_GAMEPAD_BUTTON_EAST) != SDL_GAMEPAD_BUTTON_LABEL_A)
+            return b;
+    } else if (!swap_faces->integer) return b;
     switch (b) {
     case SDL_GAMEPAD_BUTTON_SOUTH: return SDL_GAMEPAD_BUTTON_EAST;
     case SDL_GAMEPAD_BUTTON_EAST: return SDL_GAMEPAD_BUTTON_SOUTH;
@@ -145,7 +152,7 @@ static void discover(void) {
 void PadRegisterSettings(void) {
     enabled = Cvar_Get("in_gamepad", "1", CVAR_ARCHIVE);
     prompts = Cvar_Get("joy_prompts", "1", CVAR_ARCHIVE);
-    swap_faces = Cvar_Get("joy_swapButtons", "0", CVAR_ARCHIVE);
+    swap_faces = Cvar_Get("joy_swapButtons", "-1", CVAR_ARCHIVE);
     labels = Cvar_Get("joy_labels", "0", CVAR_ARCHIVE);
     deadzone = Cvar_Get("joy_deadzone", "0.2", CVAR_ARCHIVE);
     look = Cvar_Get("joy_sensitivity", "1", CVAR_ARCHIVE);

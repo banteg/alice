@@ -85,7 +85,9 @@ The mouse uses SDL relative motion, with the two side buttons available as `MOUS
 
 ### Controllers
 
-Plug in a controller before or during play. Alice uses the first SDL gamepad and falls back to another connected pad on disconnect. Keyboard and mouse remain available. The table uses the default physical positions. Set `+set joy_swapButtons 1` to exchange bottom with right and left with top. The new positions also apply in menus and to the save shortcuts.
+Plug in a controller before or during play. Alice uses the first SDL gamepad and falls back to another connected pad on disconnect. Keyboard and mouse remain available.
+
+The table shows the Xbox and PlayStation layout. **Settings → Gamepad → Swap A/B and X/Y** defaults to Auto (`joy_swapButtons -1`) on new profiles. When SDL reports a Nintendo layout, A on the right confirms and jumps, B on the bottom goes back, and X and Y trade places too. The change also applies to the save shortcuts. Select Off (`0`) to keep the positions below on every controller or On (`1`) to always swap them. Existing profiles keep their saved choice.
 
 | Control | Action |
 |---|---|

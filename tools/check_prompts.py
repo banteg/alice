@@ -113,10 +113,15 @@ def compare(binary, media, out, size):
         require(bright >= 30, f"Unreadable text on frame {n}: {bright} light pixels")
 
 
-def layout(binary, media, out):
+def layout(binary, media, out, switch):
+    out.mkdir(parents=True, exist_ok=True)
     script = out / "layout.txt"
     script.write_text(
-        (SCRIPTS / "controller-layout.txt").read_text().replace("@OUT@", str(out))
+        (SCRIPTS / "controller-layout.txt")
+        .read_text()
+        .replace("@OUT@", str(out))
+        .replace("@DEVICE@", "attach-nintendo" if switch else "attach")
+        .replace("@SWAP@", "-1" if switch else "1")
     )
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         rows, log = drive(
@@ -125,10 +130,14 @@ def layout(binary, media, out):
             Path(tmp),
             out,
             "layout",
-            300,
+            336,
             ["+map", "gvillage"],
             script=script,
         )
+    require(
+        rows["generic"]["ground"] == "1023",
+        "Automatic layout failed to follow the replacement gamepad",
+    )
     require(
         rows["paused"]["menu"] == "1"
         and rows["resumed"]["menu"] == "0"
@@ -161,6 +170,7 @@ def layout(binary, media, out):
     auto, nintendo, ps = keys("auto"), keys("nintendo"), keys("ps")
     require(
         auto == keys("xbox") == keys("both")
+        and keys("physical") == (nintendo if switch else auto)
         and nintendo == keys("swap")
         and auto[1] == nintendo[0]
         and ps == keys("psswap")[::-1]
@@ -183,11 +193,13 @@ def main():
             args.out.resolve() / edition,
             size,
         )
-        layout(
-            args.binary,
-            ROOT / ".local/refs" / MEDIA[edition],
-            args.out.resolve() / edition,
-        )
+        for device in ("generic", "switch"):
+            layout(
+                args.binary,
+                ROOT / ".local/refs" / MEDIA[edition],
+                args.out.resolve() / edition / device,
+                device == "switch",
+            )
         print(
             f"PASS {edition} {size} menu, stick shortcuts, input switching, unplug, opt-out, button swaps and labels"
         )

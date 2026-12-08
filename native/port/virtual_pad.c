@@ -11,13 +11,15 @@ void VirtualPad(const char *command) {
     static SDL_Joystick *joystick;
     bool other = !strcmp(command, "attach-other");
     bool basic = !strcmp(command, "attach-basic");
-    if ((!strcmp(command, "attach") || other || basic) && !id) {
+    bool nintendo = !strcmp(command, "attach-nintendo");
+    if ((!strcmp(command, "attach") || other || basic || nintendo) && !id) {
         PadInit();
         SDL_VirtualJoystickSensorDesc sensor = {SDL_SENSOR_GYRO, 100};
         SDL_VirtualJoystickDesc desc;
         SDL_INIT_INTERFACE(&desc);
         desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
         desc.name = other ? "Other test controller" : basic ? "Basic test controller" : "Alice test controller";
+        if (nintendo) desc.name = "Nintendo layout test controller";
         desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
         desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
         desc.nsensors = basic ? 0 : 1;
@@ -26,6 +28,22 @@ void VirtualPad(const char *command) {
         id = SDL_AttachVirtualJoystick(&desc);
         if (!id || !SDL_IsGamepad(id) || !(joystick = SDL_OpenJoystick(id)))
             Sys_Error("Attaching virtual controller: %s", SDL_GetError());
+        if (nintendo) {
+            // Change the printed labels, keeping the virtual joystick's physical slots.
+            char *mapping = SDL_GetGamepadMappingForID(id);
+            char *face = mapping ? SDL_strstr(mapping, "face:") : NULL;
+            char *custom = NULL;
+            if (face && SDL_strchr(face, ',')) {
+                *face = 0;
+                SDL_asprintf(&custom, "%sface:bayx%s", mapping, SDL_strchr(face + 1, ','));
+            } else if (mapping) {
+                SDL_asprintf(&custom, "%s,face:bayx,", mapping);
+            }
+            if (!custom || !SDL_SetGamepadMapping(id, custom))
+                Sys_Error("Setting virtual controller labels: %s", SDL_GetError());
+            SDL_free(custom);
+            SDL_free(mapping);
+        }
         return;
     }
     if (!id) Sys_Error("Expected pad attach before %s", command);

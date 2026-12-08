@@ -25,8 +25,8 @@ ADVANCED = {
 }
 GAMEPAD = {
     "joy_prompts": (268, 87, "1", "0"),
-    "joy_labels": (280, 135, "0", "1"),
-    "joy_swapButtons": (268, 161, "0", "1"),
+    "joy_labels": (280, 128, "0", "1"),
+    "joy_swapButtons": (280, 169, "-1", "0"),
     "joy_sensitivity": (280, 211, "1", "1.25"),
     "joy_deadzone": (280, 255, "0.2", "0.25"),
     "joy_gyro": (268, 282, "0", "1"),
@@ -187,8 +187,9 @@ def main():
                 language,
                 edition == "win-2011",
             )
+            visible = len(OPTIONS) - (edition == "disc-2000")
             print(
-                f"PASS {edition} {language} — {len(OPTIONS)} settings checked on both pages, Cancel, Escape, Apply and relaunch"
+                f"PASS {edition} {language} — {visible} settings on both pages, Cancel, Escape, Apply and relaunch"
             )
 
 

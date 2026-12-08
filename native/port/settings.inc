@@ -49,27 +49,27 @@ struct SettingsPane {
 
 static std::string NativeSettings(int language) {
     struct Labels {
-        const char *more, *pad, *apply, *cancel, *off;
+        const char *more, *pad, *apply, *cancel, *off, *on;
         const char *fps, *smoothing, *sync, *letterbox, *hud, *logos, *title, *cursor;
         const char *prompts, *icons, *swap, *look, *deadzone, *gyro, *motion, *calibrate;
     };
     static const Labels labels[MAX_LANGUAGES] = {
-        {"Advanced", "Gamepad", "Apply", "Cancel", "Off",
+        {"Advanced", "Gamepad", "Apply", "Cancel", "Off", "On",
          "Frame limit", "Camera smoothing", "Vertical sync", "Letterbox",
          "Console HUD", "Studio logos", "Console title", "Scale cursor",
          "Show prompts", "Button icons", "Swap A/B and X/Y", "Look speed",
          "Stick dead zone", "Gyro aiming", "Gyro speed", "Calibrate gyro"},
-        {"Erweitert", "Gamepad", "OK", "Abbruch", "Aus",
+        {"Erweitert", "Gamepad", "OK", "Abbruch", "Aus", "An",
          "FPS-Limit", "Kameraglaettung", "VSync", "Kinobalken",
          "Konsolen-HUD", "Studio-Logos", "Konsolentitel", "Zeiger skalieren",
          "Tastenhinweise", "Tastensymbole", "A/B, X/Y tauschen", "Blicktempo",
          "Stick-Totzone", "Gyro-Zielen", "Gyro-Tempo", "Gyro kalibrieren"},
-        {"Avance", "Manette", "Valider", "Annuler", "Non",
+        {"Avance", "Manette", "Valider", "Annuler", "Non", "Oui",
          "Limite IPS", "Lissage camera", "Synchro verticale", "Bandes noires",
          "ATH console", "Logos studios", "Titre console", "Ajuster curseur",
          "Aide manette", "Icones touches", "Inverser A/B, X/Y", "Vitesse de vue",
          "Zone morte", "Visee gyro", "Vitesse gyro", "Calibrer gyro"},
-        {"Avanzado", "Mando", "Aceptar", "Cancelar", "No",
+        {"Avanzado", "Mando", "Aceptar", "Cancelar", "No", "Si",
          "Limite de FPS", "Suavizar camara", "Sinc. vertical", "Barras negras",
          "HUD de consola", "Logos de inicio", "Titulo consola", "Escalar cursor",
          "Ayuda del mando", "Iconos de botones", "Cambiar A/B, X/Y", "Velocidad de vista",
@@ -102,9 +102,10 @@ static std::string NativeSettings(int language) {
                         "additem 1 1x\nadditem 1.25 1.25x\nadditem 1.5 1.5x\n"
                         "additem 2 2x\nadditem 3 3x\nadditem 4 4x";
     pane.check(79, text.prompts, "joy_prompts");
-    pane.list(108, text.icons, "joy_labels",
+    pane.list(101, text.icons, "joy_labels",
          "additem 0 Auto\nadditem 1 Xbox\nadditem 2 Nintendo\nadditem 3 PlayStation");
-    pane.check(153, text.swap, "joy_swapButtons");
+    pane.list(142, text.swap, "joy_swapButtons",
+         string("additem -1 Auto\nadditem 0 ") + text.off + "\nadditem 1 " + text.on);
     pane.list(184, text.look, "joy_sensitivity", speed);
     pane.list(228, text.deadzone, "joy_deadzone",
          "additem 0 0\nadditem 0.05 0.05\nadditem 0.1 0.1\nadditem 0.15 0.15\n"

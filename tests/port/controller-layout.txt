@@ -1,6 +1,6 @@
 # Compare the two captions with all label sets. Swap the face buttons,
 # leave Pause, jump and change layout back during a held button.
-20 pad attach
+20 pad @DEVICE@
 58 pad start 1
 61 pad start 0
 91 pad start 1
@@ -19,6 +19,9 @@
 147 capture @OUT@/ps.png
 148 cmd set joy_labels 3; set joy_swapButtons 1
 150 capture @OUT@/psswap.png
+151 cmd set joy_labels 0; set joy_swapButtons 0
+153 capture @OUT@/physical.png
+155 cmd set joy_labels 1; set joy_swapButtons @SWAP@
 160 pad a 1
 164 pad a 0
 195 sample resumed
@@ -33,3 +36,10 @@
 270 pad y 0
 284 sample still
 290 pad detach
+# Auto must follow the next controller independently of the first pad.
+291 cmd set joy_swapButtons -1
+294 pad attach
+300 pad a 1
+304 pad a 0
+313 sample generic
+330 pad detach
