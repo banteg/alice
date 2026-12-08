@@ -503,6 +503,19 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
         )
     if path == "renderer/tr_public.h":
         s = replace(s, "const char *(*CM_EntityString)", "char *(*CM_EntityString)")
+    if path == "common/uiwindowmanager.cpp":
+        # A pad press updates that physical control. The retail two-slot
+        # cache only represents the keyboard and mouse on the Mac.
+        s = replace(
+            s,
+            'if ( command == "" ) {',
+            """if (key >= K_JOY1 && key <= K_JOY32) {
+        uii.Key_SetBinding(key, command.c_str());
+        return;
+    }
+
+    if ( command == "" ) {""",
+        )
     if path == "common/ulist.h":
         s = replace(s, "AddTail( T &tail", "AddTail( const T &tail", 2)
     if path == "common/uilistctrl.cpp":
@@ -1113,6 +1126,16 @@ void UI_SetCvars( void ) {
             "qboolean UI_TitleMenuActive(void);",
         )
     if path == "qcommon/cl_keys.c":
+        # Otherwise the next keyboard edit silently replaces a pad binding
+        # whenever that action has fewer than two keyboard or mouse keys.
+        s = replace(
+            s,
+            "*key2 = -1;\n\n\tfor ( i = 0 ; i < MAX_KEYS ; i++ ) {",
+            """*key2 = -1;
+
+    for ( i = 0 ; i < MAX_KEYS ; i++ ) {
+        if (i >= K_JOY1 && i <= K_JOY32) continue;""",
+        )
         # A bound console key must reach the toggle even while the console
         # has keyboard focus. Ignore autorepeat and allow menu rebinding.
         s = replace(

@@ -250,6 +250,36 @@ def shortcut(binary, media, profile, out):
     )
 
 
+def bindings(binary, media, profile, out):
+    rows, log = drive(
+        binary, media, profile, out, "bindings", 560, ["+map", "gvillage"]
+    )
+    require(
+        rows["ready"]["menu"] == "1" and rows["resumed"]["menu"] == "0",
+        "Controls did not return to play",
+    )
+    for label, expected in (
+        ("ready", {"SPACE", "JOY15"}),
+        ("shoulder", {"SPACE", "JOY11", "JOY15"}),
+        ("keyboard", {"j", "JOY11", "JOY15"}),
+        ("empty", {"JOY11", "JOY15"}),
+        ("restored", {"SPACE", "JOY11", "JOY15"}),
+    ):
+        segment = log.split(f" sample {label}\n", 1)[1].split(" sample ", 1)[0]
+        actual = set(re.findall(r'^"(\w+)" = "\+moveup"$', segment, re.MULTILINE))
+        require(actual == expected, f"Jump bindings after {label}: {actual}")
+
+    rows, _ = drive(
+        binary, media, profile, out, "bindings-restore", 225, ["+map", "gvillage"]
+    )
+    require(rows["ready"]["ground"] == "1022", "Expected to start on the ground")
+    for key in ("space", "shoulder", "face"):
+        require(
+            rows[key]["ground"] == "1023" and rows["land-" + key]["ground"] == "1022",
+            f"Could not jump and land with {key} after editing Controls",
+        )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--binary", type=Path, default=BINARY)
@@ -266,7 +296,12 @@ def main():
             pitch(args.binary, media, Path(tmp), folder)
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
             route = campaign(args.binary, media, Path(tmp), folder, controller=True)
+        with tempfile.TemporaryDirectory(dir=folder) as tmp:
+            bindings(args.binary, media, Path(tmp), folder)
         print(f"PASS {edition} gamepad {route}", flush=True)
+        print(
+            f"PASS {edition} keyboard and gamepad remapping from Controls", flush=True
+        )
         print(
             f"PASS {edition} virtual gamepad, menu, sticks, independent inversion, gyro, pause, save, load, hotplug, saved shortcuts and remaps",
             flush=True,

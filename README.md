@@ -110,6 +110,8 @@ The table shows the Xbox and PlayStation layout. **Settings → Gamepad → Swap
 
 In **Load/Save**, move between thumbnails with the D-pad and turn pages with the shoulders. Confirm loads the selected slot. During play, press the left face button (X on Xbox, Square on PlayStation) for a new save. With automatic Nintendo mapping use X at the top. The title screen lets you browse and load. Opening Pause with Start restores focus to your last selection. Move the left stick to switch to the pointer.
 
+To reassign a button, open **Settings → Controls**, select an action and press the new button. Start cancels the prompt. Moving a gamepad button to another action keeps your keyboard and mouse bindings. Editing a keyboard key also leaves the gamepad alone. For example, you can add the left shoulder to Jump and keep using Space and the bottom face button. These choices are saved in the current profile.
+
 Menu prompts follow the last input device. They use the face-button labels SDL reports for the pad. Set `joy_labels` to 1 for Xbox, 2 for Nintendo, or 3 for PlayStation. The default 0 uses automatic detection. This changes only the labels. During play, hold the left stick button for the D-pad shortcut or the right stick button for quickload and quicksave. Use `+set joy_prompts 0` to hide prompts.
 
 **Settings → Gamepad → Invert stick Y** defaults to Auto (`joy_invertY -1`), which follows the mouse preference. Choose Off (`0`) or On (`1`) to set the right stick independently. The choice leaves mouse and gyro motion unchanged.

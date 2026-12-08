@@ -1,0 +1,65 @@
+# Enter Pause, Settings, Controls. Select Jump on the fifth row.
+30 pad attach
+58 pad start 1
+61 pad start 0
+100 pad start 1
+103 pad start 0
+145 pad dpdown 1
+147 pad dpdown 0
+155 pad dpdown 1
+157 pad dpdown 0
+165 pad a 1
+167 pad a 0
+201 pad dpdown 1
+203 pad dpdown 0
+211 pad dpdown 1
+213 pad dpdown 0
+221 pad dpdown 1
+223 pad dpdown 0
+231 pad a 1
+233 pad a 0
+267 pad dpdown 1
+269 pad dpdown 0
+277 pad dpdown 1
+279 pad dpdown 0
+287 pad dpdown 1
+289 pad dpdown 0
+297 pad dpdown 1
+299 pad dpdown 0
+314 sample ready
+316 cmd bind SPACE; bind JOY11; bind JOY15; bind j
+
+# Bind the left shoulder, keeping the existing jump inputs.
+320 pad a 1
+322 pad a 0
+332 pad leftshoulder 1
+334 pad leftshoulder 0
+344 sample shoulder
+346 cmd bind SPACE; bind JOY11; bind JOY15; bind j
+
+# Replace Space with J. Clear the keyboard column and restore Space.
+350 pad a 1
+352 pad a 0
+362 down J
+364 up J
+374 sample keyboard
+376 cmd bind SPACE; bind JOY11; bind JOY15; bind j
+380 pad dpright 1
+382 pad dpright 0
+392 down Backspace
+394 up Backspace
+404 sample empty
+406 cmd bind SPACE; bind JOY11; bind JOY15; bind j
+410 pad a 1
+412 pad a 0
+422 down Space
+424 up Space
+434 sample restored
+436 cmd bind SPACE; bind JOY11; bind JOY15; bind j
+440 pad b 1
+442 pad b 0
+478 pad b 1
+480 pad b 0
+516 pad b 1
+518 pad b 0
+554 sample resumed

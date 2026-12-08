@@ -1,0 +1,18 @@
+# After a fresh launch, jump and land once with each saved input.
+20 pad attach
+58 pad start 1
+60 pad start 0
+94 sample ready
+100 down Space
+104 up Space
+111 sample space
+134 sample land-space
+140 pad leftshoulder 1
+144 pad leftshoulder 0
+151 sample shoulder
+174 sample land-shoulder
+180 pad a 1
+184 pad a 0
+191 sample face
+214 sample land-face
+220 pad detach
