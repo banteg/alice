@@ -17,6 +17,8 @@ from pathlib import Path
 from struct import unpack_from
 from zipfile import ZipFile
 
+import overlays
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
     "fgame/bg_pmove.c": "ee077328a31b154c96de657cf537f7449c8d4abd9a7ee37f7b131620f57cc7cc",
@@ -34,15 +36,9 @@ def verify(data, expected, name):
 
 
 def adjust(data):
-    # These are hypotheses about the source, based on x87 operand sizes and
-    # evaluation order. No changes to object code or code generation flags.
-    lines = data.splitlines(keepends=True)
-    for n in (372, 997):
-        lines[n - 1] = lines[n - 1].replace(b"1.0", b"1.0f")
-    lines[649] = re.sub(
-        rb"scale \* (pml\.\w+\[i\] \* pm->cmd\.\w+)", rb"scale * (\1)", lines[649]
-    )
-    return verify(b"".join(lines), ADJUSTED, "adjusted bg_pmove.c")
+    files = {"fgame/bg_pmove.c": data}
+    overlays.apply(files, "movement")
+    return verify(files["fgame/bg_pmove.c"], ADJUSTED, "adjusted bg_pmove.c")
 
 
 def compile_obj(cl, cwd, define, vc9):

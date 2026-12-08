@@ -1,0 +1,2 @@
+# Unified diffs carry significant tabs, trailing spaces and blank context lines.
+overlays/**/*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

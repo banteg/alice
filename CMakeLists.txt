@@ -6,11 +6,12 @@ set(ALICE_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/.local/upstream" CACHE PATH "Pinne
 set(generated "${CMAKE_CURRENT_BINARY_DIR}/recovered")
 set(inputs fgame/bg_pmove.c fgame/bg_public.h fgame/q_math.c fgame/q_mathsys.c qcommon/q_shared.h)
 list(TRANSFORM inputs PREPEND "${ALICE_SOURCE}/src/")
+file(GLOB movement_patches CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/overlays/movement/*.patch")
 set(outputs pmove_2000.c pmove_2011.c bg_public.h q_shared.h movement_math.c q_mathsys.c)
 list(TRANSFORM outputs PREPEND "${generated}/")
 add_custom_command(OUTPUT ${outputs}
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/stage_native.py" "${ALICE_SOURCE}" "${generated}"
-    DEPENDS ${inputs} tools/stage_native.py tools/probe_pmove.py
+    DEPENDS ${inputs} ${movement_patches} tools/stage_native.py tools/probe_pmove.py tools/overlays.py
     VERBATIM)
 add_custom_target(stage DEPENDS ${outputs})
 foreach(edition IN ITEMS 2000 2011)

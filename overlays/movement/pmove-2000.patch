@@ -1,0 +1,32 @@
+Reproduce the 2000 x87 comparisons and the order of the two water-movement products.
+The movement probe verifies the resulting file against its own SHA-256.
+
+--- a/fgame/bg_pmove.c
++++ b/fgame/bg_pmove.c
+@@ -369,7 +369,7 @@ void PM_StepSlideMove( qboolean gravity ) {
+ 	down[2] -= STEPSIZE;
+ 	pm->trace( &trace, pm->ps->origin, pm->mins, pm->maxs, down, pm->ps->clientNum, pm->tracemask, qtrue );
+ 	if ( !trace.allsolid ) {
+-		if ( ( trace.fraction < 1.0 ) && trace.plane.normal[2] < REAL_min_walk_normal ) {
++		if ( ( trace.fraction < 1.0f ) && trace.plane.normal[2] < REAL_min_walk_normal ) {
+ 			if ( down_o[2] < start_o[2] ) {
+ 				down_o[2] = start_o[2];
+ 			}
+@@ -647,7 +647,7 @@ void PM_WaterMove( void ) {
+ 		}
+ 	} else {
+ 		for ( i = 0; i < 3; i++ ) {
+-			wishvel[i] = scale * pml.forward[i] * pm->cmd.forwardmove - scale * pml.left[i] * pm->cmd.rightmove;
++			wishvel[i] = scale * (pml.forward[i] * pm->cmd.forwardmove) - scale * (pml.left[i] * pm->cmd.rightmove);
+ 		}
+ 
+ 		wishvel[2] += scale * pm->cmd.upmove;
+@@ -994,7 +994,7 @@ qboolean PM_FeetOnGround( vec3_t pos ) {
+ 	end[2] = pos[2] - 16.1f;
+ 
+ 	pm->trace( &trace, pos, min3x3, max3x3, end, pm->ps->clientNum, pm->tracemask, qtrue );
+-	if ( trace.fraction == 1.0 ) {
++	if ( trace.fraction == 1.0f ) {
+ 		return qfalse;
+ 	}
+ 
