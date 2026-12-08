@@ -71,10 +71,17 @@ def compare(args, stage, vc9):
                 f"{build} {name} at {address:#010x} · original {len(ref.code)} B · "
                 f"C {len(body.code)} B · {status}"
             )
+            if args.replay:
+                from replay_c import replay
+
+                replay(sections, ref, address, body)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        "--replay", action="store_true", help="compare results in the x86 emulator"
+    )
     p.add_argument("--source", type=Path, default=LOCAL / "upstream")
     p.add_argument("--refs", type=Path, default=LOCAL / "refs")
     p.add_argument("--vc9", type=Path, default=LOCAL / "vc9")
