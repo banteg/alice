@@ -1,0 +1,14 @@
+# Reconnect on a fresh launch after controller.py assigns the D-pad,
+# remaps the left shoulder to jump and unbinds the right shoulder.
+20 pad attach
+58 down Escape
+60 up Escape
+80 cmd bind JOY6; bind JOY14; alias; bind JOY11; bind JOY12
+90 sample ready
+95 pad b 1
+103 pad b 0
+107 pad leftshoulder 1
+111 pad leftshoulder 0
+118 sample jump
+141 sample landed
+145 pad detach

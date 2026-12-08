@@ -119,6 +119,7 @@ def shortcut(binary, media, profile, out):
 1223 pad leftstick 0
 1230 sample bound
 1240 pad detach
+1245 cmd bind JOY11 +moveup; unbind JOY12
 """
     )
     r, log = drive(
@@ -153,6 +154,40 @@ def shortcut(binary, media, profile, out):
         and 'bind JOY6 "use Knife"' in cfg,
         "Could not bind the current inventory item",
     )
+    # Check the bindings after both the game config and first-device defaults
+    # have had a chance to run again. The two editions print empty keys
+    # differently when the retail config supplied a binding before unbindall.
+    rows, log = drive(
+        binary,
+        media,
+        profile,
+        out,
+        "controller-restore",
+        155,
+        ["+map", "gvillage"],
+    )
+    lines = set(log.splitlines())
+    require(
+        {
+            '"JOY6" = "use Knife"',
+            '"JOY11" = "+moveup"',
+            '"JOY14" = "+UseAndDown"',
+            "+UseAndDown : +use; +movedown",
+            "-UseAndDown : -use; -movedown",
+        }
+        <= lines
+        and lines & {'"JOY12" = ""', '"JOY12" is not bound'},
+        "Controller shortcuts, aliases or custom bindings changed on restart",
+    )
+    crouch = log.split("INPUT frame=95 pad b 1")[1].split("INPUT frame=103 pad b 0")[0]
+    require(
+        "move=0,0,-127 " in crouch
+        and "buttons=168" in crouch
+        and rows["ready"]["ground"] == "1022"
+        and rows["jump"]["ground"] == "1023"
+        and rows["landed"]["ground"] == "1022",
+        "Use/crouch or custom shoulder jump failed after restart",
+    )
 
 
 def main():
@@ -169,7 +204,7 @@ def main():
             exercise(args.binary, media, Path(tmp), folder)
             shortcut(args.binary, media, Path(tmp), folder)
         print(
-            f"PASS {edition} virtual gamepad, menu, sticks, gyro, pause, save, load, hotplug, D-pad",
+            f"PASS {edition} virtual gamepad, menu, sticks, gyro, pause, save, load, hotplug, saved shortcuts and remaps",
             flush=True,
         )
 
