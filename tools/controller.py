@@ -8,7 +8,16 @@ from pathlib import Path
 
 from control import BINARY
 from playtest import MEDIA, ROOT
-from session import SCRIPTS, distance, drive, require, same_player, save_files, vector
+from session import (
+    SCRIPTS,
+    campaign,
+    distance,
+    drive,
+    require,
+    same_player,
+    save_files,
+    vector,
+)
 
 
 def exercise(binary, media, profile, out):
@@ -19,7 +28,7 @@ def exercise(binary, media, profile, out):
         out,
         "controller",
         1120,
-        ["+set", "joy_gyro", "1", "+set", "sensitivity", "5"],
+        ["+set", "joy_gyro", "1", "+set", "sensitivity", "1.25"],
         audio=True,
     )
     require(
@@ -60,10 +69,10 @@ def exercise(binary, media, profile, out):
     turned = vector(rows["turned"], "angles")
     aimed = vector(rows["aimed"], "angles")
     require(
-        turned[0] > 10
-        and turned[1] < -100
+        abs(turned[0] - 18.43) < 0.02
+        and abs(turned[1] + 120.72) < 0.02
         and abs(vector(rows["centered"], "angles")[0]) < 0.1,
-        "Right stick turn or recenter failed",
+        "Mouse sensitivity changed the right stick turn, or recenter failed",
     )
     for i, rate in enumerate((-0.23, 0.5)):
         require(
@@ -203,6 +212,9 @@ def main():
             media = ROOT / ".local/refs" / MEDIA[edition]
             exercise(args.binary, media, Path(tmp), folder)
             shortcut(args.binary, media, Path(tmp), folder)
+        with tempfile.TemporaryDirectory(dir=folder) as tmp:
+            route = campaign(args.binary, media, Path(tmp), folder, controller=True)
+        print(f"PASS {edition} gamepad {route}", flush=True)
         print(
             f"PASS {edition} virtual gamepad, menu, sticks, gyro, pause, save, load, hotplug, saved shortcuts and remaps",
             flush=True,

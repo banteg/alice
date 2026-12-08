@@ -1,0 +1,116 @@
+# Use only the SDL virtual gamepad. Point at New Game and choose medium.
+280 pad attach
+300 sample title
+330 pad leftx 29645
+330 pad lefty 7968
+336 pad leftx 0
+336 pad lefty 0
+340 sample new
+350 pad a 1
+353 pad a 0
+390 pad leftx 22545
+390 pad lefty 18458
+398 pad leftx 0
+398 pad lefty 0
+410 sample medium
+420 pad a 1
+423 pad a 0
+450 sample movie
+490 pad start 1
+493 pad start 0
+550 sample arrival
+556 pad a 1
+564 pad a 0
+575 sample still-cinematic
+
+# Follow the village path with the sticks. Start skips each conversation.
+580 pad start 1
+582 pad start 0
+620 sample control
+620 pad lefty -32768
+694 pad rightx 32479
+707 pad rightx 0
+790 pad lefty 0
+800 sample inside
+806 pad start 1
+808 pad start 0
+828 pad lefty -32768
+831 pad rightx -32479
+844 pad rightx 0
+902 pad lefty 0
+920 pad start 1
+922 pad start 0
+
+# Turn around, find the narrow passage, then wait for the descent.
+931 pad rightx -32479
+957 pad rightx 0
+958 pad lefty -32768
+1037 pad rightx 32479
+1050 pad rightx 0
+1120 sample descent
+1126 pad lefty 0
+
+# Strafe into the courtyard. The trigger uses the raw signed joystick range.
+1651 pad rightx -32479
+1664 pad rightx 0
+1665 pad leftx 32767
+1672 pad lefty -32768
+1672 pad leftx 0
+1735 pad lefty 0
+1770 pad start 1
+1772 pad start 0
+1790 pad righttrigger 32767
+1800 pad lefty -32768
+1818 sample courtyard
+1850 pad a 1
+1860 pad a 0
+1862 pad rightx 32479
+1875 pad rightx 0
+1875 pad leftx 32767
+1888 pad leftx 0
+1908 pad leftx -32768
+1923 pad leftx 0
+1930 pad righttrigger -32768
+1947 pad lefty 0
+1951 pad rightx -32479
+1964 pad rightx 0
+
+# Climb onto the planks, then jump the gap to the ledge.
+1980 pad lefty -32768
+1981 pad a 1
+2000 pad lefty 0
+2001 pad a 0
+2011 pad lefty -32768
+2020 pad lefty 0
+2028 pad lefty -32768
+2041 pad lefty 0
+2058 pad rightx 32479
+2071 pad rightx 0
+2072 pad lefty -32768
+2079 pad lefty 0
+2083 pad rightx 32479
+2096 pad rightx 0
+2096 pad lefty -32768
+2097 pad a 1
+2107 sample crossing
+2113 pad a 0
+2140 sample ledge
+2145 pad lefty 0
+
+# Hold the left stick through the map change. Release it in Pandemonium.
+2160 pad start 1
+2162 pad start 0
+2185 pad rightx -32479
+2198 pad rightx 0
+2200 pad lefty -32768
+2227 pad rightx 32767
+2232 pad a 1
+2233 pad rightx 0
+2246 pad a 0
+2260 sample leaving
+2261 pad rightx 32232
+2268 pad rightx 0
+2310 sample walking
+2320 pad lefty 0
+2340 sample stopped
+2380 sample arrived

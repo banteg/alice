@@ -1,0 +1,7 @@
+# Reconnect in a fresh process, settle at the checkpoint, then back up.
+30 pad attach
+60 sample restored
+70 pad lefty 32767
+86 pad lefty 0
+110 sample continued
+118 pad detach

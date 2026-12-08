@@ -106,13 +106,15 @@ The table shows the Xbox and PlayStation layout. **Settings → Gamepad → Swap
 
 Menu prompts follow the last input device. They use the face-button labels SDL reports for the pad. Set `joy_labels` to 1 for Xbox, 2 for Nintendo, or 3 for PlayStation. The default 0 uses automatic detection. This changes only the labels. During play, hold the left stick button for the D-pad shortcut or the right stick button for quickload and quicksave. Use `+set joy_prompts 0` to hide prompts.
 
-Set `+set joy_gyro 1` to aim with a supported motion sensor. The sensor is off by default. `joy_gyroSensitivity` and `joy_sensitivity` scale gyro and right-stick look independently. Both default to 1. The radial `joy_deadzone` defaults to 0.2. Use `+set in_gamepad 0` to disable the controller. Config and item shortcuts are saved per profile.
+Set `+set joy_gyro 1` to aim with a supported motion sensor. The sensor is off by default. `joy_gyroSensitivity` and `joy_sensitivity` scale gyro and right-stick look independently of mouse sensitivity. Both default to 1. The radial `joy_deadzone` defaults to 0.2. Use `+set in_gamepad 0` to disable the controller. Config and item shortcuts are saved per profile.
 
 If the view drifts, choose **Settings → Gamepad → Calibrate gyro** or enter `joy_calibrate` in the console. Rest the pad on a still surface for three seconds. Calibration takes effect immediately, even with prompts disabled. Moving the controller or disconnecting it cancels the measurement. This action leaves gyro aiming switched off if it was off before.
 
 Each game profile keeps the last eight calibrations by SDL device GUID and a checksum of the serial number, when available. Identical pads without serials share the same offsets. Use `joy_clearCalibration` to forget the connected pad. Launch with `+set joy_gyroPersist 0` to ignore stored offsets and keep new measurements in memory until disconnect. `just gyro` checks stationary bias, deliberate rotation, sensor loss, hotplug, persistence, opt-out and reset with virtual controllers.
 
 Run `just controller` for both editions. The separate automation build connects a virtual SDL gamepad, starts New Game, jumps, walks, turns, aims with gyro samples, pauses, saves, reloads, disconnects with controls held and reconnects. The next replay assigns a D-pad shortcut, remaps a shoulder button and unbinds the other one. A fresh launch checks all three settings and uses the custom jump binding. These tests exercise SDL and the game without a physical pad. `just controller-prompts` compares the same menu and gameplay frames with prompts enabled and disabled at 4:3 and 16:9.
+
+The [gamepad route](tests/port/controller-village.txt) also plays the village on medium from a fresh profile. It uses both sticks, the right trigger and the jump button, crosses the gap and holds the left stick through the transition into Pandemonium. A second process reopens the automatic save and continues with a newly connected pad.
 
 ### Widescreen
 

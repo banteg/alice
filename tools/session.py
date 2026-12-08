@@ -271,16 +271,19 @@ def session(binary, media, profile, out):
     return f"jump, camera, walk, pause, two quickloads and relaunch at {r['saved']['origin']}"
 
 
-def input_route(source, target, captures):
+def input_route(source, target, captures, *, controller=False):
     """Only controls and observations are allowed in a campaign traversal."""
     lines = []
     missing = set(captures)
+    controls = (
+        {"pad"} if controller else {"down", "up", "press", "release", "wheel", "move"}
+    )
     for line in source.read_text().splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         frame, action, arg = line.split(maxsplit=2)
         require(
-            action in {"down", "up", "press", "release", "wheel", "move", "sample"},
+            action == "sample" or action in controls,
             f"Non-input action in {source.name}: {line}",
         )
         lines.append(line)
@@ -293,19 +296,22 @@ def input_route(source, target, captures):
     return target
 
 
-def campaign(binary, media, profile, out):
+def campaign(binary, media, profile, out, *, controller=False):
     images = {
         label: out / f"{label}.png" for label in ("descent", "courtyard", "crossing")
     }
-    script = input_route(SCRIPTS / "village-exit.txt", profile / "route.txt", images)
+    name = "controller-village" if controller else "village-exit"
+    script = input_route(
+        SCRIPTS / f"{name}.txt", profile / "route.txt", images, controller=controller
+    )
     r, text = drive(
         binary,
         media,
         profile,
         out,
-        "village-exit",
+        name,
         2410,
-        ["+set", "sensitivity", "5", "+set", "m_yaw", "0.02"],
+        [] if controller else ["+set", "sensitivity", "5", "+set", "m_yaw", "0.02"],
         "pandemonium$player_start",
         ("music", "cinematic", "effects", "dialog"),
         script=script,
@@ -334,6 +340,29 @@ def campaign(binary, media, profile, out):
             f"Missed village scene {label}",
         )
     leaving, arrived = r["leaving"], r["arrived"]
+    if controller:
+        require(
+            r["crossing"]["ground"] == "1023"
+            and r["walking"]["map"] == arrived["map"]
+            and distance(r["walking"], r["stopped"]) > 100,
+            "The stick did not carry Alice across the gap and into Pandemonium",
+        )
+        same_player(r["stopped"], arrived)
+        # SDL's virtual joystick uses the entire signed range for triggers.
+        # A value of zero would leave the trigger half pressed.
+        held, released = text.split("pad righttrigger -32768\n")
+        # The first reported usercmd was assembled before SDL pumped the
+        # release. The very next command must be idle and stay released.
+        masks = [
+            int(x)
+            for x in re.findall(r"^CONTROL .* buttons=(\d+)$", released, re.MULTILINE)
+        ]
+        require(
+            "buttons=137" in held.split("pad righttrigger 32767\n")[1]
+            and len(masks) > 1
+            and not any(mask & 1 for mask in masks[1:]),
+            "Right trigger remained held after release",
+        )
     for field in ("skill", "health", "mana", "inventory", "held"):
         require(leaving[field] == arrived[field], f"Lost {field} on map change")
     require(
@@ -354,6 +383,14 @@ def campaign(binary, media, profile, out):
     require(persistent, "Empty campaign state")
     # Make the fresh process recover its own copy from the slot.
     (folder / "current.spv").unlink()
+    resume = SCRIPTS / "continue.txt"
+    if controller:
+        resume = input_route(
+            SCRIPTS / "controller-continue.txt",
+            profile / "resume.txt",
+            {},
+            controller=True,
+        )
     resumed, log = drive(
         binary,
         media,
@@ -364,7 +401,7 @@ def campaign(binary, media, profile, out):
         ["+loadgame", slot],
         level,
         ("effects",),
-        script=SCRIPTS / "continue.txt",
+        script=resume,
     )
     restored = resumed["restored"]
     require(

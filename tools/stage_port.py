@@ -968,6 +968,11 @@ qboolean UI_MenuUp( void ) {""",
     if path == "qcommon/snd_dma.c":
         s = replace(s, '"s_loadas8bit", "1"', '"s_loadas8bit", "0"')
     if path == "qcommon/cl_input.c":
+        # The retail mouse slider used to scale joystick yaw and pitch too.
+        # SDL stick look already applies the separate joy_sensitivity setting.
+        s = replace(
+            s, " / 32768.0 * ( cl_sensitivity->value / 5.0 );", " / 32768.0;", 3
+        )
         s = replace(
             s, '#include "client.h"', '#include "client.h"\n#include "bg_public.h"'
         )
