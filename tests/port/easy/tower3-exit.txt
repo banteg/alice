@@ -1,0 +1,227 @@
+# Leave the Cat's landing. Cross the crank and the two fixed-height gears.
+1 down Escape
+3 up Escape
+24 down W
+24 move -110 64
+36 down Space
+41 up Space
+41 move -70 18
+61 move 195 -55
+74 sample models
+78 down Space
+78 move 360 -27
+82 up Space
+97 sample models
+98 move -450 64
+104 down Space
+104 move 140 -46
+109 up Space
+125 sample models
+126 move 135 9
+130 down Space
+130 move -231 -18
+135 up Space
+135 move -95 18
+
+# Wait on the tiled shelf for the first rising gear. Ride it past the next shaft.
+155 up W
+155 move 1150 0
+327 down W
+327 move 100 18
+335 down Space
+340 up Space
+356 up W
+379 sample models
+
+# Transfer to the adjacent lift and climb the two remaining gears as they line up.
+427 down W
+427 move 1400 10
+435 down Space
+435 move 79 0
+440 up Space
+460 up W
+500 sample models
+506 move 993 -37
+673 down W
+673 move -1197 27
+679 down Space
+679 move -250 -9
+684 up Space
+706 move -280 -18
+706 sample models
+709 down Space
+709 move -65 0
+713 up Space
+730 up W
+790 sample models
+
+# Step onto the landing and follow the corridor to the second room.
+805 down W
+805 move -1472 18
+811 down Space
+811 move 330 -27
+815 up Space
+835 up W
+840 down W
+840 move 760 -9
+869 move -780 9
+892 move -1070 0
+925 up W
+925 move 160 -9
+938 down W
+938 move -30 18
+941 up W
+941 move 30 -18
+956 move 230 36
+
+# Ride the lower pedal until it meets the upper one. Catch its edge and pull up.
+1010 down W
+1013 down Space
+1018 up Space
+1031 up W
+1038 move -50 0
+1100 sample models
+1380 down W
+1380 move 0 -27
+1387 down Space
+1387 move -20 0
+1392 up Space
+1417 up W
+1420 down W
+1473 up W
+1473 move -80 9
+1530 sample models
+
+# Jump to the revolving cage, then the small lift and the wheel.
+1556 down W
+1556 move -50 0
+1560 down Space
+1565 up Space
+1584 up W
+1590 down W
+1590 move 184 -9
+1606 up W
+1606 move 281 9
+1611 sample models
+1636 down W
+1636 move 480 0
+1641 down Space
+1641 move 40 0
+1646 up Space
+1658 up W
+1690 sample models
+1700 down W
+1700 move -797 0
+1704 down Space
+1704 move -11 0
+1709 up Space
+1728 move -45 -9
+1730 sample models
+
+# Cross from the top tooth to the tiled passage. Take both checkpoint triggers.
+1737 down Space
+1737 move 30 0
+1740 up Space
+1740 move 260 0
+1741 move -580 0
+1742 move 720 0
+1743 move -820 0
+1744 move 890 0
+1745 move -940 0
+1746 move 990 0
+1747 move -1030 0
+1748 move 1060 0
+1749 move -1090 0
+1750 move 1120 0
+1751 move -1150 0
+1752 move 1170 0
+1753 move -1190 0
+1754 move 1210 0
+1755 move -1220 0
+1756 move 600 0
+1767 move 270 9
+1785 move -1010 18
+1810 move -780 -18
+
+# Jump onto the narrow beam, then the rim of the horizontal gear and the last lift.
+1836 down Space
+1839 up Space
+1839 move -260 0
+1840 move 580 0
+1841 move -720 0
+1842 move 820 0
+1843 move -890 0
+1844 move 940 0
+1845 move -990 0
+1846 move 1030 0
+1847 move -1060 0
+1848 move 1090 0
+1849 move -1120 0
+1850 move 1150 0
+1851 move -1170 0
+1852 move 1190 0
+1853 move -1210 0
+1854 move 1220 0
+1855 move -610 9
+1863 move 790 -18
+1872 down Space
+1872 move 90 0
+1875 up Space
+1875 move 260 0
+1876 move -580 0
+1877 move 720 0
+1878 move -820 0
+1879 move 890 0
+1880 move -940 0
+1881 move 990 0
+1882 move -1030 0
+1883 move 1060 0
+1884 move -1090 0
+1885 move 1120 0
+1886 move -1150 0
+1887 move 1170 0
+1888 move -1190 0
+1889 move 510 0
+1897 move -150 -9
+1900 sample models
+1903 down Space
+1903 move 80 0
+1908 up Space
+1921 up W
+2090 sample models
+
+# Land on the vertical gear and centre Alice between the sides of the rising latch.
+2154 down W
+2154 move -691 18
+2160 up W
+2166 down Space
+2166 down W
+2166 down Left Shift
+2166 move -190 9
+2172 up Space
+2172 up Left Shift
+2177 up W
+2195 down W
+2195 move -896 -9
+2201 up W
+2201 move 1610 0
+2224 down S
+2224 move 140 9
+2229 up S
+2229 move -100 -9
+2250 sample models
+
+# Jump to the left rail, run up the latch and cross to the palace portal.
+2322 down W
+2322 move -120 0
+2323 down Space
+2328 up Space
+2341 move 120 -9
+2352 sample models
+2366 move -250 9
+2368 down Space
+2368 move -80 0
+2373 up Space
+2395 move -110 0
+2412 up W
+2474 sample grounds1-arrival

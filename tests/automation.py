@@ -14,6 +14,7 @@ from campaign import (
     EASY,
     MEDIUM,
     check_arena,
+    check_clock_tower,
     check_encounter,
     check_first_tower,
     check_forest_return,
@@ -374,6 +375,37 @@ class AutomationTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_spike_gear(bad, states, 500, 6000)
+
+    def test_clock_tower_requires_support_without_falling(self):
+        rooms = [
+            f"TRIGGER time={time} entity=8 model=*{model} thread=Room{room}Tele\n"
+            for time, (model, room) in enumerate([(4, 1), (49, 2), (50, 2), (51, 3)])
+        ]
+        models = (23, 24, 26, 27, 28, 45, 29, 30, 38, 21, 43, 13, 20, 44, 14, 12)
+        active = [
+            {"frame": str(n), "ground": str(n + 10), "origin": f"8,16,{n * 10}"}
+            for n in range(len(models))
+        ]
+        landings = [
+            f"MODEL frame={n} entity={n + 10} parent=1023 name=*{model}\n"
+            for n, model in enumerate(models)
+        ]
+        valid = "".join(rooms + landings)
+        check_clock_tower(valid, active)
+        for bad, states in (
+            (valid.replace(rooms[1], ""), active),
+            (valid.replace("entity=10 ", "entity=11 "), active),
+            (
+                valid.replace(landings[0], "").replace(
+                    landings[1], landings[1] + landings[0]
+                ),
+                active,
+            ),
+            (valid.replace(landings[-1], "EXIT request exit\n" + landings[-1]), active),
+            (valid, [active[0] | {"origin": "8,16,512"}, *active[1:]]),
+        ):
+            with self.assertRaises(ValueError):
+                check_clock_tower(bad, states)
 
     def test_water_requires_three_switches_and_completed_moves(self):
         rises = [

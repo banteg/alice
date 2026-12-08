@@ -50,6 +50,7 @@ EASY = (
     "hedge2-exit.txt",
     "tower2-exit.txt",
     "hedge3-exit.txt",
+    "tower3-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -536,6 +537,43 @@ def check_spike_gear(section, active, begin, end):
         )
 
 
+def check_clock_tower(section, active):
+    before_exit = section.partition("EXIT request ")[0]
+    rooms = re.findall(
+        r"^TRIGGER time=\d+ entity=\d+ model=\*(\d+) thread=Room(\d+)Tele$",
+        before_exit,
+        re.MULTILINE,
+    )
+    require(
+        list(dict.fromkeys(rooms))
+        == [("4", "1"), ("49", "2"), ("50", "2"), ("51", "3")],
+        f"Missing or out-of-order tower checkpoints: {rooms}",
+    )
+    # These triggers select the destination for a fall. The route stays
+    # on the machinery without taking a recovery teleport in any room.
+    require(
+        all(math.dist(vector(a), vector(b)) < 64 for a, b in pairwise(active)),
+        "Unexpected displacement in the clock tower",
+    )
+    # Resolve the supporting entity in each marked snapshot, independent
+    # of its server number. Check the crank, gears, pedals, cage and latch.
+    support = {s["frame"]: s["ground"] for s in active}
+    landed = [
+        int(model)
+        for frame, entity, model in re.findall(
+            r"^MODEL frame=(\d+) entity=(\d+) .* name=\*(\d+)$",
+            before_exit,
+            re.MULTILINE,
+        )
+        if support.get(frame) == entity
+    ]
+    require(
+        list(dict.fromkeys(landed))
+        == [23, 24, 26, 27, 28, 45, 29, 30, 38, 21, 43, 13, 20, 44, 14, 12],
+        f"Unexpected clock tower landing sequence: {landed}",
+    )
+
+
 def validate(text, rows, assisted, media=None):
     """Check the ordered handoffs and first active snapshot of each visit."""
     sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
@@ -609,6 +647,8 @@ def validate(text, rows, assisted, media=None):
                     check_first_tower(section)
                 if level(target) == "hedge3":
                     check_last_maze(section, active)
+                if level(target) == "tower3":
+                    check_clock_tower(section, active)
                 pickups = {
                     "wforest$wforest_start1": ("Eyestaff_staff",),
                     "wchess1$wchess1_start1": ("mallet",),
