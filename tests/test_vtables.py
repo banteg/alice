@@ -6,8 +6,9 @@ from pathlib import Path
 from struct import pack, pack_into
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from link_audit import Contribution, Region, Symbol, anchors
-from vtables import Block, locate, locate_registered
+from link_audit import Contribution, Reference, Region, Symbol, anchors
+from probe_pmove import DIR32, REL32
+from vtables import Block, factory_store, locate, locate_registered
 
 TEXT, DATA, CONST = 0x1000, 0x2000, 0x3000
 TYPE, BASE, ARRAY, TREE, ROOT = (f"??_R{i}X" for i in range(5))
@@ -113,7 +114,7 @@ class RegisteredTableTests(unittest.TestCase):
         self.raw = bytearray(pack("<6I", TEXT, TEXT + 32, TEXT + 16, TEXT + 32, 0, 0))
         self.fixups = {TEXT + 1, TEXT + 17, CONST, CONST + 4, CONST + 8, CONST + 12}
 
-    def locate(self):
+    def locate(self, disambiguate=None):
         def fixups(start, n, offsets):
             return (
                 sorted(p - start for p in self.fixups if start <= p < start + n)
@@ -124,7 +125,7 @@ class RegisteredTableTests(unittest.TestCase):
             b".text": Region(TEXT, bytes(self.text), len(self.text)),
             b".rdata": Region(CONST, bytes(self.raw), len(self.raw)),
         }
-        return locate_registered(self.blocks, parts, fixups, self.classes)
+        return locate_registered(self.blocks, parts, fixups, self.classes, disambiguate)
 
     def test_shared_method_and_adjacent_tables(self):
         info, methods, tables = self.locate()
@@ -153,6 +154,16 @@ class RegisteredTableTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Inconsistent"):
             self.locate()
 
+    def test_shared_getter_requires_consistent_store(self):
+        pack_into("<I", self.raw, 16, TEXT)
+        self.fixups.add(CONST + 16)
+        _, _, tables = self.locate(lambda name: (CONST, TEXT + 36))
+        self.assertEqual(tables[TABLE].store, TEXT + 36)
+        self.assertEqual(tables[TABLE].references, 2)
+        self.assertEqual(tables[TABLE].address, CONST)
+        with self.assertRaisesRegex(ValueError, "Factory and classinfo"):
+            self.locate(lambda name: (CONST + 8, TEXT + 36))
+
     def test_missing_getter_fixup(self):
         self.fixups.remove(TEXT + 1)
         with self.assertRaisesRegex(ValueError, "classinfo fixups"):
@@ -174,3 +185,70 @@ class RegisteredTableTests(unittest.TestCase):
         self.blocks[TABLE] = Block(0, bytes(8), fields)
         with self.assertRaisesRegex(ValueError, "slot layout"):
             self.locate()
+
+
+class FactoryStoreTests(unittest.TestCase):
+    FACTORY = "?_newInstance@X@@SAPAVClass@@XZ"
+    CTOR = "??0X@@QAE@XZ"
+
+    def setUp(self):
+        self.raw = bytearray(32)
+        self.definitions = {}
+        self.fixups = set()
+        self.body(self.FACTORY, 0, b"\xe8", REL32, self.CTOR, 11)
+        self.body(self.CTOR, 16, b"\xc7\x00", DIR32, TABLE, CONST)
+
+    def body(self, name, pos, prefix, kind, target, value):
+        sym = Symbol(name, 0, 1, 32, 2)
+        ref = Reference(len(prefix), kind, Symbol(target, 0, 0, 0, 2))
+        code = prefix + bytes(4) + b"\xc3"
+        self.definitions[name] = [Contribution("x.cpp", 1, sym, code, [ref])]
+        self.raw[pos : pos + len(code)] = code
+        pack_into("<I", self.raw, pos + ref.offset, value)
+        if kind == DIR32:
+            self.fixups.add(TEXT + pos + ref.offset)
+
+    def trace(self):
+        def check(start, size, offsets):
+            return (
+                sorted(p - start for p in self.fixups if start <= p < start + size)
+                == offsets
+            )
+
+        return factory_store(
+            "X",
+            TEXT,
+            self.definitions,
+            Region(TEXT, bytes(self.raw), len(self.raw)),
+            anchors([], {}),
+            check,
+        )
+
+    def test_follow_direct_constructor_and_exclude_both_bodies(self):
+        self.assertEqual(
+            self.trace(), (CONST, TEXT + 18, {(TEXT, TEXT + 6), (TEXT + 16, TEXT + 23)})
+        )
+
+    def test_write_in_factory(self):
+        self.body(self.FACTORY, 0, b"\xc7\x45\0", DIR32, TABLE, CONST)
+        self.assertEqual(self.trace(), (CONST, TEXT + 3, {(TEXT, TEXT + 8)}))
+
+    def test_reject_changed_fixed_code(self):
+        self.raw[22] ^= 1
+        with self.assertRaisesRegex(ValueError, "different"):
+            self.trace()
+
+    def test_reject_non_store_and_addend(self):
+        self.body(self.CTOR, 16, b"\x90\xb8", DIR32, TABLE, CONST)
+        with self.assertRaisesRegex(ValueError, "Missing direct"):
+            self.trace()
+        self.body(self.CTOR, 16, b"\xc7\x00", DIR32, TABLE, CONST)
+        ctor = self.definitions[self.CTOR][0]
+        ctor.code = ctor.code[:2] + pack("<I", 4) + ctor.code[6:]
+        with self.assertRaisesRegex(ValueError, "Missing direct"):
+            self.trace()
+
+    def test_reject_missing_fixup(self):
+        self.fixups.clear()
+        with self.assertRaisesRegex(ValueError, "fixups"):
+            self.trace()

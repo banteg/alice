@@ -484,7 +484,8 @@ def scan(
             definitions,
             exact,
             correct_fixups,
-            {name: entry.info for name, entry in registered.items()},
+            registered,
+            metadata.initializers,
             *vtable_writers,
         )
         for name, address in info.items():

@@ -8,6 +8,7 @@ demo-2000	alice	0x004e13a0	32	search	uistatusbar.cpp	?EnableSizeBox@UIStatusBar@
 demo-2000	alice	0x004e5170	32	search	uifakkbindlist.cpp	??0UIFakkBindListLabel@@QAE@XZ	??_7UIFakkBindListLabel@@6B@=0x00500e7c
 demo-2000	alice	0x004e51c0	32	search	uifakkbindlist.cpp	??0UIFakkBindListLabel@@QAE@PAVUIFakkBindList@@@Z	??_7UIFakkBindListLabel@@6B@=0x00500e7c
 demo-2000	alice	0x00419990	16	call	filepickerclass.cpp	?CloseWindow@FilePickerClass@@IAEXXZ	?EV_Remove@@3VEvent@@A=0x00693850
+demo-2000	alice	0x0042ed50	16	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x004ffa4c
 demo-2000	alice	0x004c2ab0	32	registration	uifloatingwindow.cpp	?ClosePressed@UIFloatingWindow@@QAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x00693850
 demo-2000	alice	0x004c6140	16	registration	uiconsole.cpp	?OnClosePressed@UIFloatingConsole@@QAEXPAVEvent@@@Z	?W_ClosePressed@UIFloatingWindow@@2VEvent@@A=0x00aa67c0
 demo-2000	alice	0x0041be10	16	registration	uifakkloadgameclass.cpp	?RefreshTab@UIFAKKLoadGameClass@@QAEXPAVEvent@@@Z	?SelectGame@UIFAKKLoadGameClass@@QAEXPAVEvent@@@Z=0x0041af10
@@ -15,6 +16,7 @@ demo-2000	alice	0x0041bea0	16	registration	uifakkloadgameclass.cpp	?ResetPage@UI
 demo-2000	alice	0x00443490	32	registration	listener.cpp	?ScriptRemove@Listener@@AAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x00693850
 demo-2000	alice	0x00416c40	16	virtual	cl_uibind.cpp	?classinfo@AliceDialogText@@UAEPAVClassDef@@XZ	?ClassInfo@AliceDialogText@@2VClassDef@@A=0x00531ff8
 demo-2000	alice	0x00411060	16	virtual	alicehud.cpp	?classinfo@AliceHud@@UAEPAVClassDef@@XZ	?ClassInfo@AliceHud@@2VClassDef@@A=0x00531650
+demo-2000	alice	0x0042ec70	16	virtual	class.cpp	?classinfo@Class@@UAEPAVClassDef@@XZ	?ClassInfo@Class@@2VClassDef@@A=0x00534ab8
 demo-2000	alice	0x0040acb0	16	virtual	cl_ui.cpp	?classinfo@ConsoleHider@@UAEPAVClassDef@@XZ	?ClassInfo@ConsoleHider@@2VClassDef@@A=0x00530fd8
 demo-2000	alice	0x004164f0	16	virtual	cl_uibind.cpp	?classinfo@DemonHud@@UAEPAVClassDef@@XZ	?ClassInfo@DemonHud@@2VClassDef@@A=0x00531fb8
 demo-2000	alice	0x004403e0	16	virtual	listener.cpp	?classinfo@Event@@UAEPAVClassDef@@XZ	?ClassInfo@Event@@2VClassDef@@A=0x00693820
@@ -44,6 +46,7 @@ demo-2000	alice	0x004e5160	16	virtual	uifakkbindlist.cpp	?classinfo@UIFakkBindLi
 demo-2000	alice	0x0041e0a0	16	virtual	uifakklabel.cpp	?classinfo@UIFakkLabel@@UAEPAVClassDef@@XZ	?ClassInfo@UIFakkLabel@@2VClassDef@@A=0x005327a0
 demo-2000	alice	0x004df700	16	virtual	uifield.cpp	?classinfo@UIField@@UAEPAVClassDef@@XZ	?ClassInfo@UIField@@2VClassDef@@A=0x00aa8468
 demo-2000	alice	0x004c5ad0	16	virtual	uiconsole.cpp	?classinfo@UIFloatingConsole@@UAEPAVClassDef@@XZ	?ClassInfo@UIFloatingConsole@@2VClassDef@@A=0x00aa6ad0
+demo-2000	alice	0x004c1fc0	16	virtual	uifloatingwindow.cpp	?classinfo@UIFloatingWindow@@UAEPAVClassDef@@XZ	?ClassInfo@UIFloatingWindow@@2VClassDef@@A=0x00aa6818
 demo-2000	alice	0x004d5160	16	virtual	uilabel.cpp	?classinfo@UILabel@@UAEPAVClassDef@@XZ	?ClassInfo@UILabel@@2VClassDef@@A=0x00aa7b98
 demo-2000	alice	0x004cbb30	16	virtual	uilayout.cpp	?classinfo@UILayout@@UAEPAVClassDef@@XZ	?ClassInfo@UILayout@@2VClassDef@@A=0x00aa6f90
 demo-2000	alice	0x004de140	16	virtual	uilist.cpp	?classinfo@UIList@@UAEPAVClassDef@@XZ	?ClassInfo@UIList@@2VClassDef@@A=0x00aa8438
@@ -60,6 +63,7 @@ demo-2000	alice	0x004d6270	16	virtual	uipulldownmenucontainer.cpp	?classinfo@UIP
 demo-2000	alice	0x004d9850	16	virtual	uislider.cpp	?classinfo@UISlider@@UAEPAVClassDef@@XZ	?ClassInfo@UISlider@@2VClassDef@@A=0x00aa8160
 demo-2000	alice	0x004e1290	16	virtual	uistatusbar.cpp	?classinfo@UIStatusBar@@UAEPAVClassDef@@XZ	?ClassInfo@UIStatusBar@@2VClassDef@@A=0x00aa8668
 demo-2000	alice	0x004d8080	16	virtual	uivertscroll.cpp	?classinfo@UIVertScroll@@UAEPAVClassDef@@XZ	?ClassInfo@UIVertScroll@@2VClassDef@@A=0x00aa7f18
+demo-2000	alice	0x004d22a0	16	virtual	uiwidget3d.cpp	?classinfo@UIWidget3D@@UAEPAVClassDef@@XZ	?ClassInfo@UIWidget3D@@2VClassDef@@A=0x00aa7988
 demo-2000	alice	0x004b7860	16	virtual	uiwidget.cpp	?classinfo@UIWidget@@UAEPAVClassDef@@XZ	?ClassInfo@UIWidget@@2VClassDef@@A=0x00aa5e28
 demo-2000	alice	0x004bea20	16	virtual	uiwidget.cpp	?classinfo@UIWidgetContainer@@UAEPAVClassDef@@XZ	?ClassInfo@UIWidgetContainer@@2VClassDef@@A=0x00aa5248
 demo-2000	alice	0x004b2e00	16	virtual	uiwindowmanager.cpp	?classinfo@UIWindowManager@@UAEPAVClassDef@@XZ	?ClassInfo@UIWindowManager@@2VClassDef@@A=0x00aa4550
@@ -71,6 +75,8 @@ demo-2000	alice	0x00413e30	16	virtual	cl_uibind.cpp	?classinfo@bindlistener@@UAE
 demo-2000	alice	0x004022e0	16	virtual	invlistener.cpp	?classinfo@invlistener@@UAEPAVClassDef@@XZ	?ClassInfo@invlistener@@2VClassDef@@A=0x0052f6a8
 disc-2000	cgamex86	0x3001f7d0	32	search	cg_commands.cpp	??0EmitterLoader@@QAE@XZ	??_7EmitterLoader@@6B@=0x3004e388
 disc-2000	cgamex86	0x30033570	32	search	listener.cpp	?ScriptRemove@Listener@@AAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x30288f80
+disc-2000	cgamex86	0x3002e130	16	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x3004e4cc
+disc-2000	cgamex86	0x3002e050	16	virtual	class.cpp	?classinfo@Class@@UAEPAVClassDef@@XZ	?ClassInfo@Class@@2VClassDef@@A=0x30288df0
 disc-2000	cgamex86	0x3000c350	16	virtual	cg_commands.cpp	?classinfo@ClientGameCommandManager@@UAEPAVClassDef@@XZ	?ClassInfo@ClientGameCommandManager@@2VClassDef@@A=0x300600b0
 disc-2000	cgamex86	0x3001f7c0	16	virtual	cg_commands.cpp	?classinfo@EmitterLoader@@UAEPAVClassDef@@XZ	?ClassInfo@EmitterLoader@@2VClassDef@@A=0x30250820
 disc-2000	cgamex86	0x300302f0	16	virtual	listener.cpp	?classinfo@Event@@UAEPAVClassDef@@XZ	?ClassInfo@Event@@2VClassDef@@A=0x30288f50
@@ -78,6 +84,8 @@ disc-2000	cgamex86	0x300334c0	16	virtual	listener.cpp	?classinfo@Listener@@UAEPA
 disc-2000	cgamex86	0x30039210	16	virtual	script.cpp	?classinfo@Script@@UAEPAVClassDef@@XZ	?ClassInfo@Script@@2VClassDef@@A=0x30294db8
 demo-2000	cgamex86	0x3001f7d0	32	search	cg_commands.cpp	??0EmitterLoader@@QAE@XZ	??_7EmitterLoader@@6B@=0x3004e388
 demo-2000	cgamex86	0x30033570	32	search	listener.cpp	?ScriptRemove@Listener@@AAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x30288f80
+demo-2000	cgamex86	0x3002e130	16	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x3004e4cc
+demo-2000	cgamex86	0x3002e050	16	virtual	class.cpp	?classinfo@Class@@UAEPAVClassDef@@XZ	?ClassInfo@Class@@2VClassDef@@A=0x30288df0
 demo-2000	cgamex86	0x3000c350	16	virtual	cg_commands.cpp	?classinfo@ClientGameCommandManager@@UAEPAVClassDef@@XZ	?ClassInfo@ClientGameCommandManager@@2VClassDef@@A=0x300600b0
 demo-2000	cgamex86	0x3001f7c0	16	virtual	cg_commands.cpp	?classinfo@EmitterLoader@@UAEPAVClassDef@@XZ	?ClassInfo@EmitterLoader@@2VClassDef@@A=0x30250820
 demo-2000	cgamex86	0x300302f0	16	virtual	listener.cpp	?classinfo@Event@@UAEPAVClassDef@@XZ	?ClassInfo@Event@@2VClassDef@@A=0x30288f50
@@ -148,6 +156,7 @@ disc-2000	fgamex86	0x10173db0	176	search	weaputils.cpp	?StunAttack@@YAXVVector@@
 disc-2000	fgamex86	0x100a29f0	32	call	flashbang.cpp	??0FlashbangProjectile@@QAE@XZ	??_7FlashbangProjectile@@6B@=0x1019be5c
 disc-2000	fgamex86	0x100e6b60	16	call	mover.cpp	??1Mover@@UAE@XZ	??_7Mover@@6B@=0x1019d658
 disc-2000	fgamex86	0x1015b900	32	call	trigger.cpp	??0TriggerSpeaker@@QAE@XZ	??_7TriggerSpeaker@@6B@=0x1019f2b4
+disc-2000	fgamex86	0x1007e380	16	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x1019b5a8
 disc-2000	fgamex86	0x10040010	16	registration	behavior.cpp	?AnimDone@GotoPathNode@@QAEXPAVEvent@@@Z	?EV_Behavior_AnimDone@@3VEvent@@A=0x101e2528
 disc-2000	fgamex86	0x10041400	16	registration	behavior.cpp	?AnimDone@Talk@@QAEXPAVEvent@@@Z	?EV_Behavior_AnimDone@@3VEvent@@A=0x101e2528
 disc-2000	fgamex86	0x100f49a0	32	registration	player.cpp	?EyestaffAttackStop@Player@@QAEXPAVEvent@@@Z	?EV_EyebeamStop@@3VEvent@@A=0x101e78d0
@@ -178,6 +187,7 @@ disc-2000	fgamex86	0x10071dc0	16	virtual	camera.cpp	?classinfo@CameraManager@@UA
 disc-2000	fgamex86	0x101529f0	16	virtual	steering.cpp	?classinfo@Chase@@UAEPAVClassDef@@XZ	?ClassInfo@Chase@@2VClassDef@@A=0x1042d7f8
 disc-2000	fgamex86	0x10053890	16	virtual	behavior.cpp	?classinfo@CircleAttack@@UAEPAVClassDef@@XZ	?ClassInfo@CircleAttack@@2VClassDef@@A=0x101e2138
 disc-2000	fgamex86	0x100519a0	16	virtual	behavior.cpp	?classinfo@CircleEnemy@@UAEPAVClassDef@@XZ	?ClassInfo@CircleEnemy@@2VClassDef@@A=0x101e1a50
+disc-2000	fgamex86	0x1007e2a0	16	virtual	class.cpp	?classinfo@Class@@UAEPAVClassDef@@XZ	?ClassInfo@Class@@2VClassDef@@A=0x101e3fe0
 disc-2000	fgamex86	0x10081510	16	virtual	crossbow.cpp	?classinfo@CrossbowProjectile@@UAEPAVClassDef@@XZ	?ClassInfo@CrossbowProjectile@@2VClassDef@@A=0x101e4080
 disc-2000	fgamex86	0x10174c40	16	virtual	weaputils.cpp	?classinfo@DamageOverTime@@UAEPAVClassDef@@XZ	?ClassInfo@DamageOverTime@@2VClassDef@@A=0x10431638
 disc-2000	fgamex86	0x100c95c0	16	virtual	inventoryitem.cpp	?classinfo@DarkenedLookingGlass@@UAEPAVClassDef@@XZ	?ClassInfo@DarkenedLookingGlass@@2VClassDef@@A=0x101f99a8
@@ -435,6 +445,7 @@ demo-2000	fgamex86	0x1015ddf0	176	search	weaputils.cpp	?StunAttack@@YAXVVector@@
 demo-2000	fgamex86	0x10094960	32	call	flashbang.cpp	??0FlashbangProjectile@@QAE@XZ	??_7FlashbangProjectile@@6B@=0x10183a20
 demo-2000	fgamex86	0x100d2a10	16	call	mover.cpp	??1Mover@@UAE@XZ	??_7Mover@@6B@=0x10184f10
 demo-2000	fgamex86	0x101459b0	32	call	trigger.cpp	??0TriggerSpeaker@@QAE@XZ	??_7TriggerSpeaker@@6B@=0x10186b84
+demo-2000	fgamex86	0x100770d0	16	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x10183448
 demo-2000	fgamex86	0x1003fd30	16	registration	behavior.cpp	?AnimDone@GotoPathNode@@QAEXPAVEvent@@@Z	?EV_Behavior_AnimDone@@3VEvent@@A=0x101c70d8
 demo-2000	fgamex86	0x10041120	16	registration	behavior.cpp	?AnimDone@Talk@@QAEXPAVEvent@@@Z	?EV_Behavior_AnimDone@@3VEvent@@A=0x101c70d8
 demo-2000	fgamex86	0x101329d0	32	registration	soundman.cpp	?Hide@SoundManager@@IAEXPAVEvent@@@Z	?EV_SoundManager_ShowingSounds@@3VEvent@@A=0x10410440
@@ -462,6 +473,7 @@ demo-2000	fgamex86	0x1006ba30	16	virtual	camera.cpp	?classinfo@CameraManager@@UA
 demo-2000	fgamex86	0x1013caa0	16	virtual	steering.cpp	?classinfo@Chase@@UAEPAVClassDef@@XZ	?ClassInfo@Chase@@2VClassDef@@A=0x10411638
 demo-2000	fgamex86	0x100535b0	16	virtual	behavior.cpp	?classinfo@CircleAttack@@UAEPAVClassDef@@XZ	?ClassInfo@CircleAttack@@2VClassDef@@A=0x101c6d48
 demo-2000	fgamex86	0x100516c0	16	virtual	behavior.cpp	?classinfo@CircleEnemy@@UAEPAVClassDef@@XZ	?ClassInfo@CircleEnemy@@2VClassDef@@A=0x101c66f8
+demo-2000	fgamex86	0x10076ff0	16	virtual	class.cpp	?classinfo@Class@@UAEPAVClassDef@@XZ	?ClassInfo@Class@@2VClassDef@@A=0x101c8b50
 demo-2000	fgamex86	0x1007a260	16	virtual	crossbow.cpp	?classinfo@CrossbowProjectile@@UAEPAVClassDef@@XZ	?ClassInfo@CrossbowProjectile@@2VClassDef@@A=0x101c8bf0
 demo-2000	fgamex86	0x1015ec80	16	virtual	weaputils.cpp	?classinfo@DamageOverTime@@UAEPAVClassDef@@XZ	?ClassInfo@DamageOverTime@@2VClassDef@@A=0x10415420
 demo-2000	fgamex86	0x1007d860	16	virtual	decals.cpp	?classinfo@Decal@@UAEPAVClassDef@@XZ	?ClassInfo@Decal@@2VClassDef@@A=0x101c8c50
@@ -735,7 +747,9 @@ win-2011	alice	0x004594b0	6	virtual	cl_uiview3d.cpp	?classinfo@View3D@@UAEPAVCla
 win-2011	alice	0x00457280	6	virtual	maprunnerclass.cpp	?classinfo@ViewSpawnerClass@@UAEPAVClassDef@@XZ	?ClassInfo@ViewSpawnerClass@@2VClassDef@@A=0x007ced78
 win-2011	alice	0x004503f0	6	virtual	cl_uibind.cpp	?classinfo@bindlistener@@UAEPAVClassDef@@XZ	?ClassInfo@bindlistener@@2VClassDef@@A=0x007ce380
 win-2011	alice	0x00441c30	6	virtual	invlistener.cpp	?classinfo@invlistener@@UAEPAVClassDef@@XZ	?ClassInfo@invlistener@@2VClassDef@@A=0x007cb878
+win-2011	cgamex86	0x3002d5f0	11	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x3006a234
 win-2011	cgamex86	0x30031f90	21	registration	listener.cpp	?ScriptRemove@Listener@@AAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x302b63d0
+win-2011	cgamex86	0x3002d130	6	virtual	class.cpp	?classinfo@Class@@UAEPAVClassDef@@XZ	?ClassInfo@Class@@2VClassDef@@A=0x302b624c
 win-2011	cgamex86	0x30008ed0	6	virtual	cg_commands.cpp	?classinfo@ClientGameCommandManager@@UAEPAVClassDef@@XZ	?ClassInfo@ClientGameCommandManager@@2VClassDef@@A=0x300827e0
 win-2011	cgamex86	0x3000b4a0	6	virtual	cg_commands.cpp	?classinfo@EmitterLoader@@UAEPAVClassDef@@XZ	?ClassInfo@EmitterLoader@@2VClassDef@@A=0x30081684
 win-2011	cgamex86	0x3002e910	6	virtual	listener.cpp	?classinfo@Event@@UAEPAVClassDef@@XZ	?ClassInfo@Event@@2VClassDef@@A=0x302b62c8

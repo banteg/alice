@@ -125,9 +125,9 @@ The [2011 engine and game virtual tables](analysis/vtables.tsv) contain 6,454 en
 
 Of the 281 complete comparisons, **184 starts and 2,750 bytes** are additional to the code search, checked direct calls and registrations. This includes two 30-byte `Event` destructors compared against the compiler's [weak fallback](tools/README.md#virtual-tables). Only `UIMultiLineEdit::KeyEvent` still differs in code in this set.
 
-The 2000 images and the 2011 client lack these type records. In those six images the game's own class registrations lead to 507 short `classinfo()` methods. Each returns its registered class address. For 499 of them just one aligned pointer in read-only data identifies the first slot of a virtual table. Eight getters have multiple references because subclasses inherit them.
+The 2000 images and the 2011 client lack these type records. In those six images the game's own class registrations lead to 507 short `classinfo()` methods. Each returns its registered class address. For 499 of them just one aligned pointer in read-only data identifies the first slot of a virtual table. Eight getters have multiple references because subclasses inherit them. In all eight cases the registered factory or the constructor it calls writes the correct table address into the object. For example, five demo tables point to the same `UIWidget3D` getter. Its constructor at `0x004d22b0` stores `0x0050096c` at operand `0x004d2358`. The checker excludes the source of each such pointer when resolving further bodies.
 
-The 499 tables supply **11,176 slots and 2,254 method names** across those images. All 754 methods also located by name in the code search agree on address. The initial comparison found 581 equal bodies, 1,512 with unresolved operands, 81 with different fixed bytes and 80 with different base fixups. For 31 tables, another code pointer follows the expected slots and the exact end remains open.
+The 507 tables supply **11,228 slots and 2,271 method names** across those images. All 755 methods also located by name in the code search agree on address. The initial comparison found 582 equal bodies, 1,528 with unresolved operands, 81 with different fixed bytes and 80 with different base fixups. For 32 tables, another code pointer follows the expected slots and the exact end remains open.
 
 The virtual table predicted the address of `UIMultiLineEdit::Draw` before the code search could identify it. Inlining the two differences used for text width and selection length in the temporary VC9 source reproduced all 1,960 fixed bytes at `0x004cd260`. Of its 52 relocations, 32 resolve independently and 20 use other callers as evidence. This 2,168-byte body belongs to the corroborated tier.
 
@@ -137,11 +137,11 @@ The [combined count](analysis/confirmed.tsv) includes a function only after the 
 
 | Build | Engine starts | Client starts | Game starts | Total starts | Bytes |
 |---|---:|---:|---:|---:|---:|
-| 2000 demo | 672 | 163 | 1,104 | 1,939 | 124,120 |
-| 2000 disc | Unknown | 163 | 1,155 | 1,318 | 70,051 |
-| 2011 | 794 | 189 | 1,302 | 2,285 | 130,548 |
+| 2000 demo | 677 | 165 | 1,106 | 1,948 | 124,280 |
+| 2000 disc | Unknown | 165 | 1,157 | 1,322 | 70,115 |
+| 2011 | 794 | 191 | 1,302 | 2,287 | 130,565 |
 
-In 2011, the virtual tables add complete comparisons for 198 starts. The [additional operands](analysis/metadata.tsv) then account for **419 more starts and 10,965 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.
+In 2011, the virtual tables add complete comparisons for 198 starts. The [additional operands](analysis/metadata.tsv) then account for **421 more starts and 10,982 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.
 
 ### Player events
 

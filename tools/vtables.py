@@ -6,7 +6,7 @@ from typing import NamedTuple
 
 from call_targets import check_body
 from link_audit import anchors, object_parts
-from probe_pmove import DIR32, u32
+from probe_pmove import DIR32, REL32, u32
 
 TABLE_HEADER = [
     "build",
@@ -20,6 +20,7 @@ TABLE_HEADER = [
     "classinfo",
     "getter",
     "references",
+    "store",
     "slots",
     "located",
     "equal",
@@ -59,6 +60,7 @@ class Table(NamedTuple):
     classinfo: int | None = None
     getter: int | None = None
     references: int | None = None
+    store: int | None = None
 
 
 def record(mapping, symbol, value):
@@ -218,7 +220,56 @@ def locate(blocks, parts, correct_fixups):
     return info, methods, tables
 
 
-def locate_registered(blocks, parts, correct_fixups, classes):
+def factory_store(name, factory, definitions, text, resolve, correct_fixups):
+    """Find a table write in the registered factory or its direct constructor."""
+    # The factory name for Class uses a shortened MSVC back reference for
+    # the return type. Require a single definition for this class either way.
+    (symbol,) = (k for k in definitions if k.startswith(f"?_newInstance@{name}@@"))
+    ctor = f"??0{name}@@QAE@XZ"
+    key = f"??_7{name}@@6B@"
+    spans = set()
+    address = factory
+    for entry in (symbol, ctor):
+        (body,) = definitions[entry]
+        result = check_body(body, address, text, resolve, correct_fixups)
+        if result not in ("equal", "unresolved"):
+            raise ValueError(f"Unverified code at {address:#x} for {entry}: {result}")
+        spans.add((address, address + len(body.code)))
+        # No third hop, symbolic addends or guessed indirect calls. The
+        # compiler must identify a single write or the constructor call.
+        refs = [r for r in body.refs if r.symbol.name in (key, ctor)]
+        if len(refs) != 1:
+            break
+        (ref,) = refs
+        if ref.symbol.storage != 2 or u32(body.code, ref.offset):
+            break
+        dest = ref.target(body.code, address, text.raw, text.start)
+        if ref.kind == DIR32 and ref.symbol.name == key:
+            # mov [reg], imm32 or mov [ebp+0], imm32
+            prefix = body.code[: ref.offset]
+            if not (
+                prefix.endswith(b"\xc7\x45\0")
+                or (
+                    len(prefix) >= 2
+                    and prefix[-2] == 0xC7
+                    and prefix[-1] in (0, 1, 2, 3, 6, 7)
+                )
+            ):
+                break
+            return dest, address + ref.offset, spans
+        if (
+            entry != symbol
+            or ref.symbol.name != ctor
+            or ref.kind != REL32
+            or not ref.offset
+            or body.code[ref.offset - 1] not in (0xE8, 0xE9)
+        ):
+            break
+        address = dest
+    raise ValueError(f"Missing direct vtable write for {name}")
+
+
+def locate_registered(blocks, parts, correct_fixups, classes, disambiguate=None):
     """Follow the first virtual method back to its registered ClassDef."""
     text, const = parts[b".text"], parts[b".rdata"]
     getters = {}
@@ -263,10 +314,16 @@ def locate_registered(blocks, parts, correct_fixups, classes):
             getter=getter,
             references=len(locations),
         )
-        if len(locations) != 1:
+        if len(locations) == 1:
+            (address,) = locations
+        elif disambiguate is None:
             tables[key] = table
             continue
-        (address,) = locations
+        else:
+            address, store = disambiguate(name)
+            if address not in locations:
+                raise ValueError(f"Factory and classinfo disagree on {name}")
+            table = table._replace(store=store)
         record(info, key, address)
         slots = read_block(block, const, address, correct_fixups)
         for index, (symbol, target) in enumerate(slots):
@@ -298,16 +355,38 @@ def verify(
     definitions,
     called,
     fixups,
-    classes,
+    registered,
+    initializers,
     writer,
     rows,
 ):
     rtti = build == "win-2011" and module != "cgamex86"
     blocks, weak = compiled_tables(objects, rtti=rtti)
+    sources = set()
     if rtti:
         info, methods, tables = locate(blocks, parts, fixups)
     else:
-        info, methods, tables = locate_registered(blocks, parts, fixups, classes)
+        prior = anchors(located, parts)
+
+        def disambiguate(name):
+            address, store, spans = factory_store(
+                name,
+                registered[name].factory,
+                definitions,
+                parts[b".text"],
+                prior,
+                fixups,
+            )
+            # The instructions that supplied the table address cannot also
+            # use that table to resolve their own operands in the final pass.
+            sources.update(spans)
+            return address, store
+
+        classes = {name: entry.info for name, entry in registered.items()}
+        info, methods, tables = locate_registered(
+            blocks, parts, fixups, classes, disambiguate
+        )
+        initializers.update(sources)
     # Keep this layer separate from both the primary search and call votes.
     # Only use method identities from the vtables, never a conjectured weak
     # fallback. The latter gets its own comparison at the observed address.
@@ -332,6 +411,8 @@ def verify(
             if len(outcomes) != 1:
                 raise ValueError(f"Missing or inconsistent virtual method {target}")
             ((size, verdict),) = outcomes
+            if any(lo < address + size and address < hi for lo, hi in sources):
+                raise ValueError(f"Virtual method overlaps a table source: {target}")
         results[name] = verdict
         first, index = uses[name][0]
         earlier = (
@@ -371,6 +452,7 @@ def verify(
                 hex_address(table.classinfo),
                 hex_address(table.getter),
                 table.references or "-",
+                hex_address(table.store),
                 len(table.slots),
                 sum(s in known for s, _ in table.slots),
                 grades["equal"],
