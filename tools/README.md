@@ -156,6 +156,14 @@ The [export check](string_exports.py) compares the 2000 string implementation's 
 
 Each record in [string-exports.tsv](../analysis/string-exports.tsv) identifies an ordinal and address. The checker compares each data symbol's complete initialized bytes, including the one-byte zero-fill, and checks method bodies at those addresses. The `api` step includes only complete bodies. Exported data can resolve operands but contributes no code bytes.
 
+### VC6 runtime targets
+
+[The 2000 check](vc6_runtime.py) starts at the 48 named string methods in each image. Only unambiguous direct calls with zero COFF addends can supply addresses. The [fingerprints](../decomp/vc6-runtime.tsv) cover complete routines with the listed four-byte operands zeroed. Offsets are decimal. The checker verifies call instructions and destinations, available PE fixups and uniqueness of the fixed bytes. For the repeated allocation wrappers it requires at least two distinct exported callers and a unique match including the call to the identified helper. It also checks shared locking and formatting destinations.
+
+The [results](../analysis/vc6-runtime.tsv) list the source addresses, each helper or wrapper, the decoded targets and the number of other references in the primary search. The final comparison excludes any function overlapping an export that supplied an address. Runtime code stays outside the coverage count.
+
+Run `just vc6-runtime` to [exercise the original routines](replay_vc6.py). It executes the original six-pointer initializer before formatting floats. It checks C-locale character conversion through every unsigned byte and EOF, fixed-length copies with all 16 alignment pairs, formatting via direct and variable argument lists, stack adjustment across page boundaries, and new and delete through their helpers. The harness supplies lower-level heap and lock results after checking their arguments and order. It tests these cases in isolation.
+
 ### VC9 runtime targets
 
 [The runtime check](runtime_links.py) reads the SHA-256-pinned x86 `libcmt.lib` from the same compiler installation. It handles multiple public labels in a single assembly section and leaves multiply defined names out. It skips import records and the thread-local destructor section with unsupported section-relative operands.

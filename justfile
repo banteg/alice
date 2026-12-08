@@ -93,6 +93,10 @@ aliases *args: automation
 strings *args:
     uv run --frozen tools/replay_strings.py {{args}}
 
+# Exercise the 2000 runtime routines used to resolve game code references.
+vc6-runtime *args:
+    uv run --frozen tools/replay_vc6.py {{args}}
+
 # Use the 2011 media and a separate writable profile. Pass +map gvillage to jump in.
 play *args: port
     build/port/alice --data "$PWD/.local/refs/win-2011/bin" --profile "$PWD/build/user/2011" {{args}}

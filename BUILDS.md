@@ -147,6 +147,12 @@ The demo engine and four 2000 DLLs each publish [48 methods and four data symbol
 
 The earlier assignment operator retains the incoming reference and releases the previous one without testing either pointer first. Restoring this in the comparison tree and supplying the four absent overloads adds 328 distinct starts across the five images. Every earlier start is still present. The native build keeps its existing string implementation.
 
+### Calls from the 2000 string class
+
+The 48 exported methods per image give us named entry points independent of the code search. Their calls identify nine runtime routines and two allocation helpers per image. Each has the same [instruction fingerprint](decomp/vc6-runtime.tsv) across all five images after accounting for code and data operands. Two short wrappers also need the destinations of their calls to be unique.
+
+All [3,914 other references](analysis/vc6-runtime.tsv) agree. Holding out the methods that supplied the addresses, this completes **211 more Alice bodies covering 30,562 bytes**. `just vc6-runtime` checks the original instructions in 14,120 calls, including startup of floating-point formatting, failure paths in allocation and copies with different alignments. Lower-level heap and lock operations use controlled results. These checks do not require the VC6 runtime library.
+
 ### Calls to the VC9 runtime
 
 The 2011 images reference [151 named runtime code targets](analysis/runtime.tsv) with a single definition in the pinned x86 library. Searching the library independently located 118 by their fixed code. Another 28 became unique when checked against known destinations, including the 11-byte C++ deallocation wrapper that jumps to `free`. Five needed independent calls from the runtime itself. In the engine, ten such callers distinguish `memcpy` from four that select `memmove`, despite their identical fixed code.
@@ -159,8 +165,8 @@ The [combined count](analysis/confirmed.tsv) includes a function only after the 
 
 | Build | Engine starts | Client starts | Game starts | Total starts | Bytes |
 |---|---:|---:|---:|---:|---:|
-| 2000 demo | 709 | 233 | 1,462 | 2,404 | 176,040 |
-| 2000 disc | Unknown | 233 | 1,515 | 1,748 | 120,115 |
+| 2000 demo | 762 | 252 | 1,522 | 2,536 | 195,206 |
+| 2000 disc | Unknown | 252 | 1,575 | 1,827 | 131,511 |
 | 2011 | 924 | 287 | 1,537 | 2,748 | 192,037 |
 
 In 2011, the virtual tables add complete comparisons for 198 starts. The DLL tables add one more. The [additional operands](analysis/metadata.tsv) then account for **881 more starts and 72,449 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.

@@ -27,6 +27,7 @@ import renderer_blocks
 import renderer_debug
 import runtime_links
 import string_exports
+import vc6_runtime
 import vtables
 from alias_evidence import compare_aliases
 from call_targets import follow_calls, registered_check
@@ -501,7 +502,9 @@ def scan(
     metadata = confirmed.Metadata()
     calls = [(body, called[i]) for i, body in pending if i in called]
 
-    def finish(registered, vtable_writers, api, exports, runtime, runtime_rows):
+    def finish(
+        registered, vtable_writers, api, exports, runtime, runtime_rows, vc6_rows
+    ):
         if build == "win-2011":
             runtime.verify(
                 module,
@@ -523,6 +526,17 @@ def scan(
             metadata,
             exports,
         )
+        if build != "win-2011":
+            vc6_runtime.verify(
+                build,
+                module,
+                dict(objects)["str.cpp"],
+                located,
+                image_sections[b".text"],
+                correct_fixups,
+                metadata,
+                vc6_rows,
+            )
         dll_api.verify(
             build,
             module,
@@ -678,6 +692,8 @@ def main():
         exports.writerow(string_exports.HEADER)
         runtime_rows = table("runtime")
         runtime_rows.writerow(runtime_links.HEADER)
+        vc6_rows = table("vc6-runtime")
+        vc6_rows.writerow(vc6_runtime.HEADER)
         runtime = None
         if args.vc9:
             crt = verify(
@@ -934,6 +950,7 @@ def main():
                             exports,
                             runtime,
                             runtime_rows,
+                            vc6_rows,
                         ):
                             additional.writerow([build, mod, *row])
                         if mod == "fgamex86":

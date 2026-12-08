@@ -28,7 +28,7 @@ def union(spans):
 
 
 class Metadata:
-    """Per-image external symbols. No call votes or inferred data addresses."""
+    """Per-image external symbols established before comparing more bodies."""
 
     def __init__(self):
         self.addresses = {}
