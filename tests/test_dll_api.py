@@ -8,7 +8,7 @@ from struct import pack, pack_into
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from dll_api import imported, stores
 from link_audit import Contribution, Reference, Region, Symbol
-from pe_symbols import Export, Image
+from pe_symbols import Export, Image, Import
 from probe_pmove import DIR32
 from string_exports import declarations, exported_data
 
@@ -60,6 +60,33 @@ class ExportTests(unittest.TestCase):
                 pack_into("<I", image, offset, value)
                 with self.assertRaises(ValueError):
                     Image(image).exports()
+
+    def import_image(self):
+        data = self.data
+        pack_into("<II", data, 128 + 128, 0x1100, 40)
+        pack_into("<5I", data, 768, 0x1140, 0, 0, 0x1130, 0x1150)
+        data[816:824] = b"Pad.dll\0"
+        for offset in (832, 848):
+            pack_into("<3I", data, offset, 0x80000002, 0x1160, 0)
+        data[864:871] = b"\x02\0Poll\0"
+        return data
+
+    def test_imports_keep_name_hints_and_ordinals_distinct(self):
+        data = self.import_image()
+        for table in (0x1140, 0):
+            pack_into("<I", data, 768, table)
+            self.assertEqual(
+                list(Image(data).imports()),
+                [Import("Pad.dll", 2, 0x401150), Import("Pad.dll", "Poll", 0x401154)],
+            )
+
+    def test_reject_bound_or_unterminated_imports(self):
+        for offset, value in ((848, 0x501020), (788, 1), (784, 0), (260, 20)):
+            with self.subTest(offset=offset):
+                data = self.import_image()
+                pack_into("<I", data, offset, value)
+                with self.assertRaises(ValueError):
+                    list(Image(data).imports())
 
 
 class StringExportTests(unittest.TestCase):

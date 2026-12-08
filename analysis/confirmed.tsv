@@ -4,7 +4,7 @@ demo-2000	alice	call	54	54	1373	525	52640
 demo-2000	alice	registration	89	41	2085	566	54725
 demo-2000	alice	virtual	74	59	1536	625	56261
 demo-2000	alice	api	29	8	192	633	56453
-demo-2000	alice	metadata	130	129	9306	762	65759
+demo-2000	alice	metadata	137	136	10714	769	67167
 demo-2000	cgamex86	search	144	144	11744	144	11744
 demo-2000	cgamex86	call	12	12	522	156	12266
 demo-2000	cgamex86	registration	23	6	96	162	12362
@@ -40,7 +40,7 @@ win-2011	alice	call	199	199	6052	635	54045
 win-2011	alice	registration	50	40	343	675	54388
 win-2011	alice	virtual	52	36	343	711	54731
 win-2011	alice	api	0	0	0	711	54731
-win-2011	alice	metadata	213	213	22158	924	76889
+win-2011	alice	metadata	220	220	23585	931	78316
 win-2011	cgamex86	search	132	132	11720	132	11720
 win-2011	cgamex86	call	26	26	458	158	12178
 win-2011	cgamex86	registration	23	23	429	181	12607

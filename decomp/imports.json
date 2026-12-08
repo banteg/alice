@@ -1,0 +1,35 @@
+{
+  "libraries": {
+    "AdvAPI32.Lib": "efe98e7dce691e319cee71f160954a84e98a489c952d77c66bdfbebace4d09fc",
+    "Gdi32.Lib": "fbf4ec63ecfab27b1e629c0610a29d62cf771eb84e0941bfb1f684e5e2db675c",
+    "Kernel32.Lib": "5c76cde0da4a277962316070b966e0829d35df93d5b54d79d81f964e56cd4819",
+    "shell32.lib": "c605f8a6dc74263496fb37e5e3742c5d62779212f62736d535420eed0ec1c45f",
+    "User32.Lib": "08b1420a41e95c41071e3f9b87790a27d3a12345162df24cf86d2373801da9a4",
+    "WinMM.Lib": "22c3d284a94fd039182b50863f08bd2d13d87b1d5476139ec75c822f64204292",
+    "WSock32.Lib": "75d1c86db6763e530d566cea338db52db758816f894f1de0a3dbaf393e49d3ca",
+    "Xinput.lib": "48e63d065cdd4e254dfa9c315adcc23b2f3fd4ed2a92714e9fcfe936ddb045ee"
+  },
+  "xinput1_3.dll": {
+    "cc42da948da5be1186ed92265f2b5dd895795ac9ed264efe822b242946ad9f39": {
+      "DllMain": 1,
+      "XInputEnable": 5,
+      "XInputGetBatteryInformation": 7,
+      "XInputGetCapabilities": 4,
+      "XInputGetDSoundAudioDeviceGuids": 6,
+      "XInputGetKeystroke": 8,
+      "XInputGetState": 2,
+      "XInputSetState": 3
+    },
+    "be9ed6792d10485a475e6a9741a495f23210199888b23f003f2844a5486c80f0": {
+      "DllMain": 1,
+      "XInputEnable": 5,
+      "XInputGetBatteryInformation": 7,
+      "XInputGetCapabilities": 4,
+      "XInputGetDSoundAudioDeviceGuids": 6,
+      "XInputGetKeystroke": 8,
+      "XInputGetState": 2,
+      "XInputGetStateEx": 100,
+      "XInputSetState": 3
+    }
+  }
+}

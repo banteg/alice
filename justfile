@@ -97,6 +97,11 @@ strings *args:
 vc6-runtime *args:
     uv run --frozen tools/replay_vc6.py {{args}}
 
+# Recheck one or more of the recorded 32-bit XInput DLL export lists.
+[positional-arguments]
+xinput-exports +files:
+    uv run --frozen tools/system_imports.py "$@"
+
 # Use the 2011 media and a separate writable profile. Pass +map gvillage to jump in.
 play *args: port
     build/port/alice --data "$PWD/.local/refs/win-2011/bin" --profile "$PWD/build/user/2011" {{args}}

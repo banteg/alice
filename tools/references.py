@@ -142,6 +142,7 @@ def prepare(build, refs, cache, fetch):
 
 def sdk(path, cache, fetch):
     from runtime_links import DIGEST as runtime_digest
+    from system_imports import PINS as imports
 
     if not path.exists():
         msi = archive(cache, VC9, fetch)
@@ -161,6 +162,8 @@ def sdk(path, cache, fetch):
         "2954bed141f2f283e3109b2187406704a2d5cb6378cb3074f1b09bc5045d65c1",
     )
     digest(path / "VC/lib/libcmt.lib", runtime_digest)
+    for filename, expected in imports["libraries"].items():
+        digest(path / "WinSDK/Lib" / filename, expected)
     if not (path / "WinSDK/Include").is_dir():
         raise FileNotFoundError(f"missing headers under {path}")
     print(f"VC9: verified compiler at {path}")

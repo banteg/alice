@@ -1,4 +1,4 @@
-"""Read named symbol addresses from the pinned 32-bit PE images."""
+"""Read exported addresses and import slots from the pinned 32-bit PE images."""
 
 from struct import unpack_from
 from typing import NamedTuple
@@ -8,6 +8,12 @@ from probe_pmove import sections, u32
 
 class Export(NamedTuple):
     ordinal: int
+    address: int
+
+
+class Import(NamedTuple):
+    library: str
+    target: str | int
     address: int
 
 
@@ -37,6 +43,44 @@ class Image:
             if 0 <= i <= len(raw) - length:
                 return raw[i : i + length] if length else raw[i : raw.index(0, i)]
         raise ValueError(f"Unmapped RVA {rva:#x}")
+
+    def imports(self):
+        """Return unbound IAT slots, keeping ordinal lookups distinct from hints."""
+        rva, length = unpack_from("<II", self.directories, 8)
+        seen = set()
+        if not rva or length < 20:
+            raise ValueError("Missing import directory")
+        for offset in range(0, length - 19, 20):
+            descriptor = self.read(rva + offset, 20)
+            if descriptor == bytes(20):
+                return
+            lookup, _, _, name, iat = unpack_from("<5I", descriptor)
+            if not name or not iat:
+                raise ValueError("Incomplete import descriptor")
+            library = self.read(name, 0).decode("ascii")
+            if not library:
+                raise ValueError("Missing import DLL name")
+            i = 0
+            while True:
+                value = u32(self.read((lookup or iat) + i, 4), 0)
+                slot = iat + i
+                if slot in seen or value != u32(self.read(slot, 4), 0):
+                    raise ValueError("Overlapping or bound PE imports")
+                seen.add(slot)
+                if not value:
+                    break
+                if value & 0x80000000:
+                    if value & 0x7FFF0000:
+                        raise ValueError("Invalid import ordinal")
+                    target = value & 0xFFFF
+                else:
+                    # The first word is only a hint into the DLL's name table.
+                    target = self.read(value + 2, 0).decode("ascii")
+                    if not target:
+                        raise ValueError("Empty imported name")
+                yield Import(library, target, self.base + slot)
+                i += 4
+        raise ValueError("Unterminated import directory")
 
     def exports(self):
         start, length = unpack_from("<II", self.directories)

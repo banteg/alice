@@ -37,6 +37,12 @@ demo-2000	alice	0x004d65c0	48	search	uipulldownmenucontainer.cpp	?setBackgroundC
 demo-2000	alice	0x004e13a0	32	search	uistatusbar.cpp	?EnableSizeBox@UIStatusBar@@QAEXPAVUIWidget@@@Z	?SelfSized@UIStatusBar@@QAEXPAVEvent@@@Z=0x004e13c0
 demo-2000	alice	0x004e5170	32	search	uifakkbindlist.cpp	??0UIFakkBindListLabel@@QAE@XZ	??_7UIFakkBindListLabel@@6B@=0x00500e7c
 demo-2000	alice	0x004e51c0	32	search	uifakkbindlist.cpp	??0UIFakkBindListLabel@@QAE@PAVUIFakkBindList@@@Z	??_7UIFakkBindListLabel@@6B@=0x00500e7c
+demo-2000	alice	0x0046a5c0	48	search	win_input.c	_IN_DeactivateWin32Mouse	__imp__ClipCursor@4=0x004ff220 __imp__ReleaseCapture@0=0x004ff234 __imp__ShowCursor@4=0x004ff21c
+demo-2000	alice	0x0046b7f0	112	search	win_main.c	_SaveRegistryInfo	__imp__RegCloseKey@4=0x004ff014 __imp__RegCreateKeyA@12=0x004ff004 __imp__RegSetValueExA@24=0x004ff000
+demo-2000	alice	0x0046b860	128	search	win_main.c	_LoadRegistryInfo	__imp__RegCloseKey@4=0x004ff014 __imp__RegOpenKeyA@12=0x004ff00c __imp__RegQueryValueExA@24=0x004ff008
+demo-2000	alice	0x0046bd20	224	search	win_main.c	_Sys_SetClipboard	__chkstk=0x004e74d0 __imp__CloseClipboard@0=0x004ff2d0 __imp__EmptyClipboard@0=0x004ff2c0 __imp__GlobalAlloc@8=0x004ff0c0 __imp__GlobalFree@4=0x004ff0bc __imp__GlobalLock@4=0x004ff0b8 __imp__GlobalUnlock@4=0x004ff0b0 __imp__OpenClipboard@4=0x004ff2bc __imp__SetClipboardData@8=0x004ff2c4
+demo-2000	alice	0x0046cab0	592	search	win_net.c	_NET_ErrorString	_WSAGetLastError@0=0x00473996
+demo-2000	alice	0x0046db60	288	search	win_net.c	_NET_IPXSocket	_WSAGetLastError@0=0x00473996 _bind@12=0x004739ba _closesocket@4=0x004739b4 _htons@4=0x004739c0 _ioctlsocket@12=0x004739cc _setsockopt@20=0x004739c6 _socket@12=0x004739d2
 demo-2000	alice	0x00474a80	144	search	tr_init.c	_AppendString	__chkstk=0x004e74d0 _vsprintf=0x004e761e
 demo-2000	alice	0x00496c10	48	search	tr_ghost.cpp	?ClearObjectList@?$Container@PAVParticle@@@@QAEXXZ	??2@YAPAXI@Z=0x004e6aea ??3@YAXPAX@Z=0x004e6adf
 demo-2000	alice	0x00496df0	240	search	tr_ghost.cpp	?AddUniqueObject@?$Container@PAVParticle@@@@QAEHAAPAVParticle@@@Z	??2@YAPAXI@Z=0x004e6aea ??3@YAXPAX@Z=0x004e6adf
@@ -63,6 +69,7 @@ demo-2000	alice	0x004df570	160	call	uilist.cpp	?Resize@?$Container@PAVUIListItem
 demo-2000	alice	0x004d5cf0	160	call	uilabel.cpp	?Resize@?$Container@PAVlinkstring@@@@QAEXH@Z	??2@YAPAXI@Z=0x004e6aea ??3@YAXPAX@Z=0x004e6adf
 demo-2000	alice	0x004d7ce0	192	call	uipulldownmenucontainer.cpp	?AddObject@?$Container@PAVuipopup_describe@@@@QAEHABQAVuipopup_describe@@@Z	??2@YAPAXI@Z=0x004e6aea ??3@YAXPAX@Z=0x004e6adf
 demo-2000	alice	0x004d7dd0	192	call	uipulldownmenucontainer.cpp	?AddObject@?$Container@PAD@@QAEHABQAD@Z	??2@YAPAXI@Z=0x004e6aea ??3@YAXPAX@Z=0x004e6adf
+demo-2000	alice	0x0046b740	16	call	win_main.c	_Sys_DebugPrint	__imp__OutputDebugStringA@4=0x004ff118
 demo-2000	alice	0x004c2ab0	32	registration	uifloatingwindow.cpp	?ClosePressed@UIFloatingWindow@@QAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x00693850
 demo-2000	alice	0x004c6140	16	registration	uiconsole.cpp	?OnClosePressed@UIFloatingConsole@@QAEXPAVEvent@@@Z	?W_ClosePressed@UIFloatingWindow@@2VEvent@@A=0x00aa67c0
 demo-2000	alice	0x0041be10	16	registration	uifakkloadgameclass.cpp	?RefreshTab@UIFAKKLoadGameClass@@QAEXPAVEvent@@@Z	?SelectGame@UIFAKKLoadGameClass@@QAEXPAVEvent@@@Z=0x0041af10
@@ -1738,6 +1745,12 @@ win-2011	alice	0x004d19c0	54	search	uistatusbar.cpp	??0UIWindowSizer@@QAE@PAVUIW
 win-2011	alice	0x004d1b30	44	search	uistatusbar.cpp	??0UIStatusBar@@QAE@XZ	??_7UIStatusBar@@6B@=0x005420cc
 win-2011	alice	0x004d1d70	72	search	uistatusbar.cpp	?FrameInitialized@UIStatusBar@@UAEXXZ	?W_RealignWidget@@3VEvent@@A=0x011c2278 ?W_SizeChanged@@3VEvent@@A=0x011c1170
 win-2011	alice	0x004d23f0	32	search	uifakkbindlist.cpp	??0UIFakkBindListLabel@@QAE@XZ	??_7UIFakkBindListLabel@@6B@=0x0054213c
+win-2011	alice	0x00464360	105	search	win_main.c	_SaveRegistryInfo	__imp__RegCloseKey@4=0x00514014 __imp__RegCreateKeyA@12=0x00514008 __imp__RegSetValueExA@24=0x00514004
+win-2011	alice	0x004643d0	120	search	win_main.c	_LoadRegistryInfo	__imp__RegCloseKey@4=0x00514014 __imp__RegOpenKeyA@12=0x00514010 __imp__RegQueryValueExA@24=0x0051400c
+win-2011	alice	0x00464750	111	search	win_main.c	_Sys_GetClipboardData	__imp__CloseClipboard@0=0x005142f8 __imp__GetClipboardData@4=0x005142f4 __imp__GlobalLock@4=0x005140a0 __imp__GlobalSize@4=0x0051409c __imp__GlobalUnlock@4=0x00514098 __imp__OpenClipboard@4=0x005142f0 _strtok=0x004daa11
+win-2011	alice	0x00464840	202	search	win_main.c	_Sys_SetClipboard	__chkstk=0x004d53a0 __imp__CloseClipboard@0=0x005142f8 __imp__EmptyClipboard@0=0x005142e8 __imp__GlobalAlloc@8=0x005140a8 __imp__GlobalFree@4=0x005140a4 __imp__GlobalLock@4=0x005140a0 __imp__GlobalUnlock@4=0x00514098 __imp__OpenClipboard@4=0x005142f0 __imp__SetClipboardData@8=0x005142ec
+win-2011	alice	0x00465760	602	search	win_net.c	_NET_ErrorString	_WSAGetLastError@0=0x0046cab2
+win-2011	alice	0x00466860	275	search	win_net.c	_NET_IPXSocket	_WSAGetLastError@0=0x0046cab2 _bind@12=0x0046cad6 _closesocket@4=0x0046cad0 _htons@4=0x0046cadc _ioctlsocket@12=0x0046cae8 _setsockopt@20=0x0046cae2 _socket@12=0x0046caee
 win-2011	alice	0x004751b0	280	search	win_qgl.c	_BlendToName	_sprintf=0x004d62c7
 win-2011	alice	0x0046dbc0	145	search	tr_init.c	_AppendString	__chkstk=0x004d53a0 _vsprintf=0x004d61e4
 win-2011	alice	0x004881b0	44	search	tr_ghost.cpp	?length@Vector@@QAEMXZ	__CIsqrt=0x004d5930
@@ -1778,6 +1791,7 @@ win-2011	alice	0x004b18e0	71	call	uiwidget.cpp	?ClearObjectList@?$Container@PAVU
 win-2011	alice	0x004ba110	70	call	menumanager.cpp	?Push@?$Stack@PAVMenu@@@@QAEXPAVMenu@@@Z	??2@YAPAXI@Z=0x004da605
 win-2011	alice	0x004c0c10	24	call	uifont.cpp	?getHeight@UIFont@@QAEHXZ	__ftol2_sse=0x004d4f80
 win-2011	alice	0x004d2420	30	call	uifakkbindlist.cpp	??0UIFakkBindListLabel@@QAE@PAVUIFakkBindList@@@Z	??_7UIFakkBindListLabel@@6B@=0x0054213c
+win-2011	alice	0x00464310	12	call	win_main.c	_Sys_DebugPrint	__imp__OutputDebugStringA@4=0x00514090
 win-2011	alice	0x0047ce00	68	call	tr_image.c	_generateHashValue	_tolower=0x004d4f1b
 win-2011	alice	0x00482420	68	call	tr_shader.c	_generateHashValue	_tolower=0x004d4f1b
 win-2011	alice	0x004899b0	172	call	tr_ghost.cpp	?Resize@?$Container@PAVParticle@@@@QAEXH@Z	??2@YAPAXI@Z=0x004da605 ??3@YAXPAX@Z=0x004d53cb

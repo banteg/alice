@@ -159,17 +159,23 @@ The 2011 images reference [151 named runtime code targets](analysis/runtime.tsv)
 
 All 5,850 game operands in this set agree with the resulting addresses. That resolves the last unknown operands in **299 more Alice bodies covering 45,514 bytes**. No runtime library body or library byte is added to the Alice totals.
 
+### Engine imports
+
+The [PE import tables](analysis/imports.tsv) give 921 slots across eight readable images. The SDK import libraries and two recorded XInput 1.3 export tables identify 883 named lookups and 38 ordinal lookups. The 2011 engine uses XInput 1.3 ordinal 2, `XInputGetState`. The [import check](tools/README.md#system-imports) uses a jump to a slot only where the jump is unique. It leaves 26 repeated jump locations ambiguous.
+
+All 410 direct references to slots and 95 references to unique jumps in the original engine candidates agree. Those addresses complete seven more bodies in the demo engine and seven in the 2011 engine.
+
 ### How much linked code has a complete comparison?
 
 The [combined count](analysis/confirmed.tsv) includes a function only after the checker compares the entire body with every operand resolved. It counts a shared address once per image and takes the union of the byte ranges. The [last pass](tools/README.md#combined-coverage) uses DLL entry points, class records, events, virtual tables and runtime targets to resolve more operands, excluding the initialization code that supplied those addresses.
 
 | Build | Engine starts | Client starts | Game starts | Total starts | Bytes |
 |---|---:|---:|---:|---:|---:|
-| 2000 demo | 762 | 252 | 1,522 | 2,536 | 195,206 |
+| 2000 demo | 769 | 252 | 1,522 | 2,543 | 196,614 |
 | 2000 disc | Unknown | 252 | 1,575 | 1,827 | 131,511 |
-| 2011 | 924 | 287 | 1,537 | 2,748 | 192,037 |
+| 2011 | 931 | 287 | 1,537 | 2,755 | 193,464 |
 
-In 2011, the virtual tables add complete comparisons for 198 starts. The DLL tables add one more. The [additional operands](analysis/metadata.tsv) then account for **881 more starts and 72,449 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.
+In 2011, the virtual tables add complete comparisons for 198 starts. The DLL tables add one more. The [additional operands](analysis/metadata.tsv) then account for **888 more starts and 73,876 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.
 
 ### Player events
 

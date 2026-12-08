@@ -172,6 +172,12 @@ Run `just vc6-runtime` to [exercise the original routines](replay_vc6.py). It ex
 
 The runtime search receives only the list of requested symbols. Its caller evidence is fixed before following short wrappers. Original game operands are checked against the resulting addresses afterward. Only the compared Alice bodies count toward coverage.
 
+### System imports
+
+With `--vc9`, the [survey](survey.py) reads the [pinned x86 import libraries](../decomp/imports.json) in `WinSDK/Lib`. The [reader](system_imports.py) uses the DLL, the short import record's lookup mode and its ordinal or name. The two bytes before a PE import string are a hint and never supply an ordinal. Each [slot](../analysis/imports.tsv) gives an address for its decorated `__imp_` symbol. Only a unique six-byte indirect jump with the matching slot and available fixups supplies a direct function address. The check leaves repeated jumps unassigned.
+
+The SDK ships XInput 9.1.0. It gives the x86 decoration for `XInputGetState`. Two independently recorded 32-bit XInput 1.3 images give ordinal 2. Their hashes and named export lists are in the same manifest. Run `just xinput-exports /path/to/xinput1_3.dll` with either recorded file to check its list. The normal comparison uses the recorded lists and requires neither file.
+
 ### Combined coverage
 
 The [final pass](confirmed.py) uses runtime targets, the DLL interfaces, named exports, class records, event arrays and virtual tables as an address book for previously unresolved external symbols. It compares each complete body again, checking its fixups, fixed bytes and every relocated operand. It excludes instructions that supplied these DLL addresses or class registrations, or populated event arrays. No address inferred from this pass can become evidence for another result. [metadata.tsv](../analysis/metadata.tsv) gives the entry source and the additional targets used for each successful comparison. Some were already checked as virtual methods.

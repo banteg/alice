@@ -27,6 +27,7 @@ import renderer_blocks
 import renderer_debug
 import runtime_links
 import string_exports
+import system_imports
 import vc6_runtime
 import vtables
 from alias_evidence import compare_aliases
@@ -80,20 +81,29 @@ def load(path, build, name):
 
 
 def archive_members(data):
-    """Read the Microsoft librarian's long-name table and i386 members."""
+    """Read both short and long member names from a Microsoft library."""
     if not data.startswith(b"!<arch>\n"):
         raise ValueError("not a COFF library")
+    names = b""
     p = 8
     while p < len(data):
+        if data[p + 58 : p + 60] != b"`\n":
+            raise ValueError("Invalid COFF archive member")
         key = data[p : p + 16].strip()
         size = int(data[p + 48 : p + 58])
         body = data[p + 60 : p + 60 + size]
+        if len(body) != size:
+            raise ValueError("Truncated COFF archive member")
         p += 60 + size + size % 2
         if key == b"//":
             names = body
-        elif key != b"/":
+        elif key == b"/":
+            continue
+        elif key.startswith(b"/"):
             name = names[int(key[1:]) :].split(b"\0", 1)[0].split(b"\\")[-1].decode()
             yield name, body
+        else:
+            yield key.removesuffix(b"/").decode("ascii"), body
 
 
 def matcher(data, region):
@@ -503,8 +513,25 @@ def scan(
     calls = [(body, called[i]) for i, body in pending if i in called]
 
     def finish(
-        registered, vtable_writers, api, exports, runtime, runtime_rows, vc6_rows
+        registered,
+        vtable_writers,
+        api,
+        exports,
+        runtime,
+        runtime_rows,
+        vc6_rows,
+        imports,
     ):
+        if imports is not None:
+            imports.verify(
+                build,
+                module,
+                data,
+                located,
+                image_sections[b".text"],
+                correct_fixups,
+                metadata,
+            )
         if build == "win-2011":
             runtime.verify(
                 module,
@@ -694,8 +721,14 @@ def main():
         runtime_rows.writerow(runtime_links.HEADER)
         vc6_rows = table("vc6-runtime")
         vc6_rows.writerow(vc6_runtime.HEADER)
+        import_rows = table("imports")
+        import_rows.writerow(system_imports.HEADER)
+        imports = None
         runtime = None
         if args.vc9:
+            imports = system_imports.Imports(
+                args.vc9 / "WinSDK/Lib", archive_members, import_rows
+            )
             crt = verify(
                 (args.vc9 / "VC/lib/libcmt.lib").read_bytes(),
                 runtime_links.DIGEST,
@@ -951,6 +984,7 @@ def main():
                             runtime,
                             runtime_rows,
                             vc6_rows,
+                            imports,
                         ):
                             additional.writerow([build, mod, *row])
                         if mod == "fgamex86":
