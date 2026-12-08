@@ -85,6 +85,10 @@ random: port
 aliases *args: automation
     uv run --frozen tools/replay_aliases.py {{args}}
 
+# Compare all single-byte pairs in the original 2000 string routines.
+strings *args:
+    uv run --frozen tools/replay_strings.py {{args}}
+
 # Use the 2011 media and a separate writable profile. Pass +map gvillage to jump in.
 play *args: port
     build/port/alice --data "$PWD/.local/refs/win-2011/bin" --profile "$PWD/build/user/2011" {{args}}

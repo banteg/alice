@@ -3,6 +3,7 @@
   "target": "macOS · Apple silicon",
   "focus": "Resolve the remaining renderer differences and check linked code against the retail images.",
   "milestones": [
+    ["vc6-strings", "2000 string comparisons", "verified", "176 call sites select the original CRT routines in the VC6 comparison build. All 18 entry points in the demo engine and four DLLs passed 1,179,648 single-byte comparisons and 774 prefix cases.", "just strings"],
     ["linked-bodies", "Relinked function bodies", "verified", "1,032 distinct 2011 starts match with every operand filled in across the engine, game and client. The audit separates repeated data, inferred addresses and conflicting targets.", "just match"],
     ["vorpalfix", "VorpalFix inventory", "verified", "All 72 reader options have Mac implementation notes, upstream defaults and related checks. The upstream INI exposes 44. The inventory distinguishes native equivalents and Windows-only settings.", "just vorpal"],
     ["pad-layout", "Automatic Nintendo layout", "verified", "An SDL virtual controller with Nintendo labels put jump and confirm on A. The test checked the swapped prompts and both pairs of face buttons, released a held button across a layout change and returned to a standard pad.", "just controller-prompts"],

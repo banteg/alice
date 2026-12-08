@@ -1,8 +1,9 @@
 """Source-only adjustments for object comparisons. Never applied to the port."""
 
+import csv
 import re
 
-from probe_pmove import verify
+from probe_pmove import ROOT, verify
 
 
 def change(root, path, old, new, count=1):
@@ -40,8 +41,34 @@ def constructors(root):
     path.write_bytes(updated)
 
 
+def vc6_string_calls(root):
+    # VC6 /FAcs listings map individual call offsets to the pinned source
+    # lines. Even a single shader parser uses both comparison families.
+    # Several calls share one line, so check both totals after substitution.
+    totals = [0, 0]
+    with (ROOT / "decomp/vc6-string-calls.tsv").open() as table:
+        for row in csv.DictReader(table, delimiter="\t"):
+            path = root / row["file"]
+            lines = path.read_bytes().splitlines(keepends=True)
+            for i, function in enumerate(("_stricmp", "_strnicmp")):
+                if row[function] == "-":
+                    continue
+                old = (b"Q_stricmp(", b"Q_stricmpn(")[i]
+                new = function.encode() + b"("
+                for num in row[function].split(","):
+                    index = int(num) - 1
+                    if old not in lines[index]:
+                        raise ValueError(f"Expected {old!r} at {path}:{num}")
+                    totals[i] += lines[index].count(old)
+                    lines[index] = lines[index].replace(old, new)
+            path.write_bytes(b"".join(lines))
+    if totals != [170, 6]:
+        raise ValueError(f"Unexpected CRT string comparison counts {totals}")
+
+
 def vc6_compatibility(stage, sdk):
     root = stage / "src"
+    vc6_string_calls(root)
     constructors(root)
     demo_aliases(root)
     change(

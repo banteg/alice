@@ -45,6 +45,12 @@ For 2011 that gives **1,032 distinct starts and 103,700 bytes**. The [results](a
 
 The [disagreements](analysis/link-issues.tsv) show why the distinction matters. In the 2000 demo, two calls in `FS_ReadFileEx` at offsets `0xec` and `0x227` go to `Com_DPrintf` while the input source names `Com_Printf`. The masked body matches anyway. The 2011 audit found no conflicting code targets and one changed literal, the build date in `Player::GameVersion`. That leaves many singly referenced or inferred addresses. See [the evidence grades](tools/README.md#link-evidence) and the individual results in `build/match/candidates.tsv` after running `just match`.
 
+### Which comparison routine did the game use?
+
+The 2000 build uses both the CRT and the game's case-insensitive string comparisons, sometimes in the same shader parser. The [VC6 overlay](decomp/vc6-string-calls.tsv) restores 170 calls to `_stricmp` and six to `_strnicmp`. Those changes affect only the comparison build. All [18 observed entry points](analysis/string-calls.tsv) across the demo engine and four DLLs passed 65,536 byte pairs and 43 prefix cases each in `just strings`.
+
+This matters for ordering. In the C locale, the CRT folds ASCII to lowercase and compares unsigned bytes. The game's functions fold to uppercase and compare signed bytes. The CRT sorts `_` before `a`, while the game comparison puts it after. See the [reproduction notes](tools/README.md#string-comparisons-in-the-2000-images).
+
 ## How much source can be shared?
 
 I joined candidates by **module, source filename and decorated COFF name**, then collapsed identical address pairs. Each member had to match its own reference under its own compiler. The main survey contains no per-function edits to movement.

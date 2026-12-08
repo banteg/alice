@@ -47,7 +47,7 @@ python3 -m zipfile -e "$demo" "$work/demo"
 python3 tools/survey.py --source "$src" --demo "$work/demo" --disc "$disc" \
   --remaster "$remaster" --vc9 "$sdk" --jobs 5 --out "$work/survey"
 python3 tools/pair_candidates.py "$work/survey" > "$work/survey/pairs.tsv"
-for t in units renderer pairs linked link-issues; do
+for t in units renderer pairs linked link-issues string-calls; do
   diff -u "analysis/$t.tsv" "$work/survey/$t.tsv"
 done
 python3 tools/probe_pmove.py --source "$src" --disc "$disc" \
@@ -83,6 +83,14 @@ The [link audit](link_audit.py) starts with the survey's unique candidates. It r
 [link-issues.tsv](../analysis/link-issues.tsv) lists each concrete disagreement and a representative site for each competing inference. An offset identifies the first byte of the operand relative to the source function. Changed literals are identified by their referring instruction so the table remains reproducible when the compiler expands `__DATE__`. The complete local `candidates.tsv` includes a `link_evidence` column.
 
 The search for constants checks both `.rdata` and `.data`, including zero-initialized tails. VC6 placed many strings in the latter. An anchored call verifies the destination address of that call. The destination's own body and outgoing references have their own grade. A relinked body alone cannot establish matching global layouts or runtime behavior.
+
+### String comparisons in the 2000 images
+
+Run `just strings` after `just match`. To check the freshly generated table directly, run `just strings --table build/match/string-calls.tsv`. The [source locations](../decomp/vc6-string-calls.tsv) use one-based line numbers in the pinned Git archive, before any other changes. For each of the two CRT routines, the table lists the lines where all calls to its Q counterpart use the CRT instead. A dash means no substitutions. The comparison build checks each line and both totals.
+
+To reproduce a location, compile that unit with the survey's VC6 flags and `/FAcs`. Match the listing's procedure name, then the offset of the four-byte operand (one byte after a direct call) to the original destination in the linked image. Use the surrounding source expression to resolve listings that attribute multiple calls to the last line of a condition. Check both DLL sets when both have a candidate. The survey records every observed destination and reference count, including calls left unchanged.
+
+[The replay](replay_strings.py) requires a single, distinct destination per symbol in each image. It executes the original instructions with private buffers and a stack. Every possible ordered pair of bytes, including NUL, is compared at a limit of one. Longer tests vary the limit from zero past the terminator, including embedded NUL and equal prefixes. The CRT checks describe the startup C locale.
 
 ### Pack comparison
 

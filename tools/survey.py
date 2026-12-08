@@ -218,7 +218,20 @@ def loading_headers(repo, stage, remaster):
     )
 
 
-def scan(build, module, data, objects, ledger, details, links, issues):
+def string_calls(build, module, located, region, writer):
+    """Record the actual callees, including the short string comparison wrappers."""
+    counts = Counter()
+    for body, address in located:
+        for ref in body.refs:
+            name = ref.symbol.name
+            if name in ("__stricmp", "__strnicmp", "_Q_stricmp", "_Q_stricmpn"):
+                target = ref.target(body.code, address, region.raw, region.start)
+                counts[name, target] += 1
+    for (name, target), count in sorted(counts.items()):
+        writer.writerow([build, module, name, f"0x{target:08x}", count])
+
+
+def scan(build, module, data, objects, ledger, details, links, issues, strings):
     image_sections = image_parts(data)
     size, find = matcher(data, image_sections[b".text"])
     located, rows = [], []
@@ -269,6 +282,8 @@ def scan(build, module, data, objects, ledger, details, links, issues):
             ]
         )
     results, word_counts, conflicts = audit(located, image_sections)
+    if build.endswith("-2000"):
+        string_calls(build, module, located, image_sections[b".text"], strings)
     for row in rows:
         level = results.get((row[2], row[3]))
         details.writerow([*row, level.name.lower() if level is not None else "-"])
@@ -421,11 +436,13 @@ def main():
         (args.out / "candidates.tsv").open("w") as rows,
         (args.out / "linked.tsv").open("w") as summaries,
         (args.out / "link-issues.tsv").open("w") as findings,
+        (args.out / "string-calls.tsv").open("w") as calls,
     ):
-        ledger, details, links, issues = [
+        ledger, details, links, issues, strings = [
             csv.writer(f, delimiter="\t", lineterminator="\n")
-            for f in [units, rows, summaries, findings]
+            for f in [units, rows, summaries, findings, calls]
         ]
+        strings.writerow(["build", "module", "symbol", "address", "references"])
         links.writerow(
             [
                 "build",
@@ -493,6 +510,7 @@ def main():
                 details,
                 links,
                 issues,
+                strings,
             )
         for vc9 in [False, True]:
             targets = (
@@ -540,6 +558,7 @@ def main():
                             details,
                             links,
                             issues,
+                            strings,
                         )
 
 
