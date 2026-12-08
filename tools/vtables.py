@@ -42,6 +42,16 @@ METHOD_HEADER = [
     "body_bytes",
     "body_check",
 ]
+EDGE_HEADER = [
+    "build",
+    "module",
+    "table",
+    "end",
+    "following_code",
+    "boundary",
+    "store_operands",
+    "possible_next_tables",
+]
 
 
 class Block(NamedTuple):
@@ -346,11 +356,109 @@ def locate_registered(blocks, parts, correct_fixups, classes, disambiguate=None)
     return info, methods, tables
 
 
+def pointer_store(body, ref):
+    """A zero-addend pointer stored by mov [register + displacement], imm32."""
+    if ref.symbol.storage != 2 or ref.kind != DIR32 or u32(body.code, ref.offset):
+        return False
+    # C7 /0, excluding absolute addresses, SIB and register destinations.
+    # An earlier relocation cannot supply any part of the instruction.
+    for mode, displacement in enumerate((0, 1, 4)):
+        start = ref.offset - 2 - displacement
+        if start < 0 or body.code[start] != 0xC7:
+            continue
+        modrm = body.code[start + 1]
+        if modrm & 0xF8 != mode << 6 or modrm & 7 == 4 or modrm == 5:
+            continue
+        if not any(start - 4 < r.offset < ref.offset for r in body.refs):
+            return True
+    return False
+
+
+def check_edges(blocks, tables, parts, located, repeated, correct_fixups):
+    """Check for a separate vptr at an open end without extending either table."""
+    text, const = parts[b".text"], parts[b".rdata"]
+    ends = {
+        t.address + 4 * len(t.slots): key
+        for key, t in tables.items()
+        if t.boundary == "open"
+    }
+    if not ends:
+        return
+    resolve = anchors(located, parts)
+    evidence = defaultdict(set)
+
+    def observe(body, ref, address, end):
+        # Require the complete code and PE fixup pattern. Repeated constructors
+        # may represent several SafePtr specializations. Keep all names and
+        # never assign a method address based on the proximity of two tables.
+        if check_body(body, address, text, resolve, correct_fixups) not in (
+            "equal",
+            "unresolved",
+        ):
+            return
+        name = ref.symbol.name
+        block = blocks[name]
+        if (
+            block.offset
+            or not block.fields
+            or len(block.data) != 4 * len(block.fields)
+            or any(off != 4 * i for i, (off, _) in enumerate(block.fields))
+        ):
+            raise ValueError(f"Unexpected adjacent table layout for {name}")
+        slots = read_block(block, const, end, correct_fixups)
+        if any(not 0 <= target - text.start < len(text.raw) for _, target in slots):
+            raise ValueError(f"Invalid adjacent method in {name}")
+        evidence[end].add((address + ref.offset, name))
+
+    def stores(body):
+        for ref in body.refs:
+            if (
+                ref.symbol.name in blocks
+                and ref.symbol.name not in tables
+                and pointer_store(body, ref)
+            ):
+                yield ref
+
+    for body, address in located:
+        for ref in stores(body):
+            end = ref.target(body.code, address, text.raw, text.start)
+            if end in ends:
+                observe(body, ref, address, end)
+    unique_ends = set(evidence)
+    # For the remaining boundaries, test all occurrences of the following
+    # address in .text. The primary search has already classified these
+    # bodies as non-unique. Report this weaker evidence separately.
+    sites = []
+    for end in ends.keys() - unique_ends:
+        word = pack("<I", end)
+        offset = text.raw.find(word)
+        while offset != -1:
+            sites.append((text.start + offset, end))
+            offset = text.raw.find(word, offset + 1)
+    for body in repeated:
+        for ref in stores(body):
+            for pos, end in sites:
+                observe(body, ref, pos - ref.offset, end)
+    for end, key in sorted(ends.items()):
+        hits = evidence[end]
+        boundary = "store" if end in unique_ends else "repeated" if hits else "open"
+        tables[key] = tables[key]._replace(boundary=boundary)
+        yield [
+            key,
+            f"0x{end:08x}",
+            f"0x{u32(const.raw, end - const.start):08x}",
+            boundary,
+            " ".join(f"0x{p:08x}" for p in sorted({p for p, _ in hits})) or "-",
+            " ".join(sorted({name for _, name in hits})) or "-",
+        ]
+
+
 def verify(
     build,
     module,
     objects,
     located,
+    repeated,
     parts,
     definitions,
     called,
@@ -359,6 +467,7 @@ def verify(
     initializers,
     writer,
     rows,
+    edges,
 ):
     rtti = build == "win-2011" and module != "cgamex86"
     blocks, weak = compiled_tables(objects, rtti=rtti)
@@ -386,6 +495,8 @@ def verify(
         info, methods, tables = locate_registered(
             blocks, parts, fixups, classes, disambiguate
         )
+        for edge in check_edges(blocks, tables, parts, located, repeated, fixups):
+            edges.writerow([build, module, *edge])
         initializers.update(sources)
     # Keep this layer separate from both the primary search and call votes.
     # Only use method identities from the vtables, never a conjectured weak

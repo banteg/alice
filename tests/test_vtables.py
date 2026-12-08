@@ -8,7 +8,15 @@ from struct import pack, pack_into
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from link_audit import Contribution, Reference, Region, Symbol, anchors
 from probe_pmove import DIR32, REL32
-from vtables import Block, factory_store, locate, locate_registered
+from vtables import (
+    Block,
+    Table,
+    check_edges,
+    factory_store,
+    locate,
+    locate_registered,
+    pointer_store,
+)
 
 TEXT, DATA, CONST = 0x1000, 0x2000, 0x3000
 TYPE, BASE, ARRAY, TREE, ROOT = (f"??_R{i}X" for i in range(5))
@@ -95,6 +103,83 @@ class TableTests(unittest.TestCase):
         _, methods, _ = self.locate()
         with self.assertRaisesRegex(ValueError, "disagrees"):
             anchors([(body, TEXT + 2)], {}, methods)
+
+
+class TableBoundaryTests(unittest.TestCase):
+    NEXT = "??_7Other@@6B@"
+
+    def setUp(self):
+        self.blocks = {self.NEXT: Block(0, bytes(4), ((0, "other"),))}
+        self.tables = {TABLE: Table(CONST, [("first", TEXT)], "open")}
+        self.code = bytearray(80)
+        self.fixups = {CONST + 4}
+        self.body = self.store(32, b"\xc7\x46\x38")
+
+    def store(self, start, prefix, name=NEXT, addend=0):
+        symbol = Symbol("ctor", 0, 1, 32, 2)
+        ref = Reference(len(prefix), DIR32, Symbol(name, 0, 0, 0, 2))
+        code = prefix + pack("<I", addend) + b"\xc3"
+        self.code[start : start + len(code)] = code
+        pack_into("<I", self.code, start + ref.offset, CONST + 4)
+        self.fixups.add(TEXT + start + ref.offset)
+        return Contribution("a.cpp", 1, symbol, code, [ref])
+
+    def edge(self, located=None, repeated=()):
+        parts = {
+            b".text": Region(TEXT, bytes(self.code), len(self.code)),
+            b".rdata": Region(CONST, pack("<II", TEXT, TEXT + 4), 8),
+        }
+
+        def fixups(start, n, offsets):
+            return (
+                sorted(p - start for p in self.fixups if start <= p < start + n)
+                == offsets
+            )
+
+        if located is None:
+            located = [(self.body, TEXT + 32)]
+        (row,) = check_edges(self.blocks, self.tables, parts, located, repeated, fixups)
+        self.assertEqual(self.tables[TABLE].slots, [("first", TEXT)])
+        return row[3:]
+
+    def test_next_pointer_has_its_own_store(self):
+        self.assertEqual(self.edge(), ["store", "0x00001023", self.NEXT])
+
+    def test_repeated_body_keeps_all_names_and_all_sites(self):
+        second = "??_7Specialization@@6B@"
+        self.blocks[second] = self.blocks[self.NEXT]
+        other = self.store(48, b"\xc7\x46\x38", second)
+        self.store(64, b"\xc7\x46\x38")
+        self.assertEqual(
+            self.edge([], [self.body, other]),
+            ["repeated", "0x00001023 0x00001033 0x00001043", self.NEXT + " " + second],
+        )
+
+    def test_different_code_or_fixups_leave_end_open(self):
+        self.code[39] ^= 1
+        self.assertEqual(self.edge(), ["open", "-", "-"])
+        self.code[39] ^= 1
+        self.fixups.remove(TEXT + 35)
+        self.assertEqual(self.edge(), ["open", "-", "-"])
+
+    def test_adjacent_table_must_have_fixup(self):
+        self.fixups.remove(CONST + 4)
+        with self.assertRaisesRegex(ValueError, "fixups"):
+            self.edge()
+
+    def test_only_object_stores_with_zero_addend(self):
+        for prefix, addend, ok in (
+            (b"\xc7\x00", 0, True),
+            (b"\xc7\x85\x04\x03\x00\x00", 0, True),
+            (b"\xc7\x00", 4, False),
+            (b"\xc7\xc0", 0, False),
+            (b"\xc7\x05", 0, False),
+            (b"\xc7\x44\x24\x08", 0, False),
+            (b"\xb8", 0, False),
+        ):
+            with self.subTest(prefix=prefix, addend=addend):
+                body = self.store(8, prefix, addend=addend)
+                self.assertEqual(pointer_store(body, body.refs[0]), ok)
 
 
 class RegisteredTableTests(unittest.TestCase):

@@ -1,0 +1,33 @@
+build	module	table	end	following_code	boundary	store_operands	possible_next_tables
+demo-2000	alice	??_7FakkInventory@@6B@	0x004ff404	0x0040a870	open	-	-
+demo-2000	alice	??_7UIFloatingWindow@@6B@	0x004ff518	0x0040fb60	open	-	-
+demo-2000	alice	??_7Listener@@6B@	0x004ff814	0x004194e0	open	-	-
+demo-2000	alice	??_7UIFakkLabel@@6B@	0x004ff960	0x0041f2a0	open	-	-
+demo-2000	alice	??_7Script@@6B@	0x004ff9d8	0x004227d0	store	0x00441c0d 0x00441c97 0x00441dc5 0x00442677 0x00443f9d	??_7?$SafePtr@VListener@@@@6B@ ??_7?$SafePtr@VUIWidget@@@@6B@
+demo-2000	alice	??_7UIWindowManager@@6B@	0x00500544	0x004b5820	open	-	-
+demo-2000	alice	??_7UIFloatingConsole@@6B@	0x005006b0	0x004c8910	open	-	-
+disc-2000	cgamex86	??_7Event@@6B@	0x3004e4dc	0x300345f0	store	0x30031b2d 0x30031bb7 0x30031d55 0x30032617 0x3003418d	??_7?$SafePtr@VListener@@@@6B@
+demo-2000	cgamex86	??_7Event@@6B@	0x3004e4dc	0x300345f0	store	0x30031b2d 0x30031bb7 0x30031d55 0x30032617 0x3003418d	??_7?$SafePtr@VListener@@@@6B@
+disc-2000	fgamex86	??_7Actor@@6B@	0x1019a244	0x10031af0	store	0x10006d73 0x1003045c 0x1010fb95	??_7?$SafePtr@VActor@@@@6B@
+disc-2000	fgamex86	??_7Talk@@6B@	0x1019a590	0x10031970	store	0x1002d04e 0x1002f61a 0x10041321 0x10165fe1 0x10166873 0x1016a046	??_7?$SafePtr@VSentient@@@@6B@
+disc-2000	fgamex86	??_7Behavior@@6B@	0x1019aa20	0x10031a10	store	0x1003bb8d 0x100407c3 0x10043b4d 0x100445c2 0x100efbf4 0x100efc07 0x10151bec	??_7?$SafePtr@VPathNode@@@@6B@
+disc-2000	fgamex86	??_7BurrowAttack@@6B@	0x1019af14	0x100627c0	store	0x10050517 0x1005c1e3 0x10060b38	??_7?$SafePtr@VAnimate@@@@6B@
+disc-2000	fgamex86	??_7FollowSpline@@6B@	0x1019b0ec	0x10062780	store	0x10058eba 0x10058eca 0x10072102 0x1007211a 0x10072486 0x10074982 0x1012f00d 0x1012f03a	??_7?$SafePtr@VSplinePath@@@@6B@
+disc-2000	fgamex86	??_7CameraManager@@6B@	0x1019b4c8	0x10077220	store	0x1007214f 0x10077264 0x1010a314 0x1010a393	??_7?$SafePtr@VCamera@@@@6B@
+disc-2000	fgamex86	??_7Door@@6B@	0x1019b8a4	0x1008d360	store	0x100893ff	??_7?$SafePtr@VDoor@@@@6B@
+disc-2000	fgamex86	??_7Eyestaff@@6B@	0x1019bdac	0x100a2680	store	0x1009f570	??_7?$SafePtr@VEyestaffBeam@@@@6B@
+disc-2000	fgamex86	??_7GravPath@@6B@	0x1019c1a4	0x100a5e80	store	0x100bc656 0x100bc679	??_7?$SafePtr@VGravPathNode@@@@6B@
+disc-2000	fgamex86	??_7Event@@6B@	0x1019cd44	0x100d9960	store	0x100d607d 0x100d6107 0x100d62a5 0x100d6b67	??_7?$SafePtr@VListener@@@@6B@
+disc-2000	fgamex86	??_7RopePiece@@6B@	0x1019e394	0x1012aba0	store	0x10127abc 0x10127ae0	??_7?$SafePtr@VRopePiece@@@@6B@
+disc-2000	fgamex86	??_7TargetList@@6B@	0x1019fde8	0x10177d20	repeated	0x10177cdf	??_7?$SafePtr@VEntity@@@@6B@ ??_7?$SafePtr@VGravPathNode@@@@6B@ ??_7?$SafePtr@VPathNode@@@@6B@ ??_7?$SafePtr@VProjectile@@@@6B@ ??_7?$SafePtr@VWeapon@@@@6B@ ??_7?$SafePtr@VWorld@@@@6B@
+demo-2000	fgamex86	??_7Actor@@6B@	0x10182244	0x10031810	store	0x10006c73 0x1003017c 0x100fb185	??_7?$SafePtr@VActor@@@@6B@
+demo-2000	fgamex86	??_7Talk@@6B@	0x10182590	0x10031690	store	0x1002cd6e 0x1002f33a 0x10041041 0x10150041 0x101508d3 0x10154086	??_7?$SafePtr@VSentient@@@@6B@
+demo-2000	fgamex86	??_7Behavior@@6B@	0x10182a20	0x10031730	store	0x1003b8ad 0x100404e3 0x1004386d 0x100442e2 0x100dbaa4 0x100dbab7 0x1013bc9c	??_7?$SafePtr@VPathNode@@@@6B@
+demo-2000	fgamex86	??_7BurrowAttack@@6B@	0x10182f14	0x1005c3d0	store	0x10050237	??_7?$SafePtr@VAnimate@@@@6B@
+demo-2000	fgamex86	??_7FollowSpline@@6B@	0x101830ec	0x1005c390	store	0x10058bda 0x10058bea 0x1006bd72 0x1006bd8a 0x1006c0f6 0x1006e5f2 0x1011908d 0x101190ba	??_7?$SafePtr@VSplinePath@@@@6B@
+demo-2000	fgamex86	??_7CameraManager@@6B@	0x101833f8	0x10070e90	store	0x1006bdbf 0x10070ed4 0x100f5904 0x100f5983	??_7?$SafePtr@VCamera@@@@6B@
+demo-2000	fgamex86	??_7Door@@6B@	0x10183628	0x10082690	store	0x1007e72f	??_7?$SafePtr@VDoor@@@@6B@
+demo-2000	fgamex86	??_7GravPath@@6B@	0x10183d74	0x100985d0	store	0x100aeda6 0x100aedc9	??_7?$SafePtr@VGravPathNode@@@@6B@
+demo-2000	fgamex86	??_7Event@@6B@	0x101845fc	0x100c5810	store	0x100c1f2d 0x100c1fb7 0x100c2155 0x100c2a17	??_7?$SafePtr@VListener@@@@6B@
+demo-2000	fgamex86	??_7RopePiece@@6B@	0x10185c64	0x10114c20	store	0x10111b3c 0x10111b60	??_7?$SafePtr@VRopePiece@@@@6B@
+demo-2000	fgamex86	??_7TargetList@@6B@	0x101876c0	0x10161d60	repeated	0x10161d1f	??_7?$SafePtr@VEntity@@@@6B@ ??_7?$SafePtr@VGravPathNode@@@@6B@ ??_7?$SafePtr@VPathNode@@@@6B@ ??_7?$SafePtr@VProjectile@@@@6B@ ??_7?$SafePtr@VWeapon@@@@6B@ ??_7?$SafePtr@VWorld@@@@6B@

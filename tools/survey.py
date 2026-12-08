@@ -496,6 +496,7 @@ def scan(
             module,
             objects,
             located,
+            (f for i, f in pending if rows[i][6] == "multiple"),
             image_sections,
             definitions,
             exact,
@@ -613,6 +614,7 @@ def main():
         (args.out / "responses.tsv").open("w") as handlers,
         (args.out / "vtables.tsv").open("w") as tables,
         (args.out / "virtual-methods.tsv").open("w") as virtuals,
+        (args.out / "table-edges.tsv").open("w") as edges,
         (args.out / "metadata.tsv").open("w") as extra,
         (args.out / "layouts.tsv").open("w") as layout_output,
         (args.out / "rejected.tsv").open("w") as rejection_output,
@@ -639,9 +641,11 @@ def main():
         vtable_writers = (
             csv.writer(tables, delimiter="\t", lineterminator="\n"),
             csv.writer(virtuals, delimiter="\t", lineterminator="\n"),
+            csv.writer(edges, delimiter="\t", lineterminator="\n"),
         )
         vtable_writers[0].writerow(vtables.TABLE_HEADER)
         vtable_writers[1].writerow(vtables.METHOD_HEADER)
+        vtable_writers[2].writerow(vtables.EDGE_HEADER)
         game_events = csv.writer(handlers, delimiter="\t", lineterminator="\n")
         game_events.writerow(EVENT_HEADER)
         classes = csv.writer(registrations, delimiter="\t", lineterminator="\n")
