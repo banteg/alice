@@ -10,11 +10,12 @@ I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-dec
 
 | Reference | Compiler | Units compiled | Unique candidate starts | Candidate spans / executable code section |
 |---|---|---:|---:|---:|
-| 2000 disc game | VC6 SP3 | 83/83 | 2,900 | 889,902 / 1,673,525 B · 53.2% |
-| 2000 demo game | VC6 SP3 | 83/83 | 2,817 | 847,470 / 1,576,165 B · 53.8% |
-| 2000 disc client | VC6 SP3 | 30/30 | 549 | 154,590 / 311,785 B · 49.6% |
+| 2000 disc game | VC6 SP3 | 83/83 | 2,902 | 890,430 / 1,673,525 B · 53.2% |
+| 2000 demo game | VC6 SP3 | 83/83 | 2,819 | 847,998 / 1,576,165 B · 53.8% |
+| 2000 disc client | VC6 SP3 | 30/30 | 550 | 155,502 / 311,785 B · 49.9% |
+| 2000 demo client | VC6 SP3 | 30/30 | 550 | 155,502 / 311,785 B · 49.9% |
 | 2000 disc engine | VC6 SP3 | 134/134 | 0 on disk | **Unknown** |
-| 2000 demo engine | VC6 SP3 | 134/134 | 2,001 | 436,641 / 1,037,570 B · 42.1% |
+| 2000 demo engine | VC6 SP3 | 134/134 | 2,055 | 459,985 / 1,037,570 B · 44.3% |
 | 2011 game | VC9 SP1 | 83/83 | 3,161 | 942,005 / 1,411,966 B · 66.7% |
 | 2011 client | VC9 SP1 | 30/30 | 591 | 185,048 / 402,318 B · 46.0% |
 | 2011 engine | VC9 SP1 | 134/134 | 2,626 | 746,724 / 1,123,470 B · 66.5% |
@@ -25,7 +26,7 @@ All 247 entries now compile in both profiles. The [VC6 accommodations](tools/mat
 
 * The scan takes a complete COFF `.text` contribution with one function symbol at offset zero. It requires at least 24 fixed bytes and a contiguous anchor of five. It compares every fixed byte, including local branch displacements. It excludes only the four bytes of each `DIR32` or `REL32` reference. The x86 SEH slot `__except_list` is a fixed zero at `FS:[0]` and stays in the comparison.
 * Each candidate must occur exactly once in that PE’s `.text`. In DLLs its absolute relocation sites must also equal the PE’s `HIGHLOW` fixups within the span. Duplicate starts are counted once and overlapping spans are unioned. Short functions, repeated bodies and inlined code limit coverage. A unique byte pattern still needs independent bounds, symbol and reference checks.
-* The 2000 CD engine has extra executable sections, an entry point outside ordinary `.text` and unrecognizable code at the expected client call site. The same objects give 2,001 candidates in the demo. Treat the CD result as a limitation of static comparison against this particular wrapped image. The demo cannot establish retail engine parity.
+* The 2000 CD engine has extra executable sections, an entry point outside ordinary `.text` and unrecognizable code at the expected client call site. The same objects give 2,055 candidates in the demo. Treat the CD result as a limitation of static comparison against this particular wrapped image. The demo cannot establish retail engine parity.
 
 ## Which functions still match with the addresses filled in?
 
@@ -38,7 +39,7 @@ The [link audit](tools/link_audit.py) reconstructs the bytes of individual contr
 | 2011 client | 132 | 11,720 B |
 | 2000 disc game | 433 | 38,416 B |
 | 2000 disc client | 133 | 10,928 B |
-| 2000 demo engine | 456 | 50,243 B |
+| 2000 demo engine | 458 | 50,323 B |
 | 2000 demo game | 429 | 38,368 B |
 | 2000 demo client | 133 | 10,928 B |
 
@@ -50,11 +51,19 @@ The comparison uses each game DLL's PE timestamp at UTC−6 to supply the `__DAT
 
 The [demo overlay](tools/match_overlays.py) restores the `demo` directory, `music/intro`, joystick threshold 0.15 and four diagnostic calls. In `FS_ReadFileEx`, the journal messages at offsets `0xec` and `0x227` call `Com_DPrintf`. The cache hit still uses `Com_Printf`. The recursion warning in `CL_Shutdown` and winding coordinates in `pw` use CRT `printf` at `0x004e766f`. The [survey](tools/survey.py) checks the selected stdout stream and three shared calls against the `fprintf` destination used by OpenGL logging. The masked instructions alone could not distinguish any of these choices.
 
+### What the field offsets tell us
+
+The [layout check](analysis/layouts.tsv) subtracts each compiler field offset from its original address and groups the results by global variable. All 590 references to the demo renderer's `tess` from 48 starts agree on `0x00e4d3e0`. The first vertex follows an index array of 72,000 bytes and the fixed fields start at byte 324,000. Those are 24 and 108 bytes per vertex at a capacity of 3,000. The same boundaries in 2011 are ten times as large.
+
+The demo also has 128-byte path buffers. Fields after the two download names move back 264 bytes, and those after the server name move back 132. Video width precedes the remaining display fields at byte 5,160, four bytes earlier than in 2011. The UI's runtime values precede its callback pointers. The demo renderer export table lacks the later `SetFull2DWindow` slot. The three calls in `CL_MapLoading` go to `SCR_UpdateScreen` at `0x0042e580`.
+
+The two 2000 clients each have 496 references to the import table at `0x3029eb60`. The demo places seven drawing and query callbacks before eleven scene callbacks. The disc and 2011 clients have the opposite order. The [VC6 overlays](tools/match_overlays.py) now compile both orders and leave the native build unchanged. These layout changes added 54 engine candidates covering 23,344 bytes and recovered the 912-byte `ClientGameCommandManager::SetAngles` candidate in both 2000 DLLs.
+
 ### Short and repeated callees
 
 Following direct calls and jumps from the first search recovered **406 additional starts covering 9,332 bytes** in the 2011 images. The engine contributes 199, the game 181 and the client 26. Two or more distinct callers agree on 226 starts. The earlier search had skipped 337 as too short and found several possible locations for 69. The new check includes all 23 one-byte returns. The target bytes match at the address the original caller uses, but these counts depend on identifying that caller. They remain separate from the 1,032 above.
 
-The [same check](tools/README.md#short-and-repeated-callees) recovered 49 starts in the demo engine, 120 in its game DLL and 123 in the disc game DLL, plus 12 in each 2000 client. See the [individual results](analysis/callees.tsv). All five 2000 copies of `Q_stricmp` now match at their call destinations.
+The [same check](tools/README.md#short-and-repeated-callees) recovered 51 starts in the demo engine, 120 in its game DLL and 123 in the disc game DLL, plus 12 in each 2000 client. See the [individual results](analysis/callees.tsv). All five 2000 copies of `Q_stricmp` now match at their call destinations.
 
 ### Game classes
 
@@ -77,8 +86,8 @@ The [5,048 response pairs](analysis/responses.tsv) cover the event slots of all 
 | 2011 game | 1,385 | 989 | 42 | 23 | 331 |
 | 2000 demo engine | 300 | 195 | 1 | 0 | 104 |
 | 2011 engine | 302 | 230 | 1 | 0 | 71 |
-| 2000 demo client | 113 | 98 | 0 | 0 | 15 |
-| 2000 disc client | 113 | 98 | 0 | 0 | 15 |
+| 2000 demo client | 113 | 99 | 0 | 0 | 14 |
+| 2000 disc client | 113 | 99 | 0 | 0 | 14 |
 | 2011 client | 113 | 87 | 0 | 0 | 26 |
 
 The [checker](tools/README.md#game-events) reads 18 runtime initializers in each 2000 game DLL. The 134 game dispatch entries share 84 distinct stubs. For example, the original 2000 inventory subclasses dispatch `useinvitem` through vtable offset `0x10c`. The 2011 registrations point directly to their methods. Matching a stub establishes the slot, leaving the final method body to be checked separately.
@@ -120,7 +129,7 @@ The [combined count](analysis/confirmed.tsv) includes a function only after the 
 
 | Build | Engine starts | Client starts | Game starts | Total starts | Bytes |
 |---|---:|---:|---:|---:|---:|
-| 2000 demo | 549 | 152 | 692 | 1,393 | 112,200 |
+| 2000 demo | 553 | 152 | 692 | 1,397 | 112,312 |
 | 2000 disc | Unknown | 152 | 713 | 865 | 60,067 |
 | 2011 | 794 | 182 | 1,302 | 2,278 | 130,484 |
 
@@ -150,11 +159,11 @@ I joined candidates by **module, source filename and decorated COFF name**, then
 
 | Pair | Distinct start pairs | Fraction of located 2000 starts | Fraction of located 2011 starts | Pairs with ≥128 fixed bytes on each side |
 |---|---:|---:|---:|---:|
-| Retail game ↔ 2011 game | 2,642 | 91.1% | 83.6% | 1,106 |
-| Retail client ↔ 2011 client | 492 | 89.6% | 83.2% | 199 |
-| Demo engine ↔ 2011 engine | 1,767 | 88.3% | 67.3% | 655 |
+| Retail game ↔ 2011 game | 2,644 | 91.1% | 83.6% | 1,108 |
+| Retail client ↔ 2011 client | 493 | 89.6% | 83.4% | 200 |
+| Demo engine ↔ 2011 engine | 1,818 | 88.5% | 69.2% | 691 |
 
-The first two rows yield **3,134 paired DLL locations**. This is a conditional overlap among the candidates we could locate. It cannot establish that 91% of the game is identical. It does justify sharing translation units and isolating differences when measurements require them. The overlap reaches actors, player state, cameras, script compilation, the interpreter and event dispatch.
+The first two rows yield **3,137 paired DLL locations**. This is a conditional overlap among the candidates we could locate. It cannot establish that 91% of the game is identical. It does justify sharing translation units and isolating differences when measurements require them. The overlap reaches actors, player state, cameras, script compilation, the interpreter and event dispatch.
 
 The [address pairs](analysis/pairs.tsv) include a conservative byte count and one representative symbol per pair. The [per-unit table](analysis/units.tsv) includes short, ambiguous and absent cases. Inline/template copies can recur across units, so summing unit rows double-counts some code.
 

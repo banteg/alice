@@ -8,7 +8,15 @@ from struct import pack
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from call_targets import Callee, follow_calls, registered_check
 from confirmed import Metadata, summarize
-from link_audit import Contribution, Evidence, Reference, Region, Symbol, audit
+from link_audit import (
+    Contribution,
+    Evidence,
+    Reference,
+    Region,
+    Symbol,
+    audit,
+    layout_rows,
+)
 from probe_pmove import DIR32, REL32
 
 BASE = 0x401000
@@ -30,6 +38,22 @@ def compare(text, located, ro=b"", rw=b"", zero=0):
             b".data": Region(DATA + 4096, rw, len(rw) + zero),
         },
     )
+
+
+class LayoutTests(unittest.TestCase):
+    def test_physical_operands_offsets_and_zero_filled_data(self):
+        symbol = Symbol("table", 0, 0, 0, 2)
+        refs = [Reference(i, DIR32, symbol) for i in (0, 4)]
+        f = body("foo", pack("<ii", -4, 32), refs)
+        parts = {
+            b".text": Region(BASE, pack("<II", DATA + 12, DATA + 48), 8),
+            b".data": Region(DATA, b"", 64),
+        }
+        rows = list(layout_rows([(f, BASE), (f, BASE)], parts, {"table"}))
+        self.assertEqual(rows, [["table", "0x00430010", 1, 2, "-4:1 32:1"]])
+        parts[b".text"] = Region(BASE, pack("<II", DATA + 12, DATA + 44), 8)
+        with self.assertRaisesRegex(ValueError, "Split structure"):
+            list(layout_rows([(f, BASE)], parts, {"table"}))
 
 
 class MetadataTests(unittest.TestCase):

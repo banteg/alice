@@ -1,9 +1,9 @@
 build	module	step	spans	added_starts	added_bytes	cumulative_starts	cumulative_bytes
-demo-2000	alice	search	456	456	50243	456	50243
-demo-2000	alice	call	49	49	1229	505	51472
-demo-2000	alice	registration	82	35	1349	540	52821
-demo-2000	alice	virtual	0	0	0	540	52821
-demo-2000	alice	metadata	9	9	336	549	53157
+demo-2000	alice	search	458	458	50323	458	50323
+demo-2000	alice	call	51	51	1261	509	51584
+demo-2000	alice	registration	82	35	1349	544	52933
+demo-2000	alice	virtual	0	0	0	544	52933
+demo-2000	alice	metadata	9	9	336	553	53269
 demo-2000	cgamex86	search	133	133	10928	133	10928
 demo-2000	cgamex86	call	12	12	522	145	11450
 demo-2000	cgamex86	registration	23	6	96	151	11546

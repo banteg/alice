@@ -29,8 +29,9 @@ from game_classes import HEADER as CLASS_HEADER
 from game_classes import verify_classes
 from game_events import HEADER as EVENT_HEADER
 from game_events import verify_events
-from link_audit import Evidence, audit, contributions, image_parts
+from link_audit import Evidence, audit, contributions, image_parts, layout_rows
 from match_overlays import (
+    demo_client_imports,
     player_date,
     renderer_source,
     vc6_compatibility,
@@ -42,6 +43,10 @@ from probe_pmove import ROOT, coff, image, u32, verify
 
 REV = "9266deaeffdd553f525b863ee0f1ca5936e5c6d0"
 PINS = json.loads((ROOT / "decomp/builds.json").read_text())
+LAYOUTS = {
+    "alice": {"_tess", "_glConfig", "_re", "_clc", "_cls", "?uii@@3Uuiimport_t@@A"},
+    "cgamex86": {"_cgi", "_cgs"},
+}
 PROJECTS = ("alice", "cgamex86", "fgamex86")
 
 
@@ -578,7 +583,12 @@ def main():
         (args.out / "vtables.tsv").open("w") as tables,
         (args.out / "virtual-methods.tsv").open("w") as virtuals,
         (args.out / "metadata.tsv").open("w") as extra,
+        (args.out / "layouts.tsv").open("w") as layout_output,
     ):
+        layouts = csv.writer(layout_output, delimiter="\t", lineterminator="\n")
+        layouts.writerow(
+            ["build", "module", "symbol", "base", "starts", "operands", "offset_counts"]
+        )
         additional = csv.writer(extra, delimiter="\t", lineterminator="\n")
         additional.writerow(confirmed.HEADER)
         vtable_writers = (
@@ -711,7 +721,17 @@ def main():
                     stage, load(directory, first, subdir + "fgamex86.dll")
                 )
                 for mod in PROJECTS:
-                    objects = compile_project(args, stage, mod, vc9)
+                    # Compile both sides of the demo ABI with its own import
+                    # table. The disc client and all VC9 objects use the later order.
+                    demo_objects = None
+                    if not vc9 and args.demo and mod in ("alice", "cgamex86"):
+                        with demo_client_imports(stage):
+                            demo_objects = compile_project(args, stage, mod, False)
+                    objects = (
+                        demo_objects
+                        if demo_objects and (mod == "alice" or not args.disc)
+                        else compile_project(args, stage, mod, vc9)
+                    )
                     if not any(b for _, b in objects):
                         raise RuntimeError(f"no {mod} objects, check logs")
                     if vc9 and mod == "alice":
@@ -725,6 +745,8 @@ def main():
                             else prefix + mod + ".dll"
                         )
                         data = load(path, build, name)
+                        if build == "demo-2000" and demo_objects:
+                            objects = demo_objects
                         if build == "demo-2000" and mod == "alice":
                             compare_aliases(data, dict(objects)["alias.c"])
                         # Only three game units need different response tables
@@ -759,6 +781,9 @@ def main():
                         if result is None:
                             continue
                         located, regions, check, metadata, retry = result
+                        if mod in LAYOUTS:
+                            for row in layout_rows(located, regions, LAYOUTS[mod]):
+                                layouts.writerow([build, mod, *row])
                         registered = verify_classes(
                             build,
                             mod,

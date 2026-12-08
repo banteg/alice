@@ -221,6 +221,37 @@ def anchors(located, parts, metadata=None):
     return resolve
 
 
+def layout_rows(located, parts, names):
+    """Count physical operands supporting each field offset and shared base."""
+    text, data = parts[b".text"], parts[b".data"]
+    fields = defaultdict(dict)
+    for body, start in located:
+        for ref in body.refs:
+            name = ref.symbol.name
+            if ref.symbol.storage != 2 or name not in names:
+                continue
+            base = ref.target(body.code, start, text.raw, text.start)
+            if ref.kind != DIR32 or not data.start <= base < data.start + data.size:
+                raise ValueError(f"Invalid data reference to {name} in {body.unit}")
+            offset = unpack_from("<i", body.code, ref.offset)[0]
+            uses = fields[name]
+            entry = base, offset, start
+            if uses.setdefault(start + ref.offset, entry) != entry:
+                raise ValueError(f"Conflicting field identities for {name}")
+    for name, uses in sorted(fields.items()):
+        bases, offsets, starts = zip(*uses.values())
+        if len(set(bases)) != 1:
+            raise ValueError(f"Split structure base for {name}")
+        counts = sorted(Counter(offsets).items())
+        yield [
+            name,
+            f"0x{bases[0]:08x}",
+            len(set(starts)),
+            len(uses),
+            " ".join(f"{offset}:{n}" for offset, n in counts),
+        ]
+
+
 def audit(located, parts):
     """Classify every masked word, then rebuild the independently anchored bodies."""
     base, text, _ = parts[b".text"]

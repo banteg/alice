@@ -2,6 +2,7 @@
 
 import csv
 import re
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
 from probe_pmove import ROOT, u32, verify
@@ -218,6 +219,81 @@ def demo_ui(root):
     )
 
 
+def vc6_layouts(root):
+    # The two download path buffers in clc shrink by 264 bytes in total.
+    # The one server name in cls shrinks by 132. The vertex arrays in tess
+    # begin at 24, 40, 56, ... bytes per vertex, all with the same count.
+    change(root, "qcommon/q_shared.h", b"MAX_OSPATH\t\t\t260", b"MAX_OSPATH\t\t\t128")
+    change(
+        root,
+        "qcommon/qfiles.h",
+        b"SHADER_MAX_VERTEXES\t30000",
+        b"SHADER_MAX_VERTEXES\t3000",
+    )
+    change(root, "cgame/tr_types.h", b"\tint                  wideScreen;\n", b"")
+    change(
+        root,
+        "renderer/tr_draw.c",
+        b"glConfig.wideScreen ? glConfig.vidWidth / 640.0 * 0.75 : ",
+        b"",
+    )
+    change(
+        root,
+        "renderer/tr_public.h",
+        b"\tvoid\t(*SetFull2DWindow)( qboolean bEnable );\n",
+        b"",
+    )
+    change(
+        root, "renderer/tr_init.c", b"\tre.SetFull2DWindow = SetFull2DWindow;\n", b""
+    )
+    for file, count in (("qcommon/cl_ui.cpp", 3), ("qcommon/cl_uiview3d.cpp", 2)):
+        for value in (b"qtrue", b"qfalse"):
+            change(root, file, b"re.SetFull2DWindow( " + value + b" );", b"", count)
+
+    # Runtime values precede the 2000 UI callbacks. The later widescreen
+    # field and the extra lookup at the end of the export group are absent.
+    ui = "common/uiwidget3d.h"
+    change(root, ui, b"\tint      wideScreen;\n", b"")
+    change(root, ui, b"\tint ( *GetZoneForLocalName )( const char *name );\n", b"")
+    path = root / ui
+    src = path.read_bytes()
+    a = src.index(b"\tconst char *( *GetMapTitle )")
+    b = src.index(b"\tint      realtime;", a)
+    c = src.index(b"} uiimport_t;", b)
+    path.write_bytes(src[:a] + src[b:c] + src[a:b] + src[c:])
+    ui = "qcommon/cl_ui.cpp"
+    for line in (
+        b"wideScreen = cls.glconfig.wideScreen",
+        b"GetMapTitle = UI_GetMapLongName",
+        b"GetZoneForLocalName = UI_GetZoneForLocalName",
+    ):
+        change(root, ui, b"\tuii." + line + b";\n", b"")
+    path = root / ui
+    src = path.read_bytes()
+    a = src.index(b"\tif ( uii.wideScreen ) {")
+    b = src.index(b"\t} else {\n", a) + len(b"\t} else {\n")
+    c = src.index(b"\t}\n", b)
+    path.write_bytes(src[:a] + src[b + 1 : c] + src[c + 3 :])
+
+
+@contextmanager
+def demo_client_imports(stage):
+    # The disc retained the 2011 order. The demo exchanges eleven scene
+    # callbacks with seven drawing and query callbacks, preserving each group.
+    path = stage / "src/cgame/cg_public.h"
+    src = path.read_bytes()
+    a = src.index(b"\tvoid ( *R_ClearScene )")
+    b = src.index(b"\tvoid ( *R_SetColor )", a)
+    c = src.index(b"\t// =========== Swipes", b)
+    if src[a:b].count(b"( *R_") != 11 or src[b:c].count(b"( *R_") != 7:
+        raise ValueError("Unexpected client renderer callbacks")
+    path.write_bytes(src[:a] + src[b:c] + src[a:b] + src[c:])
+    try:
+        yield
+    finally:
+        path.write_bytes(src)
+
+
 def vc6_compatibility(stage, sdk):
     root = stage / "src"
     vc6_string_calls(root)
@@ -226,6 +302,7 @@ def vc6_compatibility(stage, sdk):
     demo_aliases(root)
     demo_engine(root)
     demo_ui(root)
+    vc6_layouts(root)
     change(
         root,
         "common/uiwidget3d.h",
@@ -376,6 +453,19 @@ def demo_engine(root):
     # accessible reference for these functions. Leave VC9 and the port alone.
     change(root, "qcommon/q_shared.h", b'BASEGAME\t\t\t"base"', b'BASEGAME\t\t\t"demo"')
     change(root, "qcommon/cl_main.c", b'"sound/music/intro"', b'"music/intro"', 2)
+    # All three calls in CL_MapLoading go straight to SCR_UpdateScreen.
+    # Keep the throttled CL_UpdateLoadingScreen at the other call sites.
+    path = root / "qcommon/cl_main.c"
+    src = path.read_bytes()
+    a = src.index(b"void CL_MapLoading(")
+    b = src.index(b"\n}\n", a)
+    if src[a:b].count(b"CL_UpdateLoadingScreen();") != 3:
+        raise ValueError("Unexpected loading screen calls")
+    path.write_bytes(
+        src[:a]
+        + src[a:b].replace(b"CL_UpdateLoadingScreen();", b"SCR_UpdateScreen();")
+        + src[b:]
+    )
     change(
         root, "win32/win_input.c", b'"joy_threshold", "0.2"', b'"joy_threshold", "0.15"'
     )

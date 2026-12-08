@@ -368,7 +368,7 @@ disc-2000	cgamex86	ClientGameCommandManager	65	globalfade	0x30250ff8	ClientGameC
 disc-2000	cgamex86	ClientGameCommandManager	66	parentlink	0x3024ff18	ClientGameCommandManager::SetParentLink	0x30011870	located	-	32	equal	search
 disc-2000	cgamex86	ClientGameCommandManager	67	hardlink	0x302511b0	ClientGameCommandManager::SetHardLink	0x30011930	located	-	144	unresolved	search
 disc-2000	cgamex86	ClientGameCommandManager	68	randomroll	0x30250ef0	ClientGameCommandManager::SetRandomRoll	0x3000ff10	located	-	32	equal	search
-disc-2000	cgamex86	ClientGameCommandManager	69	angles	0x30250bc0	ClientGameCommandManager::SetAngles	0x30012760	observed	-	912	different	-
+disc-2000	cgamex86	ClientGameCommandManager	69	angles	0x30250bc0	ClientGameCommandManager::SetAngles	0x30012760	located	-	912	unresolved	search
 disc-2000	cgamex86	ClientGameCommandManager	70	parentangles	0x3005fff0	ClientGameCommandManager::ParentAngles	0x30012af0	located	-	96	unresolved	search
 disc-2000	cgamex86	ClientGameCommandManager	71	swipe	0x300613f8	ClientGameCommandManager::Swipe	0x300291d0	located	-	1856	unresolved	search
 disc-2000	cgamex86	ClientGameCommandManager	72	swipeon	0x30060fd0	ClientGameCommandManager::SwipeOn	0x30028d60	located	-	1056	unresolved	search
@@ -481,7 +481,7 @@ demo-2000	cgamex86	ClientGameCommandManager	65	globalfade	0x30250ff8	ClientGameC
 demo-2000	cgamex86	ClientGameCommandManager	66	parentlink	0x3024ff18	ClientGameCommandManager::SetParentLink	0x30011870	located	-	32	equal	search
 demo-2000	cgamex86	ClientGameCommandManager	67	hardlink	0x302511b0	ClientGameCommandManager::SetHardLink	0x30011930	located	-	144	unresolved	search
 demo-2000	cgamex86	ClientGameCommandManager	68	randomroll	0x30250ef0	ClientGameCommandManager::SetRandomRoll	0x3000ff10	located	-	32	equal	search
-demo-2000	cgamex86	ClientGameCommandManager	69	angles	0x30250bc0	ClientGameCommandManager::SetAngles	0x30012760	observed	-	912	different	-
+demo-2000	cgamex86	ClientGameCommandManager	69	angles	0x30250bc0	ClientGameCommandManager::SetAngles	0x30012760	located	-	912	unresolved	search
 demo-2000	cgamex86	ClientGameCommandManager	70	parentangles	0x3005fff0	ClientGameCommandManager::ParentAngles	0x30012af0	located	-	96	unresolved	search
 demo-2000	cgamex86	ClientGameCommandManager	71	swipe	0x300613f8	ClientGameCommandManager::Swipe	0x300291d0	located	-	1856	unresolved	search
 demo-2000	cgamex86	ClientGameCommandManager	72	swipeon	0x30060fd0	ClientGameCommandManager::SwipeOn	0x30028d60	located	-	1056	unresolved	search

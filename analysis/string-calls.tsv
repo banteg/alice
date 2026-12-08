@@ -1,6 +1,6 @@
 build	module	symbol	address	references
-demo-2000	alice	_Q_stricmp	0x0044be20	140
-demo-2000	alice	_Q_stricmpn	0x0044bd80	10
+demo-2000	alice	_Q_stricmp	0x0044be20	143
+demo-2000	alice	_Q_stricmpn	0x0044bd80	12
 demo-2000	alice	__stricmp	0x004e8740	66
 demo-2000	alice	__strnicmp	0x004f7ac0	1
 disc-2000	cgamex86	_Q_stricmp	0x300388b0	5

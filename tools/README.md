@@ -47,7 +47,7 @@ python3 -m zipfile -e "$demo" "$work/demo"
 python3 tools/survey.py --source "$src" --demo "$work/demo" --disc "$disc" \
   --remaster "$remaster" --vc9 "$sdk" --jobs 5 --out "$work/survey"
 python3 tools/pair_candidates.py "$work/survey" > "$work/survey/pairs.tsv"
-for t in units renderer pairs linked link-issues string-calls player-events callees classes responses vtables virtual-methods metadata confirmed; do
+for t in units renderer pairs linked link-issues string-calls player-events callees classes responses vtables virtual-methods metadata confirmed layouts; do
   diff -u "analysis/$t.tsv" "$work/survey/$t.tsv"
 done
 python3 tools/probe_pmove.py --source "$src" --disc "$disc" \
@@ -85,6 +85,8 @@ The [link audit](link_audit.py) starts with the survey's unique candidates. It r
 For the game version string the [comparison overlay](match_overlays.py) supplies the day of the PE link timestamp at a fixed UTC−6 offset. The timestamp is in the COFF header. No string is read from the game to choose the date. This rule reproduces the MSVC month, space-padded day and year in all three DLLs. It does not identify the original build time zone or prove compilation and linking occurred on the same machine.
 
 The search for constants checks both `.rdata` and `.data`, including zero-initialized tails. VC6 placed many strings in the latter. An anchored call verifies the destination address of that call. The destination's own body and outgoing references have their own grade. A relinked body alone cannot establish matching global layouts or runtime behavior.
+
+For the globals in [layouts.tsv](../analysis/layouts.tsv) the survey requires a single base in the image's writable data, including its zero-filled tail. It counts distinct referring starts and physical operands. The last column pairs each signed byte offset with the number of operands using that offset. Repeated copies of the same instruction count once. This checks consistency for the fields we observed. Other fields, their types and the total structure size can still be uncertain. The demo and disc client builds use different orders for the renderer imports. The survey restores the shared header after compiling the demo.
 
 ### Short and repeated callees
 
