@@ -46,7 +46,10 @@
 740 pad righty 0
 750 sample turned
 753 pad gyro 0.23 0.5 0
+754 sample gyro-first
 761 pad gyro 0 0 0
+761 sample gyro-last
+762 sample gyro-stop
 770 sample aimed
 775 pad rightstick 1
 778 pad rightstick 0

@@ -3,6 +3,7 @@
   "target": "macOS · Apple silicon",
   "focus": "Resolve the remaining renderer differences and check linked code against the retail images.",
   "milestones": [
+    ["gyro-timing", "Gyro input on the current tick", "verified", "A sensor change reaches the next published player state alongside mouse and stick look. A stop sample cuts off the turn immediately. Both editions matched the expected pitch and yaw after one and eight ticks in Release and AddressSanitizer.", "just controller"],
     ["stick-speed", "Left-stick speed in every direction", "verified", "Straight and diagonal input both reached 127 at full travel and 63 halfway past the dead zone. Both editions also passed the off-axis, reverse, center and drift checks under Release and AddressSanitizer.", "just controller"],
     ["mac-virtual", "Mac and Windows virtual methods", "verified", "All 6,245 Windows slots in the 286 registered classes map to original Mac methods. The comparison accounts for 756 reversed overload slots and corrects two inherited methods in the 2000 comparison builds.", "just mac-registry"],
     ["mac-registry", "Original Mac classes and events", "verified", "All ten original images agreed across Intel and PowerPC variants. The 286 classes and 1,798 response slots map to the 2000 images. Four sizes differ by four bytes. The game uses the 2011 event order at all 1,385 slots.", "just mac-registry"],

@@ -1156,7 +1156,12 @@ void UI_SetCvars( void ) {
             "\tif ( inverted < 0 ? m_pitch->value < 0 : inverted ) {",
         )
         s = replace(
-            s, '#include "client.h"', '#include "client.h"\n#include "bg_public.h"'
+            s,
+            '#include "client.h"',
+            '#include "client.h"\n#include "bg_public.h"\n#include "gamepad.h"',
+        )
+        s = replace(
+            s, "CL_JoystickMove( &cmd );", "CL_JoystickMove( &cmd );\n\tGyroMove();"
         )
         s = replace(
             s,

@@ -9,6 +9,7 @@ static cvar_t *enabled, *sensitivity, *persist;
 static cvar_t *profiles[8];
 static char identity[41];
 static float bias[3], rate[3];
+static float pending_dt;
 static bool sensor_on, have_rate;
 static Uint32 updated;
 static gyro_status_t status;
@@ -71,6 +72,7 @@ void GyroDisconnect(void) {
     if (status == GYRO_STILL) report(GYRO_INTERRUPTED);
     controller = NULL;
     sensor_on = false;
+    pending_dt = 0;
 }
 
 static void calibrate(void) {
@@ -147,6 +149,7 @@ static void finish(Uint32 elapsed) {
 }
 
 void GyroFrame(bool focus, bool playing, float dt) {
+    pending_dt = 0;
     Uint32 elapsed = (Uint32)Sys_Milliseconds() - since;
     if (status == GYRO_STILL) {
         if (!focus) report(GYRO_INTERRUPTED);
@@ -159,9 +162,18 @@ void GyroFrame(bool focus, bool playing, float dt) {
         sensor_on = need;
         have_rate = false;
     }
+    if (sensor_on && need && status != GYRO_STILL) pending_dt = dt;
+}
+
+// InputFrame enables the sensor before SDL delivers the current events.
+// Consume the interval once, alongside mouse and stick look in CL_CreateCmd.
+// This also puts all three inputs under the same pitch limit.
+void GyroMove(void) {
+    float dt = pending_dt;
+    pending_dt = 0;
     // A cold sensor reports zero before its first sample. Subtracting the
     // saved offset from that value, or reusing a stalled reading, turns Alice.
-    if (!sensor_on || !need || status == GYRO_STILL ||
+    if (!dt || !sensor_on || !enabled->integer || status == GYRO_STILL ||
         !have_rate || (Uint32)Sys_Milliseconds() - updated >= 500) return;
     float factor = dt * (180.0f / SDL_PI_F) * SDL_clamp(sensitivity->value, 0.0f, 8.0f);
     float yaw = rate[1] - bias[1], pitch = rate[0] - bias[0];

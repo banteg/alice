@@ -75,6 +75,14 @@ def exercise(binary, media, profile, out):
         "Mouse sensitivity changed the right stick turn, or recenter failed",
     )
     for i, rate in enumerate((-0.23, 0.5)):
+        # The next published player state must include the new sensor event.
+        # The same applies to stopping. Checking the total misses a stale tick.
+        for name, ticks in (("gyro-first", 1), ("gyro-last", 8), ("gyro-stop", 8)):
+            actual = vector(rows[name], "angles")[i] - turned[i]
+            require(
+                abs(actual - math.degrees(rate * ticks * 0.05)) < 0.02,
+                f"Unexpected {name} axis {i} after {ticks} ticks: {actual}",
+            )
         require(
             abs(aimed[i] - turned[i] - math.degrees(rate * 0.4)) < 0.1,
             "Wrong gyro integration",

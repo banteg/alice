@@ -26,6 +26,7 @@ void GyroConnect(SDL_Gamepad *pad, SDL_JoystickID device);
 void GyroDisconnect(void);
 void GyroSample(const SDL_GamepadSensorEvent *event);
 void GyroFrame(bool focus, bool playing, float dt);
+void GyroMove(void);
 gyro_status_t GyroStatus(void);
 void DrawGyroStatus(gyro_status_t status);
 
