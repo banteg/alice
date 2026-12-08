@@ -206,6 +206,8 @@ The easy route finished on both editions with keyboard and mouse events, includi
 
 Run `just seek` after the easy campaign to check the same journal while drawing every 60th frame. The rehearsal matches 296,826 observations per edition, including every tick of player state.
 
+To check the signed Mac build, run `just campaign --difficulty easy` followed by `just campaign-app --restore`. The app plays the same journal without the test hooks. Both editions matched 11,670 sampled states, all save events and the mixer counts. All 40 saves on each edition reopened in fresh app processes.
+
 ### Audio and movies
 
 `just movies` plays each studio logo, the opening and the ending to completion in both editions. It counts frames in the retail RoQ files independently and checks the decoder count, elapsed ticks, a captured picture and soundtrack startup. Use `just movies --step 17` for a 17 ms clock instead of the default 50 ms.

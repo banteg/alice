@@ -157,6 +157,10 @@ automation:
 campaign *args: automation
     uv run --frozen tools/campaign.py {{args}}
 
+# Replay completed easy journals in the signed Mac app and compare sampled state.
+campaign-app *args: app
+    uv run --frozen tools/campaign_app.py {{args}}
+
 # Compare a full-render input journal with a rehearsal that samples frames.
 seek *args: automation
     uv run --frozen tools/seek.py {{args}}

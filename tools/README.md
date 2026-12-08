@@ -188,6 +188,8 @@ When rehearsing a long route, pass `draw_every=60` to `drive`. This submits ever
 
 The separate `--mode probe` starts the village once, dispatches the actual changelevel effect for each named BSP model or the map command found in the named script, then observes the normal server handoff and autosave. The probe bypasses trigger conditions and upstream script logic. With `--restore`, every automatic save must recover its sampled server fields in a fresh process after removing the disposable profile's `current.spv`. The opening village save has no cross-level state. Every later save must recreate the corresponding persistent bytes.
 
+After `just campaign --difficulty easy`, `just campaign-app --restore` verifies the signed Mac bundle, runs the journal through its ordinary `--script` path and checks the bundle again afterwards. The [app comparison](campaign_app.py) requires equal snapshots at frame one, every input and sample tick, and every 60th frame. It also compares the sequence of inputs, map starts, saves, movie starts and audio totals, checks the rendered main menu capture and scans the offline mix for non-silent stereo. The temporary profile and mix are discarded.
+
 ## Static lights
 
 Run `python3 tools/check_lights.py "$demo"` with the archive from [Movement](#movement), or supply its `demo/pak0.pk3` directly. The tool reads FAKK 42 lump 17 as 60-byte records. It recomputes each containing leaf from the BSP planes and nodes, then joins nonzero floats at offset 56 to light entities by origin and cap with multiplicity. Expected totals are 1,318 spheres, 1,318 leaf matches at offset 28, zero at 32, 504 nonzero caps, 512 source cap keys and 504 matches.
