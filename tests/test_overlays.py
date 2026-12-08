@@ -13,6 +13,15 @@ HEADER = b"--- a/test.c\n+++ b/test.c\n"
 EDIT = HEADER + b"@@ -99 +80 @@ old line numbers\n-old\n+new\n"
 
 
+class RepositoryTests(unittest.TestCase):
+    def test_all_checked_in_patches_parse_without_private_inputs(self):
+        patches = list(overlays.ROOT.rglob("*.patch"))
+        self.assertTrue(patches)
+        for path in patches:
+            with self.subTest(patch=path):
+                self.assertTrue(list(overlays.parse(path)))
+
+
 class OverlayTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

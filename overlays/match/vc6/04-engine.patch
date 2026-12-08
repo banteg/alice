@@ -1,0 +1,112 @@
+Use the demo directory, intro and joystick defaults. CL_MapLoading calls
+SCR_UpdateScreen directly. Route journal diagnostics through Com_DPrintf,
+keeping Com_Printf for cache hits. The two CRT diagnostics go to stdout.
+
+--- a/qcommon/cl_main.c
++++ b/qcommon/cl_main.c
+@@ -1300,7 +1300,7 @@ void CL_Shutdown( void ) {
+ 	Com_Printf( "----- CL_Shutdown -----\n" );
+ 
+ 	if ( recursive ) {
+-		Com_Printf( "recursive shutdown\n" );
++		printf( "recursive shutdown\n" );
+ 		return;
+ 	}
+ 	recursive = qtrue;
+@@ -1950,7 +1950,7 @@ void CL_MapLoading( qboolean flush ) {
+ 	UI_SetLoadingStage( 0 );
+ 	UI_ServerLoading();
+ 	UI_ForceMenuOff( qtrue );
+-	CL_UpdateLoadingScreen();
++	SCR_UpdateScreen();
+ 
+ 	if ( flush ) {
+ 		// if we are already connected to the local host, stay connected
+@@ -1960,14 +1960,14 @@ void CL_MapLoading( qboolean flush ) {
+ 			Com_Memset( clc.serverMessage, 0, sizeof( clc.serverMessage ) );
+ 			Com_Memset( &cl.gameState, 0, sizeof( cl.gameState ) );
+ 			clc.lastPacketSentTime = -9999;
+-			CL_UpdateLoadingScreen();
++			SCR_UpdateScreen();
+ 		} else {
+ 			// clear nextmap so the cinematic shutdown doesn't execute it
+ 			Cvar_Set( "nextmap", "" );
+ 			CL_Disconnect();
+ 			Q_strncpyz( cls.servername, "localhost", sizeof(cls.servername) );
+ 			cls.state = CA_CHALLENGING;		// so the connect screen is drawn
+-			CL_UpdateLoadingScreen();
++			SCR_UpdateScreen();
+ 			clc.connectTime = -RETRANSMIT_TIMEOUT;
+ 			NET_StringToAdr( cls.servername, &clc.serverAddress);
+ 			// we don't need a challenge on the localhost
+@@ -2007,7 +2007,7 @@ void CL_Vid_Restart_f( void ) {
+ 	Cvar_Set( "paused", "0" );
+ 
+ 	if ( cls.state != CA_ACTIVE ) {
+-		MUSIC_NewSoundtrack( "sound/music/intro" );
++		MUSIC_NewSoundtrack( "music/intro" );
+ 	}
+ }
+ 
+@@ -2031,7 +2031,7 @@ void CL_Snd_Restart_f( void ) {
+ 	}
+ 
+ 	if ( cls.state != CA_ACTIVE ) {
+-		MUSIC_NewSoundtrack( "sound/music/intro" );
++		MUSIC_NewSoundtrack( "music/intro" );
+ 	}
+ }
+ 
+--- a/qcommon/cm_polylib.c
++++ b/qcommon/cm_polylib.c
+@@ -13,7 +13,7 @@ void pw(winding_t *w)
+ {
+ 	int		i;
+ 	for (i=0 ; i<w->numpoints ; i++)
+-		Com_Printf ("(%5.1f, %5.1f, %5.1f)\n",w->p[i][0], w->p[i][1],w->p[i][2]);
++		printf ("(%5.1f, %5.1f, %5.1f)\n",w->p[i][0], w->p[i][1],w->p[i][2]);
+ }
+ 
+ /*
+--- a/qcommon/files.c
++++ b/qcommon/files.c
+@@ -2354,7 +2354,7 @@ int FS_ReadFileEx( const char *qpath, void **buffer, qboolean quiet ) {
+ 			fs_loadCount++;
+ 			fs_loadStack++;
+ 
+-			Com_Printf( "Loading %s from journal file.\n", qpath );
++			Com_DPrintf( "Loading %s from journal file.\n", qpath );
+ 			r = FS_Read( &len, sizeof( len ), com_journalDataFile );
+ 			if ( r != sizeof( len ) ) {
+ 				*buffer = NULL;
+@@ -2406,7 +2406,7 @@ int FS_ReadFileEx( const char *qpath, void **buffer, qboolean quiet ) {
+ 
+ 	// if we are journalling and it is a config file, write it to the journal file
+ 	if ( isConfig && com_journal && com_journal->integer == 1 ) {
+-		Com_Printf( "Writing %s to journal file.\n", qpath );
++		Com_DPrintf( "Writing %s to journal file.\n", qpath );
+ 		FS_Write( &len, sizeof( len ), com_journalDataFile );
+ 		FS_Write( buf, len, com_journalDataFile );
+ 		FS_Flush( com_journalDataFile );
+--- a/qcommon/q_shared.h
++++ b/qcommon/q_shared.h
+@@ -49,7 +49,7 @@
+ #define	CPUSTRING	"win-x86"
+ #define	PATH_SEP '\\'
+ 
+-#define	BASEGAME			"base"
++#define	BASEGAME			"demo"
+ 
+ #ifndef min
+ #define min(a,b)  (((a) < (b)) ? (a) : (b))
+--- a/win32/win_input.c
++++ b/win32/win_input.c
+@@ -752,7 +752,7 @@ void IN_Init( void ) {
+ 	in_joyBallScale = Cvar_Get( "in_joyBallScale", "0.02", CVAR_ARCHIVE );
+ 	in_debugJoystick = Cvar_Get( "in_debugjoystick", "0", CVAR_TEMP );
+ 
+-	joy_threshold = Cvar_Get( "joy_threshold", "0.2", CVAR_ARCHIVE );
++	joy_threshold = Cvar_Get( "joy_threshold", "0.15", CVAR_ARCHIVE );
+ 
+ 	IN_Startup();
+ }

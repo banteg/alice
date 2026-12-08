@@ -20,7 +20,7 @@ I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-dec
 | 2011 client | VC9 SP1 | 30/30 | 591 | 185,048 / 402,318 B · 46.0% |
 | 2011 engine | VC9 SP1 | 134/134 | 2,627 | 747,850 / 1,123,470 B · 66.6% |
 
-All 247 entries now compile in both profiles. The [VC6 accommodations](tools/match_overlays.py) close 11 compilation gaps. They include specializations using the original constructor bodies, an SDK declaration header and the loading images generated from the 2011 reference. These are comparison inputs, so the 2000 results do not establish the original input implementation or splash artwork.
+All 247 entries now compile in both profiles. The [VC6 accommodations](overlays/match/vc6) close 11 compilation gaps. They include specializations using the original constructor bodies, an SDK declaration header and the loading images generated from the 2011 reference. These are comparison inputs, so the 2000 results do not establish the original input implementation or splash artwork.
 
 The VC6 comparison infers [nine per-file inlining choices](tools/README.md#link-evidence). After restoring the separate `Armor` constructor, the other eight choices added 27 candidate starts without losing or moving an earlier one. Six additional bodies passed the complete comparison, five in the demo and one in the disc client. The original project settings remain unknown.
 
@@ -51,7 +51,7 @@ The [disagreement report](analysis/link-issues.tsv) has no remaining conflicts a
 
 The comparison uses each game DLL's PE timestamp at UTC−6 to supply the `__DATE__` input in `Player::GameVersion`. This reproduces the three original dates of November 13, 2000 (disc), November 27, 2000 (demo) and May 5, 2011. The audit checks the date string at the address used by the original code. Its other references still require the corroborated tier.
 
-The [demo overlay](tools/match_overlays.py) restores the `demo` directory, `music/intro`, joystick threshold 0.15 and four diagnostic calls. In `FS_ReadFileEx`, the journal messages at offsets `0xec` and `0x227` call `Com_DPrintf`. The cache hit still uses `Com_Printf`. The recursion warning in `CL_Shutdown` and winding coordinates in `pw` use CRT `printf` at `0x004e766f`. The [survey](tools/survey.py) checks the selected stdout stream and three shared calls against the `fprintf` destination used by OpenGL logging. The masked instructions alone could not distinguish any of these choices.
+The [demo overlay](overlays/match/vc6/04-engine.patch) restores the `demo` directory, `music/intro`, joystick threshold 0.15 and four diagnostic calls. In `FS_ReadFileEx`, the journal messages at offsets `0xec` and `0x227` call `Com_DPrintf`. The cache hit still uses `Com_Printf`. The recursion warning in `CL_Shutdown` and winding coordinates in `pw` use CRT `printf` at `0x004e766f`. The [survey](tools/survey.py) checks the selected stdout stream and three shared calls against the `fprintf` destination used by OpenGL logging. The masked instructions alone could not distinguish any of these choices.
 
 ### What the field offsets tell us
 
@@ -59,7 +59,7 @@ The [layout check](analysis/layouts.tsv) subtracts each compiler field offset fr
 
 The demo also has 128-byte path buffers. Fields after the two download names move back 264 bytes, and those after the server name move back 132. Video width precedes the remaining display fields at byte 5,160, four bytes earlier than in 2011. The UI's runtime values precede its callback pointers. The demo renderer export table lacks the later `SetFull2DWindow` slot. The three calls in `CL_MapLoading` go to `SCR_UpdateScreen` at `0x0042e580`.
 
-The two 2000 clients each have 508 references to the import table at `0x3029eb60`. The demo places seven drawing and query callbacks before eleven scene callbacks. The disc and 2011 clients have the opposite order. The [VC6 overlays](tools/match_overlays.py) now compile both orders and leave the native build unchanged. These layout changes added 54 engine candidates covering 23,344 bytes and recovered the 912-byte `ClientGameCommandManager::SetAngles` candidate in both 2000 DLLs.
+The two 2000 clients each have 508 references to the import table at `0x3029eb60`. The demo places seven drawing and query callbacks before eleven scene callbacks. The disc and 2011 clients have the opposite order. The [VC6 overlays](overlays/match/demo-interfaces.patch) now compile both orders and leave the native build unchanged. These layout changes added 54 engine candidates covering 23,344 bytes and recovered the 912-byte `ClientGameCommandManager::SetAngles` candidate in both 2000 DLLs.
 
 ### Short and repeated callees
 
@@ -139,7 +139,7 @@ The virtual table predicted the address of `UIMultiLineEdit::Draw` before the co
 
 The six original DLLs expose their game or client entry point by name. Each game returns 17 callbacks and each client returns seven. All [72 callback bodies](analysis/dll-api.tsv) agree on fixed bytes and base relocation positions. A separate code search finds 62 at the same addresses. Four have all operands resolved before the metadata pass. The others still need one or more destinations checked at that stage.
 
-The 2000 demo rearranges five game callbacks and the client export table. The retail disc and 2011 use the same export order. Both 2000 games copy 111 words of four bytes each from the host. The 2011 game copies 112, adding a loading-screen callback before the console command. All three clients copy 125. The [comparison overlays](tools/match_overlays.py) reproduce these layouts in temporary checkouts. The Mac modules share one interface.
+The 2000 demo rearranges five game callbacks and the client export table. The retail disc and 2011 use the same export order. Both 2000 games copy 111 words of four bytes each from the host. The 2011 game copies 112, adding a loading-screen callback before the console command. All three clients copy 125. The [comparison overlays](overlays/match/demo-interfaces.patch) reproduce these layouts in temporary checkouts. The Mac modules share one interface.
 
 ### The exported 2000 string class
 
@@ -219,7 +219,7 @@ The [address pairs](analysis/pairs.tsv) include a conservative byte count and on
 
 ### Randomized sound in the demo engine
 
-The 2011 alias range routine initializes a match count to zero and never increments it. That makes every weighted group look empty. The [comparison overlay](tools/match_overlays.py) restores the demo's two bounded prefix scans, 64-entry scratch list, single-precision scale and comparison order. The [linked check](tools/alias_evidence.py) resolves each COFF operand to its pinned target, including references to the end of the scratch array. It compares 752 bytes across `randweight` at `0x423690`, `Alias_ListFindRandom` at `0x4236b0` and `Alias_ListFindRandomRange` at `0x423760`, with 13 references. The demo executable has no PE base relocation directory. Run `just match` to repeat this check.
+The 2011 alias range routine initializes a match count to zero and never increments it. That makes every weighted group look empty. The [comparison overlay](overlays/match/vc6/03-aliases.patch) restores the demo's two bounded prefix scans, 64-entry scratch list, single-precision scale and comparison order. The [linked check](tools/alias_evidence.py) resolves each COFF operand to its pinned target, including references to the end of the scratch array. It compares 752 bytes across `randweight` at `0x423690`, `Alias_ListFindRandom` at `0x4236b0` and `Alias_ListFindRandomRange` at `0x423760`, with 13 references. The demo executable has no PE base relocation directory. Run `just match` to repeat this check.
 
 The native build counts eligible sounds without storing the unused scratch pointers. It initializes the weight on a miss and still consumes one random draw. The [execution check](tools/replay_aliases.py) compares eight ranges and 1,280 selections on five seeds with the original demo instructions. It supplies sorted lists and CRT thread storage. Cases include uppercase names, a weighted group, an underscore suffix, singleton groups, missing keys and an overlong query. These observations cover the demo engine and native picker. They do not establish the disc engine's implementation or every sound event.
 

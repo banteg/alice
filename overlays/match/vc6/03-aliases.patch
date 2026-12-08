@@ -1,0 +1,63 @@
+Restore both prefix scans from the demo. Each records up to 64 matches.
+The 2011 implementation leaves its match count at zero.
+
+--- a/qcommon/alias.c
++++ b/qcommon/alias.c
+@@ -334,9 +334,10 @@ AliasListNode_t *Alias_ListFindNode( AliasList_t *list, const char *alias ) {
+ }
+ 
+ float randweight( void ) {
+-	return ( rand() & 0x7fff ) / 32768.0;
++	return ( rand() & 0x7fff ) / 32768.0f;
+ }
+ 
++AliasListNode_t *found[64];
+ void Alias_ListFindRandomRange( AliasList_t *list, const char *alias, int *min_index, int *max_index, float *total_weight ) {
+ 	int               min;
+ 	int               max;
+@@ -346,7 +347,7 @@ void Alias_ListFindRandomRange( AliasList_t *list, const char *alias, int *min_i
+ 	int               i;
+ 	char              convalias[MAX_ALIAS_NAME_LENGTH];
+ 	float             totalweight;
+-	int               numfound = 0;
++	int               numfound;
+ 	AliasListNode_t **ptr;
+ 
+ 	*min_index = -1;
+@@ -392,6 +393,7 @@ void Alias_ListFindRandomRange( AliasList_t *list, const char *alias, int *min_i
+ 		return;
+ 	}
+ 
++	numfound = 0;
+ 	totalweight = 0;
+ 	*min_index = index;
+ 	*max_index = index;
+@@ -402,7 +404,8 @@ void Alias_ListFindRandomRange( AliasList_t *list, const char *alias, int *min_i
+ 		if ( strncmp( convalias, ( *ptr )->alias_name, len ) ) {
+ 			break;
+ 		}
+-		if ( ( *ptr )->alias_name[len] != '_' ) {
++		if ( numfound < 64 && ( *ptr )->alias_name[len] != '_' ) {
++			found[numfound++] = *ptr;
+ 			totalweight += ( *ptr )->weight;
+ 			*min_index = i;
+ 		}
+@@ -415,7 +418,8 @@ void Alias_ListFindRandomRange( AliasList_t *list, const char *alias, int *min_i
+ 		if ( strncmp( convalias, ( *ptr )->alias_name, len ) ) {
+ 			break;
+ 		}
+-		if ( ( *ptr )->alias_name[len] != '_' ) {
++		if ( numfound < 64 && ( *ptr )->alias_name[len] != '_' ) {
++			found[numfound++] = *ptr;
+ 			totalweight += ( *ptr )->weight;
+ 			*max_index = i;
+ 		}
+@@ -714,7 +718,7 @@ const char *Alias_ListFindRandom( AliasList_t *list, const char *alias ) {
+ 
+ 	for ( i = 0; i < number_of_aliases; i++ ) {
+ 		weight += list->sorted_list[min_index + i]->weight;
+-		if ( weight > random_weight ) {
++		if ( random_weight < weight ) {
+ 			return list->sorted_list[min_index + i]->real_name;
+ 		}
+ 	}

@@ -96,7 +96,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
-        stage_sources(args.source, stage, True)
+        stage_sources(args.source, stage)
         overlays.apply_to(stage / "src", "match/renderer")
         matches = [
             rel

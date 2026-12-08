@@ -76,7 +76,7 @@ def main():
     args = p.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
-        stage_sources(args.source, stage, True)
+        stage_sources(args.source, stage)
         files = sources(stage, args.automation)
         cmake = []
         for project_name, module in [

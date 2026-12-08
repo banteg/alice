@@ -43,7 +43,6 @@ from match_overlays import (
     demo_interfaces,
     player_date,
     vc6_compatibility,
-    vc6_game_events,
 )
 from player_events import declarations, verify_player_events
 from probe_pmove import ROOT, coff, image, u32, verify
@@ -201,28 +200,10 @@ def project(stage, module, vc9):
         yield rel, flags
 
 
-def stage_sources(repo, stage, vc9):
+def stage_sources(repo, stage):
     data = subprocess.check_output(["git", "-C", repo, "archive", REV, "src", "vs2008"])
     with tarfile.open(fileobj=io.BytesIO(data)) as archive:
         archive.extractall(stage, filter="data")
-    if not vc9:
-        # VC6 cannot parse the specialized friend syntax. Its implicitly generated
-        # EventVar assignment takes a non-const reference. This is a compile-only
-        # compatibility experiment, never a patch to the upstream checkout.
-        for name, a, b, n in [
-            ("class.h", b" <>(", b"(", 4),
-            (
-                "container.h",
-                b"objlist[numobjects] = obj;",
-                b"objlist[numobjects] = const_cast<Type &>( obj );",
-                1,
-            ),
-        ]:
-            path = stage / "src/common" / name
-            content = path.read_bytes()
-            if content.count(a) != n:
-                raise ValueError(f"unexpected input in {name}")
-            path.write_bytes(content.replace(a, b))
 
 
 def compile_project(args, stage, module, vc9, *, unit=None):
@@ -880,7 +861,7 @@ def main():
                 continue
             with tempfile.TemporaryDirectory() as tmp:
                 stage = Path(tmp)
-                stage_sources(args.source, stage, vc9)
+                stage_sources(args.source, stage)
                 if args.remaster:
                     loading_headers(args.source, stage, args.remaster)
                 if vc9:
@@ -888,7 +869,8 @@ def main():
                     overlays.apply_to(stage / "src", "match/vc9")
                 else:
                     vc6_compatibility(stage, args.vc9)
-                    vc6_game_events(stage, demo=not args.disc)
+                    if not args.disc:
+                        overlays.apply_to(stage / "src", "match/demo-events.patch")
                 first, directory, subdir = next(item for item in targets if item[1])
                 date = player_date(
                     stage, load(directory, first, subdir + "fgamex86.dll")
@@ -924,7 +906,7 @@ def main():
                         # Three response tables and one API initializer differ
                         # when comparing both 2000 editions in a single run.
                         if build == "demo-2000" and mod == "fgamex86" and args.disc:
-                            vc6_game_events(stage, demo=True)
+                            overlays.apply_to(stage / "src", "match/demo-events.patch")
                             player_date(stage, data, date)
                             replacements = {}
                             with demo_interfaces(stage):

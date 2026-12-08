@@ -1,0 +1,266 @@
+Match the 2000 factories, unwind states and inherited methods. Register Class
+before its constructor and inline Aim to avoid unrelated factory matches.
+The 604-byte Chase has no path_failed field. This affects nine containing
+behaviors. The inventory dispatch uses slot 0x10c in each subclass.
+
+--- a/common/class.cpp
++++ b/common/class.cpp
+@@ -327,7 +327,7 @@ void ShutdownClasses( void ) {
+ 
+ 
+ #ifdef NDEBUG
+-void *Class::operator new( size_t s ) throw() {
++void *Class::operator new( size_t s ) {
+ 	int *p;
+ 
+ 	if ( s == 0 )
+@@ -368,7 +368,7 @@ void Class::operator delete( void *ptr ) {
+ #ifdef MEMORY_LEAK_TEST
+ int classindex = 0;
+ #endif
+-void *Class::operator new( size_t s ) throw() {
++void *Class::operator new( size_t s ) {
+ 	int *p;
+ 
+ 	s += sizeof( int ) * 3;
+@@ -419,6 +419,10 @@ void DisplayMemoryUsage( void ) {
+ 	CLASS_Printf( "Classes %-5d Class memory used: %d\n", numclassesallocated, totalmemallocated );
+ }
+ 
++CLASS_DECLARATION( NULL, Class, NULL ) {
++	{ NULL, NULL }
++};
++
+ Class::Class() {
+ 	allow_deadtime = true;
+ 	SafePtrList = NULL;
+@@ -751,6 +755,4 @@ Class *( SafePtrBase::*SafePtrBase_Pointer_cgame )( void ) = &SafePtrBase::Point
+ Class *( SafePtrBase::*SafePtrBase_Pointer_exe )( void ) = &SafePtrBase::Pointer;
+ #endif
+ 
+-CLASS_DECLARATION( NULL, Class, NULL ) {
+-	{ NULL, NULL }
+-};
++
+--- a/common/class.h
++++ b/common/class.h
+@@ -130,7 +130,7 @@ public:
+ 	qboolean    inheritsFrom( ClassDef *c );
+ 	qboolean    inheritsFrom( const char *name );
+ 	qboolean    isInheritedBy( const char *name );
+-	void       *operator new( size_t s ) throw();
++	void       *operator new( size_t s );
+ 	void        operator delete( void *ptr );
+ 
+ 	Class();
+--- a/common/uilistbase.cpp
++++ b/common/uilistbase.cpp
+@@ -52,7 +52,7 @@ int UIListBase::getNumItems( void ) {
+ 	return -1;
+ }
+ 
+-UIListBox::UIListBox() {
++inline UIListBox::UIListBox() {
+ 	m_clickPoint.x = 0;
+ 	m_clickPoint.y = 0;
+ }
+--- a/fgame/PlayerStart.cpp
++++ b/fgame/PlayerStart.cpp
+@@ -29,7 +29,7 @@ Event EV_PlayerStart_SetThread
+ 	"Set the thread to execute when this player start is used"
+ 	);
+ 
+-PlayerStart::PlayerStart() {
++inline PlayerStart::PlayerStart() {
+ }
+ 
+ void PlayerStart::SetAngle( Event *ev ) {
+--- a/fgame/behavior.cpp
++++ b/fgame/behavior.cpp
+@@ -358,7 +358,7 @@ void Turn::SetArgs( Event *ev ) {
+ 	turn_speed = ev->GetFloat( 1 );
+ }
+ 
+-Aim::Aim() {
++inline Aim::Aim() {
+ }
+ 
+ 
+@@ -721,7 +721,7 @@ void HeadWatch::End( Actor &self ) {
+ 	self.SetActorFlag( ACTOR_FLAG_TURNING_HEAD, qfalse );
+ }
+ 
+-TorsoTurn::TorsoTurn() {
++inline TorsoTurn::TorsoTurn() {
+ }
+ 
+ /****************************************************************************
+@@ -980,9 +980,6 @@ qboolean GotoPathNode::Evaluate( Actor &self ) {
+ 			break;
+ 		}
+ 
+-		if ( chase.path_failed && !self.model.cmp( "models/alice.tik" ) && movegoal ) {
+-			self.setOrigin( movegoal->origin );
+-		}
+ 
+ 		state = 1;
+ 		self.SetAnim( "idle" );
+--- a/fgame/bubbles.cpp
++++ b/fgame/bubbles.cpp
+@@ -7,7 +7,6 @@ public:
+ 	CLASS_PROTOTYPE( bubbles );
+ 
+ 	void         Archive( Archiver &arc );
+-	virtual void Think( void );
+ 	virtual void Touch( Event *ev );
+ };
+ 
+@@ -31,14 +30,4 @@ void bubbles::Touch( Event *ev ) {
+ CLASS_DECLARATION( Projectile, bubbles, NULL ) {
+ 	{ NULL, NULL }
+ };
+-void bubbles::Think( void ) {
+-	Player *player;
+-
+-	player = (Player *)g_entities[0].entity;
+-	if ( player && IsTouching( player ) ) {
+-		player->ResetDrownTime();
+-	}
+-
+-	Projectile::Think();
+-}
+ 
+--- a/fgame/game.cpp
++++ b/fgame/game.cpp
+@@ -10,7 +10,6 @@
+ #include "game.h"
+ #include "archive.h"
+ 
+-Game game;
+ 
+ CLASS_DECLARATION( Class, Game, NULL ) {
+ 	{ NULL, NULL }
+@@ -43,3 +42,5 @@ void Game::Archive( Archiver &arc ) {
+ 	}
+ }
+ 
++
++Game game;
+--- a/fgame/gamescript.cpp
++++ b/fgame/gamescript.cpp
+@@ -21,7 +21,7 @@ CLASS_DECLARATION( Class, GameScriptMarker, NULL ) {
+ CLASS_DECLARATION( Class, ScriptLibrarian, NULL ) {
+ 	{ NULL, NULL }
+ };
+-ScriptLibrarian::ScriptLibrarian() {
++inline ScriptLibrarian::ScriptLibrarian() {
+ }
+ 
+ void ScriptLibrarian::Archive( Archiver &arc ) {
+--- a/fgame/inventoryitem.cpp
++++ b/fgame/inventoryitem.cpp
+@@ -18,7 +18,7 @@ private:
+ 
+ public:
+ 	RageBox();
+-	void Use( Event *ev );
++	virtual void Use( Event *ev );
+ 	void Wearoff( Event *ev );
+ 	void Effects1( Event *ev );
+ 	void Effects2( Event *ev );
+@@ -30,7 +30,7 @@ public:
+ class GrasshopperTea : public InventoryItem {
+ public:
+ 	GrasshopperTea();
+-	void Use( Event *ev );
++	virtual void Use( Event *ev );
+ 	void Wearoff( Event *ev );
+ 	CLASS_PROTOTYPE( GrasshopperTea );
+ };
+@@ -38,14 +38,14 @@ public:
+ class DarkenedLookingGlass : public InventoryItem {
+ public:
+ 	DarkenedLookingGlass();
+-	void Use( Event *ev );
++	virtual void Use( Event *ev );
+ 	CLASS_PROTOTYPE( DarkenedLookingGlass );
+ };
+ 
+ class ShellOfTheMockTurtle : public InventoryItem {
+ public:
+ 	ShellOfTheMockTurtle();
+-	void Use( Event *ev );
++	virtual void Use( Event *ev );
+ 	CLASS_PROTOTYPE( ShellOfTheMockTurtle );
+ };
+ 
+@@ -61,7 +61,7 @@ public:
+ 	virtual void Think( void );
+ 	void         SetWeaponModel( Event *ev );
+ 	void         AltarHide( Event *ev );
+-	void         Use( Event *ev );
++	virtual void Use( Event *ev );
+ 	CLASS_PROTOTYPE( WeaponPickup );
+ };
+ 
+--- a/fgame/player.cpp
++++ b/fgame/player.cpp
+@@ -8384,10 +8384,12 @@ void Player::Loaded( void ) {
+ 
+ void Player::PlayerShowModel( Event *ev ) {
+ 	Entity::showModel();
++	UpdateWeapons();
+ }
+ 
+ void Player::showModel( void ) {
+ 	Entity::showModel();
++	UpdateWeapons();
+ }
+ 
+ void Player::FullStats( Event *ev ) {
+--- a/fgame/program.h
++++ b/fgame/program.h
+@@ -170,12 +170,7 @@ public:
+ 	type_t *parm_types[MAX_PARMS];
+ 
+ 	type_t() {}
+-	type_t( etype_t t, def_t *d, type_t *n = NULL, type_t *aux = NULL ) {
+-		type = t;
+-		def = d;
+-		next = n;
+-		aux_type = aux;
+-	}
++	type_t( etype_t t, def_t *d, type_t *n = NULL, type_t *aux = NULL ) : type(t), def(d), next(n), aux_type(aux) {}
+ 
+ 	CLASS_PROTOTYPE( type_t );
+ 
+--- a/fgame/steering.cpp
++++ b/fgame/steering.cpp
+@@ -575,7 +575,7 @@ void Chase::Begin( Actor &self ) {
+ 
+ 	stuck = 0;
+ 	blocked_by_door = qfalse;
+-	path_failed = qfalse;
++	
+ }
+ 
+ qboolean Chase::Evaluate( Actor &self ) {
+@@ -794,7 +794,7 @@ qboolean Chase::Evaluate( Actor &self ) {
+ 							else
+ 								gi.DPrintf( " , target pos (%f,%f,%f)\n", goal.x, goal.y, goal.z );
+ 
+-							path_failed = qtrue;
++							
+ 							return qfalse;
+ 						} else {
+ 							PathNode *node;
+--- a/fgame/steering.h
++++ b/fgame/steering.h
+@@ -221,7 +221,6 @@ private:
+ 	qboolean use_nearest_node;
+ 
+ public:
+-	qboolean path_failed;
+ 
+ 	Chase();
+ 	CLASS_PROTOTYPE( Chase );

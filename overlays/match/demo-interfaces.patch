@@ -1,0 +1,70 @@
+The demo exchanges eleven scene callbacks with seven drawing and query
+callbacks and reorders the client and game exports. Use these layouts on
+both sides of the interface while building the demo objects.
+
+--- a/cgame/cg_public.h
++++ b/cgame/cg_public.h
+@@ -163,6 +163,15 @@ typedef struct
+ 	void ( *BeginRegistration )( void );
+ 	void ( *EndRegistration )( void );
+ 
++	void ( *R_SetColor )( const vec4_t rgba ); // NULL = 1,1,1,1
++	void ( *R_DrawStretchPic )( float x, float y, float w, float h,
++		float s1, float t1, float s2, float t2,
++		qhandle_t hShader ); // 0 = white
++	refEntity_t *( *R_GetRenderEntity )( int entityNumber );
++	void ( *R_ModelBounds )( clipHandle_t model, vec3_t mins, vec3_t maxs );
++	float ( *R_ModelRadius )( clipHandle_t model );
++	float ( *R_Noise )( float x, float y, float z, float t );
++	void ( *R_DebugLine )( vec3_t start, vec3_t end, float r, float g, float b, float alpha );
+ 	void ( *R_ClearScene )( void );
+ 	void ( *R_RenderScene )( const refdef_t *fd );
+ 	void ( *R_LoadWorldMap )( const char *mapname );
+@@ -174,15 +183,6 @@ typedef struct
+ 	void ( *R_AddRefSpriteToScene )( refEntity_t *ent );
+ 	void ( *R_AddLightToScene )( vec3_t origin, float intensity, float r, float g, float b, int type );
+ 	void ( *R_AddPolyToScene )( qhandle_t hShader, int numVerts, const polyVert_t *verts, int renderfx );
+-	void ( *R_SetColor )( const vec4_t rgba ); // NULL = 1,1,1,1
+-	void ( *R_DrawStretchPic )( float x, float y, float w, float h,
+-		float s1, float t1, float s2, float t2,
+-		qhandle_t hShader ); // 0 = white
+-	refEntity_t *( *R_GetRenderEntity )( int entityNumber );
+-	void ( *R_ModelBounds )( clipHandle_t model, vec3_t mins, vec3_t maxs );
+-	float ( *R_ModelRadius )( clipHandle_t model );
+-	float ( *R_Noise )( float x, float y, float z, float t );
+-	void ( *R_DebugLine )( vec3_t start, vec3_t end, float r, float g, float b, float alpha );
+ 	// =========== Swipes =============
+ 	void ( *R_SwipeBegin )( float thistime, float life, qhandle_t shader );
+ 	void ( *R_SwipePoint )( vec3_t p1, vec3_t p2, float time );
+@@ -279,13 +279,13 @@ functions exported to the main executable
+ */
+ 
+ typedef struct {
+-	void ( *CG_Init )( clientGameImport_t *imported, int serverMessageNum, int serverCommandSequence );
+ 	void ( *CG_Shutdown )( void );
+ 	void ( *CG_DrawActiveFrame )( int serverTime, stereoFrame_t stereoView, qboolean demoPlayback );
++	void ( *CG_Init )( clientGameImport_t *imported, int serverMessageNum, int serverCommandSequence );
+ 	qboolean ( *CG_ConsoleCommand )( void );
++	void ( *CG_GetInterpState )( int entnum, vec3_t origin, vec3_t angles );
+ 	void ( *CG_GetRendererConfig )( void );
+ 	void ( *CG_Draw2D )( void );
+-	void ( *CG_GetInterpState )( int entnum, vec3_t origin, vec3_t angles );
+ 
+ } clientGameExport_t;
+ 
+--- a/fgame/g_public.h
++++ b/fgame/g_public.h
+@@ -343,11 +343,11 @@ typedef struct {
+ 	// a text string with the reason for denial
+ 	char *( *ClientConnect )( int clientNum, qboolean firstTime );
+ 
+-	void ( *ClientBegin )( gentity_t *ent, usercmd_t *cmd );
+ 	void ( *ClientUserinfoChanged )( gentity_t *ent, const char *userinfo );
+ 	void ( *ClientDisconnect )( gentity_t *ent );
+-	void ( *ClientCommand )( gentity_t *ent );
++	void ( *ClientBegin )( gentity_t *ent, usercmd_t *cmd );
+ 	void ( *ClientThink )( gentity_t *ent, usercmd_t *cmd );
++	void ( *ClientCommand )( gentity_t *ent );
+ 
+ 	void ( *BotBegin )( gentity_t *ent );
+ 	void ( *BotThink )( gentity_t *ent, int msec );
