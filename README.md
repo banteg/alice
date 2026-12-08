@@ -77,6 +77,10 @@ Press the backtick key to open and close the console during play. New profiles a
 
 `just console` checks the keyboard and SDL text path on both editions, including key repeat, closing with the new binding, movement after closing, saved reassignment of F2 and the disabled setting.
 
+### Mouse and focus
+
+The mouse uses SDL relative motion, with the two side buttons available as `MOUSE4` and `MOUSE5`. Each full wheel notch sends one press and release, including combined scrolls. Fractional movements accumulate until a full step, a direction change or focus loss. Losing focus releases held input and stops gyro calibration. `just mouse` checks these paths with virtual input on both editions.
+
 ### Controllers
 
 Plug in a controller before or during play. Alice uses the first SDL gamepad and falls back to another connected pad on disconnect. Keyboard and mouse remain available. The table uses the default physical positions. Set `+set joy_swapButtons 1` to exchange bottom with right and left with top. The new positions also apply in menus and to the save shortcuts.
@@ -172,7 +176,7 @@ The longer `just session --scene campaign` check is included in `just session`. 
 
 The server saves while Alice is moving. Time, health, mana, position, velocity and view angles matched immediately across serialization. At the same later simulation time the two resting positions were 0.202 units apart. The test checks this separately with a 0.25-unit bound. The stationary village quickload check retains its 0.01 tolerance.
 
-To replay a file yourself, use `--frames N --step 50 --script path.txt`. Each non-comment line gives the frame (starting at 1), action and argument. Frames must be in order. Use `down W`, `up W`, `move dx dy`, `press 1`, `release 1` or `wheel -1` for SDL events. Use `sample label` to log the resulting snapshot, `capture path.png` for the next rendered frame or `cmd text` for an engine console command. During a scripted run, the window ignores live keyboard, mouse and gamepad input. You can still resize or close it. The optional step advances both input timestamps and the movie clock by a fixed number of milliseconds. Normal play uses real time.
+To replay a file yourself, use `--frames N --step 50 --script path.txt`. Each non-comment line gives the frame (starting at 1), action and argument. Frames must be in order. Use `down W`, `up W`, `move dx dy`, `press 1`, `release 1` or `wheel -1` for SDL events. Wheel amounts can include fractions and multiple steps. Append `flipped` to simulate an inverted SDL direction. Use `sample label` to log the resulting snapshot, `capture path.png` for the next rendered frame or `cmd text` for an engine console command. During a scripted run, the window ignores live keyboard, mouse and gamepad input. You can still resize or close it. The optional step advances both input timestamps and the movie clock by a fixed number of milliseconds. Normal play uses real time.
 
 For AddressSanitizer, run the following on the first configure. The module test intermittently crashed inside the Apple sanitizer when reopening a dynamic library, even without game data. Upstream LLVM 22 passed the same test and both retail sessions with instrumentation enabled.
 

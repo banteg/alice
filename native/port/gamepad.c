@@ -220,6 +220,7 @@ void PadEvent(const SDL_Event *event) {
         break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
         focused = false;
+        GyroFrame(false, false, 0);
         if (pad) reset();
         break;
     }

@@ -136,8 +136,11 @@ bool ReplayFrame(int frame) {
             if (*end) Sys_Error("Invalid mouse movement at line %d", line_number);
         } else if (!strcmp(action, "wheel")) {
             event.type = SDL_EVENT_MOUSE_WHEEL;
-            event.wheel.y = (float)number(arg, &end, -1, 1);
-            if (*end || !event.wheel.y) Sys_Error("Expected wheel -1 or 1 at line %d", line_number);
+            event.wheel.y = strtof(arg, &end);
+            if (!strcmp(end, " flipped")) event.wheel.direction = SDL_MOUSEWHEEL_FLIPPED;
+            else if (*end) Sys_Error("Invalid wheel direction at line %d", line_number);
+            if (!isfinite(event.wheel.y) || !event.wheel.y || fabsf(event.wheel.y) > 256)
+                Sys_Error("Invalid wheel movement at line %d", line_number);
         } else if (!strcmp(action, "press") || !strcmp(action, "release")) {
             bool down = !strcmp(action, "press");
             event.type = down ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
@@ -145,6 +148,10 @@ bool ReplayFrame(int frame) {
             event.button.down = down;
             if (*end) Sys_Error("Invalid mouse button at line %d", line_number);
 #ifdef ALICE_AUTOMATION
+        } else if (!strcmp(action, "focus") && !driving) {
+            if (!strcmp(arg, "lost")) event.type = SDL_EVENT_WINDOW_FOCUS_LOST;
+            else if (!strcmp(arg, "gained")) event.type = SDL_EVENT_WINDOW_FOCUS_GAINED;
+            else Sys_Error("Invalid focus event at line %d", line_number);
         } else if (!strcmp(action, "text") && !driving) {
             // Keep the payload alive until the queue is drained. Live
             // input rehearsals deliberately exclude console commands.

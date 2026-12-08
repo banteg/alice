@@ -5,7 +5,9 @@
 #include "gamepad.h"
 #include "aspect.h"
 
-static int wheel_up;
+static double wheel_fraction;
+static int wheel_steps, wheel_release;
+static bool suspended;
 static bool toggle_fullscreen, display_changed, return_consumed;
 
 // The engine's setter copies the renderer's actual config to both clients.
@@ -109,7 +111,7 @@ static int Mouse(int b) {
 void InputFrame(void) {
     if (window && !hidden) update_display(-1, -1, 0);
     bool focus = window && (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS);
-    PadFrame(focus || hidden);
+    PadFrame(!suspended && (focus || hidden));
     if (hidden || !window || ReplayActive()) return;
     if (focus != SDL_GetWindowRelativeMouseMode(window))
         SDL_SetWindowRelativeMouseMode(window, focus);
@@ -119,16 +121,36 @@ static sysEvent_t Event(sysEventType_t kind, int a, int b) {
     return (sysEvent_t){Sys_Milliseconds(), kind, a, b, 0, NULL};
 }
 
+// SDL coalesces wheel notches and sends fractional steps from trackpads.
+// A change in direction starts a fresh notch. Drain each press and release
+// before fetching the next SDL event, preserving order with other controls.
+static void scroll(const SDL_MouseWheelEvent *event) {
+    double amount = event->direction == SDL_MOUSEWHEEL_FLIPPED ? -event->y : event->y;
+    if (!isfinite(amount) || !amount) return;
+    if (amount * wheel_fraction < 0) wheel_fraction = 0;
+    wheel_fraction += SDL_clamp(amount, -256.0, 256.0);
+    // SDL's floats can leave a decimal sum just short of a whole notch.
+    double nearest = round(wheel_fraction);
+    if (fabs(wheel_fraction - nearest) < 1e-6) wheel_fraction = nearest;
+    wheel_steps = (int)wheel_fraction;
+    wheel_fraction -= wheel_steps;
+}
+
 sysEvent_t Sys_GetEvent(void) {
     SDL_Event e;
     static char text[MAX_STRING_CHARS];
     static const char *next = text;
-    if (wheel_up) {
-        int key = wheel_up;
-        wheel_up = 0;
-        return Event(SE_KEY, key, 0);
-    }
     for (;;) {
+        if (wheel_release) {
+            int key = wheel_release;
+            wheel_release = 0;
+            return Event(SE_KEY, key, 0);
+        }
+        if (wheel_steps) {
+            wheel_release = wheel_steps > 0 ? K_MWHEELUP : K_MWHEELDOWN;
+            wheel_steps += wheel_steps > 0 ? -1 : 1;
+            return Event(SE_KEY, wheel_release, 1);
+        }
         // SDL may commit several characters at once. The retail console
         // and text controls accept printable ASCII, one SE_CHAR per call.
         while (*next) {
@@ -156,10 +178,15 @@ sysEvent_t Sys_GetEvent(void) {
             case SDL_EVENT_TEXT_INPUT:
                 if (e.text.windowID) continue;
                 break;
-            case SDL_EVENT_WINDOW_FOCUS_LOST:
-                continue;
+            case SDL_EVENT_WINDOW_FOCUS_LOST: case SDL_EVENT_WINDOW_FOCUS_GAINED:
+                if (e.window.windowID) continue;
+                break;
             }
         }
+        if (suspended && (e.type == SDL_EVENT_KEY_DOWN || e.type == SDL_EVENT_KEY_UP ||
+            e.type == SDL_EVENT_TEXT_INPUT || e.type == SDL_EVENT_MOUSE_MOTION ||
+            e.type == SDL_EVENT_MOUSE_BUTTON_DOWN || e.type == SDL_EVENT_MOUSE_BUTTON_UP ||
+            e.type == SDL_EVENT_MOUSE_WHEEL)) continue;
         PadEvent(&e);
         int code;
         switch (e.type) {
@@ -168,8 +195,13 @@ sysEvent_t Sys_GetEvent(void) {
             Cbuf_AddText("quit\n");
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST:
+            suspended = true;
+            wheel_fraction = 0;
             return_consumed = false;
             Key_ClearStates();
+            break;
+        case SDL_EVENT_WINDOW_FOCUS_GAINED:
+            suspended = false;
             break;
         case SDL_EVENT_WINDOW_ENTER_FULLSCREEN: case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
         case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
@@ -196,10 +228,7 @@ sysEvent_t Sys_GetEvent(void) {
             if (code) return Event(SE_KEY, code, e.button.down);
             break;
         case SDL_EVENT_MOUSE_WHEEL:
-            if (e.wheel.y) {
-                wheel_up = e.wheel.y > 0 ? K_MWHEELUP : K_MWHEELDOWN;
-                return Event(SE_KEY, wheel_up, 1);
-            }
+            scroll(&e.wheel);
             break;
         }
     }

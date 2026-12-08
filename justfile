@@ -166,6 +166,10 @@ campaign-reference jobs="3": automation
     uv run --frozen tools/recordings.py --binary build/automation/alice --out build/trails --jobs {{jobs}}
     uv run --frozen tools/campaign_route.py build/trails/disc-2000
 
+# Check precise wheel motion, side buttons and losing focus with controls held.
+mouse *args: automation
+    uv run --frozen tools/check_mouse.py {{args}}
+
 # Play with a virtual SDL controller, including sensors and hot unplug.
 controller *args: automation
     uv run --frozen tools/controller.py {{args}}

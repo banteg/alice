@@ -1,0 +1,56 @@
+# Use actual key bindings to count wheel notches and extra buttons.
+1 pad attach
+58 down Escape
+61 up Escape
+80 cmd bind MWHEELUP "echo SCROLL_UP";bind MWHEELDOWN "echo SCROLL_DOWN"
+81 cmd bind MOUSE4 "echo SIDE_BACK";bind MOUSE5 "echo SIDE_FORWARD"
+87 sample initial
+90 wheel 0.25
+91 wheel 0.5
+93 sample partial
+94 wheel 0.25
+98 wheel 2.5
+101 wheel 0.5
+103 wheel -0.25
+104 wheel 0.75
+105 wheel -2.5
+106 wheel -0.5
+109 wheel -1 flipped
+109 press 4
+109 release 4
+109 wheel 2 flipped
+109 press 5
+109 release 5
+110 wheel -0.9
+111 wheel -0.1
+113 sample notches
+# Lose focus while moving, holding a side button and taking a gyro reading.
+118 cmd bind MOUSE4 "+forward"
+120 cmd joy_calibrate
+125 press 4
+126 pad leftx 14500
+133 wheel 0.75
+137 sample moving
+138 focus lost
+149 sample blur
+151 move 150 150
+153 wheel 4
+154 press 5
+156 release 5
+158 down W
+160 pad leftx 0
+161 pad start 1
+164 pad start 0
+170 sample quiet
+172 focus gained
+175 wheel 0.25
+181 sample clean
+182 wheel 0.75
+184 release 4
+185 up W
+188 sample engaged
+190 press 4
+204 release 4
+216 sample released
+229 sample settled
+232 pad detach
