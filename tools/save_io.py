@@ -1,4 +1,4 @@
-"""Compare the save writer against stdio on the same sequence of writes and seeks."""
+"""Check the save writer against stdio and compare archives across processes."""
 
 import argparse
 import re
@@ -44,8 +44,8 @@ def trial(binary, media, out, level, mode):
             int(writes) > 10000 and int(seeks) > 100, "Did not exercise backpatching"
         )
         save_files(profile, "quicksave")
+        data = (profile / "base/save/quicksave.sav").read_bytes()
         if mode == "compare":
-            data = (profile / "base/save/quicksave.sav").read_bytes()
             tag = f"SAVE_COMPARE size={len(data)} crc={zlib.crc32(data):08x}"
             require(tag in log, "Save on disk differs from the comparison stream")
             time, name, _ = save_header(profile, "quicksave")
@@ -66,12 +66,17 @@ def trial(binary, media, out, level, mode):
                 and int(rows[120]["time"]) > time,
                 f"Did not continue in {level}",
             )
-        return int(writes), int(seeks), int(ns) / 1e6
+        return int(writes), int(seeks), int(ns) / 1e6, data
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--binary", type=Path, default=BINARY)
+    p.add_argument(
+        "--reference-binary",
+        type=Path,
+        help="Also compare each archive against an independent automation build",
+    )
     p.add_argument("--out", type=Path, default=ROOT / "build/save-io")
     args = p.parse_args()
     for edition, path in MEDIA.items():
@@ -86,9 +91,30 @@ def main():
                 direct[:2] == buffered[:2] == reference[:2],
                 "Different save operation counts",
             )
+            # A mirror sees the same source memory as the writer. Only
+            # independent runs can expose uninitialized serialized fields.
+            require(
+                direct[3] == buffered[3] == reference[3],
+                f"{edition} {level}: save bytes differ between fresh processes",
+            )
+            if args.reference_binary:
+                other = out / "reference"
+                other.mkdir(exist_ok=True)
+                baseline = trial(
+                    args.reference_binary,
+                    ROOT / ".local/refs" / path,
+                    other,
+                    level,
+                    "direct",
+                )
+                require(
+                    direct[3] == baseline[3],
+                    f"{edition} {level}: save bytes differ between builds",
+                )
             print(
                 f"PASS {edition} {level} {buffered[0]} writes, {buffered[1]} seeks, "
-                f"{direct[2]:.1f} ms direct, {buffered[2]:.1f} ms buffered"
+                f"{direct[2]:.1f} ms direct, {buffered[2]:.1f} ms buffered, "
+                f"{len(buffered[3])} identical bytes"
             )
 
 

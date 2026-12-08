@@ -199,6 +199,16 @@ def adapt(path, s):
     if path == "fgame/globalcmd.cpp":
         s = replace(s, "__debugbreak();", 'gi.DPrintf("script breakpoint\\n");')
     if path == "common/listener.h":
+        # EventVar::Archive writes both numeric caches even when the event
+        # only holds text or a vector. Keep the retail layout and initialize
+        # the unused fields before they can be copied into a pending event.
+        for param, init in (
+            ("int val", "floatValue(0)"),
+            ("float val", "intValue(0)"),
+            ("Vector &vec", "intValue(0), floatValue(0)"),
+        ):
+            ctor = f"EventVar( {param} )"
+            s = replace(s, ctor + " {", f"{ctor} : {init} {{")
         s = replace(s, "AddVector( Vector &vec )", "AddVector( Vector vec )", 2)
         s = replace(
             s,
@@ -206,11 +216,41 @@ def adapt(path, s):
             "void L_ClearEventList( void );\n#ifdef GAME_DLL\nvoid L_ProcessPendingEvents();\nvoid L_InitEvents();\n#endif",
         )
     if path == "common/listener.cpp":
+        # Event uses a separate free list. Initialize the animation metadata
+        # even when this slot used to hold an unrelated animation event.
+        s, count = re.subn(
+            r"^(Event::Event\([^\n]*\)) \{",
+            r"\1 : anim_number(0), anim_frame(0) {",
+            s,
+            flags=re.MULTILINE,
+        )
+        if count != 7:
+            raise ValueError("Unexpected Event constructors")
+        for access in ("ev.", "ev->"):
+            assignment = f"threadnum = {access}threadnum;"
+            s = replace(
+                s,
+                assignment,
+                f"{assignment}\n\tanim_number = {access}anim_number;\n\tanim_frame = {access}anim_frame;",
+            )
+        for param in ("const char *text", "str &text", "Entity *ent"):
+            ctor = f"EventVar::EventVar( {param} )"
+            s = replace(s, ctor + " {", ctor + " : intValue(0), floatValue(0) {")
         s = replace(s, "::delete[] ( (void *)event );", "::delete[] ( (char *)event );")
     if path == "common/class.cpp":
         # A four-byte prefix misaligns native C++ objects, including vtables.
         s = replace(s, "s += sizeof( int );", "s += 16;")
-        s = replace(s, "return p + 1;", "return p + 4;")
+        # The game archives complete objects, including inactive mover flags,
+        # actor timers and the unused tail of the script interpreter's stack.
+        # Start those objects in cleared storage before any constructor runs.
+        s = replace(
+            s,
+            "return p + 1;",
+            """#ifdef GAME_DLL
+    memset(p + 4, 0, s - 16);
+#endif
+    return p + 4;""",
+        )
         s = replace(s, "p = ( (int *)ptr ) - 1;", "p = ( (int *)ptr ) - 4;")
     if path == "renderer/qgl.h":
         # Bind core GL 1.1 at link time. Optional extensions remain nullable.
@@ -612,6 +652,13 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
         s = replace(s, "cvar_t\t*fps;", "extern cvar_t *fps;")
         s = replace(s, "(int)tess.xyz", "(uintptr_t)tess.xyz")
     if path == "qcommon/msg.c":
+        # The delta stream does not transmit msec or padding. Initialize
+        # both before the server passes the entire command to Player, which
+        # retains it and archives the original 20-byte record.
+        read_cmd = (
+            "void MSG_ReadDeltaUsercmd( msg_t *msg, usercmd_t *from, usercmd_t *to ) {"
+        )
+        s = replace(s, read_cmd, read_cmd + "\n\tCom_Memset(to, 0, sizeof(*to));")
         for ty in ("playerState_t", "entityState_t"):
             s = replace(s, "(int)&((" + ty + "*)0)->x", "(int)offsetof(" + ty + ", x)")
     if path == "qcommon/sv_ccmds.c":
