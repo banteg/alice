@@ -22,6 +22,7 @@ from campaign import (
     check_first_tower,
     check_forest_return,
     check_handoff,
+    check_keep,
     check_lair,
     check_maze,
     check_spike_gear,
@@ -156,6 +157,11 @@ class AutomationTests(unittest.TestCase):
         event = "FULL_STATS time=400 health=100 mana=100\n"
         start = "NATIVE frame=9 client=8\n"
         check_handoff("potears3", event + start, before, after)
+        setup = "FULL_STATS time=0 health=100 mana=100\n"
+        check_handoff("qlair", setup + event + start, before, after)
+        for log in (setup + start, event + start, setup + start + event):
+            with self.assertRaises(ValueError):
+                check_handoff("qlair", log, before, after)
         for log in (start, start + event, event * 2 + start):
             with self.assertRaises(ValueError):
                 check_handoff("potears3", log, before, after)
@@ -464,6 +470,77 @@ class AutomationTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_causeway(bad, active)
+
+    def test_keep_requires_the_three_mirror_positions_wins_and_returns(self):
+        log = []
+        rows = []
+
+        def state(t, pos, yaw=None):
+            rows.append({"frame": str(t), "time": str(t), "origin": pos})
+            if yaw is not None:
+                log.append(
+                    f"MODEL frame={t} entity=79 parent=1023 origin=512.000,2456.000,-16.000 "
+                    f"angles=0.000,{yaw:.3f},0.000 anim=0 pose=0 name=*42"
+                )
+
+        def trigger(t, model, thread):
+            log.append(f"TRIGGER time={t} entity=5 model=*{model} thread={thread}")
+
+        state(1, "512,3120,256", 315)
+        trigger(2, 1, "Lever_Cat_Dialog")
+        for n, (yaw, door, wrong, right) in enumerate(
+            [
+                (
+                    59.996,
+                    (18, "Door_Club_Close"),
+                    (60, "Jabber_Club_Lose"),
+                    (62, "Tweedle_Club_Win"),
+                ),
+                (
+                    0,
+                    (20, "Door_Diamond_Close"),
+                    (23, "Hatter_Diamond_Lose"),
+                    (21, "Jabber_Diamond_Win"),
+                ),
+                (
+                    299.998,
+                    (19, "Door_Spade_Close"),
+                    (59, "Jabber_Spade_Lose"),
+                    (58, "Hatter_Spade_Win"),
+                ),
+            ],
+            1,
+        ):
+            t = n * 1000
+            log.append(
+                f"USE_OBJECT time={t} entity=1 model=models/lever.tik thread=Keep_Rotate_Mirror"
+            )
+            state(t + 1, "512,3068,288", yaw)
+            state(t + 2, "512,-384,506")
+            state(t + 3, "512,-384,515")
+            trigger(t + 4, *door)
+            trigger(t + 5, *wrong)
+            trigger(t + 6, *right)
+            state(t + 7, "512,-2100,576")
+            state(t + 8, "512,3528,273")
+        trigger(4000, 45, "Keep_Cheshire_Dead")
+        text = "\n".join(log) + "\n"
+        check_keep(text, rows)
+        for before, after in [
+            ("59.996", "61.000"),
+            ("299.998", "0.000"),
+            ("*42", "*43"),
+            ("Keep_Rotate_Mirror", "Unused"),
+            ("Jabber_Club_Lose", "Unused"),
+            ("Jabber_Diamond_Win", "Tweedle_Diamond_Lose"),
+            ("model=*58", "model=*59"),
+            ("Keep_Cheshire_Dead", "Unused"),
+        ]:
+            with self.subTest(before=before), self.assertRaises(ValueError):
+                check_keep(text.replace(before, after, 1), rows)
+        for missing in ("1003", "2008", "3008"):
+            with self.subTest(frame=missing), self.assertRaises(ValueError):
+                check_keep(text, [s for s in rows if s["frame"] != missing])
 
     def test_facade_lift_needs_the_rise_and_the_full_turn(self):
         rows = [

@@ -54,6 +54,7 @@ EASY = (
     "grounds1-exit.txt",
     "grounds2-exit.txt",
     "facade-exit.txt",
+    "keep-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -105,11 +106,13 @@ def check_handoff(target, section, previous, first):
         "jlair1",
         "jlair2",
     }
+    # The Queen’s setup and main threads each call full_stats at entry.
+    count = 2 if level(target) == "qlair" else int(refill)
     require(
-        refills == ([("100", "100")] if refill else []),
+        refills == [("100", "100")] * count,
         f"{target}: unexpected full_stats events {refills}",
     )
-    if refill:
+    if count:
         expected.update(health="100", mana="100")
     if level(target) == "hedge2":
         # maps/hedge2.scr grants w_turtleshell.tik at waitForPlayer for
@@ -742,6 +745,83 @@ def check_facade(section, active):
     check_facade_lift(section, active)
 
 
+def check_keep(section, active):
+    # Each room has a different correct painting. As in the retail recordings,
+    # the first shot starts the delayed return, then the next registers the win
+    # before the script disables the targets. Neither event alone is enough.
+    events = []
+    for kind, when, model, thread in re.findall(
+        r"^(USE_OBJECT|TRIGGER) time=(\d+) entity=\d+ model=(\S+) thread=(\S+)$",
+        section,
+        re.MULTILINE,
+    ):
+        if thread.endswith("_Lose") and events and events[-1][2] == thread:
+            continue  # More than one card can hit the first painting.
+        events.append((kind, model, thread, int(when)))
+    expected = [("TRIGGER", "*1", "Lever_Cat_Dialog")]
+    for suit, door, wrong, right in (
+        ("Club", "*18", ("*60", "Jabber"), ("*62", "Tweedle")),
+        ("Diamond", "*20", ("*23", "Hatter"), ("*21", "Jabber")),
+        ("Spade", "*19", ("*59", "Jabber"), ("*58", "Hatter")),
+    ):
+        expected.extend(
+            [
+                ("USE_OBJECT", "models/lever.tik", "Keep_Rotate_Mirror"),
+                ("TRIGGER", door, f"Door_{suit}_Close"),
+                ("TRIGGER", wrong[0], f"{wrong[1]}_{suit}_Lose"),
+                ("TRIGGER", right[0], f"{right[1]}_{suit}_Win"),
+            ]
+        )
+    expected.append(("TRIGGER", "*45", "Keep_Cheshire_Dead"))
+    require(
+        [e[:3] for e in events] == expected,
+        f"Unexpected Keep lever, door or portrait sequence: {events}",
+    )
+
+    states = {s["frame"]: int(s["time"]) for s in active}
+    mirror = [
+        (states[frame], float(yaw))
+        for frame, yaw in re.findall(
+            r"^MODEL frame=(\d+) entity=\d+ parent=\d+ origin=512\.000,2456\.000,-16\.000 "
+            r"angles=0\.000,([\d.]+),0\.000 .* name=\*42$",
+            section,
+            re.MULTILINE,
+        )
+        if frame in states
+    ]
+    require(
+        any(t < events[1][3] and yaw == 315 for t, yaw in mirror),
+        f"Missing the initial mirror position: {mirror}",
+    )
+    positions = [(int(s["time"]), vector(s)) for s in active]
+    for index, angle in ((1, 60), (5, 0), (9, 300)):
+        lever, door, wrong, win, following = (e[3] for e in events[index : index + 5])
+        require(
+            any(lever < t < door and abs(yaw - angle) < 0.01 for t, yaw in mirror),
+            f"Mirror did not turn to {angle} degrees: {mirror}",
+        )
+        require(
+            any(
+                lever < t < door
+                and abs(x - 512) < 80
+                and abs(y + 384) < 80
+                and z >= 512 > prev[2]
+                for (_, prev), (t, (x, y, z)) in pairwise(positions)
+            ),
+            f"Did not ride the steam to {events[index + 1][2]}",
+        )
+        require(
+            door < wrong <= win < following
+            and any(
+                win <= t < following
+                and math.dist(prev, pos) > 2000
+                and math.dist(pos, (512, 3528, 273)) < 1
+                for (_, prev), (t, pos) in pairwise(positions)
+            ),
+            f"Missing the return after {events[index + 3][2]}",
+        )
+
+
 def validate(text, rows, assisted, media=None):
     """Check the ordered handoffs and first active snapshot of each visit."""
     sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
@@ -831,6 +911,8 @@ def validate(text, rows, assisted, media=None):
                     check_causeway(section, active)
                 if level(target) == "facade":
                     check_facade(section, active)
+                if level(target) == "keep":
+                    check_keep(section, active)
                 pickups = {
                     "wforest$wforest_start1": ("Eyestaff_staff",),
                     "wchess1$wchess1_start1": ("mallet",),

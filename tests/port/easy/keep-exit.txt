@@ -1,0 +1,369 @@
+# Leave the lift, cross the heart bridge and climb the west ramp.
+1 down Escape
+3 up Escape
+29 down W
+29 move 0 -36
+95 move 0 45
+127 move -570 0
+160 move -150 18
+163 press 1
+184 release 1
+184 move 230 0
+204 move 370 -82
+249 move 110 37
+270 move -50 0
+296 up W
+296 move 320 0
+
+# Draw both Hearts down the slope. Recover their essence and reach the lever.
+303 press 1
+303 move 100 0
+317 release 1
+337 move -50 27
+371 down S
+384 sample models
+386 up S
+386 move 40 -9
+428 press 1
+446 release 1
+472 press 1
+472 down W
+472 move -80 0
+493 release 1
+493 move 220 0
+523 move -180 0
+536 up W
+561 down W
+561 move -20 0
+579 up W
+586 down W
+586 move 550 0
+605 move 140 0
+
+# Skip the lever dialogue and turn the mirror to Club.
+613 down Escape
+615 up Escape
+624 move 160 0
+640 up W
+640 move 780 0
+643 down Return
+648 up Return
+787 sample models
+
+# Drop into the pit, climb the middle ramp and return to the steam shaft.
+789 down W
+789 move 40 0
+794 down Space
+794 move -40 0
+797 up Space
+797 move -260 0
+798 move 580 0
+799 move -720 0
+800 move 820 0
+801 move -890 0
+802 move 940 0
+803 move -990 0
+804 move 1030 0
+805 move -1060 0
+806 move 1090 0
+807 move -1120 0
+808 move 1150 0
+809 move -1170 0
+810 move 1190 0
+811 move -1210 0
+812 move 1220 0
+813 move -1230 0
+814 move 1250 0
+815 move -1270 0
+816 move 1280 0
+817 move -1290 0
+818 move 1300 0
+819 move -640 0
+898 move -1680 0
+925 move 410 0
+969 move -210 0
+983 move 210 0
+1001 press 1
+1019 release 1
+1019 move 40 0
+1058 up W
+1058 move -1790 18
+1064 down W
+1064 move 270 0
+1071 up W
+1087 down W
+1087 move -390 -18
+1093 up W
+1093 move -1680 0
+1100 down W
+1100 move 90 0
+1129 move -90 0
+1183 move -10 0
+1222 move -290 0
+1240 move 100 0
+1252 down Space
+1252 move -150 0
+1258 up Space
+1258 move 50 0
+1280 move -540 0
+1296 move 400 0
+
+# Clear the eastern arch, collect the drop and ride the steam up to Club.
+1299 down Space
+1299 press 1
+1305 up Space
+1305 move 280 0
+1321 release 1
+1321 up W
+1321 move -20 0
+1332 down W
+1332 move 290 0
+1357 move -690 0
+1371 up W
+1371 move -350 0
+1391 down W
+1391 move -720 0
+1406 up W
+1406 move -1630 0
+1438 down W
+1438 move 140 0
+1455 move 610 0
+1463 up W
+1463 move -160 0
+1469 down W
+1469 down Space
+1469 move 80 0
+1474 up Space
+1499 move -60 0
+1515 move 110 0
+1525 move 740 0
+1541 up W
+1551 move -1780 0
+
+# Cross the bridge to the three portraits.
+1627 down 2
+1634 up 2
+1648 down W
+1648 move -10 0
+1776 move 90 -227
+1808 up W
+1808 move -740 -18
+1840 move 30 -28
+
+# As in easy44, hit the wrong portrait first to start the delayed return.
+# Hit Tweedle before the teleport to register the Club win.
+1843 press 1
+1848 move 650 -18
+1855 release 1
+
+# Jump back to the lever. Turn the mirror to Diamond.
+1878 down W
+1894 down Space
+1900 up Space
+1921 up W
+1921 down Return
+1925 up Return
+2062 sample models
+
+# Clear the ramp and refill both vials.
+2064 down 6
+2064 down W
+2064 move -200 0
+2070 up 6
+2070 move 250 0
+2080 move 150 0
+2107 move 60 0
+2141 move 10 0
+2147 press 1
+2163 release 1
+2180 up W
+2180 move -220 0
+2192 down S
+2203 up S
+2248 down W
+2248 move 110 0
+2258 up W
+2267 down W
+2267 move 40 0
+
+# Stop time on the way to the steam. Turn west at the top.
+2411 down 0
+2411 move -20 0
+2416 up 0
+2433 press 1
+2452 release 1
+2452 move -210 0
+2470 move 10 0
+2481 down Space
+2481 move -80 0
+2487 up Space
+2505 move -530 0
+2519 move 290 0
+2524 down Space
+2524 move 190 0
+2530 up Space
+2530 move 270 0
+2551 move 140 0
+2567 move 660 0
+2579 move 220 0
+2616 move 830 0
+2640 up W
+2651 move -1270 0
+2744 down 6
+2744 move -80 0
+2749 up 6
+2758 down W
+2758 move 150 0
+2783 move 440 0
+2826 move 170 0
+2843 move 250 0
+2871 move 290 0
+2886 move 230 0
+
+# Defeat the Heart in the curved passage and collect its essence.
+2893 press 1
+2893 up W
+2893 down S
+2893 move 120 9
+2905 release 1
+2905 move 80 0
+2922 up S
+2941 move -130 -9
+2964 down W
+2964 move 70 0
+2990 move -220 0
+3005 up W
+3005 move -1620 0
+3016 move 200 0
+3048 down W
+3048 move 40 0
+3065 up W
+3095 down W
+3095 move 550 0
+3099 up W
+3099 move 1010 0
+3109 down W
+3109 move -40 0
+3133 move -110 0
+3160 move -430 0
+3171 move -450 0
+3225 move -880 0
+3234 move 850 0
+
+# Cross the Diamond bridge. Hit Hatter, then Jabberwock before returning.
+3313 down 2
+3319 up 2
+3344 move 170 -264
+3354 up W
+3354 move -160 0
+3385 press 1
+3388 move -600 -9
+3398 release 1
+3420 down W
+3436 down Space
+3442 up Space
+
+# Turn the mirror to Spade.
+3463 up W
+3463 down Return
+3467 up Return
+3605 sample models
+
+# Climb out of the pit and cross the lower hall one last time.
+3607 down 6
+3607 down W
+3607 move -200 0
+3613 up 6
+3613 move 250 0
+3623 move 150 0
+3650 move 60 0
+3698 move 60 0
+3706 move -80 0
+3770 move -40 0
+3778 press 1
+3793 release 1
+3881 move -80 0
+3904 move -210 0
+3927 move -130 0
+3932 down Space
+3932 move -60 0
+3939 up Space
+3939 move 80 0
+3958 move -450 0
+3972 down Space
+3972 move 480 0
+3978 up Space
+3978 move 270 0
+4000 move 140 0
+4017 move 880 0
+4066 move 800 0
+4085 up W
+4096 down W
+4096 move 140 0
+4103 up W
+4103 move 1340 0
+4177 move 20 0
+
+# Take the east passage at the top of the shaft.
+4200 down W
+4200 move -20 0
+4234 move -510 0
+4270 move -80 0
+4285 move -240 0
+4306 move -200 0
+4312 up W
+4312 move -220 0
+
+# Use the Jacks and cards to clear the guard and collect its drop.
+4315 press 1
+4315 down D
+4327 release 1
+4327 up D
+4334 down S
+4334 move -300 0
+4346 up S
+4356 down W
+4356 move -1030 0
+4379 move 430 0
+4388 up W
+4388 move 950 0
+4398 down S
+4398 down 2
+4398 move 480 0
+4404 up 2
+4404 move -350 0
+4420 move 150 0
+4435 up S
+4443 down D
+4443 move -150 0
+4449 press 1
+4449 move -70 0
+4457 up D
+4457 move 10 0
+4472 move 50 9
+4492 release 1
+4504 down W
+4504 move 70 -9
+4534 move -50 0
+4551 up W
+4584 down W
+4584 move -240 0
+4594 move -390 0
+4621 move -120 0
+4659 move 70 9
+4668 move 390 0
+4673 move 430 0
+4733 move 10 -209
+4812 up W
+4812 move 40 -91
+
+# Hit Jabberwock then Hatter. Wait for the heart door to open.
+4843 press 1
+4846 move 640 27
+4856 release 1
+4895 move -1800 0
+
+# Walk through the door and let the final Cheshire scene play through.
+5037 down W
+5132 up W
+6293 sample qlair-arrival
