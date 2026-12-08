@@ -65,13 +65,13 @@ Alice loads the selected stock pack from `base/loc`, then any additional PK3 fil
 **Settings → Video** controls fullscreen, window size and brightness. The two buttons below the illustrated head open these additional pages.
 
 - **Advanced** controls MSAA, supersampling, the frame limit, camera smoothing, vertical sync, cutscene letterboxing, the console HUD, startup logos and cursor scaling. The 2011 edition also offers its console title screen.
-- **Gamepad** controls prompts, button icons, face-button layout, stick sensitivity, the stick dead zone, gyro aiming and gyro speed.
+- **Gamepad** controls prompts, button icons, face-button layout, stick sensitivity, vertical inversion, the stick dead zone, gyro aiming and gyro speed.
 
 Choose **Apply** to keep changes. **Cancel** and Escape restore the previous values on that page. Startup choices take effect at the next launch. Camera smoothing defaults to the original 0.8. Choose 0.685 for the VorpalFix setting. The engine stores the complementary value in `cg_camerascale`, so those choices correspond to 0.2 and 0.315.
 
 Leave **Letterbox** checked for the original in-engine cutscene bars. Clearing it (or using `+set cg_letterbox 0`) removes the bars and narrows the cinematic field of view by the VorpalFix factor of 1.11. Pre-rendered movies and gameplay keep their normal framing. `just letterbox` compares both settings through New Game at 4:3 and 16:9.
 
-Run `just settings` to exercise both pages, check that play stays paused and verify the saved values in a fresh process. It tests 16 controls on the 2000 disc, checks that the missing title option stays inactive, and tests all 17 in each of the four 2011 languages.
+Run `just settings` to exercise both pages, check that play stays paused and verify the saved values in a fresh process. It tests 17 controls on the 2000 disc, checks that the missing title option stays inactive, and tests all 18 in each of the four 2011 languages.
 
 ### Console
 
@@ -105,6 +105,8 @@ The table shows the Xbox and PlayStation layout. **Settings → Gamepad → Swap
 | Right stick button + bottom / right | Quickload / quicksave |
 
 Menu prompts follow the last input device. They use the face-button labels SDL reports for the pad. Set `joy_labels` to 1 for Xbox, 2 for Nintendo, or 3 for PlayStation. The default 0 uses automatic detection. This changes only the labels. During play, hold the left stick button for the D-pad shortcut or the right stick button for quickload and quicksave. Use `+set joy_prompts 0` to hide prompts.
+
+**Settings → Gamepad → Invert stick Y** defaults to Auto (`joy_invertY -1`), which follows the mouse preference. Choose Off (`0`) or On (`1`) to set the right stick independently. The choice leaves mouse and gyro motion unchanged.
 
 Set `+set joy_gyro 1` to aim with a supported motion sensor. The sensor is off by default. `joy_gyroSensitivity` and `joy_sensitivity` scale gyro and right-stick look independently of mouse sensitivity. Both default to 1. The radial `joy_deadzone` defaults to 0.2. Use `+set in_gamepad 0` to disable the controller. Config and item shortcuts are saved per profile.
 

@@ -51,29 +51,29 @@ static std::string NativeSettings(int language) {
     struct Labels {
         const char *more, *pad, *apply, *cancel, *off, *on;
         const char *fps, *smoothing, *sync, *letterbox, *hud, *logos, *title, *cursor;
-        const char *prompts, *icons, *swap, *look, *deadzone, *gyro, *motion, *calibrate;
+        const char *prompts, *icons, *swap, *look, *invert, *deadzone, *gyro, *motion, *calibrate;
     };
     static const Labels labels[MAX_LANGUAGES] = {
         {"Advanced", "Gamepad", "Apply", "Cancel", "Off", "On",
          "Frame limit", "Camera smoothing", "Vertical sync", "Letterbox",
          "Console HUD", "Studio logos", "Console title", "Scale cursor",
          "Show prompts", "Button icons", "Swap A/B and X/Y", "Look speed",
-         "Stick dead zone", "Gyro aiming", "Gyro speed", "Calibrate gyro"},
+         "Invert stick Y", "Stick dead zone", "Gyro aiming", "Gyro speed", "Calibrate gyro"},
         {"Erweitert", "Gamepad", "OK", "Abbruch", "Aus", "An",
          "FPS-Limit", "Kameraglaettung", "VSync", "Kinobalken",
          "Konsolen-HUD", "Studio-Logos", "Konsolentitel", "Zeiger skalieren",
          "Tastenhinweise", "Tastensymbole", "A/B, X/Y tauschen", "Blicktempo",
-         "Stick-Totzone", "Gyro-Zielen", "Gyro-Tempo", "Gyro kalibrieren"},
+         "Stick-Y umkehren", "Stick-Totzone", "Gyro-Zielen", "Gyro-Tempo", "Gyro kalibrieren"},
         {"Avance", "Manette", "Valider", "Annuler", "Non", "Oui",
          "Limite IPS", "Lissage camera", "Synchro verticale", "Bandes noires",
          "ATH console", "Logos studios", "Titre console", "Ajuster curseur",
          "Aide manette", "Icones touches", "Inverser A/B, X/Y", "Vitesse de vue",
-         "Zone morte", "Visee gyro", "Vitesse gyro", "Calibrer gyro"},
+         "Inverser axe Y", "Zone morte", "Visee gyro", "Vitesse gyro", "Calibrer gyro"},
         {"Avanzado", "Mando", "Aceptar", "Cancelar", "No", "Si",
          "Limite de FPS", "Suavizar camara", "Sinc. vertical", "Barras negras",
          "HUD de consola", "Logos de inicio", "Titulo consola", "Escalar cursor",
          "Ayuda del mando", "Iconos de botones", "Cambiar A/B, X/Y", "Velocidad de vista",
-         "Zona muerta", "Apuntar con giro", "Velocidad de giro", "Calibrar giro"},
+         "Invertir eje Y", "Zona muerta", "Apuntar con giro", "Velocidad de giro", "Calibrar giro"},
     };
     const Labels &text = labels[language >= 0 && language < MAX_LANGUAGES ? language : 0];
     SettingsPane pane;
@@ -101,17 +101,18 @@ static std::string NativeSettings(int language) {
     const char *speed = "additem 0.25 0.25x\nadditem 0.5 0.5x\nadditem 0.75 0.75x\n"
                         "additem 1 1x\nadditem 1.25 1.25x\nadditem 1.5 1.5x\n"
                         "additem 2 2x\nadditem 3 3x\nadditem 4 4x";
-    pane.check(79, text.prompts, "joy_prompts");
-    pane.list(101, text.icons, "joy_labels",
+    const string toggle = string("additem -1 Auto\nadditem 0 ") + text.off + "\nadditem 1 " + text.on;
+    pane.check(73, text.prompts, "joy_prompts");
+    pane.list(94, text.icons, "joy_labels",
          "additem 0 Auto\nadditem 1 Xbox\nadditem 2 Nintendo\nadditem 3 PlayStation");
-    pane.list(142, text.swap, "joy_swapButtons",
-         string("additem -1 Auto\nadditem 0 ") + text.off + "\nadditem 1 " + text.on);
-    pane.list(184, text.look, "joy_sensitivity", speed);
-    pane.list(228, text.deadzone, "joy_deadzone",
+    pane.list(132, text.swap, "joy_swapButtons", toggle);
+    pane.list(170, text.look, "joy_sensitivity", speed);
+    pane.list(208, text.invert, "joy_invertY", toggle);
+    pane.list(246, text.deadzone, "joy_deadzone",
          "additem 0 0\nadditem 0.05 0.05\nadditem 0.1 0.1\nadditem 0.15 0.15\n"
          "additem 0.2 0.2\nadditem 0.25 0.25\nadditem 0.3 0.3\nadditem 0.4 0.4");
-    pane.check(274, text.gyro, "joy_gyro");
-    pane.list(304, text.motion, "joy_gyroSensitivity", speed);
+    pane.check(284, text.gyro, "joy_gyro");
+    pane.list(305, text.motion, "joy_gyroSensitivity", speed);
     pane.button(78, 196, text.calibrate, "joy_calibrate", 343);
     return pane.layout;
 }

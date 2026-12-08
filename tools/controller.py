@@ -110,6 +110,57 @@ def exercise(binary, media, profile, out):
     )
 
 
+def pitch(binary, media, profile, out):
+    # Exercise the sign of each input on its own, in the same session. The
+    # original code inherits the mouse's pitch setting in automatic mode.
+    lines = ["20 pad attach", "58 down Escape", "60 up Escape"]
+    cases = []
+    for mouse in (1, -1):
+        for invert in (-1, 0, 1):
+            tick = 90 + 48 * len(cases)
+            cases.append((mouse, invert, tick))
+            lines.extend(
+                [
+                    f"{tick} cmd set m_pitch {mouse * 0.02}; set joy_invertY {invert}",
+                    f"{tick + 1} pad rightstick 1",
+                    f"{tick + 3} pad rightstick 0",
+                    f"{tick + 8} pad righty 20000",
+                    f"{tick + 12} pad righty 0",
+                    f"{tick + 20} move 0 40",
+                    f"{tick + 30} pad gyro 0.25 0 0",
+                    f"{tick + 34} pad gyro 0 0 0",
+                ]
+            )
+    lines.append(f"{tick + 47} pad detach")
+    script = out / "pitch.txt"
+    script.write_text("\n".join(lines) + "\n")
+    rows, _ = drive(
+        binary,
+        media,
+        profile,
+        out,
+        "pitch",
+        tick + 48,
+        ["+set", "joy_gyro", "1", "+set", "sensitivity", "5", "+map", "gvillage"],
+        script=script,
+    )
+    # 20% radial dead zone, four 50 ms ticks at the stock 140 degrees/s.
+    delta = round((20000 - 0.2 * 32767) / 0.8) * (4 * 0.05 * 140) / 32768
+    for mouse, invert, tick in cases:
+        center, stick, pointer, sensor = (
+            vector(rows[tick + dt], "angles")[0] for dt in (7, 19, 29, 44)
+        )
+        sign = mouse if invert < 0 else 1 - 2 * invert
+        require(
+            abs(center) < 0.02
+            and abs(stick - sign * delta) < 0.03
+            and abs(pointer - stick - mouse * 4) < 0.03
+            and abs(sensor - pointer + math.degrees(0.05)) < 0.03,
+            f"Pitch with m_pitch sign {mouse}, joy_invertY {invert}: "
+            f"{center=}, {stick=}, {pointer=}, {sensor=}",
+        )
+
+
 def shortcut(binary, media, profile, out):
     # Use an existing input recording to collect the knife before assigning it.
     script = out / "shortcut.txt"
@@ -212,11 +263,12 @@ def main():
             media = ROOT / ".local/refs" / MEDIA[edition]
             exercise(args.binary, media, Path(tmp), folder)
             shortcut(args.binary, media, Path(tmp), folder)
+            pitch(args.binary, media, Path(tmp), folder)
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
             route = campaign(args.binary, media, Path(tmp), folder, controller=True)
         print(f"PASS {edition} gamepad {route}", flush=True)
         print(
-            f"PASS {edition} virtual gamepad, menu, sticks, gyro, pause, save, load, hotplug, saved shortcuts and remaps",
+            f"PASS {edition} virtual gamepad, menu, sticks, independent inversion, gyro, pause, save, load, hotplug, saved shortcuts and remaps",
             flush=True,
         )
 

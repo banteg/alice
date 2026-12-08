@@ -156,6 +156,7 @@ void PadRegisterSettings(void) {
     labels = Cvar_Get("joy_labels", "0", CVAR_ARCHIVE);
     deadzone = Cvar_Get("joy_deadzone", "0.2", CVAR_ARCHIVE);
     look = Cvar_Get("joy_sensitivity", "1", CVAR_ARCHIVE);
+    Cvar_Get("joy_invertY", "-1", CVAR_ARCHIVE);
     GyroRegister();
 }
 

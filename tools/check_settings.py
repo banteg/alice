@@ -24,13 +24,14 @@ ADVANCED = {
     "ui_scaleCursor": (268, 381, "1", "0"),
 }
 GAMEPAD = {
-    "joy_prompts": (268, 87, "1", "0"),
-    "joy_labels": (280, 128, "0", "1"),
-    "joy_swapButtons": (280, 169, "-1", "0"),
-    "joy_sensitivity": (280, 211, "1", "1.25"),
-    "joy_deadzone": (280, 255, "0.2", "0.25"),
-    "joy_gyro": (268, 282, "0", "1"),
-    "joy_gyroSensitivity": (280, 331, "1", "1.25"),
+    "joy_prompts": (268, 81, "1", "0"),
+    "joy_labels": (280, 121, "0", "1"),
+    "joy_swapButtons": (280, 159, "-1", "0"),
+    "joy_sensitivity": (280, 197, "1", "1.25"),
+    "joy_invertY": (280, 235, "-1", "0"),
+    "joy_deadzone": (280, 273, "0.2", "0.25"),
+    "joy_gyro": (268, 292, "0", "1"),
+    "joy_gyroSensitivity": (280, 332, "1", "1.25"),
 }
 OPTIONS = ADVANCED | GAMEPAD
 

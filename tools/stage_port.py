@@ -973,6 +973,14 @@ qboolean UI_MenuUp( void ) {""",
         s = replace(
             s, " / 32768.0 * ( cl_sensitivity->value / 5.0 );", " / 32768.0;", 3
         )
+        # Preserve the original mouse preference in Auto. Explicit choices
+        # change stick pitch only, leaving mouse and sensor input untouched.
+        s = replace(
+            s,
+            "if ( m_pitch->value < 0 ) {",
+            'int inverted = Cvar_VariableIntegerValue( "joy_invertY" );\n'
+            "\tif ( inverted < 0 ? m_pitch->value < 0 : inverted ) {",
+        )
         s = replace(
             s, '#include "client.h"', '#include "client.h"\n#include "bg_public.h"'
         )
