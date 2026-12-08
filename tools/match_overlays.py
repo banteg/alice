@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
 from probe_pmove import ROOT, u32, verify
+from renderer_source import restore as restore_renderer
 
 
 def change(root, path, old, new, count=1):
@@ -580,27 +581,4 @@ def vc9_editor(stage):
 
 
 def renderer_source(stage):
-    # VC9 encodes the lexical scope in the two GL_State statics. Removing
-    # three redundant blocks recovers their names and original .bss order.
-    change(
-        stage / "src",
-        "renderer/tr_backend.c",
-        b"if ( !diff )\n\t{\n\t\treturn;\n\t}",
-        b"if ( !diff )\n\t\treturn;",
-    )
-    for mode in (b"GL_EQUAL", b"GL_LEQUAL"):
-        call = b"qglDepthFunc( " + mode + b" );"
-        change(
-            stage / "src",
-            "renderer/tr_backend.c",
-            b"\t\t{\n\t\t\t" + call + b"\n\t\t}",
-            b"\t\t\t" + call,
-        )
-    # The shared parser in q_shared.h produces the missing out-of-line copy
-    # as well as the original inlined call in this member.
-    change(
-        stage / "src",
-        "renderer/tr_sky_portal.cpp",
-        b'sscanf( s, "%f %f %f", &newParms.or.origin[0], &newParms.or.origin[1], &newParms.or.origin[2] ) != 3',
-        b"!VectorFromString( s, newParms.or.origin )",
-    )
+    restore_renderer(stage / "src/renderer")

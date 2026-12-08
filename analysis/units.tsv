@@ -655,7 +655,7 @@ win-2011	alice	tr_font.cpp	compiled	8	3	0	0	0	5	5	2542
 win-2011	alice	tr_draw.c	compiled	13	0	0	0	0	13	13	5020
 win-2011	alice	tr_marks.c	compiled	4	0	0	0	0	4	4	3535
 win-2011	alice	tr_bsp.c	compiled	28	1	0	0	0	27	27	11441
-win-2011	alice	tr_shade_calc.c	compiled	57	1	1	1	0	54	54	23472
+win-2011	alice	tr_shade_calc.c	compiled	56	1	1	0	0	54	54	23472
 win-2011	alice	tr_mesh.c	compiled	20	0	3	1	0	16	16	12550
 win-2011	alice	tr_world.c	compiled	14	2	0	0	0	12	12	3107
 win-2011	alice	tr_animation.c	compiled	2	0	0	0	0	2	2	1006
