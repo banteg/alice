@@ -51,6 +51,7 @@ EASY = (
     "tower2-exit.txt",
     "hedge3-exit.txt",
     "tower3-exit.txt",
+    "grounds1-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -574,6 +575,52 @@ def check_clock_tower(section, active):
     )
 
 
+def check_drawbridge(section, active):
+    # The Jabberwock's kill thread starts a farewell scene. Drawbridge()
+    # then rotates *20 down 90 degrees in ten seconds. Check the actual
+    # brush pitch and which entity supports Alice before the gate scene.
+    before_exit = section.partition("EXIT request ")[0]
+    defeated = re.search(
+        r"^DAMAGE time=(\d+) entity=\d+ model=models/c_jabberwock\.tik amount=[\d.]+ health=(?:-[\d.]+|0\.0+)$",
+        before_exit,
+        re.MULTILINE,
+    )
+    gate = re.search(
+        r"^TRIGGER time=(\d+) entity=\d+ model=\*17 thread=GnomeGuard$",
+        before_exit,
+        re.MULTILINE,
+    )
+    require(
+        defeated and gate, "Expected the Jabberwock's defeat and the Gnome at the gate"
+    )
+    states = {s["frame"]: s for s in active}
+    pitches = []
+    crossed = False
+    for frame, entity, pitch in re.findall(
+        r"^MODEL frame=(\d+) entity=(\d+) .* angles=([\d.]+),0\.000,0\.000 .* name=\*20$",
+        before_exit,
+        re.MULTILINE,
+    ):
+        state = states.get(frame)
+        if not state or not int(defeated[1]) < int(state["time"]) < int(gate[1]):
+            continue
+        angle = float(pitch)
+        if angle == 270 and state["ground"] == entity:
+            crossed = True
+        if not crossed and 270 < angle < 360:
+            pitches.append((int(state["time"]), angle))
+    require(
+        crossed and len(pitches) >= 2,
+        f"Expected a moving bridge and a supported crossing: {pitches}",
+    )
+    first, last = pitches[0], pitches[-1]
+    elapsed = (last[0] - first[0]) / 1000
+    require(
+        elapsed >= 3 and abs(first[1] - last[1] - 9 * elapsed) < 0.1,
+        f"Unexpected drawbridge motion: {pitches}",
+    )
+
+
 def validate(text, rows, assisted, media=None):
     """Check the ordered handoffs and first active snapshot of each visit."""
     sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
@@ -649,6 +696,8 @@ def validate(text, rows, assisted, media=None):
                     check_last_maze(section, active)
                 if level(target) == "tower3":
                     check_clock_tower(section, active)
+                if level(target) == "grounds1":
+                    check_drawbridge(section, active)
                 pickups = {
                     "wforest$wforest_start1": ("Eyestaff_staff",),
                     "wchess1$wchess1_start1": ("mallet",),

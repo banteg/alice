@@ -15,6 +15,7 @@ from campaign import (
     MEDIUM,
     check_arena,
     check_clock_tower,
+    check_drawbridge,
     check_encounter,
     check_first_tower,
     check_forest_return,
@@ -406,6 +407,31 @@ class AutomationTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_clock_tower(bad, states)
+
+    def test_palace_bridge_requires_defeat_motion_and_support(self):
+        active = [
+            {"frame": str(n), "time": str(time), "ground": ground}
+            for n, (time, ground) in enumerate(
+                [(3000, "1022"), (6500, "1022"), (13000, "46")]
+            )
+        ]
+        boss = "DAMAGE time=1000 entity=8 model=models/c_jabberwock.tik amount=10.000 health=-5.000\n"
+        gate = "TRIGGER time=14000 entity=3 model=*17 thread=GnomeGuard\n"
+        models = [
+            f"MODEL frame={n} entity=46 parent=1023 angles={pitch},0.000,0.000 anim=0 name=*20\n"
+            for n, pitch in enumerate(("345.000", "313.500", "270.000"))
+        ]
+        valid = boss + "".join(models) + gate
+        check_drawbridge(valid, active)
+        for bad in (
+            valid.replace("-5.000", "5.000"),
+            valid.replace("313.500", "314.000"),
+            valid.replace("270.000", "275.000"),
+            valid.replace("entity=46", "entity=47"),
+            valid.replace(gate, "EXIT request exit\n" + gate),
+        ):
+            with self.assertRaises(ValueError):
+                check_drawbridge(bad, active)
 
     def test_water_requires_three_switches_and_completed_moves(self):
         rises = [

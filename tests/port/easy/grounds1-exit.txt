@@ -1,0 +1,239 @@
+# Skip the opening and draw the completed Eyestaff.
+1 down Escape
+3 up Escape
+12 down 8
+17 up 8
+34 move 20 -45
+39 press 1
+
+# Keep the beam on the Jabberwock as he takes off. Strafe to the first essence.
+87 move -19 -165
+87 down A
+92 move 76 -1
+97 move 116 -2
+102 move 49 -31
+107 move 15 -11
+112 move 36 17
+117 move 35 4
+122 move 35 4
+122 down S
+127 move 35 -36
+127 up A
+132 move 15 -56
+132 up S
+137 move -7 41
+137 down W
+137 down A
+142 move 20 -9
+142 up W
+147 move 39 -3
+152 move 35 1
+157 move 36 -8
+157 down W
+162 move 32 -6
+162 up W
+167 move 36 -3
+172 move 37 0
+172 up A
+177 move -1 -30
+177 down A
+182 move 14 -16
+187 move 88 -10
+192 move 131 -20
+192 down S
+197 move 230 14
+202 move 352 105
+202 up A
+207 move -37 13
+212 move -54 85
+217 move 2 99
+222 move -1 -38
+
+# Turn away from the wall and circle past the Gryphon.
+227 move 4 36
+227 down A
+232 move 30 5
+232 up S
+232 up A
+237 move 10 -85
+237 down W
+237 down D
+242 move -37 -296
+247 move -50 119
+252 move 21 -34
+257 move -65 -72
+262 move -131 -64
+267 move -209 -89
+267 up W
+272 move -426 6
+277 move -286 34
+277 down S
+282 move -208 65
+282 up D
+287 move -102 74
+292 move -81 46
+297 move -76 29
+302 move 18 20
+302 up S
+307 move -2 -3
+307 down S
+312 move 2 31
+317 move 2 56
+317 down D
+322 move -28 52
+322 up D
+327 move -10 25
+332 move 2 95
+337 move 0 23
+337 down D
+342 move -21 -21
+342 up D
+347 move -8 3
+352 move 6 4
+352 down D
+357 move -34 -87
+357 up D
+362 move -7 -137
+367 move -4 -50
+372 move -6 -26
+372 down D
+377 move -38 -2
+377 up D
+382 move -28 29
+387 move -21 81
+387 down D
+392 move -72 181
+392 up S
+392 up D
+397 move -81 -73
+397 down S
+397 down D
+402 move -67 -49
+402 up D
+407 move -23 13
+412 move 17 11
+417 move 1 14
+417 down D
+422 move -30 11
+422 up D
+427 move -11 8
+432 move 1 6
+437 move 0 6
+442 move 0 5
+447 move 0 4
+447 down D
+452 move -24 -145
+452 up D
+457 move 8 74
+462 up S
+
+# Jump onto the second pedestal. Turn back and finish the fight at close range.
+464 release 1
+467 move 1563 319
+471 down W
+512 up W
+518 down W
+518 down Space
+525 up Space
+539 up W
+546 move -1740 -64
+549 press 1
+571 move -230 -577
+571 down D
+576 move 844 -50
+576 down W
+581 move -569 87
+581 up W
+586 move -706 -71
+586 down S
+591 move 426 100
+596 move 1222 -116
+596 up S
+596 up D
+596 down W
+601 move -1310 9
+601 up W
+601 down S
+601 down D
+606 move -1006 23
+606 up D
+606 down A
+611 move 221 222
+611 up A
+616 move 147 2
+621 move 69 125
+626 move 90 113
+631 move -1 -26
+636 move -17 29
+641 move 0 22
+641 down D
+646 move -38 16
+646 up S
+646 up D
+651 move -14 3
+651 down S
+651 down D
+656 move -29 7
+656 up D
+661 move -14 14
+666 move 2 11
+666 down D
+671 move -28 8
+671 up D
+676 up S
+
+# Wait for the Jabberwock to fall and the Gryphon's farewell to begin.
+678 release 1
+785 move 211 113
+789 down W
+832 up W
+842 down Space
+842 down W
+842 move -240 0
+848 up Space
+866 up W
+
+# Return to the Gryphon and pick up the next essence.
+884 down Escape
+886 up Escape
+895 move -1220 36
+900 down W
+910 up W
+917 sample models
+
+# Head up the northern bank as the drawbridge descends.
+919 move -210 -36
+924 down W
+1004 up W
+1016 sample models
+1018 down W
+1018 down Space
+1023 up W
+1023 up Space
+1083 sample models
+
+# Collect the fourth essence and run back to the Cat.
+1085 move 1690 0
+1089 down W
+1097 move -350 0
+1171 sample models
+1173 move -80 0
+
+# Cross the lowered bridge and watch the Gnome deal with the gate guard.
+1184 move -740 18
+1235 sample models
+1237 move 20 0
+1249 down Space
+1255 up Space
+
+# Back up for the guard's essence, then run through the gate at full health.
+1312 up W
+1315 down S
+1315 move -30 0
+1344 up S
+1350 down W
+1350 move 10 0
+1401 down Space
+1407 up Space
+1423 up W
+1486 sample grounds2-arrival
