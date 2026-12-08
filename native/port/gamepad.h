@@ -9,6 +9,7 @@ void PadShutdown(void);
 typedef enum { PAD_MENU, PAD_SAVE, PAD_ASSIGN } pad_hints_t;
 void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm, int labels);
 void PadDrawHints(void);
+bool PadNavigatingMenu(void);
 
 typedef enum {
     GYRO_IDLE, GYRO_STILL, GYRO_OK, GYRO_MOVED, GYRO_UNAVAILABLE,

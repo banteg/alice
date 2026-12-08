@@ -21,6 +21,7 @@ ADVANCED = {
     "ui_consoleHUD": (268, 303, "0", "1"),
     "ui_originalIntro": (268, 329, "0", "1"),
     "ui_consoleTitle": (268, 355, "0", "1"),
+    "ui_scaleCursor": (268, 381, "1", "0"),
 }
 GAMEPAD = {
     "joy_prompts": (268, 87, "1", "0"),

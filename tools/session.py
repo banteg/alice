@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from playtest import MEDIA, ROOT, check, snapshots
+from playtest import MEDIA, ROOT, check, check_run, snapshots
 from soundcheck import inspect_mix
 
 SCRIPTS = ROOT / "tests/port"
@@ -41,7 +41,8 @@ def same_player(saved, loaded):
 
 def save_header(profile, slot):
     header = (profile / "base/save" / f"{slot}.ssv").read_bytes()
-    _, saved, comment, level, label = struct.unpack_from("<II64s64s64s", header)
+    # Unsigned wall-clock seconds followed by signed server milliseconds.
+    _, saved, comment, level, label = struct.unpack_from("<Ii64s64s64s", header)
     require(label.split(b"\0")[0].decode() == slot, "Wrong save slot")
     return saved, level.split(b"\0")[0].decode(), comment.split(b"\0")[0]
 
@@ -94,6 +95,7 @@ def drive(
     audio=False,
     user_dir=None,
     language=None,
+    timeout=180,
 ):
     out.mkdir(parents=True, exist_ok=True)
     log = out / f"{scene}.log"
@@ -143,7 +145,7 @@ def drive(
     )
     with log.open("wb") as f:
         subprocess.run(
-            args, check=True, stdout=f, stderr=subprocess.STDOUT, timeout=180
+            args, check=True, stdout=f, stderr=subprocess.STDOUT, timeout=timeout
         )
     text = log.read_text(errors="replace")
     for marker in (
@@ -156,7 +158,11 @@ def drive(
         "runtime error:",
     ):
         require(marker not in text, f"{marker} in {log}")
-    check(text, level, frames)
+    if level is None:
+        samples = check_run(text, frames)
+    else:
+        check(text, level, frames)
+        samples = snapshots(text)
     require(image.stat().st_size > 4096, f"Missing frame for {scene}")
     if voices:
         inspect_mix(mix, text, voices)
@@ -165,7 +171,10 @@ def drive(
             "NATIVE audio " in text and mix.stat().st_size > 44, "Missing audio output"
         )
         mix.unlink()
-    rows = {int(row["frame"]): row for row in snapshots(text)}
+    rows = {int(row["frame"]): row for row in samples}
+    if level is None:
+        # A campaign journal can repeat checkpoint names on several maps.
+        return rows, text
     for frame, label in re.findall(
         r"^INPUT frame=(\d+) sample (.+)$", text, re.MULTILINE
     ):

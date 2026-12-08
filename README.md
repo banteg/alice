@@ -62,14 +62,14 @@ Alice loads the selected stock pack from `base/loc`, then any additional PK3 fil
 
 **Settings → Video** controls fullscreen, window size and brightness. The two buttons below the illustrated head open these additional pages.
 
-- **Advanced** controls MSAA, supersampling, the frame limit, camera smoothing, vertical sync, cutscene letterboxing, the console HUD and startup logos. The 2011 edition also offers its console title screen.
+- **Advanced** controls MSAA, supersampling, the frame limit, camera smoothing, vertical sync, cutscene letterboxing, the console HUD, startup logos and cursor scaling. The 2011 edition also offers its console title screen.
 - **Gamepad** controls prompts, button icons, face-button layout, stick sensitivity, the stick dead zone, gyro aiming and gyro speed.
 
 Choose **Apply** to keep changes. **Cancel** and Escape restore the previous values on that page. Startup choices take effect at the next launch. Camera smoothing defaults to the original 0.8. Choose 0.685 for the VorpalFix setting. The engine stores the complementary value in `cg_camerascale`, so those choices correspond to 0.2 and 0.315.
 
 Leave **Letterbox** checked for the original in-engine cutscene bars. Clearing it (or using `+set cg_letterbox 0`) removes the bars and narrows the cinematic field of view by the VorpalFix factor of 1.11. Pre-rendered movies and gameplay keep their normal framing. `just letterbox` compares both settings through New Game at 4:3 and 16:9.
 
-Run `just settings` to exercise both pages, check that play stays paused and verify the saved values in a fresh process. It tests 15 controls on the 2000 disc, checks that the missing title option stays inactive, and tests all 16 in each of the four 2011 languages.
+Run `just settings` to exercise both pages, check that play stays paused and verify the saved values in a fresh process. It tests 16 controls on the 2000 disc, checks that the missing title option stays inactive, and tests all 17 in each of the four 2011 languages.
 
 ### Console
 
@@ -78,6 +78,8 @@ Press the backtick key to open and close the console during play. New profiles a
 `just console` checks the keyboard and SDL text path on both editions, including key repeat, closing with the new binding, movement after closing, saved reassignment of F2 and the disabled setting.
 
 ### Mouse and focus
+
+The pointer scales with the menu. Clear **Settings → Advanced → Scale cursor** or pass `+set ui_scaleCursor 0` to keep the original 16 × 32 pixels. D-pad navigation hides the pointer until you use the mouse or left stick again.
 
 The mouse uses SDL relative motion, with the two side buttons available as `MOUSE4` and `MOUSE5`. Each full wheel notch sends one press and release, including combined scrolls. Fractional movements accumulate until a full step, a direction change or focus loss. Losing focus releases held input and stops gyro calibration. `just mouse` checks these paths with virtual input on both editions.
 

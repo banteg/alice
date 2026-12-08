@@ -36,6 +36,7 @@ def widescreen(path, s, replace):
             init = "cg_letterbox = cgi." + init
         else:
             init += '\n\tCvar_Get( "ui_consoleHUD", "0", CVAR_ARCHIVE );'
+            init += '\n\tCvar_Get( "ui_scaleCursor", "1", CVAR_ARCHIVE );'
         patch(get, get + "\n\t" + init)
     if path in ("cgame/cg_main.c", "cgame/cg_local.h"):
         patch("cvar_t *cg_camerascale;", "cvar_t *cg_camerascale, *cg_letterbox;")
@@ -110,6 +111,29 @@ def widescreen(path, s, replace):
             """int limit = AliceUIWidth(cls.glconfig.vidWidth, cls.glconfig.vidHeight);
         if (cl.guiMouseX > limit) {
             cl.guiMouseX = limit;""",
+        )
+    if path == "common/uiwindowmanager.cpp":
+        # Pointer coordinates are already canvas pixels. The original zero
+        # width lets the renderer use the unscaled image at every resolution.
+        patch(
+            "void UIWindowManager::UpdateViews( void ) {",
+            'extern "C" bool PadNavigatingMenu(void);\nvoid UIWindowManager::UpdateViews( void ) {',
+        )
+        patch(
+            "if ( m_cursor && m_showcursor && uii.guiMouse ) {",
+            """if (m_cursor && m_showcursor && uii.guiMouse && !PadNavigatingMenu() &&
+        !(menuManager.CurrentMenu() && menuManager.CurrentMenu()->m_name == "title")) {""",
+        )
+        patch(
+            "DrawPicStretched( x, y, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, m_cursor->hMat );",
+            """float scale = 1.0f;
+        if (UI_GetCvarInt("ui_scaleCursor", 1)) {
+            scale = uii.screenWidth / 640.0f;
+            if (scale > uii.vidHeight / 480.0f) scale = uii.vidHeight / 480.0f;
+        }
+        int w = (int)(uii.GetShaderWidth(m_cursor->hMat) * scale);
+        int h = (int)(uii.GetShaderHeight(m_cursor->hMat) * scale);
+        DrawPicStretched(x, y, w, h, 0, 0, 1, 1, m_cursor->hMat);""",
         )
     if path == "common/uiwidget.cpp":
         # Motion interpolates widget frames before setFrame scales them.

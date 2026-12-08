@@ -50,28 +50,28 @@ struct SettingsPane {
 static std::string NativeSettings(int language) {
     struct Labels {
         const char *more, *pad, *apply, *cancel, *off;
-        const char *fps, *smoothing, *sync, *letterbox, *hud, *logos, *title;
+        const char *fps, *smoothing, *sync, *letterbox, *hud, *logos, *title, *cursor;
         const char *prompts, *icons, *swap, *look, *deadzone, *gyro, *motion, *calibrate;
     };
     static const Labels labels[MAX_LANGUAGES] = {
         {"Advanced", "Gamepad", "Apply", "Cancel", "Off",
          "Frame limit", "Camera smoothing", "Vertical sync", "Letterbox",
-         "Console HUD", "Studio logos", "Console title",
+         "Console HUD", "Studio logos", "Console title", "Scale cursor",
          "Show prompts", "Button icons", "Swap A/B and X/Y", "Look speed",
          "Stick dead zone", "Gyro aiming", "Gyro speed", "Calibrate gyro"},
         {"Erweitert", "Gamepad", "OK", "Abbruch", "Aus",
          "FPS-Limit", "Kameraglaettung", "VSync", "Kinobalken",
-         "Konsolen-HUD", "Studio-Logos", "Konsolentitel",
+         "Konsolen-HUD", "Studio-Logos", "Konsolentitel", "Zeiger skalieren",
          "Tastenhinweise", "Tastensymbole", "A/B, X/Y tauschen", "Blicktempo",
          "Stick-Totzone", "Gyro-Zielen", "Gyro-Tempo", "Gyro kalibrieren"},
         {"Avance", "Manette", "Valider", "Annuler", "Non",
          "Limite IPS", "Lissage camera", "Synchro verticale", "Bandes noires",
-         "ATH console", "Logos studios", "Titre console",
+         "ATH console", "Logos studios", "Titre console", "Ajuster curseur",
          "Aide manette", "Icones touches", "Inverser A/B, X/Y", "Vitesse de vue",
          "Zone morte", "Visee gyro", "Vitesse gyro", "Calibrer gyro"},
         {"Avanzado", "Mando", "Aceptar", "Cancelar", "No",
          "Limite de FPS", "Suavizar camara", "Sinc. vertical", "Barras negras",
-         "HUD de consola", "Logos de inicio", "Titulo consola",
+         "HUD de consola", "Logos de inicio", "Titulo consola", "Escalar cursor",
          "Ayuda del mando", "Iconos de botones", "Cambiar A/B, X/Y", "Velocidad de vista",
          "Zona muerta", "Apuntar con giro", "Velocidad de giro", "Calibrar giro"},
     };
@@ -95,6 +95,7 @@ static std::string NativeSettings(int language) {
     pane.check(321, text.logos, "ui_originalIntro");
     if (uii.ReadFile("title_bg.tga", NULL, 1) > 0)
         pane.check(347, text.title, "ui_consoleTitle");
+    pane.check(373, text.cursor, "ui_scaleCursor");
 
     pane.page("group_gamepad", 179, text.pad, text.apply, text.cancel);
     const char *speed = "additem 0.25 0.25x\nadditem 0.5 0.5x\nadditem 0.75 0.75x\n"

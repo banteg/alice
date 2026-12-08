@@ -293,6 +293,10 @@ static void hints(pad_hints_t mode) {
     DrawPadHints(pad, mode, layout(SDL_GAMEPAD_BUTTON_SOUTH), labels->integer);
 }
 
+bool PadNavigatingMenu(void) {
+    return pad && last_pad && navigating;
+}
+
 void PadDrawHints(void) {
     if (!focused || UI_BindActive() || cls.takingScreenshot || cls.state == CA_CINEMATIC) return;
     if (GyroStatus() != GYRO_IDLE) {

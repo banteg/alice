@@ -5,6 +5,7 @@ import re
 import tempfile
 from pathlib import Path
 
+from check_widescreen import pixels
 from control import BINARY
 from playtest import MEDIA, ROOT
 from session import distance, drive, require, same_player, vector
@@ -58,15 +59,85 @@ def test(binary, media, out):
     same_player(rows["released"], rows["settled"])
 
 
+def pointer(binary, media, out, w, h):
+    # Compare identical ticks with the pointer on two adjacent patches of
+    # wall. The candle lights the menu differently on consecutive frames.
+    scale = min(w / 640, h / 480)
+    left = (w - min(w, 4 * h // 3)) // 2
+    x, y = round(352 * scale), round(120 * scale)
+    samples = ("scaled", "fixed", "dpad", "back")
+    for index in (0, 1):
+        run = out / f"{w}x{h}-{index}"
+        run.mkdir(parents=True, exist_ok=True)
+        path = run / "input.txt"
+        path.write_text(
+            f"""280 pad attach
+310 move {x + index * round(80 * scale)} {y}
+315 capture {run}/scaled.png
+317 cmd set ui_scaleCursor 0
+319 capture {run}/fixed.png
+320 pad dpdown 1
+322 pad dpdown 0
+326 capture {run}/dpad.png
+329 move 3 0
+332 capture {run}/back.png
+"""
+        )
+        for name in samples:
+            (run / f"{name}.png").unlink(missing_ok=True)
+        with tempfile.TemporaryDirectory(dir=run) as profile:
+            rows, _ = drive(
+                binary,
+                media,
+                Path(profile),
+                run,
+                "cursor",
+                340,
+                ["+set", "joy_prompts", "0"],
+                level=None,
+                script=path,
+                size=f"{w}x{h}",
+            )
+        require(
+            rows[315]["cursor"] == rows[319]["cursor"] == rows[326]["cursor"],
+            "Cursor scaling or D-pad navigation moved the pointer",
+        )
+    for name in samples:
+        a, b = (pixels(out / f"{w}x{h}-{idx}" / f"{name}.png") for idx in (0, 1))
+        changed = []
+        for dy in range(-3, round(36 * scale) + 4):
+            for dx in range(-3, round(25 * scale) + 6):
+                k = 3 * ((y + dy) * w + left + x + dx)
+                if a[k : k + 3] != b[k : k + 3]:
+                    changed.append((dx, dy))
+        if name == "dpad":
+            require(not changed, "Pointer still visible during D-pad navigation")
+            continue
+        require(changed, f"Missing {name} pointer")
+        xs, ys = zip(*changed)
+        factor = scale if name == "scaled" else 1
+        # The 16 by 32 retail arrow has seven transparent rows at its base.
+        require(
+            min(xs) == (3 if name == "back" else 0)
+            and min(ys) == 0
+            and max(xs) - min(xs) + 1 == int(16 * factor)
+            and abs(max(ys) + 1 - 25 * factor) <= 1,
+            f"Wrong pointer bounds in {name} at {w} by {h}",
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, default=BINARY)
     parser.add_argument("--out", type=Path, default=ROOT / "build/mouse")
     args = parser.parse_args()
     for edition, path in MEDIA.items():
-        test(args.binary, ROOT / ".local/refs" / path, args.out.resolve() / edition)
+        media, out = ROOT / ".local/refs" / path, args.out.resolve() / edition
+        test(args.binary, media, out)
+        for w, h in ((640, 480), (1280, 720), (1366, 768), (1920, 1080)):
+            pointer(args.binary, media, out, w, h)
         print(
-            f"PASS {edition} fractional, reversed and combined scroll, side buttons and focus changes"
+            f"PASS {edition} wheel, side buttons, focus, cursor scaling and D-pad navigation"
         )
 
 
