@@ -51,7 +51,7 @@ disc-2000	alice	cl_main.c	compiled	69	9	0	60	0	0	0	0
 disc-2000	alice	cl_parse.c	compiled	10	0	0	10	0	0	0	0
 disc-2000	alice	cl_scrn.c	compiled	6	1	0	5	0	0	0	0
 disc-2000	alice	cm_load.c	compiled	28	4	0	24	0	0	0	0
-disc-2000	alice	cm_marks.c	compiled	1	0	0	1	0	0	0	0
+disc-2000	alice	cm_marks.c	compiled	2	0	0	2	0	0	0	0
 disc-2000	alice	cm_patch.c	compiled	27	1	0	26	0	0	0	0
 disc-2000	alice	cm_polylib.c	compiled	17	0	0	17	0	0	0	0
 disc-2000	alice	cm_test.c	compiled	20	0	0	20	0	0	0	0
@@ -73,10 +73,10 @@ disc-2000	alice	snd_mem.c	compiled	10	1	0	9	0	0	0	0
 disc-2000	alice	snd_mix.c	compiled	6	0	0	6	0	0	0	0
 disc-2000	alice	snd_music.c	compiled	14	3	0	11	0	0	0	0
 disc-2000	alice	sv_ccmds.c	compiled	25	7	0	18	0	0	0	0
-disc-2000	alice	sv_client.c	compiled	15	2	0	13	0	0	0	0
+disc-2000	alice	sv_client.c	compiled	16	2	0	14	0	0	0	0
 disc-2000	alice	sv_game.c	compiled	68	4	0	64	0	0	0	0
 disc-2000	alice	sv_init.c	compiled	18	0	0	18	0	0	0	0
-disc-2000	alice	sv_main.c	compiled	14	1	0	13	0	0	0	0
+disc-2000	alice	sv_main.c	compiled	15	1	0	14	0	0	0	0
 disc-2000	alice	sv_snapshot.c	compiled	14	1	0	13	0	0	0	0
 disc-2000	alice	sv_world.c	compiled	12	0	0	12	0	0	0	0
 disc-2000	alice	tiki_main.cpp	compiled	137	7	0	130	0	0	0	0
@@ -185,10 +185,10 @@ demo-2000	alice	cl_main.c	compiled	69	9	1	7	0	52	52	11392
 demo-2000	alice	cl_parse.c	compiled	10	0	0	0	0	10	10	2480
 demo-2000	alice	cl_scrn.c	compiled	6	1	0	1	0	4	4	784
 demo-2000	alice	cm_load.c	compiled	28	4	0	5	0	19	19	2608
-demo-2000	alice	cm_marks.c	compiled	1	0	0	1	0	0	0	0
+demo-2000	alice	cm_marks.c	compiled	2	0	0	1	0	1	1	528
 demo-2000	alice	cm_patch.c	compiled	27	1	0	4	0	22	22	9232
 demo-2000	alice	cm_polylib.c	compiled	17	0	0	0	0	17	17	5088
-demo-2000	alice	cm_test.c	compiled	20	0	0	10	0	10	10	1248
+demo-2000	alice	cm_test.c	compiled	20	0	0	1	0	19	19	2400
 demo-2000	alice	cm_trace.c	compiled	9	0	0	0	0	9	9	5584
 demo-2000	alice	cmd.c	compiled	25	3	1	0	0	21	21	3424
 demo-2000	alice	common.c	compiled	41	1	0	9	0	31	31	4960
@@ -204,13 +204,13 @@ demo-2000	alice	q_shared.c	compiled	50	14	0	11	0	25	25	3504
 demo-2000	alice	snd_dma.c	compiled	40	7	4	3	0	26	26	4176
 demo-2000	alice	snd_info.cpp	compiled	1	0	0	1	0	0	0	0
 demo-2000	alice	snd_mem.c	compiled	10	1	0	2	0	7	7	1104
-demo-2000	alice	snd_mix.c	compiled	6	0	0	1	0	5	5	1248
+demo-2000	alice	snd_mix.c	compiled	6	0	0	0	0	6	6	1616
 demo-2000	alice	snd_music.c	compiled	14	3	0	5	0	6	6	640
 demo-2000	alice	sv_ccmds.c	compiled	25	7	0	3	0	15	15	4000
-demo-2000	alice	sv_client.c	compiled	15	2	0	8	0	5	5	1696
+demo-2000	alice	sv_client.c	compiled	16	2	0	6	0	8	8	2592
 demo-2000	alice	sv_game.c	compiled	68	4	36	1	0	27	27	2880
 demo-2000	alice	sv_init.c	compiled	18	0	0	2	0	16	16	2304
-demo-2000	alice	sv_main.c	compiled	14	1	0	2	0	11	11	3200
+demo-2000	alice	sv_main.c	compiled	15	1	0	0	0	14	14	3968
 demo-2000	alice	sv_snapshot.c	compiled	14	1	0	0	0	13	13	3648
 demo-2000	alice	sv_world.c	compiled	12	0	0	0	0	12	12	3456
 demo-2000	alice	tiki_main.cpp	compiled	137	7	11	31	0	88	88	18320
@@ -324,7 +324,7 @@ disc-2000	cgamex86	cg_marks.c	compiled	5	0	0	0	0	5	5	2064
 disc-2000	cgamex86	cg_modelanim.c	compiled	8	1	0	3	0	4	4	1744
 disc-2000	cgamex86	cg_player.cpp	compiled	2	1	0	0	0	1	1	288
 disc-2000	cgamex86	cg_playerstate.c	compiled	1	1	0	0	0	0	0	0
-disc-2000	cgamex86	cg_predict.c	compiled	8	0	0	3	0	5	5	2432
+disc-2000	cgamex86	cg_predict.c	compiled	9	0	0	1	0	8	8	3136
 disc-2000	cgamex86	cg_servercmds.c	compiled	5	0	0	0	0	5	5	720
 disc-2000	cgamex86	cg_snapshot.c	compiled	7	0	0	1	0	6	6	1680
 disc-2000	cgamex86	cg_sound.cpp	compiled	1	0	0	0	0	1	1	80
@@ -354,7 +354,7 @@ demo-2000	cgamex86	cg_marks.c	compiled	5	0	0	0	0	5	5	2064
 demo-2000	cgamex86	cg_modelanim.c	compiled	8	1	0	3	0	4	4	1744
 demo-2000	cgamex86	cg_player.cpp	compiled	2	1	0	0	0	1	1	288
 demo-2000	cgamex86	cg_playerstate.c	compiled	1	1	0	0	0	0	0	0
-demo-2000	cgamex86	cg_predict.c	compiled	8	0	0	3	0	5	5	2432
+demo-2000	cgamex86	cg_predict.c	compiled	9	0	0	1	0	8	8	3136
 demo-2000	cgamex86	cg_servercmds.c	compiled	5	0	0	0	0	5	5	720
 demo-2000	cgamex86	cg_snapshot.c	compiled	7	0	0	1	0	6	6	1680
 demo-2000	cgamex86	cg_sound.cpp	compiled	1	0	0	0	0	1	1	80
@@ -383,7 +383,7 @@ disc-2000	fgamex86	bubbles.cpp	compiled	29	6	7	2	0	14	14	2240
 disc-2000	fgamex86	camera.cpp	compiled	465	243	79	14	0	129	129	43264
 disc-2000	fgamex86	cannonball.cpp	compiled	42	5	12	5	0	20	20	3904
 disc-2000	fgamex86	characterstate.cpp	compiled	94	10	21	20	0	43	43	12048
-disc-2000	fgamex86	compiler.cpp	compiled	25	6	2	9	0	8	8	3344
+disc-2000	fgamex86	compiler.cpp	compiled	29	10	2	8	0	9	9	3552
 disc-2000	fgamex86	crossbow.cpp	compiled	29	5	8	0	0	16	16	2864
 disc-2000	fgamex86	debuglines.cpp	compiled	39	7	6	4	0	22	22	6704
 disc-2000	fgamex86	decals.cpp	compiled	26	8	5	1	0	12	12	2304
@@ -408,7 +408,7 @@ disc-2000	fgamex86	gravpath.cpp	compiled	115	49	19	2	0	45	45	11216
 disc-2000	fgamex86	health.cpp	compiled	71	36	10	1	0	24	24	5888
 disc-2000	fgamex86	interpreter.cpp	compiled	52	9	8	7	0	28	28	5072
 disc-2000	fgamex86	inventoryitem.cpp	compiled	137	67	20	9	0	41	41	20800
-disc-2000	fgamex86	ipfilter.cpp	compiled	7	0	0	1	0	6	6	1056
+disc-2000	fgamex86	ipfilter.cpp	compiled	7	0	0	0	0	7	7	1200
 disc-2000	fgamex86	item.cpp	compiled	176	92	23	7	0	54	54	10912
 disc-2000	fgamex86	jacks.cpp	compiled	74	23	11	3	0	37	37	9920
 disc-2000	fgamex86	level.cpp	compiled	54	12	9	7	0	26	26	4864
@@ -466,7 +466,7 @@ demo-2000	fgamex86	bubbles.cpp	compiled	29	6	7	2	0	14	14	2240
 demo-2000	fgamex86	camera.cpp	compiled	465	243	79	14	0	129	129	43264
 demo-2000	fgamex86	cannonball.cpp	compiled	42	5	12	5	0	20	20	3904
 demo-2000	fgamex86	characterstate.cpp	compiled	94	10	21	20	0	43	43	12048
-demo-2000	fgamex86	compiler.cpp	compiled	25	6	2	9	0	8	8	3344
+demo-2000	fgamex86	compiler.cpp	compiled	29	10	2	8	0	9	9	3552
 demo-2000	fgamex86	crossbow.cpp	compiled	29	5	8	0	0	16	16	2864
 demo-2000	fgamex86	debuglines.cpp	compiled	39	7	6	4	0	22	22	6704
 demo-2000	fgamex86	decals.cpp	compiled	26	8	5	1	0	12	12	2304
@@ -491,7 +491,7 @@ demo-2000	fgamex86	gravpath.cpp	compiled	115	49	19	2	0	45	45	11216
 demo-2000	fgamex86	health.cpp	compiled	71	36	10	1	0	24	24	5888
 demo-2000	fgamex86	interpreter.cpp	compiled	52	9	8	7	0	28	28	5072
 demo-2000	fgamex86	inventoryitem.cpp	compiled	137	67	18	16	0	36	35	6192
-demo-2000	fgamex86	ipfilter.cpp	compiled	7	0	0	1	0	6	6	1056
+demo-2000	fgamex86	ipfilter.cpp	compiled	7	0	0	0	0	7	7	1200
 demo-2000	fgamex86	item.cpp	compiled	176	92	23	7	0	54	54	10912
 demo-2000	fgamex86	jacks.cpp	compiled	74	23	10	12	0	29	29	3584
 demo-2000	fgamex86	level.cpp	compiled	54	12	9	7	0	26	26	4864

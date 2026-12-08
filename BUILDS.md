@@ -10,23 +10,25 @@ I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-dec
 
 | Reference | Compiler | Units compiled | Unique candidate starts | Candidate spans / executable code section |
 |---|---|---:|---:|---:|
-| 2000 disc game | VC6 SP3 | 83/83 | 2,910 | 891,454 / 1,673,525 B · 53.3% |
-| 2000 demo game | VC6 SP3 | 83/83 | 2,827 | 849,022 / 1,576,165 B · 53.9% |
-| 2000 disc client | VC6 SP3 | 30/30 | 551 | 155,598 / 311,785 B · 49.9% |
-| 2000 demo client | VC6 SP3 | 30/30 | 551 | 155,598 / 311,785 B · 49.9% |
+| 2000 disc game | VC6 SP3 | 83/83 | 2,912 | 891,806 / 1,673,525 B · 53.3% |
+| 2000 demo game | VC6 SP3 | 83/83 | 2,829 | 849,374 / 1,576,165 B · 53.9% |
+| 2000 disc client | VC6 SP3 | 30/30 | 554 | 156,302 / 311,785 B · 50.1% |
+| 2000 demo client | VC6 SP3 | 30/30 | 554 | 156,302 / 311,785 B · 50.1% |
 | 2000 disc engine | VC6 SP3 | 134/134 | 0 on disk | **Unknown** |
-| 2000 demo engine | VC6 SP3 | 134/134 | 2,065 | 465,121 / 1,037,570 B · 44.8% |
+| 2000 demo engine | VC6 SP3 | 134/134 | 2,082 | 468,833 / 1,037,570 B · 45.2% |
 | 2011 game | VC9 SP1 | 83/83 | 3,161 | 942,005 / 1,411,966 B · 66.7% |
 | 2011 client | VC9 SP1 | 30/30 | 591 | 185,048 / 402,318 B · 46.0% |
 | 2011 engine | VC9 SP1 | 134/134 | 2,626 | 746,724 / 1,123,470 B · 66.5% |
 
 All 247 entries now compile in both profiles. The [VC6 accommodations](tools/match_overlays.py) close 11 compilation gaps. They include specializations using the original constructor bodies, an SDK declaration header and the loading images generated from the 2011 reference. These are comparison inputs, so the 2000 results do not establish the original input implementation or splash artwork.
 
+The VC6 comparison infers [nine per-file inlining choices](tools/README.md#link-evidence). After restoring the separate `Armor` constructor, the other eight choices added 27 candidate starts without losing or moving an earlier one. Six additional bodies passed the complete comparison, five in the demo and one in the disc client. The original project settings remain unknown.
+
 **Interpretation.** These percentages measure where to start auditing. They include masked relocation operands and any compiler padding. No percentage here measures recovered source, runtime fidelity or remaining effort. The next pass checks the masked operands. Native movement is tested separately below. Full Win32 linking and original-engine gameplay equivalence remain open.
 
 * The scan takes a complete COFF `.text` contribution with one function symbol at offset zero. It requires at least 24 fixed bytes and a contiguous anchor of five. It compares every fixed byte, including local branch displacements. It excludes only the four bytes of each `DIR32` or `REL32` reference. The x86 SEH slot `__except_list` is a fixed zero at `FS:[0]` and stays in the comparison.
 * Each candidate must occur exactly once in that PE’s `.text`. In DLLs its absolute relocation sites must also equal the PE’s `HIGHLOW` fixups within the span. Duplicate starts are counted once and overlapping spans are unioned. Short functions, repeated bodies and inlined code limit coverage. A unique byte pattern still needs independent bounds, symbol and reference checks.
-* The 2000 CD engine has extra executable sections, an entry point outside ordinary `.text` and unrecognizable code at the expected client call site. The same objects give 2,065 candidates in the demo. Treat the CD result as a limitation of static comparison against this particular wrapped image. The demo cannot establish retail engine parity.
+* The 2000 CD engine has extra executable sections, an entry point outside ordinary `.text` and unrecognizable code at the expected client call site. The same objects give 2,082 candidates in the demo. Treat the CD result as a limitation of static comparison against this particular wrapped image. The demo cannot establish retail engine parity.
 
 ## Which functions still match with the addresses filled in?
 
@@ -38,10 +40,10 @@ The [link audit](tools/link_audit.py) reconstructs the bytes of individual contr
 | 2011 game | 464 | 43,987 B |
 | 2011 client | 132 | 11,720 B |
 | 2000 disc game | 433 | 38,416 B |
-| 2000 disc client | 133 | 10,928 B |
-| 2000 demo engine | 458 | 50,323 B |
+| 2000 disc client | 134 | 10,992 B |
+| 2000 demo engine | 461 | 50,611 B |
 | 2000 demo game | 429 | 38,368 B |
-| 2000 demo client | 133 | 10,928 B |
+| 2000 demo client | 134 | 10,992 B |
 
 For 2011 that gives **1,032 distinct starts and 103,700 bytes**. The [results](analysis/linked.tsv) separate another tier where several addresses contain the right literal bytes, or two or more independent callers imply the same target. Including those weaker observations brings the 2011 total to 4,436 starts. A matching call operand establishes where that call goes. Each callee needs its own check. The renderer library is compared separately and overlaps the engine.
 
@@ -57,13 +59,13 @@ The [layout check](analysis/layouts.tsv) subtracts each compiler field offset fr
 
 The demo also has 128-byte path buffers. Fields after the two download names move back 264 bytes, and those after the server name move back 132. Video width precedes the remaining display fields at byte 5,160, four bytes earlier than in 2011. The UI's runtime values precede its callback pointers. The demo renderer export table lacks the later `SetFull2DWindow` slot. The three calls in `CL_MapLoading` go to `SCR_UpdateScreen` at `0x0042e580`.
 
-The two 2000 clients each have 496 references to the import table at `0x3029eb60`. The demo places seven drawing and query callbacks before eleven scene callbacks. The disc and 2011 clients have the opposite order. The [VC6 overlays](tools/match_overlays.py) now compile both orders and leave the native build unchanged. These layout changes added 54 engine candidates covering 23,344 bytes and recovered the 912-byte `ClientGameCommandManager::SetAngles` candidate in both 2000 DLLs.
+The two 2000 clients each have 500 references to the import table at `0x3029eb60`. The demo places seven drawing and query callbacks before eleven scene callbacks. The disc and 2011 clients have the opposite order. The [VC6 overlays](tools/match_overlays.py) now compile both orders and leave the native build unchanged. These layout changes added 54 engine candidates covering 23,344 bytes and recovered the 912-byte `ClientGameCommandManager::SetAngles` candidate in both 2000 DLLs.
 
 ### Short and repeated callees
 
 Following direct calls and jumps from the first search recovered **406 additional starts covering 9,332 bytes** in the 2011 images. The engine contributes 199, the game 181 and the client 26. Two or more distinct callers agree on 226 starts. The earlier search had skipped 337 as too short and found several possible locations for 69. The new check includes all 23 one-byte returns. The target bytes match at the address the original caller uses, but these counts depend on identifying that caller. They remain separate from the 1,032 above.
 
-The [same check](tools/README.md#short-and-repeated-callees) recovered 52 starts in the demo engine, 121 in its game DLL and 124 in the disc game DLL, plus 12 in each 2000 client. See the [individual results](analysis/callees.tsv). All five 2000 copies of `Q_stricmp` now match at their call destinations.
+The [same check](tools/README.md#short-and-repeated-callees) recovered 53 starts in the demo engine, 121 in its game DLL and 124 in the disc game DLL, plus 12 in each 2000 client. See the [individual results](analysis/callees.tsv). All five 2000 copies of `Q_stricmp` now match at their call destinations.
 
 ### Game classes
 
@@ -137,8 +139,8 @@ The [combined count](analysis/confirmed.tsv) includes a function only after the 
 
 | Build | Engine starts | Client starts | Game starts | Total starts | Bytes |
 |---|---:|---:|---:|---:|---:|
-| 2000 demo | 677 | 165 | 1,106 | 1,948 | 124,280 |
-| 2000 disc | Unknown | 165 | 1,157 | 1,322 | 70,115 |
+| 2000 demo | 681 | 166 | 1,106 | 1,953 | 124,648 |
+| 2000 disc | Unknown | 166 | 1,157 | 1,323 | 70,179 |
 | 2011 | 794 | 191 | 1,302 | 2,287 | 130,565 |
 
 In 2011, the virtual tables add complete comparisons for 198 starts. The [additional operands](analysis/metadata.tsv) then account for **421 more starts and 10,982 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.
@@ -169,11 +171,11 @@ I joined candidates by **module, source filename and decorated COFF name**, then
 
 | Pair | Distinct start pairs | Fraction of located 2000 starts | Fraction of located 2011 starts | Pairs with ≥128 fixed bytes on each side |
 |---|---:|---:|---:|---:|
-| Retail game ↔ 2011 game | 2,649 | 91.0% | 83.8% | 1,109 |
-| Retail client ↔ 2011 client | 493 | 89.5% | 83.4% | 200 |
-| Demo engine ↔ 2011 engine | 1,827 | 88.5% | 69.6% | 696 |
+| Retail game ↔ 2011 game | 2,651 | 91.0% | 83.9% | 1,110 |
+| Retail client ↔ 2011 client | 496 | 89.5% | 83.9% | 202 |
+| Demo engine ↔ 2011 engine | 1,842 | 88.5% | 70.1% | 705 |
 
-The first two rows yield **3,142 paired DLL locations**. This is a conditional overlap among the candidates we could locate. It cannot establish that 91% of the game is identical. It does justify sharing translation units and isolating differences when measurements require them. The overlap reaches actors, player state, cameras, script compilation, the interpreter and event dispatch.
+The first two rows yield **3,147 paired DLL locations**. This is a conditional overlap among the candidates we could locate. It cannot establish that 91% of the game is identical. It does justify sharing translation units and isolating differences when measurements require them. The overlap reaches actors, player state, cameras, script compilation, the interpreter and event dispatch.
 
 The [address pairs](analysis/pairs.tsv) include a conservative byte count and one representative symbol per pair. The [per-unit table](analysis/units.tsv) includes short, ambiguous and absent cases. Inline/template copies can recur across units, so summing unit rows double-counts some code.
 

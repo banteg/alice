@@ -78,6 +78,7 @@ demo-2000	alice	0x0046b660	16	1	short	win_main.c	_Sys_BeginProfiling
 demo-2000	alice	0x0046b730	16	2	short	win_main.c	_Sys_Print
 demo-2000	alice	0x0046c180	16	1	short	win_main.c	_Sys_BeginStreamedFile
 demo-2000	alice	0x0046c190	16	1	short	win_main.c	_Sys_EndStreamedFile
+demo-2000	alice	0x0046df80	16	1	short	win_net.c	_NET_Sleep
 demo-2000	alice	0x004959e0	16	2	short	tr_ghost.cpp	??0Vector@@QAE@XZ
 demo-2000	alice	0x00497380	32	1	multiple	tr_util.cpp	_RB_StreamBegin
 disc-2000	cgamex86	0x30035390	80	1	multiple	q_math.c	_AnglesSubtract
@@ -335,7 +336,7 @@ disc-2000	fgamex86	0x100d7810	32	3	multiple	listener.cpp	?ReturnFloat@Event@@QAE
 disc-2000	fgamex86	0x100d7830	32	7	multiple	listener.cpp	?ReturnInteger@Event@@QAEXH@Z
 disc-2000	fgamex86	0x10031c00	48	76	multiple	listener.cpp	?FreeObjectList@?$Container@VEventVar@@@@QAEXXZ
 disc-2000	fgamex86	0x1011fd30	19	1	short	q_shared.c	_COM_Parse
-disc-2000	fgamex86	0x1011ff20	26	13	short	q_shared.c	_Q_stricmp
+disc-2000	fgamex86	0x1011ff20	26	14	short	q_shared.c	_Q_stricmp
 demo-2000	fgamex86	0x10007a80	32	59	multiple	actor.cpp	??4Vector@@QAEXV0@@Z
 demo-2000	fgamex86	0x10009d90	16	16	short	actor.cpp	??0Vector@@QAE@XZ
 demo-2000	fgamex86	0x10001fa0	16	14	short	actor.cpp	?c_str@str@@QBEPBDXZ
@@ -562,7 +563,7 @@ demo-2000	fgamex86	0x100c36c0	32	3	multiple	listener.cpp	?ReturnFloat@Event@@QAE
 demo-2000	fgamex86	0x100c36e0	32	7	multiple	listener.cpp	?ReturnInteger@Event@@QAEXH@Z
 demo-2000	fgamex86	0x10031920	48	70	multiple	listener.cpp	?FreeObjectList@?$Container@VEventVar@@@@QAEXXZ
 demo-2000	fgamex86	0x10109e10	19	1	short	q_shared.c	_COM_Parse
-demo-2000	fgamex86	0x1010a000	26	13	short	q_shared.c	_Q_stricmp
+demo-2000	fgamex86	0x1010a000	26	14	short	q_shared.c	_Q_stricmp
 win-2011	alice	0x00401160	22	1	short	alias.c	_Alias_ListDelete
 win-2011	alice	0x00403750	14	1	short	cl_cin.c	_blit2_32
 win-2011	alice	0x00408890	143	1	multiple	cl_main.c	_CL_DemoFilename

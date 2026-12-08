@@ -49,6 +49,22 @@ LAYOUTS = {
 }
 PROJECTS = ("alice", "cgamex86", "fgamex86")
 
+# Whole-unit VC6 comparisons with the later Win32 project as a baseline.
+# /Ob1 keeps Armor's factory and constructor separate. The other eight
+# units gain 27 locations across the original images without losing an
+# existing match or changing its address. See BUILDS.md for the limits.
+VC6_EXPLICIT_INLINE = {
+    "armor.cpp",
+    "cg_predict.c",
+    "cm_marks.c",
+    "cm_test.c",
+    "compiler.cpp",
+    "ipfilter.cpp",
+    "snd_mix.c",
+    "sv_client.c",
+    "sv_main.c",
+}
+
 
 def load(path, build, name):
     return verify(
@@ -128,9 +144,9 @@ def project(stage, module, vc9):
             if "/Ob0" in props.get("AdditionalOptions", "")
             else props["InlineFunctionExpansion"]
         )
-        # Both 2000 factories call the separate 192-byte constructor.
-        # The later /Ob2 setting also inlines it at the allocation site.
-        if not vc9 and rel.endswith("/armor.cpp"):
+        if not vc9 and Path(rel).name in VC6_EXPLICIT_INLINE:
+            if inline != "2":
+                raise ValueError(f"Unexpected project inlining policy for {rel}")
             inline = "1"
         flags = [
             "/c",

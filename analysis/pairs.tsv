@@ -876,6 +876,7 @@ disc-2000	fgamex86	0x1007eb90	0x10102ab0	229	1	class.cpp	?DumpClass@@YAXPAU_iobu
 disc-2000	fgamex86	0x1007ece0	0x101032a0	581	1	class.cpp	?DumpAllClasses@@YAXXZ
 disc-2000	fgamex86	0x1007f350	0x10102c00	24	1	class.cpp	?ShutdownClasses@@YAXXZ
 disc-2000	fgamex86	0x1007fe60	0x1005ad10	71	1	compiler.cpp	?ParseValue@Compiler@@QAEPAVdef_t@@XZ
+disc-2000	fgamex86	0x1007fed0	0x1005ad80	128	1	compiler.cpp	?Term@Compiler@@QAEPAVdef_t@@XZ
 disc-2000	fgamex86	0x1007ffa0	0x1005ae50	477	1	compiler.cpp	?Expression@Compiler@@QAEPAVdef_t@@H@Z
 disc-2000	fgamex86	0x10080200	0x1005b090	1324	1	compiler.cpp	?ParseStatement@Compiler@@QAEXXZ
 disc-2000	fgamex86	0x100809e0	0x1005a0b0	264	1	compiler.cpp	?ParseFunction@Compiler@@QAEPAVtype_t@@PAV2@PAY0EA@DPAH@Z
@@ -1347,6 +1348,7 @@ disc-2000	fgamex86	0x100c9e70	0x1008db60	152	1	ipfilter.cpp	?StringToFilter@@YA?
 disc-2000	fgamex86	0x100c9f20	0x1008dd40	134	1	ipfilter.cpp	?SVCmd_RemoveIP_f@@YAXXZ
 disc-2000	fgamex86	0x100c9ff0	0x1008de10	66	1	ipfilter.cpp	?SVCmd_ListIP_f@@YAXXZ
 disc-2000	fgamex86	0x100ca070	0x1008de80	136	1	ipfilter.cpp	?SVCmd_WriteIP_f@@YAXXZ
+disc-2000	fgamex86	0x100ca160	0x1008df50	66	1	ipfilter.cpp	_G_ServerCommand
 disc-2000	fgamex86	0x100ca9e0	0x1008e320	76	1	item.cpp	?altarDetach@Item@@QAEXXZ
 disc-2000	fgamex86	0x100caa80	0x1008e380	80	1	item.cpp	?altarDetach@Item@@QAEXPAVEvent@@@Z
 disc-2000	fgamex86	0x100cab10	0x1008e3f0	222	1	item.cpp	?altarAttach@Item@@QAEXPAVEvent@@@Z
@@ -2888,6 +2890,9 @@ disc-2000	cgamex86	0x300254c0	0x3001f2e0	108	1	cg_modelanim.c	_CG_ClearModelAnim
 disc-2000	cgamex86	0x30025530	0x3001f360	380	1	cg_modelanim.c	_CG_AttachEntity
 disc-2000	cgamex86	0x30026470	0x30020430	248	1	cg_player.cpp	_CG_ResetPlayerEntity
 disc-2000	cgamex86	0x30026650	0x30020790	104	1	cg_predict.c	_CG_ShowTrace
+disc-2000	cgamex86	0x300266e0	0x30020820	149	1	cg_predict.c	_CG_Trace
+disc-2000	cgamex86	0x30026790	0x30020610	342	1	cg_predict.c	_CG_ClipMoveToEntities
+disc-2000	cgamex86	0x30026960	0x300208c0	48	1	cg_predict.c	_CG_PlayerTrace
 disc-2000	cgamex86	0x300269a0	0x30020900	95	1	cg_predict.c	_CG_PointContents
 disc-2000	cgamex86	0x30026a30	0x30020c20	940	1	cg_predict.c	_CG_PredictPlayerState
 disc-2000	cgamex86	0x30027010	0x30020980	232	1	cg_predict.c	_CG_InterpolatePlayerStateCamera
@@ -3561,6 +3566,7 @@ demo-2000	alice	0x00430df0	0x0040dc70	31	1	cm_load.c	_CM_LeafArea
 demo-2000	alice	0x00430e20	0x0040dca0	200	1	cm_load.c	_CM_InitBoxHull
 demo-2000	alice	0x00430f40	0x0040ddd0	191	1	cm_load.c	_CM_TempBoxModel
 demo-2000	alice	0x00431050	0x0040dee0	51	1	cm_load.c	_CM_ModelBounds
+demo-2000	alice	0x00431690	0x0040e3b0	520	1	cm_marks.c	_CM_ChopPolyBehindPlane
 demo-2000	alice	0x004318c0	0x0040f740	224	1	cm_patch.c	_CM_PlaneEqual
 demo-2000	alice	0x004319c0	0x0040f840	96	1	cm_patch.c	_CM_SnapVector
 demo-2000	alice	0x00431a30	0x0040f8c0	124	1	cm_patch.c	_CM_FindPlane2
@@ -3604,10 +3610,17 @@ demo-2000	alice	0x00435ac0	0x00413630	104	1	cm_test.c	_CM_PointLeafnum_r
 demo-2000	alice	0x00435b60	0x004136c0	51	1	cm_test.c	_CM_StoreLeafs
 demo-2000	alice	0x00435bb0	0x00413700	171	1	cm_test.c	_CM_StoreBrushes
 demo-2000	alice	0x00435c80	0x004137c0	84	1	cm_test.c	_CM_BoxLeafnums_r
+demo-2000	alice	0x00435ce0	0x00413830	112	1	cm_test.c	_CM_BoxLeafnums
+demo-2000	alice	0x00435d70	0x004138b0	102	1	cm_test.c	_CM_BoxBrushes
+demo-2000	alice	0x00435df0	0x00413930	184	1	cm_test.c	_CM_PointContents
+demo-2000	alice	0x00435ec0	0x00413b00	184	1	cm_test.c	_CM_PointBrushNum
 demo-2000	alice	0x00435f90	0x00413ce0	236	1	cm_test.c	_CM_TransformedPointContents
 demo-2000	alice	0x00436090	0x00413df0	26	1	cm_test.c	_CM_ClusterPVS
 demo-2000	alice	0x004360c0	0x00413e20	80	1	cm_test.c	_CM_FloodArea_r
+demo-2000	alice	0x00436140	0x00413ea0	48	1	cm_test.c	_CM_FloodAreaConnections
+demo-2000	alice	0x00436190	0x00413ef0	121	1	cm_test.c	_CM_AdjustAreaPortalState
 demo-2000	alice	0x00436290	0x00413fe0	31	1	cm_test.c	_CM_WritePortalState
+demo-2000	alice	0x004362d0	0x00414020	55	1	cm_test.c	_CM_ReadPortalState
 demo-2000	alice	0x00436330	0x004140d0	69	1	cm_test.c	_CM_AreasConnected
 demo-2000	alice	0x00436390	0x00414130	111	1	cm_test.c	_CM_WriteAreaBits
 demo-2000	alice	0x00436420	0x004141c0	424	1	cm_trace.c	_CM_TestBoxInBrush
@@ -3969,6 +3982,7 @@ demo-2000	alice	0x0044e380	0x00428010	216	1	snd_mem.c	_ResampleSfx
 demo-2000	alice	0x0044e770	0x004281b0	99	1	snd_mem.c	_S_LoadMP3
 demo-2000	alice	0x0044e7f0	0x00428490	104	1	snd_mix.c	_S_WriteLinearBlastStereo16
 demo-2000	alice	0x0044e870	0x00428510	70	1	snd_mix.c	_S_TransferStereo16
+demo-2000	alice	0x0044e8e0	0x00428580	288	1	snd_mix.c	_S_TransferPaintBuffer
 demo-2000	alice	0x0044ea50	0x004286e0	181	1	snd_mix.c	_S_PaintChannelFrom8
 demo-2000	alice	0x0044eb30	0x004287a0	215	1	snd_mix.c	_S_PaintChannelFrom16
 demo-2000	alice	0x0044ec30	0x00428880	369	1	snd_mix.c	_S_PaintChannels
@@ -4009,6 +4023,9 @@ demo-2000	alice	0x00452060	0x0042aa50	484	1	sv_client.c	_SV_GetChallenge
 demo-2000	alice	0x00452300	0x0042ad70	240	1	sv_client.c	_SV_AuthorizeIpPacket
 demo-2000	alice	0x00452a90	0x0042b0a0	229	1	sv_client.c	_SV_SendClientGameState
 demo-2000	alice	0x00452ce0	0x0042b310	260	1	sv_client.c	_SV_UserinfoChanged
+demo-2000	alice	0x00452f90	0x0042b840	218	1	sv_client.c	_SV_ExecuteClientMessage
+demo-2000	alice	0x004530d0	0x0042b590	164	1	sv_client.c	_SV_ClientCommand
+demo-2000	alice	0x004531c0	0x0042b6f0	291	1	sv_client.c	_SV_UserMove
 demo-2000	alice	0x004533b0	0x0042c100	40	1	sv_game.c	_SV_SvEntityForGentity
 demo-2000	alice	0x004533f0	0x0042c140	28	1	sv_game.c	_SV_GEntityForSvEntity
 demo-2000	alice	0x00453420	0x0042c170	94	1	sv_game.c	_SV_GameSendServerCommand
@@ -4044,6 +4061,7 @@ demo-2000	alice	0x00455590	0x0042e150	235	1	sv_init.c	_SV_Init
 demo-2000	alice	0x00455880	0x0042e440	79	1	sv_init.c	_SV_FinalMessage
 demo-2000	alice	0x004559a0	0x0042e560	57	1	sv_main.c	_SV_ExpandNewlines
 demo-2000	alice	0x004559f0	0x0042e5c0	70	1	sv_main.c	_SV_AddServerCommand
+demo-2000	alice	0x00455a50	0x0042e620	153	1	sv_main.c	_SV_SendServerCommand
 demo-2000	alice	0x00455b30	0x0042e700	256	1	sv_main.c	_SV_MasterHeartbeat
 demo-2000	alice	0x00455cc0	0x0042e890	363	1	sv_main.c	_SVC_Status
 demo-2000	alice	0x00455e90	0x0042ea60	240	1	sv_main.c	_SVC_Info
@@ -4053,6 +4071,8 @@ demo-2000	alice	0x00456230	0x0042eea0	324	1	sv_main.c	_SV_ConnectionlessPacket
 demo-2000	alice	0x004563f0	0x0042f100	260	1	sv_main.c	_SV_PacketEvent
 demo-2000	alice	0x00456530	0x0042f2a0	224	1	sv_main.c	_SV_CalcPings
 demo-2000	alice	0x00456620	0x0042f3d0	187	1	sv_main.c	_SV_CheckTimeouts
+demo-2000	alice	0x00456720	0x0042f4c0	72	1	sv_main.c	_SV_CheckPaused
+demo-2000	alice	0x00456780	0x0042f520	228	1	sv_main.c	_SV_Frame
 demo-2000	alice	0x00456940	0x004301b0	215	1	sv_snapshot.c	_SV_SendMessageToClient
 demo-2000	alice	0x00456a60	0x00430150	71	1	sv_snapshot.c	_SV_RateMsec
 demo-2000	alice	0x00456ad0	0x004302b0	127	1	sv_snapshot.c	_SV_SendClientSnapshot

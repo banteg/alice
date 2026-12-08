@@ -9,11 +9,11 @@ disc-2000	cgamex86	__stricmp	0x30049f50	16
 demo-2000	cgamex86	_Q_stricmp	0x300388b0	5
 demo-2000	cgamex86	_Q_stricmpn	0x30038810	2
 demo-2000	cgamex86	__stricmp	0x30049f50	16
-disc-2000	fgamex86	_Q_stricmp	0x1011ff20	15
+disc-2000	fgamex86	_Q_stricmp	0x1011ff20	19
 disc-2000	fgamex86	_Q_stricmpn	0x1011fe80	5
 disc-2000	fgamex86	__stricmp	0x101872b0	101
 disc-2000	fgamex86	__strnicmp	0x10187380	5
-demo-2000	fgamex86	_Q_stricmp	0x1010a000	15
+demo-2000	fgamex86	_Q_stricmp	0x1010a000	19
 demo-2000	fgamex86	_Q_stricmpn	0x10109f60	5
 demo-2000	fgamex86	__stricmp	0x101712f0	98
 demo-2000	fgamex86	__strnicmp	0x101713c0	5
