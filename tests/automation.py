@@ -370,6 +370,21 @@ class AutomationTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_water(bad)
+        snarks = "".join(
+            f"DAMAGE time=500 entity={i} model=models/c_snark.tik amount=44 health=-19\n"
+            for i in range(4)
+        )
+        refill = "AIR time=19000 until=39000\n"
+        full = snarks + rises[0] + rises[1] + refill + rises[2]
+        check_encounter("tower2", full)
+        for bad in (
+            full.replace(refill, ""),
+            full.replace("39000", "24000"),
+            full.replace("entity=3 ", "entity=2 "),
+            snarks + valid + refill,
+        ):
+            with self.assertRaises(ValueError):
+                check_encounter("tower2", bad)
 
     def test_lever_scripts_and_tea_party(self):
         def lever(name):

@@ -12,6 +12,7 @@ from campaign_route import level, route
 from chess_course import check_boards, path_nodes
 from control import BINARY, drive, events
 from playtest import MEDIA, ROOT, check, snapshots
+from scenes import check_water
 from session import SCRIPTS, archive_sample, require, save_files, save_header, vector
 from session import drive as replay
 
@@ -46,6 +47,7 @@ EASY = (
     "hedge1-exit.txt",
     "tower1-exit.txt",
     "hedge2-exit.txt",
+    "tower2-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -124,11 +126,33 @@ ENCOUNTERS = {
     "hedge1": {"cardguard_spade": 2},
     "tower1": {"c_boojum": 4},
     "hedge2": {"c_snark": 2},
+    "tower2": {"c_snark": 4},
 }
+
+
+def air_refills(text):
+    return [
+        int(now)
+        for now, until in re.findall(
+            r"^AIR time=(\d+) until=(\d+)$", text, re.MULTILINE
+        )
+        if int(until) - int(now) == 20_000
+    ]
 
 
 def check_encounter(name, section):
     before_exit = section.partition("EXIT request ")[0]
+    if name == "tower2":
+        # Both demo routes skip the first two switches. The underwater
+        # passage between switches two and three supplies a fresh breath.
+        check_water(before_exit)
+        pipes = before_exit.partition("thread=MoveWater2\n")[2].partition(
+            "thread=MoveWater3\n"
+        )[0]
+        require(
+            air_refills(pipes),
+            "Missing air refill in the tower pipes",
+        )
     if name == "hatter2":
         # Jumping round the center of the dial skips the boss in the
         # original recording. Require the encounter before the rescue.
@@ -261,21 +285,12 @@ def check_encounter(name, section):
     if name in {"utemple", "hedge2"}:
         # ResetDrownTime can run several times in a tick, so count elapsed
         # play between refills instead of counting bubble contacts.
-        def refills(text):
-            return [
-                int(now)
-                for now, until in re.findall(
-                    r"^AIR time=(\d+) until=(\d+)$", text, re.MULTILINE
-                )
-                if int(until) - int(now) == 20_000
-            ]
-
         if name == "hedge2":
             dive, _, escape = before_exit.partition("thread=OpenRobodoors\n")
-            first = refills(dive)
-            last = refills(escape.partition("thread=OpenEnd\n")[0])
+            first = air_refills(dive)
+            last = air_refills(escape.partition("thread=OpenEnd\n")[0])
         else:
-            first = last = refills(before_exit)
+            first = last = air_refills(before_exit)
         require(
             first and last and last[-1] - first[0] > 20_000,
             f"{name}: missing air refills across the underwater route",

@@ -1,0 +1,300 @@
+# Circle the open tank and pull up at the foot of the stairs.
+1 down Escape
+3 up Escape
+26 move 920 73
+30 down W
+144 move -900 9
+168 move 100 36
+220 move 40 -63
+242 move -120 -346
+259 move -260 155
+287 move 356 145
+320 up W
+326 down W
+377 move 546 200
+399 move -530 -9
+408 up W
+
+# Clear the four Snarks in the first pool and collect their essence.
+415 down 9
+420 up 9
+441 move 220 109
+445 press 1
+471 release 1
+509 down W
+509 move -50 -46
+530 move 100 -9
+568 move 160 -145
+595 move 20 27
+622 move -660 -9
+653 move -1490 82
+669 move -1160 -37
+681 move 10 -527
+692 move 1770 54
+
+# Climb the staggered steps and jump onto the first pressure switch.
+714 move -1260 446
+720 down Space
+720 move 300 0
+726 up Space
+749 down Space
+749 move -40 0
+755 up Space
+781 up W
+785 down W
+839 down Space
+844 up Space
+862 up W
+865 down W
+922 move 1010 27
+945 down Space
+945 move 20 9
+951 up Space
+966 up W
+966 move 350 73
+
+# Stop time after the first rise. Cross the lower bridge around the column.
+982 down 0
+988 up 0
+1051 press 1
+1073 release 1
+1093 down W
+1093 move -450 -136
+1099 down Space
+1105 up Space
+1105 move 20 -64
+1128 move 1020 -118
+1141 up W
+1145 down W
+1145 move -170 109
+1201 move -840 82
+1215 move 680 0
+1233 move 370 0
+1261 move -180 18
+
+# Swim over the raised lid, then back to the ring above the first pipe.
+1306 move -920 -18
+1316 down Space
+1316 move -20 0
+1319 up Space
+1319 move -260 0
+1320 move 580 0
+1321 move -720 0
+1322 move 820 0
+1323 move -890 0
+1324 move 940 0
+1325 move -990 0
+1326 move 1030 0
+1327 move -1060 0
+1328 move 1090 0
+1329 move -1120 0
+1330 move 1150 0
+1331 move -1170 0
+1332 move 1190 0
+1333 move -1210 0
+1334 move 1220 0
+1335 move -1230 0
+1336 move 1250 0
+1337 move -1270 0
+1338 move 1280 0
+1339 move -1290 0
+1340 move 1300 0
+1341 move -1310 0
+1342 move -1580 -91
+1352 move 1190 18
+1387 move 100 -218
+1404 up W
+1404 move -1470 500
+1418 down W
+1418 move 1000 -200
+1424 down Space
+1424 move 500 -82
+1429 up Space
+1439 move -950 -18
+1478 move 840 -18
+1494 move 650 9
+1532 move -250 -155
+
+# Pull up inside the ring. Work along the rim under the broken planks.
+1544 up W
+1544 move 730 291
+1547 down W
+1547 move 30 27
+1561 move -350 55
+1573 move 550 -46
+1594 down Space
+1594 move 80 -155
+1601 up Space
+1622 up W
+1627 down W
+1676 down Space
+1676 move -30 64
+1681 up Space
+1697 up W
+1708 down S
+1708 move -150 45
+1716 up S
+1720 down W
+1720 move 150 -36
+1726 down Space
+1731 up Space
+1750 up W
+1754 down W
+1808 move 1760 -318
+1820 move -1790 -200
+1838 move 10 373
+1934 up W
+1934 move 0 509
+1946 down Space
+1953 down W
+1953 up Space
+1984 move -510 27
+1988 up W
+1988 move 510 -45
+1999 down Space
+2006 up Space
+2006 down W
+2026 up W
+2030 down W
+2083 up W
+2096 down Space
+2096 move 470 45
+2101 up Space
+2101 down W
+2112 move -370 9
+2137 up W
+2140 down W
+2185 up W
+2191 down W
+2244 down D
+2244 up W
+2256 up D
+2262 down W
+2317 down D
+2317 up W
+2347 up D
+2351 down W
+
+# Shimmy left until the boards clear, then climb to the second switch.
+2401 down A
+2401 up W
+2441 up A
+2446 down W
+2498 move -336 -27
+2521 move 910 -54
+2541 move 280 18
+2544 down Space
+2544 move -170 54
+2549 up Space
+2570 up W
+2575 down W
+2629 move 760 18
+2640 down Space
+2640 move 0 37
+2645 up Space
+2659 up W
+2670 move 120 -55
+
+# Swim under the second lid and dive down the pipe.
+2775 down W
+2775 move -20 -36
+2781 down Space
+2787 up Space
+2787 move 60 -55
+2851 move 40 119
+2902 move 40 463
+2925 move 570 255
+
+# Refill the Turtle Shell's air at the bubbles. Follow the bends past the fans.
+3018 move -1650 -746
+3066 move 110 -36
+3071 up W
+3078 down W
+3078 move 520 -100
+3108 move -30 109
+3129 move -440 -155
+3150 move -540 46
+3157 move -610 45
+3203 move -90 -200
+3220 move 270 -154
+3244 move -50 254
+3257 move -1090 155
+3278 move 260 0
+
+# Wait below the last fan. Swim through the gap in its rotating blades.
+3290 up W
+3290 move 1630 -9
+3321 down W
+3321 move -280 -673
+3359 move -1270 191
+3371 move -490 -191
+
+# Surface at the far rim. Climb the three ledges circling the pipe.
+3386 move -1260 -64
+3463 move 20 173
+3476 move 950 573
+3484 move 270 -136
+3502 move 270 136
+3507 down Space
+3507 move -110 18
+3513 up Space
+3513 move 704 0
+3531 up W
+3535 down W
+3586 move 724 -9
+3590 down Space
+3590 move 110 0
+3596 up Space
+3615 up W
+3619 down W
+3670 down Space
+3670 move 510 -36
+3675 up Space
+3693 up W
+3698 down W
+
+# Land on the third switch, let it drop and jump past the hanging light.
+3750 move -800 45
+3753 down Space
+3753 move 20 9
+3757 up Space
+3769 up W
+3783 move 180 -18
+3803 down W
+3807 move -170 0
+3809 down Space
+3809 move 10 0
+3812 up Space
+3812 move 260 0
+3813 move -580 0
+3814 move 4320 0
+3815 move -4420 0
+3816 move 4490 0
+3817 move -4540 0
+3818 move 4590 0
+3819 move -4630 0
+3820 move 4660 0
+3821 move -4690 0
+3822 move 4720 0
+3823 move -4750 0
+3824 move -130 0
+3825 move 690 0
+3833 move -80 9
+
+# Take the large essence in the bridge, then dive beneath the end wall.
+3838 move 60 -9
+3875 move 30 9
+3900 move 60 691
+3932 move -50 -700
+3965 move -100 -509
+3981 move -80 -55
+
+# Rise beside the last lid, turn under it and dive into the exit.
+3999 move -1030 355
+4016 move 170 -464
+4038 move 1540 891
+4060 move 130 9
+4071 move -110 373
+4090 move -50 255
+4171 up W
+4231 sample hedge3-arrival
