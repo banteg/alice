@@ -17,7 +17,7 @@ I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-dec
 | 2000 demo engine | VC6 SP3 | 134/134 | 1,733 | 378,001 / 1,037,570 B · 36.4% |
 | 2011 game | VC9 SP1 | 83/83 | 3,161 | 942,005 / 1,411,966 B · 66.7% |
 | 2011 client | VC9 SP1 | 30/30 | 591 | 185,048 / 402,318 B · 46.0% |
-| 2011 engine | VC9 SP1 | 134/134 | 2,625 | 744,556 / 1,123,470 B · 66.3% |
+| 2011 engine | VC9 SP1 | 134/134 | 2,626 | 746,724 / 1,123,470 B · 66.5% |
 
 All 247 entries now compile in both profiles. The [VC6 accommodations](tools/match_overlays.py) close 11 compilation gaps. They include specializations using the original constructor bodies, an SDK declaration header and the loading images generated from the 2011 reference. These are comparison inputs, so the 2000 results do not establish the original input implementation or splash artwork.
 
@@ -42,7 +42,7 @@ The [link audit](tools/link_audit.py) reconstructs the bytes of individual contr
 | 2000 demo game | 429 | 38,368 B |
 | 2000 demo client | 133 | 10,928 B |
 
-For 2011 that gives **1,032 distinct starts and 103,700 bytes**. The [results](analysis/linked.tsv) separate another tier where several addresses contain the right literal bytes, or two or more independent callers imply the same target. Including those weaker observations brings the 2011 total to 4,435 starts. A matching call operand establishes where that call goes. Each callee needs its own check. The renderer library is compared separately and overlaps the engine.
+For 2011 that gives **1,032 distinct starts and 103,700 bytes**. The [results](analysis/linked.tsv) separate another tier where several addresses contain the right literal bytes, or two or more independent callers imply the same target. Including those weaker observations brings the 2011 total to 4,436 starts. A matching call operand establishes where that call goes. Each callee needs its own check. The renderer library is compared separately and overlaps the engine.
 
 No call now contradicts an independently located target in this survey. The [disagreements](analysis/link-issues.tsv) still include class initializers with the wrong names and ambiguous address assignments. Many addresses remain singly referenced or inferred. See [the evidence grades](tools/README.md#link-evidence) and the individual results in `build/match/candidates.tsv` after running `just match`.
 
@@ -90,14 +90,16 @@ All 221 registered factories in the 2011 build agree on fixed bytes and base fix
 
 ### Virtual methods
 
-The [2011 virtual tables](analysis/vtables.tsv) contain 6,454 entries across 347 tables. Following type information and checking each class hierarchy located 1,363 distinct [method targets](analysis/virtual-methods.tsv). Where code search already identified a method by name, all 510 addresses agree. Reused methods count once per image.
+The [2011 virtual tables](analysis/vtables.tsv) contain 6,454 entries across 347 tables. Following type information and checking each class hierarchy located 1,363 distinct [method targets](analysis/virtual-methods.tsv). Where code search already identified a method by name, all 511 addresses agree. Reused methods count once per image.
 
 | 2011 image | Tables | Slots | Complete bodies | Unresolved operands | Different | External |
 |---|---:|---:|---:|---:|---:|---:|
-| Engine | 81 | 999 | 52 | 232 | 2 | 1 |
+| Engine | 81 | 999 | 52 | 233 | 1 | 1 |
 | Game | 266 | 5,455 | 229 | 847 | 0 | 0 |
 
-Of the 281 complete comparisons, **184 starts and 2,750 bytes** are additional to the code search, checked direct calls and registrations. This includes two 30-byte `Event` destructors compared against the compiler's [weak fallback](tools/README.md#virtual-tables). The two differences are `UIMultiLineEdit::Draw` and `KeyEvent`. The 2011 client disables runtime type information and the 2000 images lack this class inventory.
+Of the 281 complete comparisons, **184 starts and 2,750 bytes** are additional to the code search, checked direct calls and registrations. This includes two 30-byte `Event` destructors compared against the compiler's [weak fallback](tools/README.md#virtual-tables). Only `UIMultiLineEdit::KeyEvent` still differs in code. The 2011 client disables runtime type information and the 2000 images lack this class inventory.
+
+The virtual table predicted the address of `UIMultiLineEdit::Draw` before the code search could identify it. Inlining the two differences used for text width and selection length in the temporary VC9 source reproduced all 1,960 fixed bytes at `0x004cd260`. Of its 52 relocations, 32 resolve independently and 20 use other callers as evidence. This 2,168-byte body belongs to the corroborated tier.
 
 ### Player events
 

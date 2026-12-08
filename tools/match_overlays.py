@@ -304,6 +304,29 @@ def demo_engine(root):
     change(root, "qcommon/cm_polylib.c", b'Com_Printf ("(%5.1f,', b'printf ("(%5.1f,')
 
 
+def vc9_editor(stage):
+    # The VC9 allocation of registers around the two width measurements
+    # depends on these expressions remaining at their points of use.
+    root, path = stage / "src", "common/uimultilineedit.cpp"
+    for name in (b"w", b"restlen"):
+        change(root, path, b"\tint                   " + name + b";\n", b"")
+    change(
+        root,
+        path,
+        b"\t\t\t\t\t\trestlen = second->column - first->column;\n",
+        b"",
+    )
+    change(
+        root,
+        path,
+        b"getWidth( &text[first->column], restlen )",
+        b"getWidth( &text[first->column], second->column - first->column )",
+    )
+    change(root, path, b"\t\t\t\t\t\tw = x2 - x;\n", b"")
+    change(root, path, b"if ( w != 0 )", b"if ( ( x2 - x ) != 0 )")
+    change(root, path, b"DrawBox( x, y, w,", b"DrawBox( x, y, x2 - x,")
+
+
 def renderer_source(stage):
     # VC9 encodes the lexical scope in the two GL_State statics. Removing
     # three redundant blocks recovers their names and original .bss order.

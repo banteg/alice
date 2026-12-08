@@ -33,6 +33,7 @@ from match_overlays import (
     renderer_source,
     vc6_compatibility,
     vc6_game_events,
+    vc9_editor,
 )
 from player_events import declarations, verify_player_events
 from probe_pmove import ROOT, coff, image, u32, verify
@@ -694,6 +695,7 @@ def main():
                     loading_headers(args.source, stage, args.remaster)
                 if vc9:
                     renderer_source(stage)
+                    vc9_editor(stage)
                 else:
                     vc6_compatibility(stage, args.vc9)
                     vc6_game_events(stage, demo=not args.disc)

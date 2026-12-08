@@ -119,7 +119,7 @@ alice	?Draw@UILabel@@UAEXXZ	0x004c86d0	??_7UIFakkBindListLabel@@6B@	3	2	-	search
 alice	?Draw@UIList@@UAEXXZ	0x004c41d0	??_7UIList@@6B@	3	1	-	search	879	unresolved
 alice	?Draw@UIListBox@@UAEXXZ	0x004c7300	??_7UIListBox@@6B@	3	1	-	search	572	unresolved
 alice	?Draw@UIListCtrl@@UAEXXZ	0x004c2be0	??_7UIFAKKLoadGameClass@@6B@	3	2	-	-	16	equal
-alice	?Draw@UIMultiLineEdit@@UAEXXZ	0x004cd260	??_7UIMultiLineEdit@@6B@	3	2	-	-	2168	different
+alice	?Draw@UIMultiLineEdit@@UAEXXZ	0x004cd260	??_7UIMultiLineEdit@@6B@	3	2	-	search	2168	unresolved
 alice	?Draw@UINotepad@@UAEXXZ	0x004bb920	??_7UINotepad@@6B@	3	1	-	search	648	unresolved
 alice	?Draw@UIPopupMenu@@UAEXXZ	0x004d3e10	??_7UIPopupMenu@@6B@	3	1	-	search	670	unresolved
 alice	?Draw@UIPulldownMenu@@UAEXXZ	0x004d0760	??_7UIPulldownMenu@@6B@	3	1	-	search	505	unresolved
