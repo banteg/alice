@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Raise the water in the second tower, finish the maze and cross the palace grounds to play through the ending on both editions.",
+  "focus": "Cross the last maze and tower, then play through the palace grounds and the ending on both editions.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["original-objects", "Win32 comparison objects", "verified", "Both VC6 and VC9 compiled all 247 project entries with the comparison overlays. Of 985 renderer sections, 978 match by bytes and relocation names. Four more match after resolving all 207 local references to section offsets. Three differ in code. Candidate addresses require further verification.", "just match"],
@@ -80,7 +80,8 @@
     ["hedge1", "The first hedge maze", "verified", "Both editions defeated two Spades, followed the child and used the Watch on the moving pressure plate. All 29 autosaves resumed in fresh processes in Release and under AddressSanitizer.", "just campaign --difficulty easy --restore"],
     ["tower1", "The four faces", "verified", "Both editions crossed the lower vent spiral under the Watch, passed the fourth face after time resumed and rode the upper vents. Alice reached the next maze with 76 health and regained the Turtle Shell.", "just campaign --difficulty easy --restore"],
     ["hedge2", "The flooded well", "verified", "Both editions entered the underwater tunnels, replenished air, operated both levers and climbed back out with 84 health. All 31 autosaves resumed in fresh processes in Release and under AddressSanitizer.", "just campaign --difficulty easy --restore"],
-    ["playthrough", "Complete input-only campaign", "partial", "31 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
+    ["tower2", "The flooded tower", "verified", "Both editions crossed the rotating fans and pipe, used the air bubbles, defeated four Snarks and used all three switches. Each raised the water by 256 units in five seconds. The 32nd fresh restore started the last maze with 37 health in release and sanitizer builds.", "just campaign --difficulty easy --restore"],
+    ["playthrough", "Complete input-only campaign", "partial", "32 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
   ],
   "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
   "restore": {"run":"restore-sweep","build":"32b2637 · LLVM 22 AddressSanitizer","live":false},
