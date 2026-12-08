@@ -8,6 +8,7 @@ import struct
 from collections import Counter
 from pathlib import Path
 
+from mac_runtime import Module
 from mac_symbols import DMG, images
 from probe_pmove import ROOT
 from replay_movement import (
@@ -19,24 +20,9 @@ from replay_movement import (
     compare_world,
     native_results,
 )
-from unicorn import (
-    UC_ARCH_PPC,
-    UC_ARCH_X86,
-    UC_HOOK_CODE,
-    UC_MODE_32,
-    UC_MODE_BIG_ENDIAN,
-    UC_MODE_PPC32,
-    Uc,
-)
-from unicorn.ppc_const import (
-    UC_PPC_REG_1,
-    UC_PPC_REG_3,
-    UC_PPC_REG_FPR1,
-    UC_PPC_REG_LR,
-    UC_PPC_REG_MSR,
-    UC_PPC_REG_PC,
-)
-from unicorn.x86_const import UC_X86_REG_ESP, UC_X86_REG_FPCW
+from unicorn import UC_HOOK_CODE
+from unicorn.ppc_const import UC_PPC_REG_FPR1
+from unicorn.x86_const import UC_X86_REG_ESP
 
 TRIG = {"_sin": math.sin, "_cos": math.cos, "_sqrt": math.sqrt}
 RESULT, LOAD = BASE + 0x3040, BASE + 0x3050
@@ -49,33 +35,28 @@ def single(value):
 class MacWorld(World):
     """Map sections at original addresses. No bundle entry point or constructors."""
 
-    def __init__(self, cpu, image):
-        super().__init__(cpu, movement_symbols(image))
-        if image.order != self.endian:
-            raise ValueError("Incorrect Mac movement architecture")
-        end = max(s.address + s.size for s in image.sections)
-        if end >= BASE:
-            raise ValueError("Unexpected Mac module address range")
-        cpu.mem_map(0, (end + 4095) & ~4095)
-        for section in image.sections:
-            if section.size and section.kind != 1:  # S_ZEROFILL stays zero
-                start = section.offset
-                cpu.mem_write(section.address, image.data[start : start + section.size])
+    def __init__(self, image):
+        self.module = module = Module(image, BASE)
+        self.endian, self.pc = module.order, module.pc
+        self.result, self.ret = module.result, module.ret
+        super().__init__(module.cpu, movement_symbols(image))
+        if not module.powerpc:
+            # Load the host math result into ST(0) and return to the caller.
+            self.cpu.mem_write(LOAD, b"\xdd\x05" + struct.pack("<I", RESULT) + self.ret)
         self.used = Counter()
         self.visits = Counter()
         self.cases = {}
         for name, address in self.movement.items():
-            cpu.hook_add(UC_HOOK_CODE, self.enter, name, address, address)
-        self.stubs = {}
-        for addr, stub, symbol in image.bindings():
-            if stub:
-                self.stubs[addr] = symbol
-                cpu.mem_write(addr, self.ret)
-            elif symbol.address:
-                self.write(addr, "I", symbol.address)
-        cpu.hook_add(
-            UC_HOOK_CODE, self.dispatch, begin=min(self.stubs), end=max(self.stubs)
+            self.cpu.hook_add(UC_HOOK_CODE, self.enter, name, address, address)
+        self.cpu.hook_add(
+            UC_HOOK_CODE, self.dispatch, begin=min(module.stubs), end=max(module.stubs)
         )
+
+    def prepare(self):
+        self.module.prepare(STACK, RETURN, MOVE)
+
+    def arguments(self, count):
+        return self.module.arguments(count)
 
     def enter(self, cpu, address, size, name):
         self.visits[name] += 1
@@ -96,7 +77,7 @@ class MacWorld(World):
             yield name, values
 
     def dispatch(self, cpu, address, size, _):
-        sym = self.stubs[address]
+        sym = self.module.stubs[address]
         if sym.address:
             cpu.reg_write(self.pc, sym.address)
             return
@@ -122,52 +103,21 @@ class MacWorld(World):
         else:
             raise ValueError(f"Unexpected Mac movement dependency: {name}")
 
-
-class Intel(MacWorld):
-    # The Darwin i386 ABI aligns the stack immediately before CALL.
-    stack = STACK - 4
-
-    def __init__(self, image):
-        super().__init__(Uc(UC_ARCH_X86, UC_MODE_32), image)
-        self.cpu.reg_write(UC_X86_REG_FPCW, 0x037F)
-        # Load the host math result into ST(0) and return to the caller.
-        self.cpu.mem_write(LOAD, b"\xdd\x05" + struct.pack("<I", RESULT) + self.ret)
-
     def argument_fp(self, narrow):
+        if self.module.powerpc:
+            bits = self.cpu.reg_read(UC_PPC_REG_FPR1)
+            return struct.unpack(">d", struct.pack(">Q", bits))[0]
         return self.read(self.cpu.reg_read(UC_X86_REG_ESP) + 4, "f" if narrow else "d")[
             0
         ]
 
     def result_fp(self, value):
-        self.write(RESULT, "d", value)
-        self.cpu.reg_write(self.pc, LOAD)
-
-
-class PowerPC(MacWorld):
-    endian = ">"
-    pc = UC_PPC_REG_PC
-    result = UC_PPC_REG_3
-    ret = bytes.fromhex("4e800020")  # blr
-
-    def __init__(self, image):
-        super().__init__(Uc(UC_ARCH_PPC, UC_MODE_PPC32 | UC_MODE_BIG_ENDIAN), image)
-        self.cpu.reg_write(UC_PPC_REG_MSR, 0x2000)  # enable floating point
-
-    def prepare(self):
-        self.cpu.reg_write(UC_PPC_REG_1, STACK)
-        self.cpu.reg_write(UC_PPC_REG_LR, RETURN)
-        self.cpu.reg_write(UC_PPC_REG_3, MOVE)
-
-    def arguments(self, count):
-        return tuple(self.cpu.reg_read(UC_PPC_REG_3 + i) for i in range(count))
-
-    def argument_fp(self, narrow):
-        bits = self.cpu.reg_read(UC_PPC_REG_FPR1)
-        return struct.unpack(">d", struct.pack(">Q", bits))[0]
-
-    def result_fp(self, value):
-        bits = struct.unpack(">Q", struct.pack(">d", value))[0]
-        self.cpu.reg_write(UC_PPC_REG_FPR1, bits)
+        if self.module.powerpc:
+            bits = struct.unpack(">Q", struct.pack(">d", value))[0]
+            self.cpu.reg_write(UC_PPC_REG_FPR1, bits)
+        else:
+            self.write(RESULT, "d", value)
+            self.cpu.reg_write(self.pc, LOAD)
 
 
 def movement_symbols(image):
@@ -197,7 +147,7 @@ def main():
     for module, arch, image in images(args.dmg):
         if module == "engine":
             continue
-        world = {"i386": Intel, "ppc": PowerPC}[arch](image)
+        world = MacWorld(image)
         compare_world(f"Mac 1.1.2 {arch} {module}", world, fields, expected)
         for symbol, addr in world.movement.items():
             rows.append(
