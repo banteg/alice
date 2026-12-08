@@ -196,11 +196,15 @@ Both original runs follow the same [39 visits to 36 maps](tests/port/campaign.ts
 | Command | What it verifies |
 |---|---|
 | `just campaign-reference` | Checks all 105 [original recordings](tools/README.md#recordings) against the native client and compares both routes with the fixture. Requires the two local ZIPs and 2000 media. |
-| `just campaign --difficulty easy` | From New Game, [solve all three mirror rooms](tests/port/easy/keep-exit.txt) and enter the Queen’s Lair on easy. |
+| `just campaign --difficulty easy` | Plays from New Game through all 38 exits, [the mirror rooms](tests/port/easy/keep-exit.txt), [both Queens](tests/port/easy/qlair-ending.txt), the entire ending movie and credits, then returns to the main menu. |
 | `just campaign --difficulty medium` | Plays New Game on medium through the village, [Pandemonium](tests/port/pandemonium-exit.txt) and the [splitting room](tests/port/fortress1-exit.txt) to `fortress2`. Uses keyboard and mouse events, including Escape to skip some scenes. |
 | `just campaign --mode probe --restore` | Exercises all 38 transitions in order and opens each automatic save in a fresh process. It invokes 26 level-change effects and twelve script map commands directly, bypassing the puzzles, fights and trigger conditions that lead to them. |
 
-`just campaign` runs both difficulties and the assisted probe against both editions using disposable profiles. Use `--mode input` to play only the two input routes. Add `--restore` to reopen transition saves, or `--edition disc-2000` or `--edition win-2011` to select one edition. Each run leaves a log, a replay script and a verified visit table under `build/campaign/<edition>/` in `input/` (medium), `input/easy/` or `probe/`. The [test driver](tools/README.md#campaign-driver) is built separately from the app. A complete input-only playthrough and the ending remain unverified.
+The easy route finished on both editions with keyboard and mouse events, including Escape for some earlier scenes. It takes 125,192 fixed 50 ms ticks and uses no console commands, reloads or assisted exits. The [ending checks](tools/campaign_ending.py) follow the attached Queen as she moves, verify combat damage and the second Queen’s scripted death, and require all 1,952 movie frames before the credits. The final Escape returns to the main menu.
+
+`just campaign` runs both difficulties and the assisted probe against both editions using disposable profiles. Use `--mode input` for the two input routes. Add `--restore` to reopen every automatic save in a fresh process, or `--edition disc-2000` or `--edition win-2011` to select one edition. The easy run writes 40 saves including the opening village and the checkpoint between the Queens. Each run leaves a log, a replay script and a verified visit table under `build/campaign/<edition>/` in `input/` (medium), `input/easy/` or `probe/`. The [test driver](tools/README.md#campaign-driver) is built separately from the app.
+
+Run `just seek` after the easy campaign to check the same journal while drawing every 60th frame. The rehearsal matches 296,826 observations per edition, including every tick of player state.
 
 ### Audio and movies
 

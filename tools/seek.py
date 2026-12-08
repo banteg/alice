@@ -35,6 +35,10 @@ def observations(text, *, arrival=None):
                 "WATER ",
                 "DEAD_TIME ",
                 "WALL_BREAK ",
+                "QUEEN ",
+                "MENU ",
+                "ROQ end ",
+                "trFMV::play()",
                 "MODEL frame=",
                 "ARCHIVE ",
                 "EXIT ",
@@ -48,8 +52,16 @@ def compare(binary, edition, reference, out, interval):
     journal = reference / "input.txt"
     actions = list(events(journal))
     frames, action = actions[-1]
-    require(action == "sample control", "Use a complete campaign journal")
-    extra = [] if (frames, "sample models") in actions else [(frames, "sample models")]
+    require(
+        action in ("sample control", "sample main-menu"),
+        "Use a complete campaign journal",
+    )
+    # The player is gone by the time credits roll. Compare the last active
+    # model sample before the ending, then play the remaining menu actions.
+    player = frames
+    if action == "sample main-menu":
+        player = max(n for n, op in actions if op == "sample models")
+    extra = [] if (player, "sample models") in actions else [(player, "sample models")]
     expected = observations((reference / "game.log").read_text())
     image = out / "arrival.png"
     image.unlink(missing_ok=True)
@@ -64,11 +76,15 @@ def compare(binary, edition, reference, out, interval):
         ) as game:
             # Keep all game actions identical. Ask for a real render on the
             # last tick even when it is between the regularly drawn frames.
-            game.replay_events([*actions, *extra, (frames, f"capture {image}")])
+            actions.append((frames, f"capture {image}"))
+            game.replay_events([*(row for row in actions if row[0] <= player), *extra])
             require(
-                game.models.get(0, {}).get("origin") == game.state["origin"],
-                "Player model and client origin disagree at the last tick",
+                game.state["client"] == "8"
+                and game.models.get(0, {}).get("origin") == game.state["origin"],
+                f"Player model and client origin disagree at tick {player}",
             )
+            if player < frames:
+                game.replay_events((n - player, op) for n, op in actions if n > player)
         require(image.stat().st_size > 4096, f"Missing capture in {out}")
     actual = observations(
         (out / "game.log").read_text(), arrival=frames if extra else None
