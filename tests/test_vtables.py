@@ -1,4 +1,4 @@
-"""Small 32-bit MSVC RTTI graph with a cycle from a base back to its hierarchy."""
+"""Small 32-bit virtual tables with and without compiler type records."""
 
 import sys
 import unittest
@@ -7,7 +7,7 @@ from struct import pack, pack_into
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from link_audit import Contribution, Region, Symbol, anchors
-from vtables import Block, locate
+from vtables import Block, locate, locate_registered
 
 TEXT, DATA, CONST = 0x1000, 0x2000, 0x3000
 TYPE, BASE, ARRAY, TREE, ROOT = (f"??_R{i}X" for i in range(5))
@@ -55,7 +55,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(info[TABLE], CONST + 92)
         self.assertEqual(info[BASE], CONST)
         self.assertEqual(methods, {"a": TEXT, "b": TEXT + 12})
-        self.assertEqual(tables[TABLE][-1], list(methods.items()))
+        self.assertEqual(tables[TABLE].slots, list(methods.items()))
 
     def test_corrupt_hierarchy(self):
         self.raw[48] = 2
@@ -94,3 +94,83 @@ class TableTests(unittest.TestCase):
         _, methods, _ = self.locate()
         with self.assertRaisesRegex(ValueError, "disagrees"):
             anchors([(body, TEXT + 2)], {}, methods)
+
+
+class RegisteredTableTests(unittest.TestCase):
+    def setUp(self):
+        self.classes = {"X": DATA, "Y": DATA + 64}
+        self.blocks = {
+            f"??_7{name}@@6B@": Block(
+                0,
+                bytes(8),
+                ((0, f"?classinfo@{name}@@UAEPAVClassDef@@XZ"), (4, "shared")),
+            )
+            for name in self.classes
+        }
+        self.text = bytearray(64)
+        for off, address in zip((0, 16), self.classes.values(), strict=True):
+            pack_into("<BIB", self.text, off, 0xB8, address, 0xC3)
+        self.raw = bytearray(pack("<6I", TEXT, TEXT + 32, TEXT + 16, TEXT + 32, 0, 0))
+        self.fixups = {TEXT + 1, TEXT + 17, CONST, CONST + 4, CONST + 8, CONST + 12}
+
+    def locate(self):
+        def fixups(start, n, offsets):
+            return (
+                sorted(p - start for p in self.fixups if start <= p < start + n)
+                == offsets
+            )
+
+        parts = {
+            b".text": Region(TEXT, bytes(self.text), len(self.text)),
+            b".rdata": Region(CONST, bytes(self.raw), len(self.raw)),
+        }
+        return locate_registered(self.blocks, parts, fixups, self.classes)
+
+    def test_shared_method_and_adjacent_tables(self):
+        info, methods, tables = self.locate()
+        self.assertEqual(info[TABLE], CONST)
+        self.assertEqual(methods["shared"], TEXT + 32)
+        self.assertEqual(tables[TABLE].boundary, "getter")
+        self.assertEqual(tables["??_7Y@@6B@"].boundary, "noncode")
+
+    def test_open_boundary_does_not_extend_table(self):
+        pack_into("<I", self.raw, 16, TEXT + 40)
+        _, _, tables = self.locate()
+        self.assertEqual(tables["??_7Y@@6B@"].boundary, "open")
+        self.assertEqual(len(tables["??_7Y@@6B@"].slots), 2)
+
+    def test_inherited_getter_is_not_a_unique_table(self):
+        pack_into("<I", self.raw, 16, TEXT)
+        self.fixups.add(CONST + 16)
+        info, methods, tables = self.locate()
+        self.assertNotIn(TABLE, info)
+        self.assertNotIn(self.blocks[TABLE].fields[0][1], methods)
+        self.assertEqual(tables[TABLE].references, 2)
+        self.assertEqual(tables[TABLE].slots, [])
+
+    def test_different_addresses_for_shared_method(self):
+        pack_into("<I", self.raw, 12, TEXT + 40)
+        with self.assertRaisesRegex(ValueError, "Inconsistent"):
+            self.locate()
+
+    def test_missing_getter_fixup(self):
+        self.fixups.remove(TEXT + 1)
+        with self.assertRaisesRegex(ValueError, "classinfo fixups"):
+            self.locate()
+
+    def test_missing_table_fixup(self):
+        self.fixups.remove(CONST + 4)
+        with self.assertRaisesRegex(ValueError, "record fixups"):
+            self.locate()
+
+    def test_overlapping_tables(self):
+        fields = self.blocks[TABLE].fields + ((8, "extra"),)
+        self.blocks[TABLE] = Block(0, bytes(12), fields)
+        with self.assertRaisesRegex(ValueError, "overlaps"):
+            self.locate()
+
+    def test_misplaced_classinfo(self):
+        fields = ((0, "other"), (4, self.blocks[TABLE].fields[0][1]))
+        self.blocks[TABLE] = Block(0, bytes(8), fields)
+        with self.assertRaisesRegex(ValueError, "slot layout"):
+            self.locate()

@@ -1,4 +1,4 @@
-"""Locate MSVC's 32-bit virtual tables through the original RTTI, before looking at code."""
+"""Locate 32-bit virtual tables from MSVC RTTI or Alice's own class records."""
 
 from collections import Counter, defaultdict
 from struct import pack, unpack_from
@@ -9,20 +9,27 @@ from link_audit import anchors, object_parts
 from probe_pmove import DIR32, u32
 
 TABLE_HEADER = [
+    "build",
     "module",
     "table",
     "address",
+    "boundary",
     "locator",
     "descriptor",
     "hierarchy",
+    "classinfo",
+    "getter",
+    "references",
     "slots",
     "located",
     "equal",
     "unresolved",
     "different",
+    "fixups",
     "external",
 ]
 METHOD_HEADER = [
+    "build",
     "module",
     "method",
     "address",
@@ -42,12 +49,24 @@ class Block(NamedTuple):
     fields: tuple[tuple[int, str], ...]
 
 
+class Table(NamedTuple):
+    address: int | None
+    slots: list[tuple[str, int]]
+    boundary: str
+    locator: int | None = None
+    descriptor: int | None = None
+    hierarchy: int | None = None
+    classinfo: int | None = None
+    getter: int | None = None
+    references: int | None = None
+
+
 def record(mapping, symbol, value):
     if mapping.setdefault(symbol, value) != value:
         raise ValueError(f"Inconsistent definitions or locations for {symbol}")
 
 
-def compiled_tables(objects):
+def compiled_tables(objects, *, rtti=True):
     """Require all object copies of a table or type record to agree."""
     blocks, weak = {}, {}
     for _, obj in objects:
@@ -73,8 +92,15 @@ def compiled_tables(objects):
             section, _, data, rel, count = parts[sym.section - 1]
             vtable = sym.name.startswith("??_7")
             descriptor = sym.name.startswith("??_R0")
+            if not rtti and descriptor:
+                # Exception handling can emit type names even with /GR-.
+                continue
             expected = b".rdata" if vtable else b".data" if descriptor else b".rdata$r"
-            if section != expected or sym.value != (4 if vtable else 0):
+            if (
+                section != expected
+                or sym.value != (4 if vtable and rtti else 0)
+                or (not rtti and not vtable)
+            ):
                 raise ValueError(f"Unexpected placement of {sym.name}")
             fields = {}
             for i in range(count):
@@ -184,15 +210,104 @@ def locate(blocks, parts, correct_fixups):
             if not 0 <= target - text.start < text.size:
                 raise ValueError(f"Invalid method address in {name}")
             record(methods, symbol, target)
-        tables[name] = (address, root, descriptor, info[col.fields[1][1]], slots)
+        tables[name] = Table(
+            address, slots, "noncode", root, descriptor, info[col.fields[1][1]]
+        )
     if blocks.keys() - info.keys():
         raise ValueError("Unvisited RTTI records")
     return info, methods, tables
 
 
-def verify(module, objects, located, parts, definitions, called, fixups, writer, rows):
-    blocks, weak = compiled_tables(objects)
-    info, methods, tables = locate(blocks, parts, fixups)
+def locate_registered(blocks, parts, correct_fixups, classes):
+    """Follow the first virtual method back to its registered ClassDef."""
+    text, const = parts[b".text"], parts[b".rdata"]
+    getters = {}
+    for name, address in sorted(classes.items()):
+        # The x86 getter is mov eax, &ClassInfo followed by ret. The
+        # ClassDef address was decoded from the registration, independently
+        # of this instruction, the table contents and the code search.
+        code = b"\xb8" + pack("<I", address) + b"\xc3"
+        getter = unique(text, code, name)
+        if not correct_fixups(getter, len(code), [1]):
+            raise ValueError(f"Incorrect classinfo fixups for {name}")
+        record(getters, getter, name)
+
+    # A derived class can inherit its parent's getter. Count every aligned
+    # occurrence before using any other slots. Never pick a candidate because
+    # its method bodies compare better.
+    references = defaultdict(list)
+    for off in range(0, len(const.raw) - 3, 4):
+        target = u32(const.raw, off)
+        if target in getters:
+            references[target].append(const.start + off)
+    info, methods, tables = {}, {}, {}
+    for getter, name in getters.items():
+        key = f"??_7{name}@@6B@"
+        block = blocks[key]
+        if (
+            block.offset
+            or not block.fields
+            or block.fields[0][1] != f"?classinfo@{name}@@UAEPAVClassDef@@XZ"
+            or len(block.data) != 4 * len(block.fields)
+            or [off for off, _ in block.fields] != list(range(0, len(block.data), 4))
+        ):
+            raise ValueError(f"Unexpected classinfo slot layout for {name}")
+        locations = references[getter]
+        if not locations:
+            raise ValueError(f"Missing classinfo pointer for {name}")
+        table = Table(
+            None,
+            [],
+            "shared",
+            classinfo=classes[name],
+            getter=getter,
+            references=len(locations),
+        )
+        if len(locations) != 1:
+            tables[key] = table
+            continue
+        (address,) = locations
+        record(info, key, address)
+        slots = read_block(block, const, address, correct_fixups)
+        for index, (symbol, target) in enumerate(slots):
+            if not 0 <= target - text.start < len(text.raw):
+                raise ValueError(f"Invalid method address in {key}")
+            if index and target in getters:
+                raise ValueError(f"Class table overlaps another getter in {key}")
+            record(methods, symbol, target)
+        # Adjacent tables lack an RTTI header. A further code pointer could
+        # start an unregistered table or extend this one. Report that boundary
+        # as open and never read past the slots present in the object.
+        end = address - const.start + len(block.data)
+        following = u32(const.raw, end) if end + 4 <= len(const.raw) else 0
+        boundary = "noncode"
+        if following in getters:
+            boundary = "getter"
+        elif 0 <= following - text.start < text.size:
+            boundary = "open"
+        tables[key] = table._replace(address=address, slots=slots, boundary=boundary)
+    return info, methods, tables
+
+
+def verify(
+    build,
+    module,
+    objects,
+    located,
+    parts,
+    definitions,
+    called,
+    fixups,
+    classes,
+    writer,
+    rows,
+):
+    rtti = build == "win-2011" and module != "cgamex86"
+    blocks, weak = compiled_tables(objects, rtti=rtti)
+    if rtti:
+        info, methods, tables = locate(blocks, parts, fixups)
+    else:
+        info, methods, tables = locate_registered(blocks, parts, fixups, classes)
     # Keep this layer separate from both the primary search and call votes.
     # Only use method identities from the vtables, never a conjectured weak
     # fallback. The latter gets its own comparison at the observed address.
@@ -201,8 +316,8 @@ def verify(module, objects, located, parts, definitions, called, fixups, writer,
     primary = {a for _, a in located}
     direct = {a for a, _ in called}
     uses = defaultdict(list)
-    for name, (*_, slots) in tables.items():
-        for index, (method, _) in enumerate(slots):
+    for name, table in tables.items():
+        for index, (method, _) in enumerate(table.slots):
             uses[method].append((name, index))
     results = {}
     for name, address in sorted(methods.items()):
@@ -224,6 +339,7 @@ def verify(module, objects, located, parts, definitions, called, fixups, writer,
         )
         rows.writerow(
             [
+                build,
                 module,
                 name,
                 f"0x{address:08x}",
@@ -236,26 +352,39 @@ def verify(module, objects, located, parts, definitions, called, fixups, writer,
                 verdict,
             ]
         )
-    for name, (address, locator, descriptor, hierarchy, slots) in tables.items():
-        grades = Counter(results[s] for s, _ in slots)
+
+    def hex_address(address):
+        return f"0x{address:08x}" if address is not None else "-"
+
+    for name, table in tables.items():
+        grades = Counter(results[s] for s, _ in table.slots)
         writer.writerow(
             [
+                build,
                 module,
                 name,
-                f"0x{address:08x}",
-                f"0x{locator:08x}",
-                f"0x{descriptor:08x}",
-                f"0x{hierarchy:08x}",
-                len(slots),
-                sum(s in known for s, _ in slots),
+                hex_address(table.address),
+                table.boundary,
+                hex_address(table.locator),
+                hex_address(table.descriptor),
+                hex_address(table.hierarchy),
+                hex_address(table.classinfo),
+                hex_address(table.getter),
+                table.references or "-",
+                len(table.slots),
+                sum(s in known for s, _ in table.slots),
                 grades["equal"],
                 grades["unresolved"],
                 grades["different"],
+                grades["fixups"],
                 grades["external"],
             ]
         )
     print(
+        build,
         module,
+        sum(t.address is not None for t in tables.values()),
+        "/",
         len(tables),
         "virtual tables,",
         sum(map(len, uses.values())),

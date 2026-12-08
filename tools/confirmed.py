@@ -143,7 +143,7 @@ def coverage(out):
             for row in csv.DictReader(stream, delimiter="\t"):
                 if row["module"] == "renderer.lib":
                     continue
-                build = row.get("build", "win-2011")
+                build = row["build"]
                 image = stages[build, row["module"]]
                 if step == "search" and row["link_evidence"] not in (
                     "fixed",

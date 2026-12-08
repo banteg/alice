@@ -116,14 +116,18 @@ All 221 registered factories in the 2011 game DLL agree on fixed bytes and base 
 
 ### Virtual methods
 
-The [2011 virtual tables](analysis/vtables.tsv) contain 6,454 entries across 347 tables. Following type information and checking each class hierarchy located 1,363 distinct [method targets](analysis/virtual-methods.tsv). Where code search already identified a method by name, all 511 addresses agree. Reused methods count once per image.
+The [2011 engine and game virtual tables](analysis/vtables.tsv) contain 6,454 entries across 347 tables. Following type information and checking each class hierarchy located 1,363 distinct [method targets](analysis/virtual-methods.tsv). Where code search already identified a method by name, all 511 addresses agree. Reused methods count once per image.
 
 | 2011 image | Tables | Slots | Complete bodies | Unresolved operands | Different | External |
 |---|---:|---:|---:|---:|---:|---:|
 | Engine | 81 | 999 | 52 | 233 | 1 | 1 |
 | Game | 266 | 5,455 | 229 | 847 | 0 | 0 |
 
-Of the 281 complete comparisons, **184 starts and 2,750 bytes** are additional to the code search, checked direct calls and registrations. This includes two 30-byte `Event` destructors compared against the compiler's [weak fallback](tools/README.md#virtual-tables). Only `UIMultiLineEdit::KeyEvent` still differs in code. The 2011 client disables runtime type information and the 2000 images lack this class inventory.
+Of the 281 complete comparisons, **184 starts and 2,750 bytes** are additional to the code search, checked direct calls and registrations. This includes two 30-byte `Event` destructors compared against the compiler's [weak fallback](tools/README.md#virtual-tables). Only `UIMultiLineEdit::KeyEvent` still differs in code in this set.
+
+The 2000 images and the 2011 client lack these type records. In those six images the game's own class registrations lead to 507 short `classinfo()` methods. Each returns its registered class address. For 499 of them just one aligned pointer in read-only data identifies the first slot of a virtual table. Eight getters have multiple references because subclasses inherit them.
+
+The 499 tables supply **11,176 slots and 2,254 method names** across those images. All 754 methods also located by name in the code search agree on address. The initial comparison found 581 equal bodies, 1,512 with unresolved operands, 81 with different fixed bytes and 80 with different base fixups. For 31 tables, another code pointer follows the expected slots and the exact end remains open.
 
 The virtual table predicted the address of `UIMultiLineEdit::Draw` before the code search could identify it. Inlining the two differences used for text width and selection length in the temporary VC9 source reproduced all 1,960 fixed bytes at `0x004cd260`. Of its 52 relocations, 32 resolve independently and 20 use other callers as evidence. This 2,168-byte body belongs to the corroborated tier.
 
@@ -133,11 +137,11 @@ The [combined count](analysis/confirmed.tsv) includes a function only after the 
 
 | Build | Engine starts | Client starts | Game starts | Total starts | Bytes |
 |---|---:|---:|---:|---:|---:|
-| 2000 demo | 553 | 152 | 692 | 1,397 | 112,312 |
-| 2000 disc | Unknown | 152 | 713 | 865 | 60,067 |
-| 2011 | 794 | 182 | 1,302 | 2,278 | 130,484 |
+| 2000 demo | 670 | 163 | 1,102 | 1,935 | 123,976 |
+| 2000 disc | Unknown | 163 | 1,153 | 1,316 | 69,987 |
+| 2011 | 794 | 189 | 1,302 | 2,285 | 130,548 |
 
-In 2011, the virtual tables supply 184 new addresses and complete comparisons for 12 previously located functions. The [additional operands](analysis/metadata.tsv) then account for **414 more starts and 10,935 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.
+In 2011, the virtual tables add complete comparisons for 198 starts. The [additional operands](analysis/metadata.tsv) then account for **419 more starts and 10,965 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.
 
 ### Player events
 

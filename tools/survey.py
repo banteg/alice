@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from functools import lru_cache, partial
+from functools import lru_cache
 from pathlib import Path
 
 import confirmed
@@ -304,7 +304,6 @@ def scan(
     issues,
     strings,
     callees,
-    vtable_writers=None,
 ):
     image_sections = image_parts(data)
     size, find, correct_fixups = matcher(data, image_sections[b".text"])
@@ -467,8 +466,13 @@ def scan(
         located, definitions, exact, image_sections, correct_fixups
     )
     metadata = confirmed.Metadata()
-    if vtable_writers:
+    calls = [(body, called[i]) for i, body in pending if i in called]
+
+    def finish(registered, vtable_writers):
+        # The 2000 images and 2011 client supply ClassDef pointers in
+        # registration code, independently of any virtual method search.
         info, methods = vtables.verify(
+            build,
             module,
             objects,
             located,
@@ -476,18 +480,18 @@ def scan(
             definitions,
             exact,
             correct_fixups,
+            {name: entry.info for name, entry in registered.items()},
             *vtable_writers,
         )
         for name, address in info.items():
             metadata.bind(name, address)
         for name, address in methods.items():
             metadata.bind(name, address, entry="virtual")
-    calls = [(body, called[i]) for i, body in pending if i in called]
-    # Defer the independent retry until all class and event checks are done.
-    retry = partial(
-        metadata.compare, located, calls, definitions, image_sections, correct_fixups
-    )
-    return located, image_sections, check, metadata, retry, excluded
+        return metadata.compare(
+            located, calls, definitions, image_sections, correct_fixups
+        )
+
+    return located, image_sections, check, metadata, finish, excluded
 
 
 def compare_renderer(library, objects, path):
@@ -795,12 +799,10 @@ def main():
                             issues,
                             strings,
                             callees,
-                            # The client disables RTTI for every C++ file.
-                            vtable_writers if vc9 and mod != "cgamex86" else None,
                         )
                         if result is None:
                             continue
-                        located, regions, check, metadata, retry, excluded = result
+                        located, regions, check, metadata, finish, excluded = result
                         if mod in LAYOUTS:
                             for row in layout_rows(located, regions, LAYOUTS[mod]):
                                 layouts.writerow([build, mod, *row])
@@ -830,7 +832,7 @@ def main():
                             check,
                             metadata,
                         )
-                        for row in retry():
+                        for row in finish(registered, vtable_writers):
                             additional.writerow([build, mod, *row])
                         if mod == "fgamex86":
                             verify_player_events(
