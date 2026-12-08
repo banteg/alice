@@ -71,6 +71,7 @@ def vc6_compatibility(stage, sdk):
     vc6_string_calls(root)
     constructors(root)
     demo_aliases(root)
+    demo_engine(root)
     change(
         root,
         "common/uiwidget3d.h",
@@ -137,6 +138,28 @@ def demo_aliases(root):
         b"\t\t\tfound[numfound++] = *ptr;",
         2,
     )
+
+
+def demo_engine(root):
+    # These anchors are exclusive to the 2000 engine. Only the demo has an
+    # accessible reference for these functions. Leave VC9 and the port alone.
+    change(root, "qcommon/q_shared.h", b'BASEGAME\t\t\t"base"', b'BASEGAME\t\t\t"demo"')
+    change(root, "qcommon/cl_main.c", b'"sound/music/intro"', b'"music/intro"', 2)
+    change(
+        root, "win32/win_input.c", b'"joy_threshold", "0.2"', b'"joy_threshold", "0.15"'
+    )
+    # The two journal diagnostics call the independently located Com_DPrintf.
+    # The cache hit in the same function still calls Com_Printf.
+    for msg in (b"Loading %s from journal file.", b"Writing %s to journal file."):
+        change(root, "qcommon/files.c", b'Com_Printf( "' + msg, b'Com_DPrintf( "' + msg)
+    # These two go to the CRT routine that formats directly to _iob[1].
+    change(
+        root,
+        "qcommon/cl_main.c",
+        b'Com_Printf( "recursive shutdown',
+        b'printf( "recursive shutdown',
+    )
+    change(root, "qcommon/cm_polylib.c", b'Com_Printf ("(%5.1f,', b'printf ("(%5.1f,')
 
 
 def renderer_source(stage):

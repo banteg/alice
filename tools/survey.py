@@ -218,6 +218,49 @@ def loading_headers(repo, stage, remaster):
     )
 
 
+def demo_output(located, image):
+    """Check the two CRT diagnostics independently of the Com_Printf family."""
+    text = image[b".text"]
+    calls = defaultdict(set)
+    sources = set()
+    for body, address in located:
+        for ref in body.refs:
+            name = ref.symbol.name
+            if name in ("_printf", "_fprintf"):
+                calls[name].add(ref.target(body.code, address, text.raw, text.start))
+                if name == "_printf":
+                    sources.add((body.entry.name, ref.offset))
+    if sources != {("_CL_Shutdown", 0x1C), ("_pw", 0x31)}:
+        raise ValueError(f"Unexpected demo printf sites: {sources}")
+    (printf,) = calls["_printf"]
+    (fprintf,) = calls["_fprintf"]
+    # VC6 _iob contains three consecutive 32-byte FILEs. The selected
+    # stream has _IOWRT and descriptor 1, between stdin and stderr.
+    pos = printf - text.start
+    if text.raw[pos : pos + 3] != b"\x53\x56\xbe":
+        raise ValueError("Missing demo printf stream load")
+    stream = u32(text.raw, pos + 3)
+    for i, flags in enumerate((0x101, 2, 2)):
+        fields = flags.to_bytes(4, "little") + i.to_bytes(4, "little")
+        if not image[b".data"].contains(stream + (i - 1) * 32 + 12, fields):
+            raise ValueError("Demo printf does not use stdout")
+
+    def callee(call):
+        offset = call - text.start
+        if text.raw[offset] != 0xE8:
+            raise ValueError("Missing direct call in demo formatted output")
+        return (call + 5 + u32(text.raw, offset + 1)) & 0xFFFFFFFF
+
+    # Both wrappers set up buffering, format the arguments and flush.
+    for a, b in ((0x11, 0xE), (0x22, 0x1F), (0x2B, 0x28)):
+        if callee(printf + a) != callee(fprintf + b):
+            raise ValueError("Demo printf and fprintf use different output routines")
+    print(
+        "Demo diagnostics: two printf calls, stdout and three shared helpers",
+        flush=True,
+    )
+
+
 def string_calls(build, module, located, region, writer):
     """Record the actual callees, including the short string comparison wrappers."""
     counts = Counter()
@@ -282,6 +325,8 @@ def scan(build, module, data, objects, ledger, details, links, issues, strings):
             ]
         )
     results, word_counts, conflicts = audit(located, image_sections)
+    if build == "demo-2000" and module == "alice":
+        demo_output(located, image_sections)
     if build.endswith("-2000"):
         string_calls(build, module, located, image_sections[b".text"], strings)
     for row in rows:
