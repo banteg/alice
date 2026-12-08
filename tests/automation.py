@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from campaign import (
     EASY,
+    ENDING,
     MEDIUM,
     check_arena,
     check_causeway,
@@ -29,6 +30,7 @@ from campaign import (
     recording,
     validate,
 )
+from campaign_ending import check_credits, check_essences, check_queens
 from campaign_route import route
 from chess_course import COURSES, check_boards
 from control import Game, check_action, events
@@ -58,7 +60,7 @@ class AutomationTests(unittest.TestCase):
             self.assertFalse(game.models)
 
     def test_live_routes(self):
-        for skill, legs in (("easy", EASY), ("medium", MEDIUM)):
+        for skill, legs in (("easy", (*EASY, ENDING)), ("medium", MEDIUM)):
             for name in legs:
                 with self.subTest(difficulty=skill, leg=name):
                     keys = set()
@@ -675,6 +677,84 @@ class AutomationTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_encounter("hatter2", bad)
+
+    def test_queen_battles_require_damage_and_the_scripted_deaths(self):
+        log = """FULL_STATS time=0 health=100 mana=100
+FULL_STATS time=400 health=100 mana=100
+TRIGGER time=500 entity=7 model=*18 thread=QLair_Cinema1
+MODEL frame=1 entity=46 parent=47 origin=0,0,0 world=1,2,3 name=models/c_queen1.tik
+MODEL frame=2 entity=46 parent=47 origin=0,0,0 world=4,5,6 name=models/c_queen1.tik
+DAMAGE time=600 entity=46 model=models/c_queen1.tik amount=10 health=1090
+QUEEN time=700 entity=46 model=models/c_queen1.tik state=PAIN_TO_WOUNDED health=1090
+DAMAGE time=800 entity=46 model=models/c_queen1.tik amount=1091 health=-1
+FULL_STATS time=900 health=100 mana=100
+FULL_STATS time=1000 health=100 mana=100
+ARCHIVE write slot=q time=1100 health=100 mana=100 origin=-1080,3928,893 velocity=0,0,0 angles=0,45,0
+TRIGGER time=1200 entity=67 model=*27 thread=MoveQueen4
+TRIGGER time=1300 entity=61 model=*21 thread=MoveQueen1
+TRIGGER time=1400 entity=50 model=*20 thread=MoveQueen1
+TRIGGER time=1500 entity=62 model=*22 thread=MoveQueen2
+TRIGGER time=1600 entity=63 model=*23 thread=MoveQueen2
+TRIGGER time=1700 entity=64 model=*24 thread=MoveQueen3
+DAMAGE time=1800 entity=57 model=models/c_q2_body.tik amount=50 health=1050
+DAMAGE time=1900 entity=57 model=models/c_q2_body.tik amount=100 health=950
+QUEEN time=2000 entity=57 model=models/c_q2_body.tik state=START_DEATH health=950
+QUEEN time=2100 entity=57 model=models/c_q2_body.tik state=DEATH health=950
+"""
+        self.assertEqual(check_queens(log, "q"), 2100)
+        for old, new in (
+            ("world=4,5,6", "world=1,2,3"),
+            ("health=-1", "health=1"),
+            ("origin=-1080", "origin=1080"),
+            ("MoveQueen4", "MoveQueen1"),
+            ("amount=100 health=950", "amount=1 health=1049"),
+            ("time=2100 entity=57", "time=2100 entity=58"),
+            ("state=DEATH", "state=FIGHT"),
+        ):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                check_queens(log.replace(old, new), "q")
+
+    def test_queen_refills_require_health_on_each_bank(self):
+        states = []
+        for origin in ("-120,3784,912", "960,4896,904", "-16,5768,972"):
+            for health in ("80", "100"):
+                states.append(
+                    {"origin": origin, "health": health, "time": str(len(states))}
+                )
+        check_essences(states, 0)
+        for change in ({"origin": "0,0,0"}, {"health": "90"}):
+            with self.assertRaises(ValueError):
+                check_essences([*states[:-1], states[-1] | change], 0)
+
+    def test_ending_must_reach_credits_and_return_to_main(self):
+        log = """trFMV::play(), playing ending.roq
+Playing mp3
+INPUT frame=10 sample ending
+NATIVE frame=10 client=9 server=0
+NATIVE frame=11 client=9 server=0
+ROQ end frames=3 fps=30 bytes=100 size=100
+MENU forced=main
+MENU forced=credits
+INPUT frame=12 sample credits
+NATIVE frame=12 client=1 server=0 menu=1 gui=1
+INPUT frame=13 down Escape
+MENU return=main
+INPUT frame=14 up Escape
+INPUT frame=15 sample main-menu
+NATIVE frame=15 client=1 server=0 menu=1 gui=1
+"""
+        check_credits(log, (3, 30, 100))
+        for old, new in (
+            ("bytes=100", "bytes=99"),
+            ("frames=3", "frames=2"),
+            ("forced=credits", "forced=main"),
+            ("frame=12 sample", "frame=10 sample"),
+            ("return=main", "return=credits"),
+            ("gui=1", "gui=0"),
+            ("Playing mp3", "INPUT frame=10 down Escape\nPlaying mp3"),
+        ):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                check_credits(log.replace(old, new), (3, 30, 100))
 
     def test_transition_evidence(self):
         rows = route()[:2]

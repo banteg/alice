@@ -23,7 +23,8 @@ def snapshots(log):
     ]
 
 
-def check(log, name, frames):
+def check_run(log, frames):
+    """Check the host lifecycle even when the session ends outside gameplay."""
     errors = [
         s
         for s in log.splitlines()
@@ -40,6 +41,11 @@ def check(log, name, frames):
         or "----- CL_Shutdown" not in log
     ):
         raise ValueError("Did not complete the requested frames and shut down")
+    return samples
+
+
+def check(log, name, frames):
+    samples = check_run(log, frames)
     for row in samples[-2:]:
         if (row["client"], row["server"], row["valid"]) != ("8", "2", "1"):
             raise ValueError("Missing active client, running server or valid snapshot")

@@ -1,0 +1,525 @@
+# The Queen of Hearts, from the end of the Keep route.
+# Charge the Eyestaff and approach the throne. Let the scene play.
+1 down 8
+1 move 0 -36
+6 up 8
+6 down W
+35 up W
+42 press 3
+138 release 3
+138 down W
+189 up W
+
+# Track the Queen on the moving tentacle. Alternate sides for the
+# respawning essence and switch to the knife while the vial recharges.
+535 sample models
+537 down S
+544 up S
+548 down W
+549 move 1782 0
+555 move -1 0
+558 move 1 0
+561 move -1 0
+564 move 1 0
+567 move -1 0
+570 move 1 0
+573 move -1 0
+576 move 1 0
+579 move -1 0
+582 move 1 0
+588 move -1 0
+594 move 1 0
+597 up W
+598 down W
+599 move -858 0
+602 move -8 0
+605 move -4 0
+608 move -2 0
+614 move -1 0
+634 up W
+635 move -1009 -36
+642 press 1
+647 move -329 -61
+647 down W
+647 down A
+652 move 35 26
+657 move 33 3
+662 move 29 0
+667 move 26 -3
+672 move 26 -3
+672 up W
+677 move 37 -1
+682 move 29 -2
+687 move 44 -2
+687 up A
+692 move 24 -2
+692 down W
+697 move 20 -13
+702 move 28 -15
+707 move 106 -41
+712 move 37 -24
+717 move 32 -23
+717 release 1
+722 move -90 29
+727 move 29 -22
+727 press 1
+732 move 26 -20
+737 move 35 -26
+737 up W
+742 move 39 -18
+742 down S
+747 move 36 4
+747 down D
+751 sample models
+752 move 10 5
+757 move 3 0
+757 up D
+762 move 15 6
+767 move 20 7
+767 up S
+772 move 18 3
+777 move 25 5
+782 move 28 13
+787 move 82 61
+792 move 3 43
+797 move -15 38
+797 release 1
+802 move -21 -71
+807 move -16 19
+807 press 1
+812 move -19 12
+818 release 1
+820 down W
+821 move 1458 0
+827 move 1 0
+833 move -1 0
+839 move 1 0
+841 up W
+842 down W
+843 move 931 0
+846 move 8 0
+849 move 3 0
+852 move 2 0
+855 move 1 0
+879 move -3 0
+880 up W
+881 move 1097 -51
+886 press 1
+888 move -4 10
+888 down D
+893 move -66 -18
+898 move -49 -9
+903 move -49 -10
+908 move -51 -10
+913 move -50 -2
+918 move -47 -12
+923 move -44 -7
+928 move -42 -7
+928 up D
+933 move -23 0
+933 down W
+938 move -19 -3
+938 down D
+943 move -43 3
+948 move -98 51
+953 move -22 36
+958 move 0 32
+958 up D
+958 release 1
+963 move 29 -74
+968 move 21 14
+968 up W
+968 press 1
+973 move 25 10
+973 down W
+973 down D
+978 move 3 3
+983 move -8 -3
+988 move -12 -8
+993 move -16 -9
+993 up W
+993 up D
+998 move 5 -6
+1003 move 21 -5
+1008 move 22 -10
+1013 move 29 -13
+1018 move 37 -16
+1023 move 45 -25
+1028 move 208 -94
+1033 move 107 -48
+1038 move 103 -36
+1038 release 1
+1043 move -222 16
+1048 move 86 -46
+1048 press 1
+1052 sample models
+1053 move 89 -54
+1058 move 149 -72
+1063 move 144 -56
+1068 move 64 -40
+1073 move 1609 -24
+1078 move 593 48
+1083 move 874 293
+1088 move -143 -173
+1093 move 41 10
+1098 move 150 -111
+1103 move 556 -28
+1109 release 1
+
+# Dodge around the outer pillars and return to the center aisle.
+1148 down 1
+1154 up 1
+1168 press 3
+1174 move -886 555
+1174 down S
+1179 move -146 -18
+1184 move -33 -5
+1184 down A
+1189 move -11 -6
+1194 move -1 -6
+1199 move 3 -4
+1199 up A
+1204 move -5 1
+1209 move -6 3
+1209 down A
+1214 move 9 -1
+1214 up A
+1219 move -10 -7
+1219 up S
+1224 move -21 -6
+1224 down W
+1224 down A
+1229 move -6 -10
+1234 move 3 -10
+1239 move 5 -9
+1244 move 8 -8
+1244 up W
+1244 up A
+1249 move -6 0
+1249 down W
+1249 down A
+1254 move -4 6
+1259 move -7 13
+1264 move -4 23
+1269 move 2 32
+1274 move 24 32
+1279 move 40 26
+1279 up W
+1284 move 55 17
+1284 up A
+1289 move 38 7
+1289 down W
+1289 down D
+1294 move 14 -2
+1299 move 4 -7
+1299 up D
+1304 move 11 -12
+1309 move 8 -13
+1314 move 12 -8
+1314 down D
+1319 move -4 -9
+1324 move -5 -11
+1324 up D
+1329 move 24 -19
+1334 move 48 -28
+1334 up W
+1339 move 58 -28
+1344 move 61 -24
+1349 move 60 -24
+1354 move 51 -18
+1359 move 38 -12
+1364 move 27 -6
+1369 move 16 -2
+1374 move 18 -2
+1379 move 44 -15
+1384 move 44 -13
+1389 move 39 -9
+1395 release 3
+1395 down 8
+1400 up 8
+1415 press 1
+1418 move 37 -22
+1423 move 70 27
+1428 move 25 32
+1433 move 12 37
+1438 move -5 37
+1443 move -16 30
+1448 move -24 22
+1453 move -26 12
+1458 move -24 5
+1463 move -20 1
+1468 move -12 -4
+1473 move -13 -3
+1478 move -13 -4
+1483 move -60 -15
+1488 move -28 -14
+1493 move -37 -20
+1493 release 1
+1498 move 69 28
+1503 move -39 -18
+1503 press 1
+1508 move -45 -21
+1513 move -48 -21
+1518 move -47 -17
+1523 move -43 -14
+1528 move -36 -7
+1533 move -47 -37
+1538 move -61 -29
+1543 move -75 -32
+1548 move -84 -30
+1553 move -88 -31
+1558 move -88 -32
+1563 move -85 -32
+1568 move -226 23
+1573 move -149 17
+1578 move -378 70
+1578 release 1
+1583 move 305 -179
+1588 move 1042 370
+1588 press 1
+1592 sample models
+1593 move -171 -93
+1598 move 120 79
+1603 move 106 -22
+1608 move 188 -40
+1614 release 1
+1614 down 1
+1619 up 1
+1668 down W
+1669 move -1684 0
+1672 move -10 0
+1675 move -37 0
+1678 move -42 0
+1681 move -43 0
+1684 move -21 0
+1687 move -6 0
+1690 move -3 0
+1693 move -1 0
+1708 move -1 0
+1711 move -2 0
+1712 up W
+1713 down W
+1714 move -229 0
+1717 move -3 0
+1720 move -1 0
+1723 move -1 0
+1750 move 1 0
+1756 move 478 0
+1759 move 248 0
+1762 move -153 0
+1765 move -209 0
+1768 move 20 0
+1771 move 73 0
+1774 up W
+1775 down W
+1776 move -1272 0
+1797 move -1 0
+1799 up W
+
+# Fire as the Queen slows down. Collect the last refill on the right.
+1801 down 8
+1801 move -104 256
+1806 up 8
+1806 down W
+1823 press 1
+1823 up W
+1826 move -654 -398
+1826 down D
+1831 move -26 -5
+1836 move -29 0
+1836 down W
+1841 move -30 -4
+1846 move -25 -4
+1846 up W
+1846 up D
+1851 move -13 0
+1851 down W
+1856 move -5 -5
+1861 move -7 -8
+1866 move -8 -8
+1871 move -7 -10
+1876 move -89 -8
+1876 down A
+1881 move 28 -12
+1881 up W
+1886 move 37 -1
+1891 move 32 2
+1891 up A
+1896 move 8 2
+1901 move -6 3
+1906 move 0 4
+1911 move 3 3
+1916 move 8 5
+1921 move 11 4
+1926 move 12 4
+1931 move 11 3
+1936 move 8 4
+1941 move 5 2
+1947 move 25 -11
+1948 release 1
+1949 down 1
+1953 up 1
+1968 down 1
+1972 up 1
+1980 move 45 9
+1982 press 3
+1984 move -8 11
+1989 move 26 -19
+1994 move -13 -5
+1999 move -13 -3
+2004 move -12 -2
+2009 move -8 0
+2014 move -7 1
+2019 move -12 1
+2024 move -14 2
+2029 move -12 2
+2034 move -12 1
+2039 move -10 1
+2044 move -9 0
+2049 move -9 -1
+2054 move -8 -1
+2059 move -6 0
+2064 move -5 0
+2069 move -1 2
+2074 move 2 3
+2079 move -1 7
+2084 move 2 6
+2089 move 7 7
+2094 move -109 10
+2099 move 46 3
+2104 move 26 2
+2109 move 20 2
+2115 release 3
+2117 down W
+2117 move 1740 152
+2121 down Space
+2126 up Space
+2145 up W
+2149 down W
+2150 move -559 0
+2153 move -2 0
+2156 move -2 0
+2168 move -1 0
+2174 move 1 0
+2177 up W
+2178 down 8
+2182 up 8
+2196 move 1793 -209
+2203 move -200 200
+2209 down W
+2209 press 1
+2246 up W
+2253 move 840 -145
+2260 move -7 6
+2265 move -4 6
+2270 move 2 4
+2275 move 4 3
+2280 move 6 3
+2284 sample models
+2285 move -106 -95
+
+# Release the button and let both conversations and the autosave finish.
+2291 release 1
+
+# The second Queen. Face the center as she surfaces.
+4621 sample models
+4689 move 55 -55
+4698 press 1
+4870 sample models
+4904 release 1
+
+# Jump east across three stepping stones and collect the large essence.
+4912 move 335 55
+4916 down W
+4950 move 210 0
+4956 down Space
+4961 up Space
+4983 move 60 0
+4985 down Space
+4990 up Space
+5010 move -390 0
+5012 down Space
+5017 up Space
+5037 move 60 0
+5040 down Space
+5045 up Space
+5060 up W
+5065 move -1070 -36
+5071 move -10 -19
+5173 move 10 0
+5177 press 1
+5316 sample models
+5361 release 1
+5377 down W
+5378 move 818 0
+5384 move 1 0
+5393 move 1 0
+5396 move -1 0
+5402 move -2 0
+5405 move 1 0
+5408 move 2 0
+5417 move 1 0
+5423 move 1504 0
+5424 up W
+5425 move 1615 55
+
+# Turn north, then cross to the far side of the chamber.
+5431 down W
+5431 move 10 0
+5439 down Space
+5444 up Space
+5464 move 20 0
+5473 down Space
+5478 up Space
+5500 down Space
+5500 move 40 0
+5504 up Space
+5524 move -320 0
+5527 down Space
+5533 up Space
+5546 up W
+5554 move -1060 -45
+5557 move 10 -10
+5562 press 1
+5693 sample models
+5731 release 1
+5745 down W
+5746 move 667 0
+5752 move -2 0
+5758 move 2 0
+5764 move 5 0
+5767 move 9 0
+5770 move 2 0
+5773 move 1 0
+5776 move 8 0
+5779 move 36 0
+5781 up W
+5782 move -268 55
+5789 down W
+5789 move -20 0
+5793 down Space
+5798 up Space
+5818 move 10 0
+5822 down Space
+5827 up Space
+5847 move -180 0
+5848 down Space
+5853 up Space
+5873 down Space
+5873 move 20 0
+5878 up Space
+5892 up W
+6020 move -1120 -55
+6028 press 1
+6089 move -38 0
+6171 sample models
+
+# The Queen starts her death sequence below 1,000 health.
+# Let the whole ending movie play before leaving the credits.
+6176 release 1
+6726 sample models
+7290 sample ending
+8120 sample credits
+8198 down Escape
+8200 up Escape
+8235 sample main-menu

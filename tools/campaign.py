@@ -9,10 +9,11 @@ from itertools import pairwise
 from pathlib import Path
 from zipfile import ZipFile
 
+from campaign_ending import check_ending
 from campaign_route import level, route
 from chess_course import check_boards, path_nodes
 from control import BINARY, drive, events
-from playtest import MEDIA, ROOT, check, snapshots
+from playtest import MEDIA, ROOT, check, check_run, snapshots
 from scenes import check_water
 from session import SCRIPTS, archive_sample, require, save_files, save_header, vector
 from session import drive as replay
@@ -56,6 +57,7 @@ EASY = (
     "facade-exit.txt",
     "keep-exit.txt",
 )
+ENDING = "qlair-ending.txt"
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
 STATE = ("skill", "health", "mana", "held", "inventory")
@@ -852,6 +854,7 @@ def validate(text, rows, assisted, media=None):
                 s["map"] == f"maps/{target}.bsp"
                 and int(s["health"]) > 0
                 and int(s["entities"]) > 1
+                and (assisted or s["skill"] == active[0]["skill"])
                 for s in active
             ),
             f"Missing live player on {target}",
@@ -939,10 +942,13 @@ def validate(text, rows, assisted, media=None):
             f"{target}: expected {want}, observed {markers}",
         )
         slots = re.findall(r"^ARCHIVE write slot=(\S+)", section, re.MULTILINE)
+        finale = not assisted and level(target) == "qlair"
         require(
-            len(slots) == (1 if i or not assisted else 0),
+            len(slots) == int(i > 0 or not assisted) + int(finale),
             f"{target}: unexpected saves {slots}",
         )
+        if finale:
+            check_ending(section, active, slots[1], media)
         results.append(
             {
                 "visit": i + 1,
@@ -953,26 +959,37 @@ def validate(text, rows, assisted, media=None):
                 "origin": first["origin"],
                 **{key: first[key] for key in STATE},
                 "slot": slots[0] if slots else "",
+                "checkpoint": slots[1] if finale else "",
             }
         )
-    require(
-        len({r["slot"] for r in results}) == len(results), "Reused automatic save slot"
-    )
+    names = [slot for _, slot in saves(results)]
+    require(len(set(names)) == len(names), "Reused automatic save slot")
     return results
 
 
-def check_slots(profile, results):
+def saves(results):
     for r in results:
-        slot = r["slot"]
-        if not slot:
-            continue
+        for slot in (r["slot"], r["checkpoint"]):
+            if slot:
+                yield r, slot
+
+
+def check_slots(profile, results):
+    for r, slot in saves(results):
         save_files(profile, slot)
         time, name, comment = save_header(profile, slot)
         require(name == level(r["destination"]) and time > 0, f"Wrong save {slot}")
         # The opening village checkpoint precedes any cross-level state.
         if r["visit"] == 1:
+            require(
+                not (profile / "base/save" / f"{slot}.spv").exists(),
+                "The first village save should have no cross-level state",
+            )
             continue
-        require(comment.startswith(b"Starting "), f"Unexpected automatic save {slot}")
+        if slot == r["slot"]:
+            require(
+                comment.startswith(b"Starting "), f"Unexpected automatic save {slot}"
+            )
         require(
             (profile / "base/save" / f"{slot}.spv").stat().st_size > 0,
             f"Missing persistent state for {slot}",
@@ -980,13 +997,16 @@ def check_slots(profile, results):
 
 
 def reopen(binary, media, profile, out, text, results):
-    """Load each transition save in a fresh client with no current.spv."""
+    """Open every automatic save in a fresh process without current.spv."""
     folder = profile / "base/save"
-    for r in results[1:]:
-        slot = r["slot"]
-        expected = archive_sample(text, "write", slot)
-        persistent = (folder / f"{slot}.spv").read_bytes()
-        (folder / "current.spv").unlink(missing_ok=True)
+    current = folder / "current.spv"
+    writes = "\n".join(
+        line for line in text.splitlines() if line.startswith("ARCHIVE write ")
+    )
+    for r, slot in saves(results):
+        expected = archive_sample(writes, "write", slot)
+        persistent = (folder / f"{slot}.spv").read_bytes() if r["visit"] > 1 else None
+        current.unlink(missing_ok=True)
         after, log = replay(
             binary,
             media,
@@ -1002,7 +1022,7 @@ def reopen(binary, media, profile, out, text, results):
         require(
             f"Loading game...{slot}" in log
             and expected == archive_sample(log, "read", slot)
-            and (folder / "current.spv").read_bytes() == persistent
+            and (current.read_bytes() if current.exists() else None) == persistent
             and int(after[80]["time"]) > int(expected["time"]),
             f"Restore mismatch for {slot}",
         )
@@ -1027,7 +1047,14 @@ def recording(name, difficulty):
 
 def play(edition, profile, out, binary, rows, difficulty, legs):
     scripts = [(name, recording(name, difficulty)) for name in legs]
+    ending = (
+        recording(ENDING, difficulty)
+        if level(rows[-1]["destination"]) == "qlair"
+        else []
+    )
     ticks = sum(script[-1][0] for _, script in scripts)
+    if ending:
+        ticks += ending[-1][0]
     # The Hatter's garden2 entrance runs for over a minute. Its retail
     # script deliberately leaves the Escape handler disabled.
     arrival_budget = 1800 if level(rows[-1]["destination"]) == "garden2" else 500
@@ -1042,16 +1069,22 @@ def play(edition, profile, out, binary, rows, difficulty, legs):
                 and game.state["skill"] == ("0" if difficulty == "easy" else "1"),
                 f"Missed {target} after {name}: {game.state}",
             )
-        # Escape during live play opens a menu. Skip only an arrival scene.
-        if game.state["cinematic"] != "0":
-            game.step(2, "down Escape")
-            game.step(1, "up Escape")
-        game.until(
-            lambda s: s["cinematic"] == "0" and int(s["health"]) > 0, arrival_budget
-        )
-        require(game.step(1, "sample control")["menu"] == "0", "Menu still open")
+        if ending:
+            game.replay_events(ending)
+        else:
+            # Escape during live play opens a menu. Skip only an arrival scene.
+            if game.state["cinematic"] != "0":
+                game.step(2, "down Escape")
+                game.step(1, "up Escape")
+            game.until(
+                lambda s: s["cinematic"] == "0" and int(s["health"]) > 0, arrival_budget
+            )
+            require(game.step(1, "sample control")["menu"] == "0", "Menu still open")
     text = (out / "game.log").read_text()
-    check(text, rows[-1]["destination"], game.frame)
+    if ending:
+        check_run(text, game.frame)
+    else:
+        check(text, rows[-1]["destination"], game.frame)
     # Re-read the emitted script with the restricted grammar too.
     require(list(events(out / "input.txt")), "Empty input journal")
     return text
@@ -1097,10 +1130,15 @@ def run(args, edition, mode, difficulty=None):
             )
             writer.writeheader()
             writer.writerows(results)
+    finish = (
+        "ending, credits and main menu"
+        if results[-1]["checkpoint"]
+        else results[-1]["destination"]
+    )
+    slots = len(list(saves(results)))
     print(
-        f"PASS {edition} {difficulty or mode}: {len(results) - 1} exits to {results[-1]['destination']}, "
-        f"{sum(bool(r['slot']) for r in results)} save slots"
-        + (f", {len(results) - 1} fresh restores" if args.restore else ""),
+        f"PASS {edition} {difficulty or mode}: {len(results) - 1} exits to {finish}, "
+        f"{slots} save slots" + (f", {slots} fresh restores" if args.restore else ""),
         flush=True,
     )
 
@@ -1117,7 +1155,7 @@ def main():
     p.add_argument(
         "--restore",
         action="store_true",
-        help="Reopen each transition autosave in a fresh process",
+        help="Reopen each automatic save in a fresh process",
     )
     args = p.parse_args()
     if args.mode == "probe" and args.difficulty:
