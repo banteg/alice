@@ -1,0 +1,127 @@
+Keep fades full-width and show movies in their intended aspect ratio. Read
+packed RGB for both thumbnail writers and crop only the thumbnail source.
+
+--- a/qcommon/cl_cin.c
++++ b/qcommon/cl_cin.c
+@@ -1295,7 +1295,7 @@ void SCR_AdjustFrom640( float *x, float *y, float *w, float *h ) {
+ 		*x *= xscale;
+ 	}
+ 	if ( y ) {
+-		*y = yscale;
++		*y *= yscale;
+ 	}
+ 	if ( w ) {
+ 		*w *= xscale;
+@@ -1317,8 +1317,9 @@ void SCR_DrawCinematic( void ) {
+ 		SCR_AdjustFrom640( &x, &y, &w, &h );
+ 
+ 		re.SetColor( color );
+-		re.DrawBox( 0, 0, w, y );
+-		re.DrawBox( 0, y + h, w, y );
++		re.SetFull2DWindow(qtrue);
++        re.DrawBox(0, 0, cls.glconfig.vidWidth, cls.glconfig.vidHeight);
++        re.SetFull2DWindow(qfalse);
+ 
+ 		color[0] = color[1] = color[2] = color[3] = 1;
+ 		re.SetColor( color );
+--- a/renderer/tr_draw.c
++++ b/renderer/tr_draw.c
+@@ -1,3 +1,4 @@
++#include "aspect.h"
+ #include "tr_local.h"
+ 
+ float	r_colorWhite[4] = { 1, 1, 1, 1 };
+@@ -269,5 +270,7 @@ void RE_Scissor( int x, int y, int width, int height ) {
+ }
+ 
+ void SetFull2DWindow( qboolean bEnable ) {
+-	Set2DWindow( 0, 0, glConfig.vidWidth, glConfig.vidHeight, 0, glConfig.vidWidth, glConfig.vidHeight, 0, -1, 1 );
++	int w = bEnable ? glConfig.vidWidth : AliceUIWidth(glConfig.vidWidth, glConfig.vidHeight);
++    Set2DWindow((glConfig.vidWidth - w) / 2, 0, w, glConfig.vidHeight,
++                0, w, glConfig.vidHeight, 0, -1, 1);
+ }
+--- a/renderer/tr_init.c
++++ b/renderer/tr_init.c
+@@ -1,5 +1,6 @@
++#include "aspect.h"
+ // tr_init.c -- functions that are not called every frame
+ 
+ #include "tr_local.h"
+ 
+ glconfig_t	glConfig;
+@@ -374,32 +375,33 @@ void R_SepiaScreenShot( char *filename, int destwidth, int destheight ) {
+ 	float		xScale, yScale;
+ 	int			xx, yy;
+ 	float		lum;
+ 	int			i;
+ 
+-	source = ri.Hunk_AllocateTempMemory( glConfig.vidWidth * glConfig.vidHeight * 3 );
++	int canvas = AliceUIWidth(glConfig.vidWidth, glConfig.vidHeight);
++	source = ri.Hunk_AllocateTempMemory(canvas * glConfig.vidHeight * 3);
+ 
+ 	buffer = ri.Hunk_AllocateTempMemory( destwidth * destheight * 3 + 18 );
+ 	memset (buffer, 0, 18);
+ 	buffer[2] = 2;		// uncompressed type
+ 	buffer[12] = destwidth & 255;
+ 	buffer[13] = destwidth >> 8;
+ 	buffer[14] = destheight & 255;
+ 	buffer[15] = destheight >> 8;
+ 	buffer[16] = 24;	// pixel size
+ 
+-	qglReadPixels( 0, 0, glConfig.vidWidth, glConfig.vidHeight, GL_RGB, GL_UNSIGNED_BYTE, source );
++	qglReadPixels((glConfig.vidWidth - canvas) / 2, 0, canvas, glConfig.vidHeight, GL_RGB, GL_UNSIGNED_BYTE, source);
+ 
+ 	// resample from source
+-	xScale = ( float )glConfig.vidWidth / ( destwidth * 4 );
++	xScale = (float)canvas / ( destwidth * 4 );
+ 	yScale = ( float )glConfig.vidHeight / ( destheight * 3 );
+ 	for ( y = 0 ; y < destheight ; y++ ) {
+ 		for ( x = 0 ; x < destwidth ; x++ ) {
+ 			r = g = b = 0;
+ 			for ( yy = 0 ; yy < 3 ; yy++ ) {
+ 				for ( xx = 0 ; xx < 4 ; xx++ ) {
+-					src = source + 3 * ( glConfig.vidWidth * (int)( (y*3+yy)*yScale ) + (int)( (x*4+xx)*xScale ) );
++					src = source + 3 * ( canvas * (int)( (y*3+yy)*yScale ) + (int)( (x*4+xx)*xScale ) );
+ 					r += src[0];
+ 					g += src[1];
+ 					b += src[2];
+ 				}
+ 			}
+@@ -443,32 +445,33 @@ void R_ResampledScreenShot( char *filename, int destwidth, int destheight ) {
+ 	int			x, y;
+ 	int			r, g, b;
+ 	float		xScale, yScale;
+ 	int			xx, yy;
+ 
+-	source = ri.Hunk_AllocateTempMemory( glConfig.vidWidth * glConfig.vidHeight * 3 );
++	int canvas = AliceUIWidth(glConfig.vidWidth, glConfig.vidHeight);
++	source = ri.Hunk_AllocateTempMemory(canvas * glConfig.vidHeight * 3);
+ 
+ 	buffer = ri.Hunk_AllocateTempMemory( destwidth * destheight * 3 + 18 );
+ 	memset (buffer, 0, 18);
+ 	buffer[2] = 2;		// uncompressed type
+ 	buffer[12] = destwidth & 255;
+ 	buffer[13] = destwidth >> 8;
+ 	buffer[14] = destheight & 255;
+ 	buffer[15] = destheight >> 8;
+ 	buffer[16] = 24;	// pixel size
+ 
+-	qglReadPixels( 0, 0, glConfig.vidWidth, glConfig.vidHeight, GL_RGB, GL_UNSIGNED_BYTE, source );
++	qglReadPixels((glConfig.vidWidth - canvas) / 2, 0, canvas, glConfig.vidHeight, GL_RGB, GL_UNSIGNED_BYTE, source);
+ 
+ 	// resample from source
+-	xScale = ( float )glConfig.vidWidth / ( destwidth * 4 );
++	xScale = (float)canvas / ( destwidth * 4 );
+ 	yScale = ( float )glConfig.vidHeight / ( destheight * 3 );
+ 	for ( y = 0 ; y < destheight ; y++ ) {
+ 		for ( x = 0 ; x < destwidth ; x++ ) {
+ 			r = g = b = 0;
+ 			for ( yy = 0 ; yy < 3 ; yy++ ) {
+ 				for ( xx = 0 ; xx < 4 ; xx++ ) {
+-					src = source + 3 * ( glConfig.vidWidth * (int)( (y*3+yy)*yScale ) + (int)( (x*4+xx)*xScale ) );
++					src = source + 3 * ( canvas * (int)( (y*3+yy)*yScale ) + (int)( (x*4+xx)*xScale ) );
+ 					r += src[0];
+ 					g += src[1];
+ 					b += src[2];
+ 				}
+ 			}

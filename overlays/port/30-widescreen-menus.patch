@@ -1,0 +1,240 @@
+Center the UI viewport once. Keep the pointer, widget edges and clipping in the
+same coordinate system. Finish dismissing the difficulty menu as the movie opens.
+
+--- a/common/uiwidget.cpp
++++ b/common/uiwidget.cpp
+@@ -1973,13 +1973,13 @@ void UIWidget::ResetMotion( int type ) {
+ 	m_motionType = type;
+ 	if ( type == MOTION_IN ) {
+ 		if ( m_direction == D_FROM_BOTTOM ) {
+-			setFrame( UIRect2D( UIPoint2D( m_frame.pos.x, uii.vidHeight ), m_frame.size ) );
++			setFrame( UIRect2D( UIPoint2D( m_frame.pos.x, 480.0f ), m_frame.size ) );
+ 		} else if ( m_direction == D_FROM_TOP ) {
+ 			setFrame( UIRect2D( UIPoint2D( m_frame.pos.x, -m_frame.size.height - m_parent->m_screenOrigin.y ), m_frame.size ) );
+ 		} else if ( m_direction == D_FROM_LEFT ) {
+ 			setFrame( UIRect2D( UIPoint2D( -m_frame.size.width - m_parent->m_screenOrigin.x, m_frame.pos.y ), m_frame.size ) );
+ 		} else if ( m_direction == D_FROM_RIGHT ) {
+-			setFrame( UIRect2D( UIPoint2D( uii.vidWidth, m_frame.pos.y ), m_frame.size ) );
++			setFrame( UIRect2D( UIPoint2D( 640.0f, m_frame.pos.y ), m_frame.size ) );
+ 		} else {
+ 			setFrame( m_frame );
+ 			FrameInitialized();
+@@ -2026,13 +2026,13 @@ void UIWidget::Motion( void ) {
+ 		frac = 1.0 - frac;
+ 		if ( frac <= 0.0 ) {
+ 			if ( m_direction == D_FROM_BOTTOM ) {
+-				setFrame( UIRect2D( UIPoint2D( m_frame.pos.x, uii.vidHeight ), m_frame.size ) );
++				setFrame( UIRect2D( UIPoint2D( m_frame.pos.x, 480.0f ), m_frame.size ) );
+ 			} else if ( m_direction == D_FROM_TOP ) {
+ 				setFrame( UIRect2D( UIPoint2D( m_frame.pos.x, -m_frame.size.height - m_parent->m_screenOrigin.y ), m_frame.size ) );
+ 			} else if ( m_direction == D_FROM_LEFT ) {
+ 				setFrame( UIRect2D( UIPoint2D( -m_frame.size.width - m_parent->m_screenOrigin.x, m_frame.pos.y ), m_frame.size ) );
+ 			} else if ( m_direction == D_FROM_RIGHT ) {
+-				setFrame( UIRect2D( UIPoint2D( uii.vidWidth, m_frame.pos.y ), m_frame.size ) );
++				setFrame( UIRect2D( UIPoint2D( 640.0f, m_frame.pos.y ), m_frame.size ) );
+ 			} else if ( m_direction == D_FROM_POINT ) {
+ 				setFrame( UIRect2D( UIPoint2D( m_motionOrigin.x, m_motionOrigin.y ), m_frame.size ) );
+ 			} else {
+@@ -2062,8 +2062,8 @@ void UIWidget::Motion( void ) {
+ 
+ 	switch ( m_direction ) {
+ 	case D_FROM_BOTTOM:
+-		step = frac * ( uii.vidHeight - m_startingPos.y );
+-		setFrame( UIRect2D( UIPoint2D( m_frame.pos.x, uii.vidHeight - step ), m_frame.size ) );
++		step = frac * ( 480.0f - m_startingPos.y );
++		setFrame( UIRect2D( UIPoint2D( m_frame.pos.x, 480.0f - step ), m_frame.size ) );
+ 		break;
+ 	case D_FROM_TOP:
+ 		edge = 0;
+@@ -2084,8 +2084,8 @@ void UIWidget::Motion( void ) {
+ 		setFrame( UIRect2D( UIPoint2D( step - edge, m_frame.pos.y ), m_frame.size ) );
+ 		break;
+ 	case D_FROM_RIGHT:
+-		step = frac * ( uii.vidWidth - m_startingPos.x );
+-		setFrame( UIRect2D( UIPoint2D( uii.vidWidth - step, m_frame.pos.y ), m_frame.size ) );
++		step = frac * ( 640.0f - m_startingPos.x );
++		setFrame( UIRect2D( UIPoint2D( 640.0f - step, m_frame.pos.y ), m_frame.size ) );
+ 		break;
+ 	case D_FROM_POINT:
+ 		setFrame( UIRect2D( UIPoint2D( m_startingPos.x * frac + m_motionOrigin.x * ( 1.0 - frac ), frac * m_startingPos.y + ( 1.0 - frac ) * m_motionOrigin.y ), m_frame.size ) );
+--- a/common/uiwindowmanager.cpp
++++ b/common/uiwindowmanager.cpp
+@@ -726,6 +726,7 @@ void UIWindowManager::BindKeyToCommand( str command, int key, int index, int shi
+ 	}
+ }
+ 
++extern "C" bool PadNavigatingMenu(void);
+ void UIWindowManager::UpdateViews( void ) {
+ 	int       i;
+ 	int       num;
+@@ -747,7 +748,8 @@ void UIWindowManager::UpdateViews( void ) {
+ 		Display( m_frame, 1.0f );
+ 	}
+ 
+-	if ( m_cursor && m_showcursor && uii.guiMouse ) {
++	if (m_cursor && m_showcursor && uii.guiMouse && !PadNavigatingMenu() &&
++        !(menuManager.CurrentMenu() && menuManager.CurrentMenu()->m_name == "title")) {
+ 		color[0] = 1.0f;
+ 		color[1] = 1.0f;
+ 		color[2] = 1.0f;
+@@ -757,7 +759,14 @@ void UIWindowManager::UpdateViews( void ) {
+ 		uii.SetColor( color );
+ 		x = uii.mouseX;
+ 		y = uii.mouseY;
+-		DrawPicStretched( x, y, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, m_cursor->hMat );
++		float scale = 1.0f;
++        if (UI_GetCvarInt("ui_scaleCursor", 1)) {
++            scale = uii.screenWidth / 640.0f;
++            if (scale > uii.vidHeight / 480.0f) scale = uii.vidHeight / 480.0f;
++        }
++        int w = (int)(uii.GetShaderWidth(m_cursor->hMat) * scale);
++        int h = (int)(uii.GetShaderHeight(m_cursor->hMat) * scale);
++        DrawPicStretched(x, y, w, h, 0, 0, 1, 1, m_cursor->hMat);
+ 		m_font->setColor( UWhite );
+ 		if ( UI_GetCvarInt( "ui_drawcoords", 0 ) ) {
+ 			Print( m_font, x + 10, y - 10, va( "%d:%d", x, y ), -1, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f );
+--- a/qcommon/cl_input.c
++++ b/qcommon/cl_input.c
+@@ -1,3 +1,4 @@
++#include "aspect.h"
+ // cl.input.c  -- builds an intended movement command to send to the server
+ 
+ #include "q_shared.h"
+@@ -369,8 +370,9 @@ void CL_MouseEvent( int dx, int dy, int time ) {
+ 		if ( cl.guiMouseX < 0 ) {
+ 			cl.guiMouseX = 0;
+ 		}
+-		if ( cl.guiMouseX > cls.glconfig.vidWidth ) {
+-			cl.guiMouseX = cls.glconfig.vidWidth;
++		int limit = AliceUIWidth(cls.glconfig.vidWidth, cls.glconfig.vidHeight);
++        if (cl.guiMouseX > limit) {
++            cl.guiMouseX = limit;
+ 		}
+ 		if ( cl.guiMouseY < 0 ) {
+ 			cl.guiMouseY = 0;
+--- a/qcommon/cl_ui.cpp
++++ b/qcommon/cl_ui.cpp
+@@ -1,3 +1,4 @@
++#include "aspect.h"
+ #include "cl_ui.h"
+ #include "class.h"
+ #include "listener.h"
+@@ -113,7 +114,7 @@ static UIRect2D getDefaultConsoleRectangle( void ) {
+ 	USES_CLAMP_ZERO;
+ 
+ 	if ( sscanf( ui_consoleposition->string, "%f %f %f %f", &pos[0], &pos[1], &pos[2], &pos[3] ) != 4 ) {
+-		w = cls.glconfig.vidWidth - 50;
++		w = uii.vidWidth - 50;
+ 		h = cls.glconfig.vidHeight / 2;
+ 		return UIRect2D( 25, 25, w, h );
+ 	}
+@@ -127,7 +128,7 @@ static UIRect2D getDefaultConsoleRectangle( void ) {
+ 	SetLowestFloat( pos[2], 50.0 );
+ 	SetLowestFloat( pos[3], 50.0 );
+ 
+-	SetHighestFloat( pos[0], cls.glconfig.vidWidth );
++	SetHighestFloat( pos[0], uii.vidWidth );
+ 	SetHighestFloat( pos[1], cls.glconfig.vidHeight );
+ 
+ 	return UIRect2D( pos[0], pos[1], pos[2], pos[3] );
+@@ -219,6 +220,15 @@ const char *UI_GetMapLongName( const char *name ) {
+ 	return NULL;
+ }
+ 
++static void UI_Window(int x, int y, int w, int h, float left, float right,
++                      float bottom, float top, float nearZ, float farZ) {
++    re.Set2DWindow(uii.vidX + x, y, w, h, left, right, bottom, top, nearZ, farZ);
++}
++
++static void UI_Scissor(int x, int y, int w, int h) {
++    re.Scissor(uii.vidX + x, y, w, h);
++}
++
+ void CL_FillUIImports( void ) {
+ 	uii.DrawBox = re.DrawBox;
+ 	uii.GetShaderHeight = re.GetShaderHeight;
+@@ -227,8 +237,8 @@ void CL_FillUIImports( void ) {
+ 	uii.LoadFont = re.LoadFont;
+ 	uii.RegisterShaderNoMip = re.RegisterShaderNoMip;
+ 	uii.RefreshShaderNoMip = re.RefreshShaderNoMip;
+-	uii.Scissor = re.Scissor;
+-	uii.Set2DWindow = re.Set2DWindow;
++	uii.Scissor = UI_Scissor;
++	uii.Set2DWindow = UI_Window;
+ 	uii.SetColor = re.SetColor;
+ 	uii.GetHandle = re.GetHandle;
+ 	uii.ClearScene = re.ClearScene;
+@@ -478,7 +488,7 @@ void UI_DrawIntro( void ) {
+ 			color[3] = intro_stage.startalpha + ( intro_stage.endalpha - intro_stage.startalpha ) * frac;
+ 		}
+ 
+-		right = view3d->getFrame().getMaxX(), bottom = view3d->getFrame().getMaxY();
++		right = cls.glconfig.vidWidth, bottom = view3d->getFrame().getMaxY();
+ 
+ 		scale = intro_stage.scale ? intro_stage.scale : 1;
+ 
+@@ -783,7 +793,9 @@ void CL_FillUIDef( void ) {
+ 	uii.guiMouse = (qboolean)( in_guimouse != 0 );
+ 	uii.realtime = cls.realtime;
+ 	uii.vidHeight = cls.glconfig.vidHeight;
+-	uii.vidWidth = cls.glconfig.vidWidth;
++	uii.screenWidth = cls.glconfig.vidWidth;
++    uii.vidWidth = AliceUIWidth(uii.screenWidth, uii.vidHeight);
++    uii.vidX = AliceUILeft(uii.screenWidth, uii.vidHeight);
+ 	uii.wideScreen = cls.glconfig.wideScreen;
+ }
+ 
+@@ -1274,8 +1286,7 @@ void UI_DrawMessageBox( void ) {
+ 		h = 60;
+ 	}
+ 
+-	re.Set2DWindow( 0, 0, cls.glconfig.vidWidth, cls.glconfig.vidHeight, 0, cls.glconfig.vidWidth, cls.glconfig.vidHeight, 0, -1, 1 );
+-	re.Scissor( 0, 0, cls.glconfig.vidWidth, cls.glconfig.vidHeight );
++	re.SetFull2DWindow(qfalse);
+ 
+ 	mat = uWinMan.RegisterShader( "notification_dialog.tga" );
+ 	re.SetColor( colorWhite );
+@@ -1425,6 +1436,7 @@ void UI_Update( void ) {
+ 	}
+ 
+ 	if ( currentMenu && currentMenu->getFullscreen() ) {
++		if (uii.vidWidth < uii.screenWidth) UI_ClearBackground();
+ 		intro_stage.stage = -1;
+ 		if ( !ui_paused ) {
+ 			if ( !paused->integer ) {
+@@ -1670,7 +1682,7 @@ void UI_CreateDialog( const char *title, const char *cvarname, const char *comma
+ 	UIDialog *dlg;
+ 
+ 	dlg = new UIDialog;
+-	dlg->Create( NULL, UIRect2D( ( cls.glconfig.vidWidth - width ) >> 1, ( cls.glconfig.vidHeight - height ) >> 1, width, height ), title, UBlue, UWhite );
++	dlg->Create( NULL, UIRect2D( ( uii.vidWidth - width ) >> 1, ( cls.glconfig.vidHeight - height ) >> 1, width, height ), title, UBlue, UWhite );
+ 	dlg->LinkCvar( cvarname );
+ 	dlg->SetOKCommand( command );
+ 	if ( labelshader && strlen( labelshader ) ) {
+@@ -1699,7 +1711,7 @@ void UI_ResolutionChange( void ) {
+ 		uii.ResolutionChanged();
+ 		menuManager.RealignMenus();
+ 		if ( view3d ) {
+-			view3d->setFrame( UIRect2D( 0, 0, cls.glconfig.vidWidth, cls.glconfig.vidHeight ) );
++			view3d->setFrame( UIRect2D( 0, 0, uii.vidWidth, cls.glconfig.vidHeight ) );
+ 		}
+ 	}
+ }
+@@ -1969,7 +1981,7 @@ void UI_ToggleMenu( str name ) {
+ 	currentMenu = menuManager.CurrentMenu();
+ 	if ( currentMenu ) {
+ 		if ( currentMenu->m_name == name ) {
+-			UI_ForceMenuOff( qfalse );
++			UI_ForceMenuOff( cls.state == CA_CINEMATIC ? qtrue : qfalse );
+ 		} else {
+ 			UI_ForceMenuOff( qfalse );
+ 			UI_PushMenu( name.c_str() );
+@@ -2224,7 +2236,7 @@ void CL_InitializeUI( void ) {
+ 
+ 	view3d = new View3D;
+ 	view3d->setAlwaysOnBottom( true );
+-	view3d->InitFrame( NULL, 0, 0, cls.glconfig.vidWidth, cls.glconfig.vidHeight, -1, "courier-14" );
++	view3d->InitFrame( NULL, 0, 0, uii.vidWidth, cls.glconfig.vidHeight, -1, "courier-14" );
+ 
+ 	memset( &intro_stage, 0, sizeof( intro_stage ) );
+ 	intro_stage.stage = 0;

@@ -33,23 +33,4 @@ def policy(text):
     code += "}\nstatic void register_sound_commands(void) {\n"
     code += block(2625, 2635, "Cmd_AddCommand")
     code += "}\n"
-    # Keep sample selection, occlusion, distance, voice, mood and fade policy.
-    # Device functions receive bounded samples instead of guessing a WAV size.
-    changes = {
-        "HINSTANCE s_milesLibrary;": "",
-        "listener_number = entityNum;": "listener_number = entityNum;\n    SetListenerAxis(axis);",
-        "__inline void S_MILES_ReleaseMP3Memory": "void S_MILES_ReleaseMP3Memory",
-        "AIL_set_3D_sample_file( handle, sfx->data )": "AttachEffect(handle, sfx)",
-        "AIL_set_3D_sample_file( ch->handle, lp->sfx->data )": "AttachEffect(ch->handle, lp->sfx)",
-        "s = &music_songs[ song ];": "s = &music_songs[ song ];\n"
-        "            if (!s->sfx || !s->sfx->data) return qfalse;",
-        "s = &music_songs[ MUSIC_FindSong( MusicMood_NumToName( music_fallback_mood ) ) ];": "int fallback = MUSIC_FindSong(MusicMood_NumToName(music_fallback_mood));\n"
-        "            s = fallback < 0 ? NULL : &music_songs[fallback];",
-        "s->fadetime * 1000.0 + current": "(s ? s->fadetime : 0) * 1000.0 + current",
-        "S_MILES_GetMasterVolume() / s_lastMasterVolume": "S_MILES_GetMasterVolume() / (s_lastMasterVolume > 0 ? s_lastMasterVolume : 1)",
-    }
-    for old, new in changes.items():
-        if code.count(old) != 1:
-            raise ValueError(f"Stale audio boundary: {old}")
-        code = code.replace(old, new)
     return code

@@ -1,0 +1,85 @@
+Adapt the interpolated view before water and drug effects. Apply the VorpalFix
+cinematic angle only to that view. Register shared settings before the client loads.
+
+--- a/cgame/cg_drawtools.cpp
++++ b/cgame/cg_drawtools.cpp
+@@ -1,3 +1,4 @@
++#include "aspect.h"
+ //-----------------------------------------------------------------------------
+ //
+ // Copyright (C) 1998 by Ritual Entertainment, Inc.
+@@ -101,11 +102,12 @@ void CG_DrawIcons( void ) {
+ 		return;
+ 	}
+ 
+-	xscale = cgs.glconfig.vidWidth / 640.0;
++	int canvas = AliceUIWidth(cgs.glconfig.vidWidth, cgs.glconfig.vidHeight);
++	xscale = canvas / 640.0;
+ 	yscale = cgs.glconfig.vidHeight / 480.0;
+ 	w = ( cgi.R_GetShaderWidth( handle ) / 2 ) * xscale;
+ 	h = ( cgi.R_GetShaderHeight( handle ) / 2 ) * yscale;
+-	x = ( cgs.glconfig.vidWidth / 2 ) - ( w * 0.5 );
++	x = ( canvas / 2 ) - ( w * 0.5 );
+ 	y = yscale * 15;
+ 
+ 	cgi.R_SetColor( colorWhite );
+--- a/cgame/cg_local.h
++++ b/cgame/cg_local.h
+@@ -414,7 +414,7 @@ extern cvar_t *r_lerpmodels;
+ extern cvar_t *cg_cameraheight;
+ extern cvar_t *cg_cameradist;
+ extern cvar_t *cg_cameraverticaldisplacement;
+-extern cvar_t *cg_camerascale;
++extern cvar_t *cg_camerascale, *cg_letterbox;
+ extern cvar_t *cg_shadows;
+ extern cvar_t *cg_hidetempmodels;
+ extern cvar_t *cg_traceinfo;
+--- a/cgame/cg_main.c
++++ b/cgame/cg_main.c
+@@ -32,7 +32,7 @@ cvar_t *r_lerpmodels;
+ cvar_t *cg_stereoSeparation;
+ cvar_t *cg_cameraheight;
+ cvar_t *cg_cameradist;
+-cvar_t *cg_camerascale;
++cvar_t *cg_camerascale, *cg_letterbox;
+ cvar_t *cg_cameraverticaldisplacement;
+ cvar_t *cg_cameranosolid;
+ cvar_t *cg_traceinfo;
+@@ -72,6 +72,7 @@ void CG_RegisterCvars( void ) {
+ 	cg_cameradist = cgi.Cvar_Get( "cg_cameradist", "128", CVAR_ARCHIVE );
+ 	cg_cameraverticaldisplacement = cgi.Cvar_Get( "cg_cameraverticaldisplacement", "16", CVAR_ARCHIVE );
+ 	cg_camerascale = cgi.Cvar_Get( "cg_camerascale", "0.2", CVAR_ARCHIVE );
++	cg_letterbox = cgi.Cvar_Get( "cg_letterbox", "1", CVAR_ARCHIVE );
+ 	cg_cameranosolid = cgi.Cvar_Get( "cg_cameranosolid", "0", CVAR_ARCHIVE );
+ 	cg_traceinfo = cgi.Cvar_Get( "cg_traceinfo", "0", CVAR_ARCHIVE );
+ 	cg_debugFootsteps = cgi.Cvar_Get( "cg_debugfootsteps", "0", CVAR_CHEAT );
+--- a/cgame/cg_view.c
++++ b/cgame/cg_view.c
+@@ -1,3 +1,4 @@
++#include "aspect.h"
+ #include "cg_local.h"
+ 
+ //============================================================================
+@@ -415,7 +416,9 @@ static int CG_CalcFov( void ) {
+ 	float fov_x, fov_y;
+ 	int   inwater;
+ 
+-	fov_x = cg.camera_fov;
++	fov_x = AliceHorizontalFov(cg.camera_fov, cg.refdef.width, cg.refdef.height);
++    if (!cg_letterbox->integer && (cg.snap->ps.stats[STAT_CINEMATIC] & 1))
++        fov_x /= 1.11f;
+ 	x = cg.refdef.width / tan( fov_x / 360 * M_PI );
+ 	fov_y = atan2( cg.refdef.height, x );
+ 	fov_y = fov_y * 360 / M_PI;
+--- a/qcommon/common.c
++++ b/qcommon/common.c
+@@ -858,6 +858,9 @@ void Com_InitGameCvars( void ) {
+ 	Cvar_Get( "cg_cameradist", "128", CVAR_ARCHIVE );
+ 	Cvar_Get( "cg_cameraverticaldisplacement", "16", CVAR_ARCHIVE );
+ 	Cvar_Get( "cg_camerascale", "0.2", CVAR_ARCHIVE );
++	Cvar_Get( "cg_letterbox", "1", CVAR_ARCHIVE );
++	Cvar_Get( "ui_consoleHUD", "0", CVAR_ARCHIVE );
++	Cvar_Get( "ui_scaleCursor", "1", CVAR_ARCHIVE );
+ 	Cvar_Get( "cg_cameranosolid", "0", CVAR_ARCHIVE );
+ 	Cvar_Get( "cg_traceinfo", "0", CVAR_ARCHIVE );
+ 	Cvar_Get( "cg_debugfootsteps", "0", CVAR_CHEAT );

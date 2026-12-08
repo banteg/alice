@@ -1,0 +1,78 @@
+Apply to the extracted policy, leaving the recovered device source intact.
+Attach bounded samples to the SDL mixer and handle missing songs and muted volume.
+
+--- a/audio_policy.inc
++++ b/audio_policy.inc
+@@ -96,7 +96,7 @@ float s_reverbLevel;
+ int s_reverbApplied;
+ 
+ #line 209 "win32/win_snd.c"
+-HINSTANCE s_milesLibrary;
++
+ float s_lastMasterVolume;
+ float s_defaultMinDistance;
+ float s_defaultMaxDistance;
+@@ -129,7 +129,7 @@ qboolean S_NeedFullRestart( void ) {
+ }
+ 
+ #line 419 "win32/win_snd.c"
+-__inline void S_MILES_ReleaseMP3Memory( void ) {
++void S_MILES_ReleaseMP3Memory( void ) {
+ 	if ( s_mp3Buffer ) {
+ 		AIL_end_sample( s_mp3Sample );
+ 		Z_Free( s_mp3Buffer );
+@@ -605,6 +605,7 @@ qboolean MUSIC_PlaySong( const char *name ) {
+ 		song = MUSIC_FindSong( name );
+ 		if ( song != -1 ) {
+ 			s = &music_songs[ song ];
++            if (!s->sfx || !s->sfx->data) return qfalse;
+ 
+ 			if ( MUSIC_Playing() && song == music_currentsong ) {
+ 				return qtrue;
+@@ -731,8 +732,9 @@ void MUSIC_CheckForStoppedSongs( void ) {
+ 	for ( i = 0; i < 2; i++ ) {
+ 		if ( s_musicChannels[ i ].active && !s_musicChannels[ i ].looping ) {
+ 			AIL_sample_ms_position( s_musicChannels[ i ].handle, &total, &current );
+-			s = &music_songs[ MUSIC_FindSong( MusicMood_NumToName( music_fallback_mood ) ) ];
+-			if ( s->fadetime * 1000.0 + current >= total || AIL_sample_status( s_musicChannels[ i ].handle ) != SMP_PLAYING ) {
++			int fallback = MUSIC_FindSong(MusicMood_NumToName(music_fallback_mood));
++            s = fallback < 0 ? NULL : &music_songs[fallback];
++			if ( (s ? s->fadetime : 0) * 1000.0 + current >= total || AIL_sample_status( s_musicChannels[ i ].handle ) != SMP_PLAYING ) {
+ 				s_musicChannels[ i ].active = 0;
+ 				MUSIC_SongEnded();
+ 			}
+@@ -928,7 +930,7 @@ void S_MILES_StartSound( vec3_t origin, int entnum, int entchannel, int sfxHandl
+ 	}
+ 	ch->trace_time = 0;
+ 
+-	if ( !AIL_set_3D_sample_file( handle, sfx->data ) ) {
++	if ( !AttachEffect(handle, sfx) ) {
+ 		Com_DPrintf( "Set sample error - %s\n", AIL_last_error() );
+ 		ch->state = 0;
+ 		return;
+@@ -1215,7 +1217,7 @@ void S_MILES_AddLoopSounds( void ) {
+ 					AIL_end_3D_sample( ch->handle );
+ 				}
+ 
+-				if ( !AIL_set_3D_sample_file( ch->handle, lp->sfx->data ) ) {
++				if ( !AttachEffect(ch->handle, lp->sfx) ) {
+ 					Com_DPrintf( "Set sample error - %s\n", AIL_last_error() );
+ 					return;
+ 				}
+@@ -1292,6 +1294,7 @@ void S_MILES_Respatialize( int entityNum, vec3_t origin, vec3_t axis[3] ) {
+ 	}
+ 
+ 	listener_number = entityNum;
++    SetListenerAxis(axis);
+ 	lpos[ 0 ] = -origin[ 0 ];
+ 	lpos[ 1 ] = origin[ 2 ];
+ 	lpos[ 2 ] = -origin[ 1 ];
+@@ -1502,7 +1505,7 @@ void S_MILES_Update( void ) {
+ 
+ 		for ( i = 0; i < MAX_MILES_CHANNELS; i++ ) {
+ 			if ( AIL_3D_sample_status( slots[ i ].handle ) == SMP_PLAYING || slots[ i ].state == 1 ) {
+-				vol = S_MILES_GetMasterVolume() / s_lastMasterVolume * slots[ i ].master_vol;
++				vol = S_MILES_GetMasterVolume() / (s_lastMasterVolume > 0 ? s_lastMasterVolume : 1) * slots[ i ].master_vol;
+ 				slots[ i ].master_vol = vol;
+ 				AIL_set_3D_sample_volume( slots[ i ].handle, vol * 127.0 );
+ 			}

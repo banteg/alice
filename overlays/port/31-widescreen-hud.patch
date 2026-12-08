@@ -1,0 +1,143 @@
+Preserve vial and foldout scale by measuring from each edge. Keep the title
+blink on its original 101-tick clock. Inset the save indicator independently.
+
+--- a/common/fakkinventory.cpp
++++ b/common/fakkinventory.cpp
+@@ -164,7 +164,7 @@ int CL_Draw3DModel( float x, float y, float w, float h, int hmodel, float *const
+ 	AxisClear( refdef.viewaxis );
+ 	refdef.fov_x = fov;
+ 	refdef.fov_y = fov;
+-	refdef.x = (int)x;
++	refdef.x = uii.vidX + (int)x;
+ 	refdef.y = (int)y;
+ 	refdef.width = (int)w;
+ 	refdef.height = (int)h;
+--- a/common/uiwidget3d.cpp
++++ b/common/uiwidget3d.cpp
+@@ -128,7 +128,19 @@ int UIWidget3D::DrawModel( float *offset, float *angles, const char *animname, i
+ 
+ 	pos[0] = 0.5 * m_scale * size / tanHalfFov;
+ 
+-	return uii.DrawModel( uii.vidWidth / 640.0 * m_posX, uii.vidHeight / 480.0 * m_posY,
++	int edge = m_posX < 0 ? -uii.vidX :
++               m_posX > 0 ? uii.screenWidth - uii.vidWidth - uii.vidX : 0;
++    float x = edge + uii.vidWidth / 640.0 * m_posX;
++    float y = uii.vidHeight / 480.0 * m_posY;
++    if (uii.screenWidth > uii.vidWidth && atoi(uii.Cvar_Get("ui_consoleHUD", "0"))) {
++        // At 16:9 the console vials sit one seventeenth of the screen in.
++        float aspect = (float)uii.screenWidth / uii.vidHeight;
++        float inset = uii.screenWidth * aspect / (17.0f * (16.0f / 9.0f));
++        if (x < 0) x += inset;
++        else if (x > 0) x -= inset;
++        y -= uii.vidHeight / 10.0f;
++    }
++    return uii.DrawModel( x, y,
+ 		uii.vidWidth, uii.vidHeight, hmodel, pos, offset, vec3_origin,
+ 		angles, animname, animframe, lightoffset, lightcolor, intensity, 1.0, fov );
+ }
+@@ -195,7 +207,7 @@ void UIAlice3D::Draw( void ) {
+ 		}
+ 	}
+ 
+-	refdef = setupRefdef( 0, 0, uii.vidWidth, uii.vidHeight, 30.0 );
++	refdef = setupRefdef( uii.vidX, 0, uii.vidWidth, uii.vidHeight, 30.0 );
+ 
+ 	lightorg[0] = origin[0] + 250.0;
+ 	lightorg[1] = origin[1] - 300.0;
+@@ -249,7 +261,6 @@ int UIAlice3D::Draw3DModel( float *origin, int hmodel, float *offset, float *del
+ 	float       ratio;
+ 	float       yaw;
+ 	float       pitch;
+-	static int  toggle;
+ 
+ 	memset( &ent, 0, sizeof( ent ) );
+ 	tiki = uii.GetHandle( hmodel );
+@@ -305,10 +316,10 @@ int UIAlice3D::Draw3DModel( float *origin, int hmodel, float *offset, float *del
+ 	ent.bonemod[0].scale = 1.0;
+ 
+ 	surfnum = uii.TIKI_Surface_NameToNum( tiki, "material1" );
+-	toggle++;
+-	if ( toggle > 100 ) {
+-		toggle = 0;
+-	}
++	if ((unsigned int)surfnum >= MAX_MODEL_SURFACES)
++        return uii.AddRefEntityToScene( &ent );
++    const unsigned int blinkTime = (unsigned int)uii.GetRealTime();
++    const unsigned int toggle = (blinkTime / 50u) % 101u;
+ 
+ 	if ( toggle % 100 < 4 ) {
+ 		ent.surfaces[surfnum] |= MDL_SURFACE_SKINOFFSET_BIT0;
+--- a/common/uiwidget3d.h
++++ b/common/uiwidget3d.h
+@@ -76,7 +76,7 @@ typedef struct
+ 	const char *( *GetMapLongName )( const char *mapname );
+ 	int      realtime;
+ 	int      wideScreen;
+-	int      vidWidth;
++	int      vidWidth, vidX, screenWidth;
+ 	int      vidHeight;
+ 	int      mouseX;
+ 	int      mouseY;
+--- a/qcommon/cl_uiview3d.cpp
++++ b/qcommon/cl_uiview3d.cpp
+@@ -56,18 +56,18 @@ void View3D::DrawFades( void ) {
+ 		re.SetColor( cl.snap.ps.blend );
+ 		switch ( cl.snap.ps.stats[STAT_ADDFADE] ) {
+ 		case 0:
+-			re.DrawBox( 0, 0, m_screenFrame.size.width, m_screenFrame.size.height );
++			re.DrawBox( 0, 0, cls.glconfig.vidWidth, m_screenFrame.size.height );
+ 			break;
+ 		case 1:
+-			re.AddBox( 0, 0, m_screenFrame.size.width, m_screenFrame.size.height );
++			re.AddBox( 0, 0, cls.glconfig.vidWidth, m_screenFrame.size.height );
+ 			break;
+ 		case 2:
+ 			m_fade_mat = uWinMan.RegisterShader( "textures/special/drugfade" );
+-			re.DrawStretchPic( 0, 0, m_screenFrame.size.width, m_screenFrame.size.height, 0, 0, 1, 1, m_fade_mat->hMat );
++			re.DrawStretchPic( 0, 0, cls.glconfig.vidWidth, m_screenFrame.size.height, 0, 0, 1, 1, m_fade_mat->hMat );
+ 			break;
+ 		case 3:
+ 			m_fade_mat = uWinMan.RegisterShader( "textures/special/icefade" );
+-			re.DrawStretchPic( 0, 0, m_screenFrame.size.width, m_screenFrame.size.height, 0, 0, 1, 1, m_fade_mat->hMat );
++			re.DrawStretchPic( 0, 0, cls.glconfig.vidWidth, m_screenFrame.size.height, 0, 0, 1, 1, m_fade_mat->hMat );
+ 			break;
+ 		}
+ 	}
+@@ -291,7 +291,16 @@ void View3D::LocationPrint( void ) {
+ 				h = UI_GetHeightScale() * m_print_height;
+ 				px = UI_GetWidthScale() * m_x_coord;
+ 				py = UI_GetHeightScale() * m_y_coord;
+-				re.DrawStretchPic( px, py, w, h, 0, 0, 1, 1, m_print_mat->hMat );
++				bool inset = cls.glconfig.vidWidth > m_screenFrame.size.width &&
++                    !Q_stricmp(m_printstring.c_str(), "@ui/quicksavecam/quicksavecam") &&
++                    Cvar_VariableIntegerValue("ui_consoleHUD");
++                if (inset) {
++                    re.SetFull2DWindow(qtrue);
++                    px = cls.glconfig.vidWidth / 6.0f;
++                    py = cls.glconfig.vidHeight / 14.25f;
++                }
++                re.DrawStretchPic( px, py, w, h, 0, 0, 1, 1, m_print_mat->hMat );
++                if (inset) re.SetFull2DWindow(qfalse);
+ 			}
+ 		} else {
+ 			m_font->setColor( UColor( 0, 0, 0, alpha ) );
+@@ -319,7 +328,7 @@ void View3D::DrawLetterbox( void ) {
+ 	col[2] = 0;
+ 	col[3] = 1;
+ 
+-	frac = cl.snap.ps.stats[STAT_LETTERBOX] / (double)MAX_LETTERBOX_SIZE;
++	frac = !Cvar_VariableIntegerValue("cg_letterbox") ? 0 : cl.snap.ps.stats[STAT_LETTERBOX] / (double)MAX_LETTERBOX_SIZE;
+ 	if ( frac <= 0 ) {
+ 		m_letterboxactive = qfalse;
+ 		return;
+@@ -328,8 +337,8 @@ void View3D::DrawLetterbox( void ) {
+ 	re.SetFull2DWindow( qtrue );
+ 	m_letterboxactive = qtrue;
+ 	re.SetColor( col );
+-	re.DrawBox( 0, 0, m_screenFrame.size.width, m_screenFrame.size.height * frac );
+-	re.DrawBox( 0, m_screenFrame.size.height - frac * m_screenFrame.size.height, m_screenFrame.size.width, m_screenFrame.size.height );
++	re.DrawBox( 0, 0, cls.glconfig.vidWidth, m_screenFrame.size.height * frac );
++	re.DrawBox( 0, m_screenFrame.size.height - frac * m_screenFrame.size.height, cls.glconfig.vidWidth, m_screenFrame.size.height );
+ 	re.SetFull2DWindow( qfalse );
+ }
+ 

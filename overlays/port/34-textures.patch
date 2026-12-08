@@ -1,0 +1,119 @@
+Clamp fog, sky, cinematic and lightmap edges. Set anisotropy for bound mipmaps
+and keep the four-tap filter when rounding large images up.
+
+--- a/renderer/tr_bsp.c
++++ b/renderer/tr_bsp.c
+@@ -177,7 +177,7 @@ static	void R_LoadLightmaps( gamelump_t *lump ) {
+ 		}
+ 		Com_sprintf( filename, sizeof( filename ), "*lightmap%d", i );
+ 		tr.lightmaps[i] = R_CreateImage( filename, image,
+-			LIGHTMAP_SIZE, LIGHTMAP_SIZE, qfalse, qfalse, qfalse, qfalse, GL_CLAMP );
++			LIGHTMAP_SIZE, LIGHTMAP_SIZE, qfalse, qfalse, qfalse, qfalse, GL_CLAMP_TO_EDGE );
+ 	}
+ 
+ 	if ( r_lightmap->integer == 2 )	{
+--- a/renderer/tr_image.c
++++ b/renderer/tr_image.c
+@@ -98,6 +98,7 @@ void GL_TextureMode( const char *string ) {
+ 		if ( glt->mipmap && glt->texnum ) {
+ 			GL_Bind (glt);
+ 			qglTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_filter_min);
++			GLimp_SetAnisotropy(gl_filter_min);
+ 			qglTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_filter_max);
+ 		}
+ 	}
+@@ -180,7 +181,7 @@ void R_ImageList_f( void ) {
+ 		case GL_REPEAT:
+ 			ri.Printf( PRINT_ALL, "rept " );
+ 			break;
+-		case GL_CLAMP:
++		case GL_CLAMP_TO_EDGE:
+ 			ri.Printf( PRINT_ALL, "clmp " );
+ 			break;
+ 		default:
+@@ -213,10 +214,10 @@ static void ResampleTexture( unsigned *in, int inwidth, int inheight, unsigned *
+ 	int		i, j;
+ 	unsigned	*inrow, *inrow2;
+ 	unsigned	frac, fracstep;
+-	unsigned	p1[1024], p2[1024];
++	unsigned	*p1 = ri.Hunk_AllocateTempMemory(2 * sizeof(*p1) * outwidth), *p2 = p1 + outwidth;
+ 	byte		*pix1, *pix2, *pix3, *pix4;
+ 
+-	fracstep = inwidth*0x10000/outwidth;
++	fracstep = (unsigned)inwidth*0x10000u/outwidth;
+ 
+ 	frac = fracstep>>2;
+ 	for ( i=0 ; i<outwidth ; i++ ) {
+@@ -244,6 +245,7 @@ static void ResampleTexture( unsigned *in, int inwidth, int inheight, unsigned *
+ 			((byte *)(out+j))[3] = (pix1[3] + pix2[3] + pix3[3] + pix4[3])>>2;
+ 		}
+ 	}
++	ri.Hunk_FreeTempMemory(p1);
+ }
+ 
+ /*
+@@ -657,6 +659,7 @@ done:
+ 	if (mipmap)
+ 	{
+ 		qglTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_filter_min);
++		GLimp_SetAnisotropy(gl_filter_min);
+ 		qglTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_filter_max);
+ 	}
+ 	else
+@@ -1161,7 +1164,7 @@ R_CreateDlightImage
+ ================
+ */
+ static void R_CreateDlightImage( void ) {
+-	tr.dlightImage = R_FindImageFile( "gfx/2d/proj_lobe.tga", qfalse, qfalse, qtrue, GL_CLAMP );
++	tr.dlightImage = R_FindImageFile( "gfx/2d/proj_lobe.tga", qfalse, qfalse, qtrue, GL_CLAMP_TO_EDGE );
+ 	if ( tr.dlightImage ) {
+ 		tr.dlightImage->r_sequence = -1;
+ 	} else {
+@@ -1255,7 +1258,7 @@ static void R_CreateFogImage( void ) {
+ 	// standard openGL clamping doesn't really do what we want -- it includes
+ 	// the border color at the edges.  OpenGL 1.2 has clamp-to-edge, which does
+ 	// what we want.
+-	tr.fogImage = R_CreateImage("*fog", (byte *)data, FOG_S, FOG_T, qfalse, qfalse, qfalse, qtrue, GL_CLAMP );
++	tr.fogImage = R_CreateImage("*fog", (byte *)data, FOG_S, FOG_T, qfalse, qfalse, qfalse, qtrue, GL_CLAMP_TO_EDGE );
+ 	tr.fogImage->r_sequence = -1;
+ 	ri.Hunk_FreeTempMemory( data );
+ 
+@@ -1335,7 +1338,7 @@ void R_CreateBuiltinImages( void ) {
+ 	tr.identityLightImage->r_sequence = -1;
+ 
+ 	// scratchimage is usually used for cinematic drawing
+-	tr.scratchImage = R_CreateImage("*scratch", (byte *)data, DEFAULT_SIZE, DEFAULT_SIZE, qfalse, qtrue, qfalse, qfalse, GL_CLAMP );
++	tr.scratchImage = R_CreateImage("*scratch", (byte *)data, DEFAULT_SIZE, DEFAULT_SIZE, qfalse, qtrue, qfalse, qfalse, GL_CLAMP_TO_EDGE );
+ 	tr.scratchImage->r_sequence = -1;
+ 
+ 	R_CreateDlightImage();
+--- a/renderer/tr_local.h
++++ b/renderer/tr_local.h
+@@ -1301,6 +1301,7 @@ void     GLimp_Resume( void );
+ 
+ void GLimp_LogComment( char *comment );
+ 
++void GLimp_SetAnisotropy( int filter );
+ void GLimp_SetGamma( unsigned char red[256], unsigned char green[256], unsigned char blue[256] );
+ 
+ /*
+--- a/renderer/tr_shader.c
++++ b/renderer/tr_shader.c
+@@ -1511,7 +1511,7 @@ static void ParseSkyParms( char **text ) {
+ 		for (i=0 ; i<6 ; i++) {
+ 			Com_sprintf( pathname, sizeof(pathname), "%s_%s.tga"
+ 				, token, suf[i] );
+-			shader.sky.outerbox[i] = R_FindImageFile( ( char * ) pathname, qtrue, qtrue, shader_force32bit, GL_CLAMP );
++			shader.sky.outerbox[i] = R_FindImageFile( ( char * ) pathname, qtrue, qtrue, shader_force32bit, GL_CLAMP_TO_EDGE );
+ 			if ( !shader.sky.outerbox[i] ) {
+ 				shader.sky.outerbox[i] = tr.defaultImage;
+ 			}
+@@ -1541,7 +1541,7 @@ static void ParseSkyParms( char **text ) {
+ 		for (i=0 ; i<6 ; i++) {
+ 			Com_sprintf( pathname, sizeof(pathname), "%s_%s.tga"
+ 				, token, suf[i] );
+-			shader.sky.innerbox[i] = R_FindImageFile( ( char * ) pathname, qtrue, qtrue, shader_force32bit, GL_CLAMP );
++			shader.sky.innerbox[i] = R_FindImageFile( ( char * ) pathname, qtrue, qtrue, shader_force32bit, GL_CLAMP_TO_EDGE );
+ 			if ( !shader.sky.innerbox[i] ) {
+ 				shader.sky.innerbox[i] = tr.defaultImage;
+ 			}

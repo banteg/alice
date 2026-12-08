@@ -1,0 +1,133 @@
+Prefer the requested window size to the disc default, retain saved overrides
+and enable detailed geometry, distant particles, trilinear filtering and vsync.
+The host handles overbright compensation during readback.
+
+--- a/cgame/cg_main.c
++++ b/cgame/cg_main.c
+@@ -52,7 +52,7 @@ void CG_RegisterCvars( void ) {
+ 
+ 	cg_freezetype = cgi.Cvar_Get( "cg_freezetype", "2", CVAR_ARCHIVE );
+ 	cg_particledensity = cgi.Cvar_Get( "cg_particledensity", "1", CVAR_ARCHIVE );
+-	cg_particledistanceratio = cgi.Cvar_Get( "cg_particledistanceratio", "150", CVAR_ARCHIVE );
++	cg_particledistanceratio = cgi.Cvar_Get( "cg_particledistanceratio", "0", CVAR_ARCHIVE );
+ 	cg_viewsize = cgi.Cvar_Get( "viewsize", "100", CVAR_ARCHIVE );
+ 	cg_addMarks = cgi.Cvar_Get( "cg_marks", "1", CVAR_ARCHIVE );
+ 	cg_animSpeed = cgi.Cvar_Get( "cg_animspeed", "1", CVAR_CHEAT );
+--- a/qcommon/common.c
++++ b/qcommon/common.c
+@@ -838,7 +838,7 @@ void Com_InitGameCvars( void ) {
+ 	Cvar_Get( "g_vspawnNewAngles", "0", 0 );
+ 	Cvar_Get( "cg_freezetype", "2", CVAR_ARCHIVE );
+ 	Cvar_Get( "cg_particledensity", "1", CVAR_ARCHIVE );
+-	Cvar_Get( "cg_particledistanceratio", "150", CVAR_ARCHIVE );
++	Cvar_Get( "cg_particledistanceratio", "0", CVAR_ARCHIVE );
+ 	Cvar_Get( "viewsize", "100", CVAR_ARCHIVE );
+ 	Cvar_Get( "cg_marks", "1", CVAR_ARCHIVE );
+ 	Cvar_Get( "cg_animspeed", "1", CVAR_CHEAT );
+@@ -1238,6 +1238,7 @@ void Com_Init( char *commandLine ) {
+ 		Cbuf_AddText(FS_ReadFileEx("default_pc.cfg", NULL, qtrue) > 0 ? "exec default_pc.cfg\n" : "exec default.cfg\n");
+ 	}
+ 	Cbuf_AddText ("seta ui_console 1\n");
++	Cbuf_AddText ("seta r_mode 0\nseta r_subdivisions 1\n");
+ 	Cbuf_AddText ("exec menu.cfg\n");
+ 
+ 	if ( g_eLanguage == LANGUAGE_FRENCH ) {
+--- a/renderer/tr_init.c
++++ b/renderer/tr_init.c
+@@ -331,10 +331,7 @@ void R_TakeScreenshot( int x, int y, int width, int height, char *fileName ) {
+ 		buffer[i+2] = temp;
+ 	}
+ 
+-	// gamma correct
+-	if ( ( tr.overbrightBits > 0 ) && glConfig.deviceSupportsGamma ) {
+-		R_GammaCorrect( buffer + 18, glConfig.vidWidth * glConfig.vidHeight * 3 );
+-	}
++	
+ 
+ 	ri.FS_WriteFile( fileName, buffer, c );
+ 
+@@ -482,10 +479,7 @@ void R_ResampledScreenShot( char *filename, int destwidth, int destheight ) {
+ 		}
+ 	}
+ 
+-	// gamma correct
+-	if ( ( tr.overbrightBits > 0 ) && glConfig.deviceSupportsGamma ) {
+-		R_GammaCorrect( buffer + 18, destwidth * destheight * 3 );
+-	}
++	
+ 
+ 	ri.FS_WriteFile( filename, buffer, destwidth * destheight * 3 + 18 );
+ 
+@@ -612,14 +606,14 @@ void GL_SetDefaultState( void )
+ 	// in a multitexture environment
+ 	if ( qglActiveTextureARB ) {
+ 		GL_SelectTexture( 1 );
+-		GL_TextureMode( r_textureMode ? r_textureMode->string : "GL_LINEAR_MIPMAP_NEAREST" );
++		GL_TextureMode( r_textureMode ? r_textureMode->string : "GL_LINEAR_MIPMAP_LINEAR" );
+ 		GL_TexEnv( GL_MODULATE );
+ 		qglDisable( GL_TEXTURE_2D );
+ 		GL_SelectTexture( 0 );
+ 	}
+ 
+ 	qglEnable(GL_TEXTURE_2D);
+-	GL_TextureMode( r_textureMode ? r_textureMode->string : "GL_LINEAR_MIPMAP_NEAREST" );
++	GL_TextureMode( r_textureMode ? r_textureMode->string : "GL_LINEAR_MIPMAP_LINEAR" );
+ 	GL_TexEnv( GL_MODULATE );
+ 
+ 	qglShadeModel( GL_SMOOTH );
+@@ -712,7 +706,7 @@ void BuildGfxInfo( char *buf )
+ 	}
+ 	if ( glConfig.deviceSupportsGamma )
+ 	{
+-		AppendString( buf, 4096, "GAMMA: hardware w/ %d overbright bits\n", tr.overbrightBits );
++		AppendString( buf, 4096, "GAMMA: window w/ %d overbright bits\n", tr.overbrightBits );
+ 	}
+ 	else
+ 	{
+@@ -817,7 +811,7 @@ void R_Register( void )
+ 	r_ext_texture_env_add = ri.Cvar_Get( "r_ext_texture_env_add", "1", CVAR_ARCHIVE | CVAR_LATCH );
+ 	r_ext_texture_env_combine = ri.Cvar_Get( "r_ext_texture_env_combine", "0", CVAR_ARCHIVE );
+ 	r_picmip = ri.Cvar_Get( "r_picmip", "0", CVAR_ARCHIVE | CVAR_LATCH );
+-	r_roundImagesDown = ri.Cvar_Get( "r_roundImagesDown", "1", CVAR_ARCHIVE | CVAR_LATCH );
++	r_roundImagesDown = ri.Cvar_Get( "r_roundImagesDown", "0", CVAR_ARCHIVE | CVAR_LATCH );
+ 	r_colorMipLevels = ri.Cvar_Get( "r_colorMipLevels", "0", CVAR_LATCH );
+ 	AssertCvarRange( r_picmip, 0, 16, qtrue );
+ 	r_detailTextures = ri.Cvar_Get( "r_detailtextures", "1", CVAR_ARCHIVE );
+@@ -837,7 +831,7 @@ void R_Register( void )
+ 	r_vertexLight = ri.Cvar_Get( "r_vertexLight", "0", CVAR_ARCHIVE | CVAR_LATCH );
+ 	r_smp = ri.Cvar_Get( "r_smp", "0", CVAR_ARCHIVE | CVAR_LATCH );
+ 	r_ignoreFastPath = ri.Cvar_Get( "r_ignoreFastPath", "0", CVAR_ARCHIVE | CVAR_LATCH );
+-	r_subdivisions = ri.Cvar_Get( "r_subdivisions", va( "%d", 4 ), CVAR_ARCHIVE | CVAR_LATCH );
++	r_subdivisions = ri.Cvar_Get( "r_subdivisions", "1", CVAR_ARCHIVE | CVAR_LATCH );
+ 
+ 	//
+ 	// temporary latched variables that can only change over a restart
+@@ -854,8 +848,8 @@ void R_Register( void )
+ 	//
+ 	// archived variables that can change at any time
+ 	//
+-	r_lodCurveError = ri.Cvar_Get( "r_lodCurveError", "250", CVAR_ARCHIVE );
+-	r_lodbias = ri.Cvar_Get( "r_lodbias", "0", CVAR_ARCHIVE );
++	r_lodCurveError = ri.Cvar_Get( "r_lodCurveError", "4096", CVAR_ARCHIVE );
++	r_lodbias = ri.Cvar_Get( "r_lodbias", "-2", CVAR_ARCHIVE );
+ 	r_flares = ri.Cvar_Get( "r_flares", "0", CVAR_ARCHIVE );
+ 	r_znear = ri.Cvar_Get( "r_znear", "4", CVAR_CHEAT );
+ 	AssertCvarRange( r_znear, 0.001f, 200, qtrue );
+@@ -866,14 +860,14 @@ void R_Register( void )
+ 	r_dynamiclight = ri.Cvar_Get( "r_dynamiclight", "1", CVAR_ARCHIVE );
+ 	r_dlightBacks = ri.Cvar_Get( "r_dlightBacks", "1", CVAR_ARCHIVE );
+ 	r_finish = ri.Cvar_Get( "r_finish", "0", CVAR_ARCHIVE );
+-	r_textureMode = ri.Cvar_Get( "r_textureMode", "GL_LINEAR_MIPMAP_NEAREST", CVAR_ARCHIVE );
+-	r_swapInterval = ri.Cvar_Get( "r_swapInterval", "0", CVAR_ARCHIVE );
++	r_textureMode = ri.Cvar_Get( "r_textureMode", "GL_LINEAR_MIPMAP_LINEAR", CVAR_ARCHIVE );
++	r_swapInterval = ri.Cvar_Get( "r_swapInterval", "1", CVAR_ARCHIVE );
+ 	r_gamma = ri.Cvar_Get( "r_gamma", "1.016006", CVAR_ARCHIVE );
+ 	r_facePlaneCull = ri.Cvar_Get( "r_facePlaneCull", "1", CVAR_ARCHIVE );
+ 	r_railWidth = ri.Cvar_Get( "r_railWidth", "16", CVAR_ARCHIVE );
+ 	r_railCoreWidth = ri.Cvar_Get( "r_railCoreWidth", "6", CVAR_ARCHIVE );
+ 	r_railSegmentLength = ri.Cvar_Get( "r_railSegmentLength", "32", CVAR_ARCHIVE );
+-	r_primitives = ri.Cvar_Get( "r_primitives", "0", CVAR_ARCHIVE );
++	r_primitives = ri.Cvar_Get( "r_primitives", "2", CVAR_ARCHIVE );
+ 	r_ambientScale = ri.Cvar_Get( "r_ambientScale", "0.5", CVAR_CHEAT );
+ 	r_directedScale = ri.Cvar_Get( "r_directedScale", "1", CVAR_CHEAT );
+ 
