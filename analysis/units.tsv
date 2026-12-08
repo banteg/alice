@@ -126,7 +126,7 @@ disc-2000	alice	uivertscroll.cpp	compiled	46	16	0	30	0	0	0	0
 disc-2000	alice	uislider.cpp	compiled	76	35	0	41	0	0	0	0
 disc-2000	alice	uimultilineedit.cpp	compiled	66	19	0	47	0	0	0	0
 disc-2000	alice	uifield.cpp	compiled	21	7	0	14	0	0	0	0
-disc-2000	alice	uicheckbox.cpp	compiled	45	21	0	24	0	0	0	0
+disc-2000	alice	uicheckbox.cpp	compiled	44	21	0	23	0	0	0	0
 disc-2000	alice	uipulldownmenu.cpp	compiled	54	17	0	37	0	0	0	0
 disc-2000	alice	uistatusbar.cpp	compiled	38	16	0	22	0	0	0	0
 disc-2000	alice	uifakkbindlist.cpp	compiled	42	15	0	27	0	0	0	0
@@ -260,7 +260,7 @@ demo-2000	alice	uivertscroll.cpp	compiled	46	16	7	6	0	17	17	3840
 demo-2000	alice	uislider.cpp	compiled	76	35	9	3	0	29	29	6816
 demo-2000	alice	uimultilineedit.cpp	compiled	66	19	10	8	0	29	29	5728
 demo-2000	alice	uifield.cpp	compiled	21	7	3	1	0	10	10	1952
-demo-2000	alice	uicheckbox.cpp	compiled	45	21	10	3	0	11	11	2336
+demo-2000	alice	uicheckbox.cpp	compiled	44	21	10	2	0	11	11	2336
 demo-2000	alice	uipulldownmenu.cpp	compiled	54	17	10	8	0	19	19	3632
 demo-2000	alice	uistatusbar.cpp	compiled	38	16	5	2	0	15	15	1728
 demo-2000	alice	uifakkbindlist.cpp	compiled	42	15	9	4	0	14	14	3424
@@ -379,7 +379,7 @@ disc-2000	fgamex86	behavior.cpp	compiled	999	321	253	24	0	401	401	116608
 disc-2000	fgamex86	bg_misc.c	compiled	2	0	0	0	0	2	2	560
 disc-2000	fgamex86	bg_pmove.c	compiled	31	0	0	3	0	28	28	11904
 disc-2000	fgamex86	bspline.cpp	compiled	96	40	16	0	0	40	40	11840
-disc-2000	fgamex86	bubbles.cpp	compiled	29	6	7	2	0	14	14	2240
+disc-2000	fgamex86	bubbles.cpp	compiled	28	6	7	1	0	14	14	2240
 disc-2000	fgamex86	camera.cpp	compiled	465	243	79	5	0	138	138	45952
 disc-2000	fgamex86	cannonball.cpp	compiled	42	5	12	1	0	24	24	4848
 disc-2000	fgamex86	characterstate.cpp	compiled	93	10	21	10	0	52	52	15584
@@ -462,7 +462,7 @@ demo-2000	fgamex86	behavior.cpp	compiled	999	321	251	57	0	370	369	108208
 demo-2000	fgamex86	bg_misc.c	compiled	2	0	0	0	0	2	2	560
 demo-2000	fgamex86	bg_pmove.c	compiled	31	0	0	3	0	28	28	11904
 demo-2000	fgamex86	bspline.cpp	compiled	96	40	16	0	0	40	40	11840
-demo-2000	fgamex86	bubbles.cpp	compiled	29	6	7	2	0	14	14	2240
+demo-2000	fgamex86	bubbles.cpp	compiled	28	6	7	1	0	14	14	2240
 demo-2000	fgamex86	camera.cpp	compiled	465	243	79	5	0	138	138	45952
 demo-2000	fgamex86	cannonball.cpp	compiled	42	5	12	1	0	24	24	4848
 demo-2000	fgamex86	characterstate.cpp	compiled	93	10	21	10	0	52	52	15584

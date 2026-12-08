@@ -135,7 +135,6 @@ demo-2000	alice	?InitFrame@UIWidget@@UAEXPAV1@MMMMHPBD@Z	0x004bb710	??_7AliceDia
 demo-2000	alice	?KeyEvent@FakkInventory@@UAEHHH@Z	0x004091b0	??_7FakkInventory@@6B@	12	1	-	-	2496	different
 demo-2000	alice	?KeyEvent@UIBindButton@@UAEHHH@Z	0x004d1630	??_7UIBindButton@@6B@	12	1	-	search	160	unresolved
 demo-2000	alice	?KeyEvent@UIButton@@UAEHHH@Z	0x004cff70	??_7UIButton@@6B@	12	1	-	search	192	unresolved
-demo-2000	alice	?KeyEvent@UICheckBox@@UAEHHH@Z	0x004bdbb0	??_7UICheckBox@@6B@	12	1	-	search	32	different
 demo-2000	alice	?KeyEvent@UIChildSpaceWidget@@UAEHHH@Z	0x00410f40	??_7UIChildSpaceWidget@@6B@	12	1	-	search	32	equal
 demo-2000	alice	?KeyEvent@UIConsole@@UAEHHH@Z	0x004c7c40	??_7UIConsole@@6B@	12	1	-	-	2800	different
 demo-2000	alice	?KeyEvent@UIFAKKLoadGameClass@@UAEHHH@Z	0x0041c080	??_7UIFAKKLoadGameClass@@6B@	12	1	-	-	528	different
@@ -145,7 +144,7 @@ demo-2000	alice	?KeyEvent@UIList@@UAEHHH@Z	0x004deb70	??_7UIList@@6B@	12	1	-	sea
 demo-2000	alice	?KeyEvent@UIListBase@@UAEHHH@Z	0x004d43b0	??_7UIListBase@@6B@	12	3	-	search	400	equal
 demo-2000	alice	?KeyEvent@UIMultiLineEdit@@UAEHHH@Z	0x004dd160	??_7UIMultiLineEdit@@6B@	12	2	-	-	848	different
 demo-2000	alice	?KeyEvent@UISlider@@UAEHHH@Z	0x004da9b0	??_7UISlider@@6B@	12	1	-	search	64	equal
-demo-2000	alice	?KeyEvent@UIWidget@@UAEHHH@Z	0x004bdbb0	??_7AliceDialogText@@6B@	12	24	-	search	176	unresolved
+demo-2000	alice	?KeyEvent@UIWidget@@UAEHHH@Z	0x004bdbb0	??_7AliceDialogText@@6B@	12	25	-	search	176	unresolved
 demo-2000	alice	?KeyEvent@UIWindowManager@@UAEHHH@Z	0x004b3240	??_7UIWindowManager@@6B@	12	1	-	-	1312	different
 demo-2000	alice	?LinkCvar@UIWidget@@UAEXVstr@@@Z	0x004bdf10	??_7AliceDialogText@@6B@	16	41	-	search	160	unresolved
 demo-2000	alice	?Pressed@View3D@@UAEXPAVEvent@@@Z	0x0041f9b0	??_7View3D@@6B@	19	1	-	search	32	unresolved
@@ -1008,11 +1007,10 @@ disc-2000	fgamex86	?StopTeleport@Teleporter@@UAEXPAVEvent@@@Z	0x100dd6e0	??_7Tel
 disc-2000	fgamex86	?Teleport@Teleporter@@UAEXPAVEvent@@@Z	0x100dd040	??_7Teleporter@@6B@	35	1	-	search	1696	unresolved
 disc-2000	fgamex86	?Think@Actor@@UAEXXZ	0x1002d270	??_7Actor@@6B@	24	3	-	-	3696	fixups
 disc-2000	fgamex86	?Think@DamageOverTime@@UAEXXZ	0x10174d80	??_7DamageOverTime@@6B@	24	1	-	search	272	unresolved
-disc-2000	fgamex86	?Think@Entity@@UAEXXZ	0x10099eb0	??_7AmmoEntity@@6B@	24	97	-	-	16	equal
+disc-2000	fgamex86	?Think@Entity@@UAEXXZ	0x10099eb0	??_7AmmoEntity@@6B@	24	98	-	-	16	equal
 disc-2000	fgamex86	?Think@EyestaffBeam@@UAEXXZ	0x100a01b0	??_7EyestaffBeam@@6B@	24	1	-	-	176	different
 disc-2000	fgamex86	?Think@Mover@@UAEXXZ	0x100e79b0	??_7Door@@6B@	24	22	-	search	320	unresolved
 disc-2000	fgamex86	?Think@WeaponPickup@@UAEXXZ	0x100c7fe0	??_7WeaponPickup@@6B@	24	1	-	search	112	unresolved
-disc-2000	fgamex86	?Think@bubbles@@UAEXXZ	0x10099eb0	??_7bubbles@@6B@	24	1	-	-	48	fixups
 disc-2000	fgamex86	?Touch@EyestaffBeam@@UAEXPAVEvent@@@Z	0x100a2630	??_7EyestaffBeam@@6B@	29	1	-	-	16	equal
 disc-2000	fgamex86	?Touch@Jacks@@UAEXPAVEvent@@@Z	0x100cf290	??_7Jacks@@6B@	31	1	-	search	640	unresolved
 disc-2000	fgamex86	?Touch@Projectile@@UAEXPAVEvent@@@Z	0x10170600	??_7CrossbowProjectile@@6B@	31	4	-	search	2256	unresolved
@@ -1990,10 +1988,9 @@ demo-2000	fgamex86	?StopTeleport@Teleporter@@UAEXPAVEvent@@@Z	0x100c9590	??_7Tel
 demo-2000	fgamex86	?Teleport@Teleporter@@UAEXPAVEvent@@@Z	0x100c8ef0	??_7Teleporter@@6B@	35	1	-	search	1696	unresolved
 demo-2000	fgamex86	?Think@Actor@@UAEXXZ	0x1002cf90	??_7Actor@@6B@	24	3	-	-	3696	fixups
 demo-2000	fgamex86	?Think@DamageOverTime@@UAEXXZ	0x1015edc0	??_7DamageOverTime@@6B@	24	1	-	search	272	unresolved
-demo-2000	fgamex86	?Think@Entity@@UAEXXZ	0x1008f410	??_7AmmoEntity@@6B@	24	91	-	-	16	equal
+demo-2000	fgamex86	?Think@Entity@@UAEXXZ	0x1008f410	??_7AmmoEntity@@6B@	24	92	-	-	16	equal
 demo-2000	fgamex86	?Think@Mover@@UAEXXZ	0x100d3860	??_7Door@@6B@	24	22	-	search	320	unresolved
 demo-2000	fgamex86	?Think@WeaponPickup@@UAEXXZ	0x100b76c0	??_7WeaponPickup@@6B@	24	1	-	search	112	unresolved
-demo-2000	fgamex86	?Think@bubbles@@UAEXXZ	0x1008f410	??_7bubbles@@6B@	24	1	-	-	48	fixups
 demo-2000	fgamex86	?Touch@Projectile@@UAEXPAVEvent@@@Z	0x1015a640	??_7CrossbowProjectile@@6B@	31	4	-	search	2256	unresolved
 demo-2000	fgamex86	?Touch@bubbles@@UAEXPAVEvent@@@Z	0x10064330	??_7bubbles@@6B@	31	1	-	search	112	unresolved
 demo-2000	fgamex86	?Touched@UseAnim@@UAEXPAVEvent@@@Z	0x100ca3e0	??_7TouchAnim@@6B@	29	2	-	-	192	fixups

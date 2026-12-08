@@ -22,7 +22,7 @@ demo-2000	alice	??_7UIAutoScroll@@6B@	0x005005e8	noncode	-	-	-	0x00aa5110	0x004c
 demo-2000	alice	??_7UIBindButton@@6B@	0x00500918	getter	-	-	-	0x00aa7218	0x004d0de0	1	-	21	7	10	7	4	0	0
 demo-2000	alice	??_7UIButton@@6B@	0x005008ac	getter	-	-	-	0x00aa70d0	0x004cff60	1	-	21	8	8	9	4	0	0
 demo-2000	alice	??_7UIButtonBase@@6B@	0x00500860	getter	-	-	-	0x00aa71b0	0x004cf890	1	-	19	6	9	7	3	0	0
-demo-2000	alice	??_7UICheckBox@@6B@	0x00500d00	getter	-	-	-	0x00aa84f8	0x004e01d0	1	-	19	6	8	5	6	0	0
+demo-2000	alice	??_7UICheckBox@@6B@	0x00500d00	getter	-	-	-	0x00aa84f8	0x004e01d0	1	-	19	7	8	6	5	0	0
 demo-2000	alice	??_7UIChildSpaceWidget@@6B@	0x004ff538	getter	-	-	-	0x00aa6738	0x004c1cd0	1	-	19	6	10	6	3	0	0
 demo-2000	alice	??_7UIConsole@@6B@	0x005006b4	getter	-	-	-	0x00aa6aa0	0x004c59f0	1	-	19	6	7	7	5	0	0
 demo-2000	alice	??_7UIFAKKLoadGameClass@@6B@	0x004ff824	noncode	-	-	-	0x005322d0	0x00419da0	1	-	23	10	9	9	5	0	0
@@ -286,7 +286,7 @@ disc-2000	fgamex86	??_7Waypoint@@6B@	0x1019d374	getter	-	-	-	0x101fdc40	0x100e23
 disc-2000	fgamex86	??_7Weapon@@6B@	0x1019fab0	noncode	-	-	-	0x10430360	0x10165e30	1	-	68	44	34	31	2	1	0
 disc-2000	fgamex86	??_7WeaponPickup@@6B@	0x1019c84c	getter	-	-	-	0x101f9840	0x100c87a0	1	-	68	42	33	31	2	2	0
 disc-2000	fgamex86	??_7World@@6B@	0x1019fd68	getter	-	-	-	0x10431f80	0x10175a30	1	-	29	18	14	13	2	0	0
-disc-2000	fgamex86	??_7bubbles@@6B@	0x1019b364	noncode	-	-	-	0x101e28c0	0x1006a500	1	-	36	25	13	19	3	1	0
+disc-2000	fgamex86	??_7bubbles@@6B@	0x1019b364	noncode	-	-	-	0x101e28c0	0x1006a500	1	-	36	25	14	19	3	0	0
 disc-2000	fgamex86	??_7cannonball@@6B@	0x1019b4e0	getter	-	-	-	0x101e3f90	0x10077470	1	-	36	24	14	18	3	1	0
 disc-2000	fgamex86	??_7def_t@@6B@	0x1019dda4	getter	-	-	-	0x10310668	0x10119c90	1	-	3	1	0	3	0	0	0
 disc-2000	fgamex86	??_7dfunction_t@@6B@	0x1019dd98	getter	-	-	-	0x10310708	0x101199d0	1	-	3	1	1	2	0	0	0
@@ -496,7 +496,7 @@ demo-2000	fgamex86	??_7Waypoint@@6B@	0x10184c2c	getter	-	-	-	0x101e1e48	0x100ce2
 demo-2000	fgamex86	??_7Weapon@@6B@	0x10187380	noncode	-	-	-	0x10414148	0x1014fe90	1	-	68	44	34	31	2	1	0
 demo-2000	fgamex86	??_7WeaponPickup@@6B@	0x101842e0	getter	-	-	-	0x101ddce8	0x100b7e80	1	-	68	43	33	31	2	2	0
 demo-2000	fgamex86	??_7World@@6B@	0x10187640	getter	-	-	-	0x10415d68	0x1015fa70	1	-	29	18	14	13	2	0	0
-demo-2000	fgamex86	??_7bubbles@@6B@	0x10183294	noncode	-	-	-	0x101c7470	0x10064170	1	-	36	25	13	19	3	1	0
+demo-2000	fgamex86	??_7bubbles@@6B@	0x10183294	noncode	-	-	-	0x101c7470	0x10064170	1	-	36	25	14	19	3	0	0
 demo-2000	fgamex86	??_7def_t@@6B@	0x10185670	getter	-	-	-	0x102f44a8	0x10103d70	1	-	3	1	0	3	0	0	0
 demo-2000	fgamex86	??_7dfunction_t@@6B@	0x10185664	getter	-	-	-	0x102f4548	0x10103ab0	1	-	3	1	1	2	0	0	0
 demo-2000	fgamex86	??_7type_t@@6B@	0x10183454	getter	-	-	-	0x102f4508	0x10103c90	1	-	3	1	0	3	0	0	0

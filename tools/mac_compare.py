@@ -11,6 +11,7 @@ from pathlib import Path
 
 from mac_registry import Registry
 from mac_symbols import DMG, images
+from mac_virtual import catalogue
 from pe_symbols import Image
 from probe_pmove import ROOT, verify
 
@@ -169,7 +170,7 @@ def reorder(mac, windows, extras=()):
 
 
 def comparison(groups, addresses, refs):
-    classes, responses = [], []
+    classes, responses, methods = [], [], []
     for group, definitions in sorted(groups.items()):
         old, new = (Windows(group, later, refs) for later in (False, True))
         if (
@@ -177,6 +178,7 @@ def comparison(groups, addresses, refs):
             or definitions.keys() != new.classes.keys()
         ):
             raise ValueError(f"Class set mismatch in {group}")
+        methods.extend(catalogue(group, definitions, old, new))
         for name, c in sorted(definitions.items()):
             sizes = []
             for version in (old, new):
@@ -225,7 +227,7 @@ def comparison(groups, addresses, refs):
                 responses.append(
                     (group, name, slot, *row, before, dispatch, after, current)
                 )
-    return classes, responses
+    return classes, responses, methods
 
 
 def main():
@@ -235,7 +237,7 @@ def main():
     p.add_argument("--out", type=Path, help="write fresh tables instead of comparing")
     args = p.parse_args()
     groups, addresses, summary = inventory(args.dmg)
-    classes, responses = comparison(groups, addresses, args.refs)
+    classes, responses, methods = comparison(groups, addresses, args.refs)
     output(
         "registry",
         "variant arch initializers classes events responses slots event_sha256",
@@ -255,6 +257,16 @@ def main():
         "module class slot event symbol method dispatch vc6_slot vc6_dispatch vc9_slot vc9_dispatch",
         responses,
         args.out,
+    )
+    output(
+        "virtual",
+        "module darwin win32 vc6_address vc9_address parameters vc9_method reversed uses",
+        methods,
+        args.out,
+    )
+    print(
+        f"{sum(row[-1] for row in methods)} virtual slots, {len({r[:2] for r in methods})} method pairs, "
+        f"{sum(row[-1] for row in methods if row[-2])} slots in reversed overload pairs"
     )
     print(
         f"{len(summary)} original Mac images, {len(classes)} classes, "

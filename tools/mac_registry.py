@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from typing import NamedTuple
 
 from mac_runtime import Module
+from mac_virtual import darwin
 from unicorn import UC_HOOK_BLOCK, UcError
 
 CLASS = "__ZN8ClassDefC1EPKcS1_S1_P11ResponseDefI5ClassEPFPvvEi"
@@ -54,16 +55,10 @@ class Addresses(NamedTuple):
 
 
 def member(symbol):
-    """Decode just the simple member functions taking Event* in these arrays."""
-    prefix = re.match(r"__ZN([1-9][0-9]*)", symbol)
-    if prefix:
-        i = prefix.end()
-        j = i + int(prefix[1])
-        owner = symbol[i:j]
-        suffix = re.fullmatch(r"([1-9][0-9]*)([a-zA-Z_]\w*)EP5Event", symbol[j:])
-        if suffix and len(suffix[2]) == int(suffix[1]) and re.fullmatch(r"\w+", owner):
-            return f"{owner}::{suffix[2]}"
-    raise ValueError(f"Not a simple Event* handler: {symbol}")
+    handler = darwin(symbol)
+    if handler.arguments != "P5Event":
+        raise ValueError(f"Not a simple Event* handler: {symbol}")
+    return f"{handler.owner}::{handler.name}"
 
 
 def target(ptr, adjust, virtual):

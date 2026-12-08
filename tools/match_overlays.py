@@ -177,6 +177,19 @@ int str::icmpn( const str &text, int n ) const {
 
 
 def vc6_classes(root):
+    # The bubbles vtable points straight to Entity::Think on both 2000
+    # DLLs. The original Mac table names that same inherited method.
+    change(root, "fgame/bubbles.cpp", b"\tvirtual void Think( void );\n", b"")
+    bubbles = root / "fgame/bubbles.cpp"
+    source, removed = re.subn(
+        rb"^void bubbles::Think\( void \) \{\n(?s:.*?)^}\n",
+        b"",
+        bubbles.read_bytes(),
+        flags=re.MULTILINE,
+    )
+    if removed != 1:
+        raise ValueError("Expected the 2011 bubbles::Think override")
+    bubbles.write_bytes(source)
     # The earlier SDK has no exception specification on Class::operator
     # new. VC6 then restores its unwind state between allocations in the
     # inlined window constructors, as in the original demo.
@@ -279,6 +292,11 @@ def demo_ui(root):
     )
     omit("uiwindowmanager.h", rb"^extern UIReggedMaterial \*highlight_material;\n")
     omit("uicheckbox.cpp", rb"^UIReggedMaterial \*highlight_material;\n")
+    # The demo shares UIWidget::KeyEvent even in the checkbox table.
+    # The Mac class has no separate KeyEvent either. Keep the 2011
+    # override for keyboard and gamepad activation in the native port.
+    omit("uicheckbox.h", rb"^\tvirtual int  KeyEvent\( int key, int time \);\n")
+    omit("uicheckbox.cpp", rb"^int UICheckBox::KeyEvent\([^\n]+\n(?s:.*?)^}\n")
     for file, name in (
         ("uicheckbox.cpp", b"text"),
         ("uislider.cpp", b"text"),
