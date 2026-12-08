@@ -15,5 +15,8 @@ unsigned long layout[] = {
     T(allsolid), T(startsolid), T(fraction), T(endpos), T(plane.normal),
     T(plane.type), T(contents), T(entityNum),
     MASK_PLAYERSOLID, ENTITYNUM_NONE, ENTITYNUM_WORLD, CONTENTS_WATER,
-    DEFAULT_VIEWHEIGHT, DEFAULT_GRAVITY
+    DEFAULT_VIEWHEIGHT, DEFAULT_GRAVITY,
+    P(pm_flags), P(pm_time), P(groundPlane), P(feetfalling), P(falldir),
+    M(numtouch), M(moveresult), M(stepped),
+    PM_NORMAL, PM_NOCLIP, PM_DEAD, CONTENTS_SOLID
 };

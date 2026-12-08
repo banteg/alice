@@ -32,14 +32,38 @@ TRACE, CONTENTS, RETURN = BASE + 0x3000, BASE + 0x3010, BASE + 0x3020
 STACK = BASE + 0x1FF00
 
 
-def entry(table, dll):
+def entries(table, dll):
     with (ROOT / "analysis" / table).open() as f:
-        [address] = [
-            int(r["va"], 16)
+        found = [
+            (r["symbol"], int(r["va"], 16))
             for r in csv.DictReader(f, delimiter="\t")
-            if r["image"] == dll and r["symbol"] == "_Pmove"
+            if r["image"] == dll
         ]
-        return address
+    if len(found) != 31 or len(dict(found)) != 31 or len({a for _, a in found}) != 31:
+        raise ValueError(f"Expected 31 distinct movement functions in {dll}")
+    return dict(found)
+
+
+def intersect(start, end, planes):
+    """Clip against horizontal and vertical half-spaces expanded by the player bounds."""
+    enter, leave, contact = 0, 1, None
+    for axis, normal, bound in planes:
+        a, b = ((point[axis] - bound) * normal for point in (start, end))
+        if min(a, b) >= 0:
+            return None
+        if a >= 0 and (fraction := a / (a - b)) >= enter:
+            enter, contact = fraction, (axis, normal, bound)
+        if b >= 0:
+            leave = min(leave, a / (a - b))
+    if enter >= leave:
+        return None
+    inside = contact is None
+    axis, normal, bound = contact or planes[0]
+    pos = [x + enter * (y - x) for x, y in zip(start, end)]
+    if not inside:
+        pos[axis] = bound
+    stays = inside and all((end[i] - v) * n < 0 for i, n, v in planes)
+    return enter, inside, stays, axis, normal, pos
 
 
 class World:
@@ -47,11 +71,12 @@ class World:
 
     endian = "<"
     pc = UC_X86_REG_EIP
+    result = UC_X86_REG_EAX
     stack = STACK
     ret = b"\xc3"
 
-    def __init__(self, cpu, address):
-        self.address, self.cpu = address, cpu
+    def __init__(self, cpu, movement):
+        self.movement, self.cpu = movement, cpu
         cpu.mem_map(BASE, 0x20000)
         for at, callback in [(TRACE, self.trace), (CONTENTS, self.contents)]:
             cpu.mem_write(at, self.ret)
@@ -61,7 +86,7 @@ class World:
         return self.read(self.cpu.reg_read(UC_X86_REG_ESP) + 4, f"{count}I")
 
     def integer_result(self, value):
-        self.cpu.reg_write(UC_X86_REG_EAX, value)
+        self.cpu.reg_write(self.result, value)
 
     def prepare(self):
         self.write(self.stack, "II", RETURN, MOVE)
@@ -79,35 +104,46 @@ class World:
     def trace(self, cpu, *args):
         self.traces += 1
         self.order = ((self.order ^ 2) * 16777619) & 0xFFFFFFFF
-        out, start, mins, _, end, _, mask, _ = self.arguments(8)
+        out, start, mins, maxs, end, _, mask, _ = self.arguments(8)
         s, e = self.read(start, "3f"), self.read(end, "3f")
-        low = self.read(mins + 8, "f")[0] if mins else 0
-        a, b = s[2] + low, e[2] + low
-        hit = bool(mask & 1 and (a < 0 or b < 0))
-        frac = (0 if a < 0 else a / (a - b)) if hit else 1
-        pos = [x + frac * (y - x) for x, y in zip(s, e)]
+        left, _, low = self.read(mins, "3f") if mins else (0, 0, 0)
+        right = self.read(maxs, "f")[0] if maxs else 0
+        floor = [(2, 1, -low)]
+        if self.terrain == "ledge":
+            floor.append((0, 1, -left))
+        shapes = [(floor, 7 if self.terrain == "platform" else 1022)]
+        if self.terrain in {"curb", "bank"}:
+            edge, height = (24, 16) if self.terrain == "curb" else (80, 128)
+            shapes.append(([(2, 1, height - low), (0, -1, edge - right)], 1022))
         cpu.mem_write(out, bytes(60))
-        if hit:
-            if a >= 0:
-                pos[2] = -low
-            self.write(out, "ii", a < 0, a < 0 and b < 0)
-            self.write(out + 32, "f", 1)
-            self.write(out + 40, "B", 2)
-        self.write(out + 8, "4f", frac, *pos)
-        self.write(out + 48, "ii", int(hit), 1022 if hit else 1023)
+        first = 1
+        self.write(out + 8, "4f", first, *e)
+        self.write(out + 52, "i", 1023)
+        for planes, entity in shapes:
+            hit = intersect(s, e, planes) if mask & 1 else None
+            if hit and hit[0] < first:
+                first, inside, stays, axis, normal, pos = hit
+                self.write(out, "ii4f", stays, inside, first, *pos)
+                direction = [0, 0, 0]
+                direction[axis] = normal
+                self.write(out + 24, "3f", *direction)
+                self.write(out + 40, "B", 3 if normal < 0 else axis)
+                self.write(out + 48, "ii", 1, entity)
 
     def contents(self, cpu, *args):
         self.queries += 1
         self.order = ((self.order ^ 1) * 16777619) & 0xFFFFFFFF
         (point,) = self.arguments(1)
-        self.integer_result(
-            32 if self.water and self.read(point + 8, "f")[0] < 128 else 0
-        )
+        x, _, z = self.read(point, "3f")
+        contents = 0
+        if self.terrain in {"pool", "bank"} and z < 128:
+            contents = 1 if self.terrain == "bank" and x >= 80 else 32
+        self.integer_result(contents)
 
-    def reset(self, z=0, mode=0, water=False):
-        self.traces = self.queries = 0
+    def reset(self, z=0, mode=0, terrain="floor"):
+        self.traces = self.queries = self.clipped = 0
         self.order = 2166136261
-        self.water = water
+        self.terrain = terrain
         self.cpu.mem_write(PS, bytes(1048))
         self.cpu.mem_write(MOVE, bytes(224))
         self.write(PS + 4, "i", mode)
@@ -122,13 +158,18 @@ class World:
     def tick(self, t, forward, right=0):
         self.write(MOVE + 4, "i", t)
         self.write(MOVE + 18, "bb", forward, right)
+        return self.call("_Pmove")
+
+    def call(self, name):
         self.prepare()
         try:
-            self.cpu.emu_start(self.address, RETURN, count=2000000)
+            self.cpu.emu_start(self.movement[name], RETURN, count=2000000)
         except UcError as e:
             raise RuntimeError(f"{e} at {self.cpu.reg_read(self.pc):#x}") from e
         if self.cpu.reg_read(self.pc) != RETURN:
-            raise RuntimeError("Pmove exceeded its instruction budget")
+            raise RuntimeError(f"{name} exceeded its instruction budget")
+        if name == "_PM_FakkSlideMove":
+            self.clipped = self.cpu.reg_read(self.result)
         return (
             *self.read(PS, "i"),
             *self.read(PS + 24, "6f"),
@@ -138,21 +179,57 @@ class World:
             self.order,
             *self.read(PS + 72, "i"),
             *self.read(PS + 68, "i"),
+            *self.read(PS + 12, "ii"),
+            *self.read(PS + 76, "ii3f"),
+            *self.read(MOVE + 36, "i"),
+            *self.read(MOVE + 168, "ii"),
+            *self.read(MOVE + 18, "b"),
+            self.clipped,
         )
 
     def replay(self):
         self.reset(mode=1)
         yield "noclip", self.tick(100, 127)
+        self.reset(mode=1)
+        yield "half", self.tick(50, 127)
+        yield "split", self.tick(100, 127)
+        yield "stale", self.tick(90, 0)
         self.reset()
         yield "walk", self.tick(200, 127)
         self.reset(z=96)
         yield "fall", self.tick(100, 0)
         yield "land", self.tick(750, 0)
-        self.reset(z=32, water=True)
+        self.reset(z=32, terrain="pool")
         yield "swim", self.tick(150, 91, 37)
+        self.reset(z=76, terrain="bank")
+        yield "waterjump", self.tick(50, 127)
+        yield "apex", self.tick(450, 127)
+        self.reset(mode=2)
+        self.write(PS + 176, "i", 0)
+        self.write(PS + 36, "f", 180)
+        yield "dead", self.tick(50, 127)
+        self.reset(z=-3, terrain="platform")
+        yield "unstick", self.tick(10, 0)
+        self.reset(terrain="ledge")
+        self.write(PS + 24, "f", 14)
+        yield "ledge", self.tick(50, 0)
+        self.reset(terrain="curb")
+        yield "curb", self.tick(100, 127)
+        self.reset()
+        yield "ground", self.call("_Pmove_GroundTrace")
+        # Prime the module's pm and pml via a real command before exercising
+        # each alternative function outside the normal Pmove call graph.
+        for label, symbol in (
+            ("legacy-step", "_PM_StepMove"),
+            ("legacy-slide", "_PM_FakkSlideMove"),
+        ):
+            self.reset(terrain="curb")
+            self.tick(50, 0)
+            self.write(PS + 36, "3f", 320, 80, 0)
+            yield label, self.call(symbol)
 
 
-def windows(data, address):
+def windows(data, movement):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     pe = u32(data, 60)
     opt = pe + 24
@@ -163,7 +240,7 @@ def windows(data, address):
         if blob:
             cpu.mem_write(base + rva, blob)
     cpu.reg_write(UC_X86_REG_FPCW, 0x027F)
-    return World(cpu, address)
+    return World(cpu, movement)
 
 
 def native_results(native, edition):
@@ -182,7 +259,11 @@ def compare_world(label, world, fields, expected):
             raise ValueError(f"expected {case}, got {name}")
         for field, a, b in zip(fields, values, native_values, strict=True):
             b = float(b)
-            tolerance = 0.0001 if field in {"x", "y", "z", "vx", "vy", "vz"} else 0
+            tolerance = (
+                0.0001
+                if field in {"x", "y", "z", "vx", "vy", "vz", "dx", "dy", "dz"}
+                else 0
+            )
             if tolerance:
                 b = struct.unpack("<f", struct.pack("<f", b))[0]
             error = abs(a - b)
@@ -203,7 +284,7 @@ def compare(build, refs, native):
             PINS[build]["images"][path]["sha256"],
             path,
         )
-        world = windows(data, entry(table, dll))
+        world = windows(data, entries(table, dll))
         compare_world(f"{build} {dll}", world, fields, expected)
 
 

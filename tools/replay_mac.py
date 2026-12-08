@@ -50,8 +50,7 @@ class MacWorld(World):
     """Map sections at original addresses. No bundle entry point or constructors."""
 
     def __init__(self, cpu, image):
-        (entry,) = [s.address for s in image.code() if s.name == "_Pmove"]
-        super().__init__(cpu, entry)
+        super().__init__(cpu, movement_symbols(image))
         if image.order != self.endian:
             raise ValueError("Incorrect Mac movement architecture")
         end = max(s.address + s.size for s in image.sections)
@@ -65,7 +64,6 @@ class MacWorld(World):
         self.used = Counter()
         self.visits = Counter()
         self.cases = {}
-        self.movement = movement_symbols(image)
         for name, address in self.movement.items():
             cpu.hook_add(UC_HOOK_CODE, self.enter, name, address, address)
         self.stubs = {}
@@ -84,8 +82,15 @@ class MacWorld(World):
 
     def replay(self):
         for name, values in super().replay():
-            if self.visits["_Pmove"] != 1:
-                raise ValueError(f"Expected one controller command for {name}")
+            direct = {
+                "ground": "_Pmove_GroundTrace",
+                "legacy-step": "_PM_StepMove",
+                "legacy-slide": "_PM_FakkSlideMove",
+            }
+            if self.visits["_Pmove"] != int(name != "ground") or (
+                name in direct and self.visits[direct[name]] != 1
+            ):
+                raise ValueError(f"Unexpected movement dispatch for {name}")
             self.cases[name] = self.visits.copy()
             self.visits.clear()
             yield name, values
@@ -141,6 +146,7 @@ class Intel(MacWorld):
 class PowerPC(MacWorld):
     endian = ">"
     pc = UC_PPC_REG_PC
+    result = UC_PPC_REG_3
     ret = bytes.fromhex("4e800020")  # blr
 
     def __init__(self, image):
@@ -154,9 +160,6 @@ class PowerPC(MacWorld):
 
     def arguments(self, count):
         return tuple(self.cpu.reg_read(UC_PPC_REG_3 + i) for i in range(count))
-
-    def integer_result(self, value):
-        self.cpu.reg_write(UC_PPC_REG_3, value)
 
     def argument_fp(self, narrow):
         bits = self.cpu.reg_read(UC_PPC_REG_FPR1)
