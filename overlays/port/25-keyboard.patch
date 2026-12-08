@@ -1,0 +1,96 @@
+Keep the default console key available without overriding saved bindings.
+Handle title-screen keys and keep controller bindings independent.
+
+--- a/qcommon/cl_keys.c
++++ b/qcommon/cl_keys.c
+@@ -379,7 +379,8 @@ void Key_GetKeysForCommand( const char *command, int *key1, int *key2 ) {
+ 	*key1 = -1;
+ 	*key2 = -1;
+ 
+-	for ( i = 0 ; i < MAX_KEYS ; i++ ) {
++    for ( i = 0 ; i < MAX_KEYS ; i++ ) {
++        if (i >= K_JOY1 && i <= K_JOY32) continue;
+ 		if ( keys[i].binding && !Q_stricmp( command, keys[i].binding ) ) {
+ 			if ( *key1 != -1 ) {
+ 				*key2 = i;
+@@ -710,6 +711,21 @@ void CL_KeyEvent (int key, qboolean down, unsigned time) {
+ 		}
+ 	}
+ 
++    static qboolean title_keys[MAX_KEYS];
++    if (title_keys[key]) {
++        if (!down) title_keys[key] = qfalse;
++        return;
++    }
++    if (down && UI_TitleMenuActive()) {
++        title_keys[key] = qtrue;
++        if (key == K_ESCAPE || key == K_ENTER || key == K_KP_ENTER ||
++            key == K_SPACE || key == K_MOUSE1) {
++            UI_ForceMenuOff(qtrue);
++            UI_ForceMenu("main");
++        }
++        return;
++    }
++
+ 	if ( key == K_ALT ) {
+ 		if ( cl_altbindings->integer ) {
+ 			alt_down = down;
+@@ -718,8 +734,9 @@ void CL_KeyEvent (int key, qboolean down, unsigned time) {
+ 		if ( cl_ctrlbindings->integer ) {
+ 			ctrl_down = down;
+ 		}
+-	} else if ( key == '`' || key == '~' ) {
+-		if ( down ) {
++	} else if (keys[key].binding && !Q_stricmp(keys[key].binding, "toggleconsole")
++               && !UI_BindActive()) {
++        if (down && keys[key].repeats == 1) {
+ 			UI_ToggleConsole();
+ 		}
+ 		return;
+--- a/qcommon/client.h
++++ b/qcommon/client.h
+@@ -350,6 +350,8 @@ void	SCR_DrawDebugGraph( void );
+ //
+ 
+ void	CL_PlayCinematic_f( void );
++void CL_PlayCinematic(const char *arg, const char *s);
++qboolean UI_TitleMenuActive(void);
+ void	SCR_DrawCinematic( void );
+ void	SCR_RunCinematic( void );
+ void	SCR_StopCinematic( void );
+--- a/qcommon/common.c
++++ b/qcommon/common.c
+@@ -1,3 +1,4 @@
++#include "disk.h"
+ // common.c -- misc functions used in client and server
+ 
+ 
+@@ -1228,11 +1229,12 @@ void Com_Init( char *commandLine ) {
+ 
+ 	Com_InitJournaling();
+ 
+-	if ( g_eLanguage == LANGUAGE_FRENCH ) {
++	if (g_eLanguage == LANGUAGE_FRENCH && FS_ReadFileEx("default_pc_fra.cfg", NULL, qtrue) > 0) {
+ 		Cbuf_AddText ("exec default_pc_fra.cfg\n");
+ 	} else {
+-		Cbuf_AddText ("exec default_pc.cfg\n");
++		Cbuf_AddText(FS_ReadFileEx("default_pc.cfg", NULL, qtrue) > 0 ? "exec default_pc.cfg\n" : "exec default.cfg\n");
+ 	}
++	Cbuf_AddText ("seta ui_console 1\n");
+ 	Cbuf_AddText ("exec menu.cfg\n");
+ 
+ 	if ( g_eLanguage == LANGUAGE_FRENCH ) {
+@@ -1260,7 +1262,12 @@ void Com_Init( char *commandLine ) {
+ 	}
+ 	Com_Printf( "Config: %s \n", configName );
+ 
+-	Cbuf_AddText ("exec localized.cfg\n");
++	extern char *FS_BuildBaseOSPath(const char *, qboolean);
++    NativeFileInfo profile;
++    if ((!Q_stricmp(configName, "config.cfg") || !Q_stricmp(configName, "config_pc_fra.cfg")) &&
++        NativeStat(FS_BuildBaseOSPath(configName, qtrue), &profile) != 0)
++        Cbuf_AddText("bind F2 toggleconsole\n");
++    Cbuf_AddText ("exec localized.cfg\n");
+ 	Cbuf_AddText ("exec autoexec.cfg\n");
+ 
+ 	Cbuf_Execute ( 0 );

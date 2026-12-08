@@ -1,0 +1,64 @@
+Script arguments may be absent or empty. Initialize actor speed before the first turn,
+keep explicit zero vectors and avoid extrapolating from a stationary target.
+
+--- a/common/vector.h
++++ b/common/vector.h
+@@ -127,14 +127,8 @@ inline Vector::Vector( float x, float y, float z ) {
+ 	this->z = z;
+ }
+ 
+-inline Vector::Vector( const char *text ) {
+-	if ( text ) {
+-		sscanf( text, "%f %f %f", &x, &y, &z );
+-	} else {
+-		x = 0;
+-		y = 0;
+-		z = 0;
+-	}
++inline Vector::Vector( const char *text ) : x(0), y(0), z(0) {
++    if (text) sscanf(text, "%f %f %f", &x, &y, &z);
+ }
+ 
+ inline Vector::operator float *( void ) {
+--- a/fgame/actor.cpp
++++ b/fgame/actor.cpp
+@@ -1927,7 +1927,8 @@ Actor::Actor() {
+ 	edict->svflags |= SVF_MONSTER;
+ 	edict->ownerNum = ENTITYNUM_NONE;
+ 
+-	forwardspeed = 0; //FIXME
++	forwardspeed = 0;
++	movespeed = 1;
+ 
+ 	statemap = NULL;
+ 	SetActorFlag( ACTOR_FLAG_INACTIVE, qfalse );
+@@ -3428,7 +3429,7 @@ void Actor::MeleeEvent( Event *ev ) {
+ 	if ( ev->NumArgs() > 2 )
+ 		means_of_death_string = ev->GetString( 3 );
+ 
+-	if ( ev->NumArgs() > 3 ) {
++	if ( ev->NumArgs() > 3 && ev->GetString( 4 )[0] ) {
+ 		attack_vector = ev->GetVector( 4 );
+ 
+ 		attack_width = attack_vector[0];
+--- a/fgame/steering.cpp
++++ b/fgame/steering.cpp
+@@ -9,6 +9,7 @@
+ 
+ #include "g_local.h"
+ #include "steering.h"
++#include <cmath>
+ #include "debuglines.h"
+ #include "actor.h"
+ 
+@@ -133,7 +134,9 @@ qboolean Seek::Evaluate( Actor &self ) {
+ 	delta.z = 0;
+ 	xydist = delta.length();
+ 
+-	predictedposition = targetposition + targetvelocity * ( dist / maxspeed );
++	float travel = maxspeed > 0 ? dist / maxspeed : 0;
++    predictedposition = targetposition;
++    if (std::isfinite(travel)) predictedposition += targetvelocity * travel;
+ 
+ 	dir = predictedposition - origin;
+ 	dir.normalize();

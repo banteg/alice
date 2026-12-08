@@ -1,0 +1,93 @@
+Report only accepted snapshots. Bound packet sizes and project moving marks
+against the client snapshot when demo playback has no local server world.
+
+--- a/qcommon/cl_main.c
++++ b/qcommon/cl_main.c
+@@ -1861,10 +1861,11 @@ void CL_ReadDemoMessage( void ) {
+ 	}
+ 	buf.cursize = LittleLong( buf.cursize );
+ 	if ( buf.cursize == -1 ) {
++		Com_Printf("DEMO end %s\n", clc.demoName);
+ 		CL_DemoCompleted ();
+ 		return;
+ 	}
+-	if ( buf.cursize > buf.maxsize ) {
++	if ( buf.cursize < 0 || buf.cursize > buf.maxsize ) {
+ 		Com_Error (ERR_DROP, "CL_ReadDemoMessage: demoMsglen > MAX_MSGLEN");
+ 	}
+ 	r = FS_Read( buf.data, buf.cursize, clc.demofile );
+--- a/qcommon/cl_parse.c
++++ b/qcommon/cl_parse.c
+@@ -1,3 +1,4 @@
++void NativeDemoPacket(int state);
+ // cl_parse.c  -- parse a message received from the server
+ 
+ #include "q_shared.h"
+@@ -251,7 +252,9 @@ void CL_ParseSnapshot( msg_t *msg ) {
+ 
+ 	// read areamask
+ 	len = MSG_ReadByte( msg );
+-	MSG_ReadData( msg, &newSnap.areamask, len);
++	if (len < 0 || len > sizeof(newSnap.areamask))
++        Com_Error(ERR_DROP, "Invalid snapshot area mask");
++    MSG_ReadData(msg, &newSnap.areamask, len);
+ 
+ 	// read playerinfo
+ 	SHOWNET( msg, "playerstate" );
+@@ -288,6 +291,7 @@ void CL_ParseSnapshot( msg_t *msg ) {
+ 
+ 	// copy to the current good spot
+ 	cl.snap = newSnap;
++	NativeDemoPacket(0);
+ 	cl.snap.ping = 999;
+ 	// calculate ping time
+ 	for ( i = 0 ; i < PACKET_BACKUP ; i++ ) {
+@@ -424,6 +428,7 @@ void CL_ParseGamestate( msg_t *msg ) {
+ 	cls.state = CA_LOADING;
+ 
+ 	CL_StartHunkUsers();
++	NativeDemoPacket(1);
+ 
+ 	// make sure the game starts
+ 	Cvar_Set( "paused", "0" );
+--- a/qcommon/cm_marks.c
++++ b/qcommon/cm_marks.c
+@@ -136,17 +136,29 @@ int CM_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projecti
+ 		AddPointToBounds( temp, mins, maxs );
+ 	}
+ 
+-	numEntities = SV_AreaEntities( mins, maxs, entityList, 30 );
+-	for ( j = 0 ; j < numEntities ; j++ ) {
+-		ent = SV_GentityNum( entityList[j] );
+-		if ( ent->contents && ent->bmodel ) {
+-			cmod = CM_ClipHandleToModel( SV_ClipHandleForEntity( ent ) );
+-			leaf = &cmod->leaf;
+-			cge->CG_GetInterpState( ent->s.number, origin, angles );
+-			AnglesToAxis( angles, axis );
++	if (numFragments >= maxFragments) return numFragments;
++    numEntities = clc.demoplaying ? cl.snap.numEntities :
++        SV_AreaEntities(mins, maxs, entityList, 30);
++    for (j = 0; j < numEntities; ++j) {
++        const entityState_t *state;
++        if (clc.demoplaying) {
++            state = &cl.parseEntities[(cl.snap.parseEntitiesNum + j) & (MAX_PARSE_ENTITIES - 1)];
++            if (state->solid != SOLID_BMODEL || state->modelindex <= 0 ||
++                state->modelindex >= CM_NumInlineModels()) continue;
++            cmod = CM_ClipHandleToModel(CM_InlineModel(state->modelindex));
++        } else {
++            ent = SV_GentityNum(entityList[j]);
++            if (!ent->contents || !ent->bmodel) continue;
++            state = &ent->s;
++            cmod = CM_ClipHandleToModel(SV_ClipHandleForEntity(ent));
++        }
++        {
++            leaf = &cmod->leaf;
++            cge->CG_GetInterpState(state->number, origin, angles);
++AnglesToAxis( angles, axis );
+ 
+ 			for ( k = 0 ; k < leaf->numLeafBrushes ; k++ ) {
+-				brush = &cm.brushes[ cm.leafbrushes[ leaf->firstLeafBrush + k ] ];
++				brush = &cm.brushes[ leaf->firstLeafBrush[k] ];
+ 				if ( brush->numsides > 30 ) {
+ 					continue;
+ 				}

@@ -1,0 +1,205 @@
+Archive writes both numeric caches even when an event holds text or a vector.
+Reset reused event metadata. Align allocations and clear archived object storage.
+
+--- a/common/class.cpp
++++ b/common/class.cpp
+@@ -333,7 +333,7 @@ void *Class::operator new( size_t s ) throw() {
+ 	if ( s == 0 )
+ 		return NULL;
+ 
+-	s += sizeof( int );
++	s += 16;
+ #if defined( GAME_DLL )
+ 	p = (int *)gi.Malloc( s );
+ #elif defined( CGAME_DLL )
+@@ -344,13 +344,16 @@ void *Class::operator new( size_t s ) throw() {
+ 	*p = s;
+ 	totalmemallocated += s;
+ 	numclassesallocated++;
+-	return p + 1;
++	#ifdef GAME_DLL
++    memset(p + 4, 0, s - 16);
++#endif
++    return p + 4;
+ }
+ 
+ void Class::operator delete( void *ptr ) {
+ 	int *p;
+ 
+-	p = ( (int *)ptr ) - 1;
++	p = ( (int *)ptr ) - 4;
+ 	totalmemallocated -= *p;
+ 	numclassesallocated--;
+ #if defined( GAME_DLL )
+--- a/common/listener.cpp
++++ b/common/listener.cpp
+@@ -124,7 +124,7 @@ void EV_Print( FILE *event_file, const char *fmt, ... ) {
+ 		EVENT_Printf( text );
+ }
+ 
+-EventVar::EventVar( const char *text ) {
++EventVar::EventVar( const char *text ) : intValue(0), floatValue(0) {
+ 	assert( text );
+ 	if ( !text ) {
+ 		text = "";
+@@ -135,14 +135,14 @@ EventVar::EventVar( const char *text ) {
+ 	type = IS_STRING;
+ }
+ 
+-EventVar::EventVar( str &text ) {
++EventVar::EventVar( str &text ) : intValue(0), floatValue(0) {
+ 	dirtyFlags = DIRTY_ALL & ~DIRTY_STRING;
+ 	stringValue = text;
+ 	type = IS_STRING;
+ }
+ 
+ #ifdef GAME_DLL
+-EventVar::EventVar( Entity *ent ) {
++EventVar::EventVar( Entity *ent ) : intValue(0), floatValue(0) {
+ 	type = IS_ENTITY;
+ 	dirtyFlags = DIRTY_ALL & ~DIRTY_INTEGER;
+ 	if ( ent ) {
+@@ -708,7 +708,7 @@ static Event *RealAllocateEvent( void ) {
+ }
+ 
+ static void RealDeallocateEvent( Event *event ) {
+-	::delete[] ( (void *)event );
++	::delete[] ( (char *)event );
+ 	Event_totalmemallocated -= sizeof( Event );
+ }
+ 
+@@ -1328,7 +1328,7 @@ void Event::initCommandList( void ) {
+ 	NullEvent.info.linenumber = 0;
+ }
+ 
+-Event::Event() {
++Event::Event() : anim_number(0), anim_frame(0) {
+ 	info.inuse = 0;
+ 	info.source = EV_FROM_CODE;
+ 	info.flags = 0;
+@@ -1342,7 +1342,7 @@ Event::Event() {
+ 	documentation = NULL;
+ }
+ 
+-Event::Event( int num ) {
++Event::Event( int num ) : anim_number(0), anim_frame(0) {
+ 	if ( !commandList ) {
+ 		initCommandList();
+ 	}
+@@ -1370,7 +1370,7 @@ Event::Event( int num ) {
+ 	threadnum = -1;
+ }
+ 
+-Event::Event( Event &ev ) {
++Event::Event( Event &ev ) : anim_number(0), anim_frame(0) {
+ 	int num;
+ 	int i;
+ 
+@@ -1387,6 +1387,8 @@ Event::Event( Event &ev ) {
+ 	info.flags = ev.info.flags;
+ 	info.linenumber = ev.info.linenumber;
+ 	threadnum = ev.threadnum;
++	anim_number = ev.anim_number;
++	anim_frame = ev.anim_frame;
+ 
+ 	if ( ev.data ) {
+ 		num = ev.data->NumObjects();
+@@ -1400,7 +1402,7 @@ Event::Event( Event &ev ) {
+ 	}
+ }
+ 
+-Event::Event( Event *ev ) {
++Event::Event( Event *ev ) : anim_number(0), anim_frame(0) {
+ 	int num;
+ 	int i;
+ 
+@@ -1421,6 +1423,8 @@ Event::Event( Event *ev ) {
+ 	info.flags = ev->info.flags;
+ 	info.linenumber = ev->info.linenumber;
+ 	threadnum = ev->threadnum;
++	anim_number = ev->anim_number;
++	anim_frame = ev->anim_frame;
+ 
+ 	if ( ev->data ) {
+ 		num = ev->data->NumObjects();
+@@ -1434,7 +1438,7 @@ Event::Event( Event *ev ) {
+ 	}
+ }
+ 
+-Event::Event( const char *command, int flags, const char *theFormatspec, const char *theArgument_names, const char *theDocumentation ) {
++Event::Event( const char *command, int flags, const char *theFormatspec, const char *theArgument_names, const char *theDocumentation ) : anim_number(0), anim_frame(0) {
+ 	str *t;
+ 
+ 	if ( !commandList ) {
+@@ -1498,7 +1502,7 @@ Event::Event( const char *command, int flags, const char *theFormatspec, const c
+ 	}
+ }
+ 
+-Event::Event( const char *command ) {
++Event::Event( const char *command ) : anim_number(0), anim_frame(0) {
+ 	if ( !commandList ) {
+ 		initCommandList();
+ 	}
+@@ -1523,7 +1527,7 @@ Event::Event( const char *command ) {
+ 	threadnum = -1;
+ }
+ 
+-Event::Event( str &command ) {
++Event::Event( str &command ) : anim_number(0), anim_frame(0) {
+ 	if ( !commandList ) {
+ 		initCommandList();
+ 	}
+--- a/common/listener.h
++++ b/common/listener.h
+@@ -85,19 +85,19 @@ public:
+ 	EventVar( const char *text );
+ 	EventVar( str &text );
+ 
+-	EventVar( int val ) {
++	EventVar( int val ) : floatValue(0) {
+ 		type = IS_INTEGER;
+ 		dirtyFlags = DIRTY_ALL & ~DIRTY_INTEGER;
+ 		intValue = val;
+ 	};
+ 
+-	EventVar( float val ) {
++	EventVar( float val ) : intValue(0) {
+ 		type = IS_FLOAT;
+ 		dirtyFlags = DIRTY_ALL & ~DIRTY_FLOAT;
+ 		floatValue = val;
+ 	};
+ 
+-	EventVar( Vector &vec ) {
++	EventVar( Vector &vec ) : intValue(0), floatValue(0) {
+ 		type = IS_VECTOR;
+ 		dirtyFlags = DIRTY_ALL & ~DIRTY_VECTOR;
+ 		vectorValue = vec;
+@@ -263,7 +263,7 @@ public:
+ 	void         AddTokens( int argc, const char **argv );
+ 	void         AddString( const char *text );
+ 	void         AddString( str &text );
+-	void         AddVector( Vector &vec );
++	void         AddVector( Vector vec );
+ 	int          GetLineNumber( void );
+ 
+ 	void          SetSourceObject( Listener *source );
+@@ -372,7 +372,7 @@ inline void Event::AddInteger( int val ) {
+ 	data->AddObject( var );
+ }
+ 
+-inline void Event::AddVector( Vector &vec ) {
++inline void Event::AddVector( Vector vec ) {
+ 	if ( !data ) {
+ 		data = new Container<EventVar>;
+ 		data->Resize( 1 );
+@@ -698,6 +698,10 @@ inline EventArgDef *Event::getArgDef( int index ) {
+ extern Event *EventQueue;
+ 
+ void L_ClearEventList( void );
++#ifdef GAME_DLL
++void L_ProcessPendingEvents();
++void L_InitEvents();
++#endif
+ #if defined( GAME_DLL )
+ void L_ShutdownEvents( void );
+ void L_ArchiveEvents( Archiver &arc );

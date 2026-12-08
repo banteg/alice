@@ -1,0 +1,123 @@
+List the directory and suffix separately. Sort unsigned timestamps through
+2106, breaking ties by slot name. Use the active locale when displaying dates.
+
+--- a/common/uifakkloadgameclass.cpp
++++ b/common/uifakkloadgameclass.cpp
+@@ -234,7 +234,10 @@ FAKKLoadGameItem::FAKKLoadGameItem( str item0, str item1, str item2, str item3 )
+ }
+ 
+ int FAKKLoadGameItem::getListItemValue( int index ) {
+-	return atol( m_strings[index].c_str() );
++	if ( index == 2 ) {
++        return (int)((int64_t)strtoul( m_strings[2].c_str(), NULL, 10 ) - 2147483648LL);
++    }
++    return atol( m_strings[index].c_str() );
+ }
+ 
+ void FAKKLoadGameItem::DrawListItem( int index, const UIRect2D &drawRect, bool selected ) {
+@@ -249,8 +252,7 @@ str FAKKLoadGameItem::getListItemString( int index ) {
+ 	int         minutes;
+ 	int         hmsec;
+ 	time_t      t;
+-	const char *oldlocale;
+-	const char *newlocale;
++	struct tm   utc;
+ 	char        buffer[128];
+ 	int         len;
+ 	int         i;
+@@ -285,33 +287,11 @@ str FAKKLoadGameItem::getListItemString( int index ) {
+ 		break;
+ 
+ 	case 2:
+-		t = atol( m_strings[2].c_str() );
+-		oldlocale = setlocale( LC_TIME, NULL );
+-		Com_Printf( "DEFAULT TIME LOCALE: %s \n", oldlocale );
+-		switch ( g_eLanguage ) {
+-		case LANGUAGE_GERMAN:
+-			newlocale = setlocale( LC_TIME, "deu" );
+-			break;
+-
+-		case LANGUAGE_FRENCH:
+-			newlocale = setlocale( LC_TIME, "fra" );
+-			break;
+-
+-		case LANGUAGE_SPANISH:
+-			newlocale = setlocale( LC_TIME, "esn" );
+-			break;
+-
+-		default:
+-			newlocale = setlocale( LC_TIME, "english" );
+-			break;
+-		}
+-
+-		timestring = newlocale;
+-		Com_Printf( "TIME LOCALE SET TO: %s \n", timestring );
+-		strftime( buffer, sizeof( buffer ), "%c", gmtime( &t ) );
+-		timestring = buffer;
+-		setlocale( LC_TIME, oldlocale );
+-		Com_Printf( "TIME LOCALE RESET TO: %s \n", oldlocale );
++        t = (time_t)strtoul( m_strings[2].c_str(), NULL, 10 );
++        if ( !gmtime_r( &t, &utc ) || !strftime( buffer, sizeof( buffer ), "%c", &utc ) ) {
++            break;
++        }
++        timestring = buffer;
+ 		if ( timestring.length() > 1 ) {
+ 			len = timestring.length();
+ 			if ( timestring[len - 1] == '\n' ) {
+@@ -497,16 +477,23 @@ void UIFAKKLoadGameClass::ResetPage( Event *ev ) {
+ 	SelectGame( ev );
+ }
+ 
++static int CompareSaves( const void *a, const void *b ) {
++    UIListCtrlItem *left = *(UIListCtrlItem *const *)a;
++    UIListCtrlItem *right = *(UIListCtrlItem *const *)b;
++    int order = UIListCtrl::StringNumberCompareFunction( left, right, 2 );
++    if ( order ) return order;
++    return Q_stricmp( left->getListItemString( 3 ).c_str(),
++                      right->getListItemString( 3 ).c_str() );
++}
++
+ void UIFAKKLoadGameClass::SetupFiles( void ) {
+ 	char       **files;
+ 	int          numFiles;
+ 	int          i;
+ 	fileHandle_t f;
+-	const char  *path;
+ 
+-	path = Com_GetArchiveFileName( "*", SAVEGAME_SERVER_EXTENSION );
+-	DeleteAllItems();
+-	files = FS_ListFiles( path, "", &numFiles );
++    DeleteAllItems();
++    files = FS_ListFiles( SAVEGAME_DIRECTORY, "." SAVEGAME_SERVER_EXTENSION, &numFiles );
+ 
+ 	for ( i = 0; i < numFiles; i++ ) {
+ 		str              filename;
+@@ -520,11 +507,16 @@ void UIFAKKLoadGameClass::SetupFiles( void ) {
+ 			continue;
+ 		}
+ 
+-		FS_Read( &save, sizeof( save ), f );
+-		FS_FCloseFile( f );
++		int bytes = FS_Read( &save, sizeof( save ), f );
++        FS_FCloseFile( f );
++        if ( bytes != sizeof( save ) ) {
++            continue;
++        }
++        save.mapName[sizeof( save.mapName ) - 1] = 0;
++        save.saveName[sizeof( save.saveName ) - 1] = 0;
+ 
+ 		date = str( save.serverTime / 1000 );
+-		number = str( save.time );
++		number = va( "%u", (unsigned)save.time );
+ 
+ 		if ( Q_stricmp( save.saveName, "quicksave" ) ) {
+ 			AddItem( new FAKKLoadGameItem( str( save.mapName ), date, number, str( save.saveName ) ) );
+@@ -532,7 +524,7 @@ void UIFAKKLoadGameClass::SetupFiles( void ) {
+ 	}
+ 
+ 	FS_FreeFileList( files );
+-	SortByColumn( 2 );
++	m_itemlist.Sort( CompareSaves );
+ 	SelectGame( NULL );
+ }
+ 

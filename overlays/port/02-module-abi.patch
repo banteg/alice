@@ -1,0 +1,71 @@
+Export the two module entry points with the host calling conventions. Match the
+renderer and client callback declarations and use the case-sensitive header name.
+
+--- a/cgame/cg_main.c
++++ b/cgame/cg_main.c
+@@ -477,7 +477,7 @@ GetCGameAPI
+ The only exported function from this module
+ ================
+ */
+-clientGameExport_t *GetCGameAPI( void ) {
++ALICE_EXPORT clientGameExport_t *GetCGameAPI( void ) {
+ 	static clientGameExport_t cge;
+ 
+ 	cge.CG_Init = CG_Init;
+--- a/cgame/cg_public.h
++++ b/cgame/cg_public.h
+@@ -114,7 +114,7 @@ typedef struct
+ 	clipHandle_t ( *CM_InlineModel )( int index ); // 0 = world, 1+ = bmodels
+ 	int ( *CM_NumInlineModels )( void );
+ 	int ( *CM_PointContents )( const vec3_t p, int headnode );
+-	int ( *CM_TransformedPointContents )( const vec3_t p, int headnode, vec3_t origin, vec3_t angles );
++	int ( *CM_TransformedPointContents )( const vec3_t p, int headnode, const vec3_t origin, const vec3_t angles );
+ 	void ( *CM_BoxTrace )( trace_t *results, const vec3_t start, const vec3_t end,
+ 		const vec3_t mins, const vec3_t maxs,
+ 		int headnode, int brushmask, qboolean cylinder );
+@@ -170,9 +170,9 @@ typedef struct
+ 	qhandle_t ( *R_RegisterSkin )( const char *name );
+ 	qhandle_t ( *R_RegisterShader )( const char *name );
+ 	qhandle_t ( *R_RegisterShaderNoMip )( const char *name );
+-	void ( *R_AddRefEntityToScene )( refEntity_t *ent );
+-	void ( *R_AddRefSpriteToScene )( refEntity_t *ent );
+-	void ( *R_AddLightToScene )( vec3_t origin, float intensity, float r, float g, float b, int type );
++	void ( *R_AddRefEntityToScene )( const refEntity_t *ent );
++	void ( *R_AddRefSpriteToScene )( const refEntity_t *ent );
++	void ( *R_AddLightToScene )( const vec3_t origin, float intensity, float r, float g, float b, int type );
+ 	void ( *R_AddPolyToScene )( qhandle_t hShader, int numVerts, const polyVert_t *verts, int renderfx );
+ 	void ( *R_SetColor )( const vec4_t rgba ); // NULL = 1,1,1,1
+ 	void ( *R_DrawStretchPic )( float x, float y, float w, float h,
+--- a/fgame/bspline.cpp
++++ b/fgame/bspline.cpp
+@@ -11,7 +11,7 @@
+ #include "level.h"
+ #include "g_phys.h"
+ #include "debuglines.h"
+-#include "BSpline.h"
++#include "bspline.h"
+ 
+ void BSpline::Set( Vector *control_points_, int num_control_points_, splinetype_t type ) {
+ 	int i;
+--- a/fgame/g_main.cpp
++++ b/fgame/g_main.cpp
+@@ -781,7 +781,7 @@ Returns a pointer to the structure with all entry points
+ and global variables
+ =================
+ */
+-extern "C" game_export_t *GetGameAPI( game_import_t *import ) {
++extern "C" ALICE_EXPORT game_export_t *GetGameAPI( game_import_t *import ) {
+ 	gi = *import;
+ 
+ 	globals.apiversion = GAME_API_VERSION;
+--- a/renderer/tr_public.h
++++ b/renderer/tr_public.h
+@@ -161,7 +161,7 @@ typedef struct {
+ 	void	(*TIKI_CalculateBounds)( int tikihandle, float scale, vec3_t mins, vec3_t maxs );
+ 	float	(*TIKI_GlobalRadius)( int tikihandle );
+ 	void	(*CM_BoxTrace)( trace_t *results, const vec3_t start, const vec3_t end, const vec3_t mins, const vec3_t maxs, int model, int brushmask, qboolean cylinder );
+-	const char *(*CM_EntityString)( void );
++	char *(*CM_EntityString)( void );
+ 	void	(*SetPerformanceCounters)( int, int, int, int, int, int );
+ 	qshared_t *(*GetSharedHandle)( void );
+ 	debugline_t **debugLines;

@@ -1,0 +1,182 @@
+Display the physical gamepad layout and keep JOY assignments separate from
+the two retail keyboard and mouse slots. Route save and binding shortcuts by focus.
+
+--- a/common/uibindbutton.cpp
++++ b/common/uibindbutton.cpp
+@@ -159,7 +159,11 @@ int UIBindButton::KeyEvent( int key, int time ) {
+ 	return 0;
+ }
+ 
++extern "C" const char *PadBindingLabel(const char *);
++extern "C" bool PadClearBinding(const char *);
++
+ void UIBindButton::Clear( void ) {
++    if (PadClearBinding(m_bindCommand.c_str())) return;
+ 	int first;
+ 	int second;
+ 
+@@ -187,7 +191,21 @@ void UIBindButton::DrawUnpressed( void ) {
+ 	}
+ 
+ 	if ( m_bindingIndex > 0 ) {
+-		str path;
++        if (const char *label = PadBindingLabel(m_bindCommand.c_str())) {
++            str text(label);
++            if (m_hasKeyImage) {
++                m_material = uWinMan.RegisterShader("ui/load/blank");
++                m_hasKeyImage = false;
++                m_keyString = "";
++            }
++            m_font->setColor(m_foregroundColor);
++            int width = m_font->getWidth(text.c_str(), -1);
++            float scale = width > frame.size.width - 4 ? (frame.size.width - 4) / width : 1;
++            PrintJustified(m_font, frame, m_fontJustifyHoriz, m_fontJustifyVert,
++                           text.c_str(), 0, 0, 0, scale, 1);
++            return;
++        }
++        str path;
+ 		str keystring = uWinMan.GetKeyStringForCommand( m_bindCommand, m_bindingIndex, m_alternate, NULL, NULL );
+ 
+ 		m_font->setColor( m_foregroundColor );
+--- a/common/uibindbutton.h
++++ b/common/uibindbutton.h
+@@ -65,6 +65,7 @@ public:
+ 	void         DrawPressKey( UIRect2D rect );
+ 	void         Filename( Event *ev );
+ 	void         CreateBindWidgets( void );
++	const char *ActionTitle(const char *command);
+ 	void         SetAnimState( void );
+ };
+ 
+--- a/common/uifakkbindlist.cpp
++++ b/common/uifakkbindlist.cpp
+@@ -1,3 +1,4 @@
++extern "C" bool PadNavigatingMenu(void);
+ #include "uibindbutton.h"
+ #include "keycodes.h"
+ #include "cl_uibind.h"
+@@ -41,7 +42,7 @@ int UIFakkBindList::KeyEvent( int key, int time ) {
+ 	}
+ 
+ 	if ( key == K_BACKSPACE || key == K_DEL ) {
+-		widget = m_bindWidgets.ObjectAt( m_activeColumn + 2 * m_activeRow );
++		widget = m_bindWidgets.ObjectAt( 2 + 2 * m_activeRow );
+ 		if ( !widget->isSubclassOf( UIBindButton ) ) {
+ 			return 1;
+ 		}
+@@ -222,6 +223,11 @@ void UIFakkBindList::Draw( void ) {
+ 
+ 		for ( row = 0; row < m_bind->binds.NumObjects(); row++ ) {
+ 			if ( m_activeRow == row ) {
++                if (PadNavigatingMenu() && row >= top && row < top + m_vertScroll->m_pageHeight) {
++                    float h = m_bind->commandheight;
++                    DrawBox(0, (row - top + 1) * h, m_bind->commandwidth + m_bind->primarykeywidth,
++                            h, UColor(0.12f, 0.08f, 0.04f, 0.68f), m_screenAlpha);
++                }
+ 				for ( col = 1; col <= 2; col++ ) {
+ 					widget = m_bindWidgets.ObjectAt( col + 2 * m_activeRow );
+ 					widget->setForegroundColor( m_bind->highlightfgcolor );
+@@ -423,3 +429,11 @@ void UIFakkBindListLabel::Pressed( Event *ev ) {
+ 		m_bindList->Highlight( this );
+ 	}
+ }
++
++const char *UIFakkBindList::ActionTitle(const char *command) {
++    for (int i = 1; m_bind && i <= m_bind->binds.NumObjects(); ++i) {
++        bind_item_t *item = m_bind->binds.ObjectAt(i);
++        if (!Q_stricmp(item->command.c_str(), command)) return item->name.c_str();
++    }
++    return "...";
++}
+--- a/common/uilabel.cpp
++++ b/common/uilabel.cpp
+@@ -86,6 +86,7 @@ int UILabel::FindLinkString( str value ) {
+ 	return 0;
+ }
+ 
++#include "pad_legend.inc"
+ void UILabel::Draw( void ) {
+ 	str         value;
+ 	const char *text;
+@@ -117,7 +118,24 @@ void UILabel::Draw( void ) {
+ 		}
+ 	}
+ 
+-	if ( text && *text ) {
++	if (m_groupId == "group_control") {
++        if (m_material && m_material->name == "controls_pc" &&
++            m_frame.size.width == 640 && m_frame.size.height == 480)
++            DiagramGlyphs(this, m_screenAlpha);
++        str caption;
++        if (DiagramTitle(this, caption)) {
++            if (!caption.length()) return;
++            UIRect2D frame = getClientFrame();
++            float width = m_font->getWidth(caption.c_str(), -1) * m_fontScale;
++            float scale = width > frame.size.width - 6 ? (frame.size.width - 6) / width : 1;
++            m_font->setColor(UColor(m_foregroundColor.r, m_foregroundColor.g,
++                                    m_foregroundColor.b, m_screenAlpha * m_foregroundColor.a));
++            PrintJustified(m_font, frame, m_fontJustifyHoriz, m_fontJustifyVert, caption.c_str(),
++                           m_fontAngle, m_fontSpacingX, m_fontSpacingY, scale, 1);
++            return;
++        }
++    }
++    if ( text && *text ) {
+ 		if ( m_shadow ) {
+ 			float offset = m_fontScale;
+ 
+--- a/common/uiwindowmanager.cpp
++++ b/common/uiwindowmanager.cpp
+@@ -687,7 +687,12 @@ void UIWindowManager::BindKeyToCommand( str command, int key, int index, int shi
+ 		return;
+ 	}
+ 
+-	if ( command == "" ) {
++	if (key >= K_JOY1 && key <= K_JOY32) {
++        uii.Key_SetBinding(key, command.c_str());
++        return;
++    }
++
++    if ( command == "" ) {
+ 		uii.Key_SetBinding( key, "" );
+ 		return;
+ 	}
+--- a/qcommon/cl_ui.cpp
++++ b/qcommon/cl_ui.cpp
+@@ -493,6 +493,28 @@ void UI_DrawIntro( void ) {
+ 	}
+ }
+ 
++qboolean UI_MenuTransition( void ) {
++    return menuManager.isLocked() ? qtrue : qfalse;
++}
++
++qboolean UI_BindListActive( void ) {
++    Menu *menu = menuManager.CurrentMenu();
++    UIWidget *list = uWinMan.ActiveControl();
++    if (list && !strcmp(list->getClassname(), "UIBindButton")) list = list->getParent();
++    return menu && menu->m_name == "controls" && list && !menuManager.isLocked() &&
++           !strcmp(list->getClassname(), "UIFakkBindList") ? qtrue : qfalse;
++}
++
++qboolean UI_SaveGridActive( void ) {
++    Menu *menu = menuManager.CurrentMenu();
++    UIWidget *list = uWinMan.ActiveControl();
++    if (!menu || menu->m_name != "loadsave" || !list ||
++        strcmp(list->getName(), "LoadSaveList") || menuManager.isLocked())
++        return qfalse;
++    UIWidget *dialog = list->findSibling("DeleteConfirm");
++    return dialog && dialog->isEnabled() && dialog->IsVisible() ? qfalse : qtrue;
++}
++
+ qboolean UI_MenuUp( void ) {
+ 	return (qboolean)( menuManager.CurrentMenu() != NULL );
+ }
+@@ -1638,7 +1660,7 @@ void UI_EditScript_f( void ) {
+ 	s = Info_ValueForKey( info, "mapname" );
+ 	mapname = s;
+ 	if ( strchr( s, '$' ) ) {
+-		mapname[strchr( s, '$' ) - s] = 0;
++		mapname[(int)(strchr( s, '$' ) - s)] = 0;
+ 	}
+ 
+ 	if ( mapname == "" ) {

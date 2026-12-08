@@ -1,0 +1,34 @@
+Grow only host paths. Keep the network path limits and the four-byte unsigned
+save timestamp on disk, including dates after 2038.
+
+--- a/qcommon/q_shared.h
++++ b/qcommon/q_shared.h
+@@ -46,8 +46,8 @@
+ 
+ #define	QDECL	__cdecl
+ 
+-#define	CPUSTRING	"win-x86"
+-#define	PATH_SEP '\\'
++#define CPUSTRING "native"
++#define PATH_SEP '/'
+ 
+ #define	BASEGAME			"base"
+ 
+@@ -88,7 +88,7 @@ typedef int clipHandle_t;
+ #define	BIG_INFO_STRING		8192  // used for system info key only
+ 
+ #define	MAX_QPATH			64		// max length of a quake game pathname
+-#define	MAX_OSPATH			260		// max length of a filesystem pathname
++#define	MAX_OSPATH			1024		// max length of a filesystem pathname
+ 
+ #define	MAX_NAME_LENGTH		32		// max length of a client name
+ 
+@@ -555,7 +555,7 @@ typedef struct {
+ } orientation_t;
+ 
+ typedef struct {
+-	int  time;                // real time of day
++	uint32_t time;            // real time of day
+ 	int  serverTime;          // time in the game
+ 	char comment[MAX_QPATH];  // user comment
+ 	char mapName[MAX_QPATH];  // name of map

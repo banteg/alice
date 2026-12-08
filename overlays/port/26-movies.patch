@@ -1,0 +1,149 @@
+Open movies on the initial tick, count bytes as chunks are consumed and
+decode the final buffered frame. Keep RoQ RGBA pixels at four bytes.
+
+--- a/qcommon/cl_cin.c
++++ b/qcommon/cl_cin.c
+@@ -12,6 +12,7 @@
+ #include "q_shared.h"
+ #include "client.h"
+ #include "cdapfn.h"
++extern int s_soundStarted;
+ 
+ #define MAXSIZE				8
+ #define MINSIZE				4
+@@ -37,7 +38,7 @@ extern glconfig_t glConfig;
+ 
+ typedef struct {
+ 	int					status;
+-	byte				file[65536];
++	byte				file[65536 + 8];
+ 	byte				*buf;
+ 	int					startTime;
+ 	long				tfps;
+@@ -975,11 +976,11 @@ static void initRoQ( void ) {
+ *
+ ******************************************************************************/
+ 
+-static byte *RoQFetchInterlaced( long *src ) {
+-	long	*dst;
++static byte *RoQFetchInterlaced( uint32_t *src ) {
++	uint32_t *dst;
+ 	int		i;
+ 
+-	dst = (long *)cin->buf2;
++	dst = (uint32_t *)cin->buf2;
+ 	for ( i = 0; i < 256 * 256; i++ ) {
+ 		*dst++ = *src;
+ 		src += 2;
+@@ -996,6 +997,8 @@ static byte *RoQFetchInterlaced( long *src ) {
+ *
+ ******************************************************************************/
+ 
++#include "roq.inc"
++
+ static void RoQInterrupt( byte *framedata ) {
+ 	if ( cin->RoQPlayed >= cin->ROQSize ) {
+ 		if ( cin->holdAtEnd == qfalse ) {
+@@ -1009,6 +1012,7 @@ static void RoQInterrupt( byte *framedata ) {
+ //
+ // new frame is ready
+ //
++	cin->RoQPlayed += cin->RoQFrameSize + 8;
+ redump:
+ 	switch ( cin->roq_id ) {
+ 	case ROQ_QUAD_VQ:
+@@ -1019,7 +1023,7 @@ redump:
+ 			if ( !cin->interlaced ) {
+ 				cin->buf = cin->linbuf + cin->screenDelta;
+ 			} else {
+-				cin->buf = RoQFetchInterlaced( (long *)( cin->linbuf + cin->screenDelta ) );
++				cin->buf = RoQFetchInterlaced( (uint32_t *)( cin->linbuf + cin->screenDelta ) );
+ 			}
+ 		} else {
+ 			cin->normalBuffer0 = cin->t[0];
+@@ -1028,7 +1032,7 @@ redump:
+ 			if ( !cin->interlaced ) {
+ 				cin->buf = cin->linbuf;
+ 			} else {
+-				cin->buf = RoQFetchInterlaced( (long *)cin->linbuf );
++				cin->buf = RoQFetchInterlaced( (uint32_t *)cin->linbuf );
+ 			}
+ 		}
+ 		if ( cin->numQuads == 0 ) { // first frame
+@@ -1068,17 +1072,8 @@ redump:
+ 	}
+ //
+ // read in next frame data
+-//
+-	if ( cin->RoQPlayed >= cin->ROQSize ) {
+-		if ( cin->holdAtEnd == qfalse ) {
+-			cin->status = FMV_EOF;
+-		} else {
+-			cin->status = FMV_IDLE;
+-		}
+-		return;
+-	}
+-
+-	framedata += cin->RoQFrameSize;
++	if ( cin->RoQPlayed == cin->ROQSize && !cin->inMemory ) return;
++framedata += cin->RoQFrameSize;
+ 	cin->roq_id = framedata[0] + framedata[1] * 256;
+ 	cin->RoQFrameSize = framedata[2] + framedata[3] * 256 + framedata[4] * 65536;
+ 	cin->roq_flags = framedata[6] + framedata[7] * 256;
+@@ -1094,8 +1089,7 @@ redump:
+ //
+ // one more frame hits the dust
+ //
+-	Sys_StreamedRead( cin->file, cin->RoQFrameSize + 8, 1, cin->iFile );
+-	cin->RoQPlayed += cin->RoQFrameSize + 8;
++	if ( !ReadRoQChunk() ) cin->status = FMV_EOF;
+ }
+ 
+ /******************************************************************************
+@@ -1108,7 +1102,7 @@ redump:
+ 
+ static void RoQ_init( void ) {
+ 	cin->startTime = Com_Milliseconds();
+-	cin->RoQPlayed = 24;
++	cin->RoQPlayed = 8;
+ /*	get frame rate */
+ 	cin->roqFPS = cin->file[6] + cin->file[7] * 256;
+ 	if ( !cin->roqFPS ) cin->roqFPS = 30;
+@@ -1192,8 +1186,8 @@ void SCR_RunCinematic( void ) {
+ 		return;
+ 	}
+ 
+-	cin->tfps = (unsigned long)( ( Com_Milliseconds() - cin->startTime ) * cin->roqFPS ) / 1000;
+-	while ( cin->tfps != cin->numQuads && cin->status == FMV_PLAY ) {
++	cin->tfps = 1 + (int64_t)(Com_Milliseconds() - cin->startTime) * cin->roqFPS / 1000;
++	while ( cin->tfps > cin->numQuads && cin->status == FMV_PLAY ) {
+ 		RoQInterrupt( cin->file );
+ 	}
+ 
+@@ -1235,7 +1229,7 @@ void CL_PlayCinematic( const char *arg, const char *s ) {
+ 
+ 	COM_StripExtension( filename, filename );
+ 	strcat( filename, ".mp3" );
+-	if ( !S_MILES_Preload_MP3File( filename ) ) {
++	if ( s_soundStarted && !S_MILES_Preload_MP3File( filename ) ) {
+ 		Com_Printf( "ERROR: Could not preload mp3 file %s.\n", filename );
+ 	}
+ 
+@@ -1244,7 +1238,7 @@ void CL_PlayCinematic( const char *arg, const char *s ) {
+ 	RoQID = (unsigned short)( cin->file[0] ) + (unsigned short)( cin->file[1] ) * 256;
+ 	if ( RoQID == 0x1084 ) {
+ 		RoQ_init();
+-		FS_Read( cin->file, cin->RoQFrameSize + 8, cin->iFile );
++		if ( !ReadRoQChunk() ) { RoQShutdown(); return; }
+ 		Sys_BeginStreamedFile( cin->iFile, 0x10000 );
+ 		cin->status = FMV_PLAY;
+ 		Com_Printf( "trFMV::play(), playing %s\n", arg );
+@@ -1258,7 +1252,7 @@ void CL_PlayCinematic( const char *arg, const char *s ) {
+ 		do {
+ 			SCR_RunCinematic();
+ 		} while ( !cin->buf && cin->status == FMV_PLAY ); // wait for first frame (load codebook and sound)
+-		if ( !S_MILES_Play_LoadedMP3( 0 ) ) {
++		if ( s_soundStarted && !S_MILES_Play_LoadedMP3( 0 ) ) {
+ 			Com_Printf( "ERROR: Could not play preloaded MP3.\n" );
+ 			return;
+ 		}

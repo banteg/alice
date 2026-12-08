@@ -1,0 +1,91 @@
+Keep Win32 field widths when reading path graphs and saved objects.
+Use a stable copy of the model name during entity restoration.
+
+--- a/fgame/archive.cpp
++++ b/fgame/archive.cpp
+@@ -150,7 +150,7 @@ qboolean FileRead::Read( void *dest, size_t size ) {
+ 		return qfalse;
+ 	}
+ 
+-	if ( ( pos + size ) > ( buffer + length ) ) {
++	if ( size > length - Pos() ) {
+ 		return qfalse;
+ 	}
+ 
+@@ -312,7 +312,11 @@ qboolean Archiver::Read( const char *name, qboolean harderror ) {
+ 
+ 	// setup out class pointers
+ 	ArchiveInteger( &num );
+-	classpointerList.Resize( num );
++	if (num < 0 || (size_t)num > readfile.Length() / 4) {
++        FileError("Invalid object count.");
++        return qfalse;
++    }
++    classpointerList.Resize( num );
+ 	null = NULL;
+ 	for ( i = 1; i <= num; i++ ) {
+ 		classpointerList.AddObject( null );
+@@ -376,11 +380,14 @@ inline void Archiver::CheckWrite( void ) {
+ }
+ 
+ inline size_t Archiver::ReadSize( void ) {
+-	size_t s;
++	uint32_t s;
+ 
+ 	s = 0;
+ 	if ( !fileerror ) {
+-		readfile.Read( &s, sizeof( s ) );
++		if (!readfile.Read(&s, sizeof(s))) {
++            FileError("Truncated record size.");
++            return 0;
++        }
+ 		s = LittleLong( s );
+ 	}
+ 
+@@ -400,7 +407,12 @@ inline void Archiver::CheckSize( int type, size_t size ) {
+ }
+ 
+ inline void Archiver::WriteSize( size_t size ) {
+-	gi.FS_Write( &size, sizeof( size ), file );
++	if (size > UINT32_MAX) {
++        FileError("Archive record too large.");
++        return;
++    }
++    uint32_t encoded = LittleLong((uint32_t)size);
++    gi.FS_Write(&encoded, sizeof(encoded), file);
+ }
+ 
+ inline int Archiver::ReadType( void ) {
+@@ -591,7 +603,7 @@ void Archiver::ArchiveSafePointer( SafePtrBase *ptr ) {
+ 	if ( archivemode == ARCHIVE_READ ) {
+ 		pointer_fixup_t *fixup;
+ 
+-		ArchiveData( ARC_SafePointer, &index, sizeof( &index ) );
++		ArchiveData( ARC_SafePointer, &index, sizeof( index ) );
+ 
+ 		//
+ 		// see if the variable was NULL
+@@ -712,7 +724,11 @@ void Archiver::ArchiveString( str *string ) {
+ 		if ( !fileerror ) {
+ 			s = ReadSize();
+ 			if ( !fileerror ) {
+-				data = new char[s + 1];
++				if (s > readfile.Length() - readfile.Pos()) {
++                    FileError("Truncated archive string.");
++                    return;
++                }
++                data = new char[s + 1];
+ 				if ( data ) {
+ 					if ( s ) {
+ 						readfile.Read( data, s );
+--- a/fgame/entity.cpp
++++ b/fgame/entity.cpp
+@@ -1603,7 +1603,7 @@ void Entity::setModel( const char *mdl ) {
+ 		} else {
+ 			ProcessInitCommands( edict->s.modelindex, qtrue );
+ 		}
+-	} else if ( strstr( mdl, ".spr" ) ) {
++	} else if ( strstr( temp.c_str(), ".spr" ) ) {
+ 		edict->s.eType = ET_SPRITE;
+ 	}
+ 

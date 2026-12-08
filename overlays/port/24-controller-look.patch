@@ -1,0 +1,53 @@
+Separate stick sensitivity from the mouse. Consume gyro input in the same
+command and suppress jump requests during scripted scenes.
+
+--- a/qcommon/cl_input.c
++++ b/qcommon/cl_input.c
+@@ -2,6 +2,8 @@
+ 
+ #include "q_shared.h"
+ #include "client.h"
++#include "bg_public.h"
++#include "gamepad.h"
+ #include "keys.h"
+ #include "keycodes.h"
+ #include "cdapfn.h"
+@@ -200,7 +202,10 @@ float CL_KeyState( kbutton_t *key ) {
+ 	return val;
+ }
+ 
+-void IN_UpDown(void) {IN_KeyDown(&in_up);}
++void IN_UpDown(void) {
++    if (cls.state == CA_ACTIVE && (cl.snap.ps.stats[STAT_CINEMATIC] & 1)) return;
++    IN_KeyDown(&in_up);
++}
+ void IN_UpUp(void) {IN_KeyUp(&in_up);}
+ void IN_DownDown(void) {IN_KeyDown(&in_down);}
+ void IN_DownUp(void) {IN_KeyUp(&in_down);}
+@@ -404,13 +409,14 @@ void CL_JoystickMove( usercmd_t *cmd ) {
+ 		anglespeed = 0.001 * cls.frametime;
+ 	}
+ 
+-	cl.viewangles[YAW] -= anglespeed * cl_yawspeed->value * cl.joystickAxis[AXIS_UP] / 32768.0 * ( cl_sensitivity->value / 5.0 );
++	cl.viewangles[YAW] -= anglespeed * cl_yawspeed->value * cl.joystickAxis[AXIS_UP] / 32768.0;
+ 	cmd->rightmove = ClampChar( cmd->rightmove + ( int )( cl.joystickAxis[AXIS_SIDE] * 256.0 / 32768.0 ) );
+ 
+-	if ( m_pitch->value < 0 ) {
+-		cl.viewangles[PITCH] -= anglespeed * cl_pitchspeed->value * cl.joystickAxis[AXIS_ROLL] / 32768.0 * ( cl_sensitivity->value / 5.0 );
++	int inverted = Cvar_VariableIntegerValue( "joy_invertY" );
++	if ( inverted < 0 ? m_pitch->value < 0 : inverted ) {
++		cl.viewangles[PITCH] -= anglespeed * cl_pitchspeed->value * cl.joystickAxis[AXIS_ROLL] / 32768.0;
+ 	} else {
+-		cl.viewangles[PITCH] += anglespeed * cl_pitchspeed->value * cl.joystickAxis[AXIS_ROLL] / 32768.0 * ( cl_sensitivity->value / 5.0 );
++		cl.viewangles[PITCH] += anglespeed * cl_pitchspeed->value * cl.joystickAxis[AXIS_ROLL] / 32768.0;
+ 	}
+ 
+ 	cmd->forwardmove = ClampChar( cmd->forwardmove - ( int )( cl.joystickAxis[AXIS_FORWARD] * 256.0 / 32768.0 ) );
+@@ -549,6 +555,7 @@ usercmd_t CL_CreateCmd( void ) {
+ 
+ 	// get basic movement from joystick
+ 	CL_JoystickMove( &cmd );
++	GyroMove();
+ 
+ 	// check to make sure the angles haven't wrapped
+ 	if ( cl.viewangles[PITCH] - oldAngles[PITCH] > 90 ) {

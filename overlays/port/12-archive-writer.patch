@@ -1,0 +1,102 @@
+Keep a real file handle behind the buffered archive writer. Drain on close
+and on fallback to direct I/O, and report the seek position to the caller.
+
+--- a/qcommon/files.c
++++ b/qcommon/files.c
+@@ -108,41 +108,7 @@ static void FS_ResetMemoryFile( fileHandleData_t *fh, int value ) {
+ 	fh->memorySize = 0;
+ }
+ 
+-static void FS_WriteMemoryFile( fileHandleData_t *fh, const void *buffer, int len ) {
+-	int		grow;
+-	int		extend;
+-
+-	extend = fh->memoryPos - fh->memoryLength + len;
+-	grow = fh->memoryPos - fh->memorySize + len;
+-	if ( grow > 0 ) {
+-		fh->memorySize = ( grow + fh->memorySize + 0x1fff ) & ~0xfff;
+-		fh->memoryBuffer = realloc( fh->memoryBuffer, fh->memorySize );
+-	}
+-	if ( extend > 0 ) {
+-		fh->memoryLength += extend;
+-	}
+-	memcpy( fh->memoryBuffer + fh->memoryPos, buffer, len );
+-	fh->memoryPos += len;
+-}
+-
+-static int FS_SeekMemoryFile( int mode, fileHandleData_t *fh, int offset ) {
+-	int		base;
+-
+-	base = 0;
+-	switch ( mode ) {
+-	case SEEK_SET:
+-		base = 0;
+-		break;
+-	case SEEK_CUR:
+-		base = fh->memoryPos;
+-		break;
+-	case SEEK_END:
+-		base = fh->memoryLength;
+-		break;
+-	}
+-	fh->memoryPos = base + offset;
+-	return 0;
+-}
++#include "save_io.inc"
+ 
+ /*
+ ==============
+@@ -397,15 +363,13 @@ void FS_FCloseFile( fileHandle_t f ) {
+ 		Com_Error( ERR_FATAL, "Filesystem call made without initialization\n" );
+ 	}
+ 
+-	if ( fsh[f].memoryFile == 1 ) {
+-		if ( !strcmp( fsh[f].name, "config.cfg" ) ) {
+-			Sys_SaveConfigFile( fsh[f].memoryBuffer, fsh[f].memoryLength );
+-		} else {
+-			Sys_SaveMemoryFile( fsh[f].name, fsh[f].memoryBuffer, fsh[f].memoryLength );
+-		}
+-		Com_Memset( &fsh[f], 0, sizeof( fsh[f] ) );
+-		return;
+-	}
++    if (fsh[f].memoryFile) {
++        int ok = AliceDrainArchive(&fsh[f], 0);
++        if (fclose(fsh[f].handleFiles.file.o)) ok = 0;
++        Com_Memset(&fsh[f], 0, sizeof(fsh[f]));
++        if (!ok) Com_Error(ERR_DROP, "Could not finish writing the save file");
++        return;
++    }
+ 
+ 	if (fsh[f].zipFile == qtrue) {
+ 		unzCloseCurrentFile( fsh[f].handleFiles.file.z );
+@@ -451,6 +415,7 @@ fileHandle_t FS_FOpenFileWrite( const char *filename ) {
+ 	// when running with +set logfile 1 +set developer 1
+ 	//Com_DPrintf( "writing to: %s\n", ospath );
+ 	fsh[f].handleFiles.file.o = fopen( ospath, "wb" );
++    fsh[f].memoryFile = fsh[f].handleFiles.file.o && AliceBufferArchive(filename);
+ 
+ 	Q_strncpyz( fsh[f].name, filename, sizeof( fsh[f].name ) );
+ 
+@@ -825,8 +790,11 @@ int FS_Write( const void *buffer, int len, fileHandle_t h ) {
+ 	}
+ 
+ 	if ( fsh[h].memoryFile == 1 ) {
+-		FS_WriteMemoryFile( &fsh[h], buffer, len );
+-	} else {
++		if (AliceBufferWrite(&fsh[h], buffer, len)) return len;
++        if (!AliceDrainArchive(&fsh[h], 1))
++            Com_Error(ERR_DROP, "Could not flush the save file");
++    }
++    {
+ 		f = FS_FileForHandle(h);
+ 		buf = (byte *)buffer;
+ 
+@@ -2192,7 +2160,7 @@ int		FS_FOpenFileByMode( const char *qpath, fileHandle_t *f, fsMode_t mode ) {
+ 
+ int		FS_FTell( fileHandle_t f ) {
+ 	if ( fsh[f].memoryFile == 1 ) {
+-		return fsh[f].memoryLength;
++		return fsh[f].memoryPos;
+ 	}
+ 	if (fsh[f].zipFile == qtrue) {
+ 		if ( !unzIsCurrentFileOpen( fsh[f].handleFiles.file.z ) ) {

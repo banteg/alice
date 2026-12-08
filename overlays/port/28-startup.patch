@@ -1,0 +1,105 @@
+Share menu state with the SDL host and permit direct map and demo starts.
+Load the optional studio videos and localized title through the native startup path.
+
+--- a/qcommon/cl_ui.cpp
++++ b/qcommon/cl_ui.cpp
+@@ -1376,32 +1376,7 @@ void UI_DrawMessageBox( void ) {
+ 	}
+ }
+ 
+-void UI_DrawTitleBackground( void ) {
+-	float             xscale;
+-	float             yscale;
+-	UIReggedMaterial *mat;
+-
+-	if ( !menuManager.FindMenu( "title" ) || !menuManager.FindMenu( "title" )->isVisible() ) {
+-		return;
+-	}
+-
+-	xscale = UI_GetWidthScale();
+-	yscale = UI_GetHeightScale();
+-	mat = uWinMan.RegisterShader( "title_bg.tga" );
+-	if ( !mat ) {
+-		return;
+-	}
+-
+-	re.SetColor( colorWhite );
+-	if ( uii.wideScreen ) {
+-		re.SetFull2DWindow( qtrue );
+-		re.DrawStretchPic( 0, 0, xscale * 853.33331f, yscale * 480.0, 0, 0, 1, 1, mat->hMat );
+-		re.SetFull2DWindow( qfalse );
+-	} else {
+-		re.DrawStretchPic( 640 - 853.33331f, 0, xscale * 853.33331f, yscale * 480.0, 0, 0, 1, 1, mat->hMat );
+-	}
+-}
+-
++#include "startup.inc"
+ extern "C" char sv_worldmapName[];
+ 
+ static int alicehudCycle;
+@@ -1837,9 +1812,13 @@ void UI_DoIntro_f( void ) {
+ 		intro_stage.material = ui_static_materials[21];
+ 		break;
+ 
+-	case 6:
+-	case 100:
+-		UI_PushMenu( s_mainmenuname );
++	case 4:
++    case 5:
++        if (PlayStartupLogo(intro_stage.stage)) return;
++        break;
++    case 6:
++    case 100:
++        ShowStartupMenu();
+ 
+ 	case -1:
+ 		MUSIC_NewSoundtrack( "sound/music/intro" );
+@@ -1858,6 +1837,7 @@ void UI_DoIntro_f( void ) {
+ }
+ 
+ void UI_StartIntro_f( void ) {
++    title_pending = true;
+ 	intro_stage.stage = 0;
+ 	IN_MouseOff();
+ 	UI_DoIntro_f();
+@@ -2322,7 +2302,8 @@ void CL_InitializeUI( void ) {
+ 	}
+ 
+ 	FS_FreeFileList( filelist );
+-	uWinMan.CreateMenus();
++    LoadStartupMenus();
++    uWinMan.CreateMenus();
+ 
+ 	menu = menuManager.FindMenu( "controls" );
+ 	for ( i = 0; i < menu->m_widgets.NumObjects(); i++ ) {
+@@ -2349,7 +2330,9 @@ void CL_InitializeUI( void ) {
+ 
+ 	mainmenu = menuManager.FindMenu( s_mainmenuname );
+ 	IN_MouseOn();
+-	if ( !developer->integer ) {
++	if ( Com_DirectStart() ) {
++		SetIntroStage(-1);
++	} else if ( !developer->integer ) {
+ 		Cbuf_AddText( "dointro\n" );
+ 	} else {
+ 		UI_ToggleConsole();
+--- a/qcommon/qcommon.h
++++ b/qcommon/qcommon.h
+@@ -631,6 +631,9 @@ void        SCR_StopCinematic( void );
+ qshared_t  *CL_GetSharedHandle( void );
+ void        UI_SetLoadingStage( int stage );
+ qboolean    UI_MenuUp( void );
++qboolean    UI_MenuTransition( void );
++qboolean    UI_SaveGridActive( void );
++qboolean    UI_BindListActive( void );
+ qboolean    UI_BindActive( void );
+ void        UI_PushMenu( const char *name );
+ void        UI_WidgetPrint( const char *name, const char *text );
+@@ -772,6 +775,7 @@ float get_lip_length( const char *name );
+ byte *get_lip_amplitudes( const char *name, int *number_of_amplitudes );
+ 
+ int  GetIntroStage( void );
++qboolean Com_DirectStart(void);
+ void SetIntroStage( int stage );
+ 
+ #ifdef __cplusplus

@@ -1,0 +1,144 @@
+Supply the mixer with explicit sample sizes and PCM bounds, preserve 16-bit
+effects by default and use a portable saturating stereo transfer.
+
+--- a/qcommon/snd_dma.c
++++ b/qcommon/snd_dma.c
+@@ -949,7 +949,7 @@ void S_Init( int full ) {
+ 	s_musicVolume = Cvar_Get( "s_musicvolume", "0.60", CVAR_ARCHIVE );
+ 	s_separation = Cvar_Get( "s_separation", "0.3", CVAR_ARCHIVE );
+ 	s_khz = Cvar_Get( "s_khz", "22", CVAR_ARCHIVE | CVAR_SOUND_LATCH );
+-	s_loadas8bit = Cvar_Get( "s_loadas8bit", "1", CVAR_ARCHIVE | CVAR_SOUND_LATCH );
++	s_loadas8bit = Cvar_Get( "s_loadas8bit", "0", CVAR_ARCHIVE | CVAR_SOUND_LATCH );
+ 	s_mixahead = Cvar_Get( "s_mixahead", "0.2", CVAR_ARCHIVE );
+ 	s_mixPreStep = Cvar_Get( "s_mixPreStep", "0.05", CVAR_ARCHIVE );
+ 	s_show = Cvar_Get( "s_show", "0", CVAR_CHEAT );
+--- a/qcommon/snd_local.h
++++ b/qcommon/snd_local.h
+@@ -16,7 +16,8 @@ typedef struct sfx_s {
+ 	qboolean		defaultSound;
+ 	int 			soundLength;
+ 	int				width;
+-	void			*data;
++	void *data;
++    int encoded_bytes, pcm_start, pcm_rate;
+ 	char 			soundName[ MAX_QPATH ];
+ 	int				registration_sequence;
+ 	int				info_index;
+@@ -180,7 +181,7 @@ extern	int	music_fadestarttime;
+ extern	int	music_fadedirection;
+ extern	int	music_volume_changed;
+ 
+-extern int ( AILCALL *AIL_sample_status )( HSAMPLE handle );
++
+ 
+ qboolean	S_LoadSound( const char *name, sfx_t *sfx );
+ void	S_PaintChannels( int endtime );
+--- a/qcommon/snd_mem.c
++++ b/qcommon/snd_mem.c
+@@ -245,6 +245,7 @@ void ResampleWAV( sfx_t *sfx, wavinfo_t *info )
+ 	hdr->bitsPerSample = 8;
+ 	hdr->blockAlign = 1;
+ 	sfx->data = hdr;
++	sfx->encoded_bytes = sfx->soundLength + info->dataofs;
+ 	dataSize = hdr->dataSize;
+ 	hdr->riffSize += dataSize / 2 - dataSize;
+ 	hdr->dataSize = dataSize / 2;
+@@ -312,6 +313,7 @@ qboolean S_LoadSound( const char *name, sfx_t *sfx )
+ 			return qfalse;
+ 		}
+ 
++		sfx->encoded_bytes = size;
+ 		sfx->data = Z_TagMalloc( size, TAG_SOUND );
+ 		CL_UpdateLoadingScreen();
+ 		FS_Read( sfx->data, size, f );
+@@ -331,7 +333,9 @@ qboolean S_LoadSound( const char *name, sfx_t *sfx )
+ 				ResampleWAV( sfx, &info );
+ 			}
+ 
+-			sfx->duration = ( float )info.samples / info.rate * 1000.0;
++			sfx->pcm_start = info.dataofs;
++            sfx->pcm_rate = info.rate;
++            sfx->duration = ( float )info.samples / info.rate * 1000.0;
+ 			return qtrue;
+ 		}
+ 	} else {
+--- a/qcommon/snd_mix.c
++++ b/qcommon/snd_mix.c
+@@ -11,50 +11,12 @@ int*     snd_p;
+ int      snd_linear_count;
+ short*   snd_out;
+ 
+-__declspec( naked ) void S_WriteLinearBlastStereo16 (void)
+-{
+-	__asm {
+-
+- push edi
+- push ebx
+- mov ecx,ds:dword ptr[snd_linear_count]
+- mov ebx,ds:dword ptr[snd_p]
+- mov edi,ds:dword ptr[snd_out]
+-LWLBLoopTop:
+- mov eax,ds:dword ptr[-8+ebx+ecx*4]
+- sar eax,8
+- cmp eax,07FFFh
+- jg LClampHigh
+- cmp eax,0FFFF8000h
+- jnl LClampDone
+- mov eax,0FFFF8000h
+- jmp LClampDone
+-LClampHigh:
+- mov eax,07FFFh
+-LClampDone:
+- mov edx,ds:dword ptr[-4+ebx+ecx*4]
+- sar edx,8
+- cmp edx,07FFFh
+- jg LClampHigh2
+- cmp edx,0FFFF8000h
+- jnl LClampDone2
+- mov edx,0FFFF8000h
+- jmp LClampDone2
+-LClampHigh2:
+- mov edx,07FFFh
+-LClampDone2:
+- shl edx,16
+- and eax,0FFFFh
+- or edx,eax
+- mov ds:dword ptr[-4+edi+ecx*2],edx
+- sub ecx,2
+- jnz LWLBLoopTop
+- pop ebx
+- pop edi
+- ret
+-	}
++void S_WriteLinearBlastStereo16(void) {
++    for (int i = 0; i < snd_linear_count; ++i) {
++        int sample = snd_p[i] >> 8;
++        snd_out[i] = sample < -32768 ? -32768 : sample > 32767 ? 32767 : sample;
++    }
+ }
+-
+ void S_TransferStereo16 (unsigned long *pbuf, int endtime)
+ {
+ 	int		lpos;
+--- a/qcommon/snd_music.c
++++ b/qcommon/snd_music.c
+@@ -148,7 +148,7 @@ int MUSIC_LoadSoundtrackFile( const char *name ) {
+ 	char          args[16][64];
+ 	char          token[1024];
+ 	const char   *text;
+-	char         *buffer;
++	void         *buffer;
+ 	music_song_t *song;
+ 	int           argc;
+ 	int           i;
+--- a/win32/mss.h
++++ b/win32/mss.h
+@@ -7,7 +7,7 @@ typedef struct _SAMPLE		*HSAMPLE;
+ typedef struct _DIG_DRIVER	*HDIGDRIVER;
+ typedef U32					HPROVIDER;
+ typedef U32					HPROENUM;
+-typedef U32					H3DPOBJECT;
++typedef HSAMPLE H3DPOBJECT;
+ typedef H3DPOBJECT			H3DSAMPLE;
+ 
+ #define HPROENUM_FIRST		0

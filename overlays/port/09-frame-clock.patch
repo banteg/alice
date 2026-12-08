@@ -1,0 +1,88 @@
+Let the host pace frames on its monotonic clock. Keep the retail event pump
+and allow the deterministic clock to advance without waiting on wall time.
+
+--- a/qcommon/common.c
++++ b/qcommon/common.c
+@@ -1,7 +1,6 @@
+ // common.c -- misc functions used in client and server
+ 
+-#include <windows.h>
+-#include <shlobj.h>
++
+ 
+ #include "q_shared.h"
+ #include "qcommon.h"
+@@ -326,6 +325,18 @@ Returns qtrue if any late commands were added, which
+ will keep the demoloop from immediately starting
+ =================
+ */
++qboolean Com_DirectStart(void) {
++    for (int i = 0; i < com_numConsoleLines; ++i) {
++        Cmd_TokenizeString(com_consoleLines[i]);
++        const char *cmd = Cmd_Argv(0);
++        if (!Q_stricmp(cmd, "map") || !Q_stricmp(cmd, "gamemap") ||
++            !Q_stricmp(cmd, "loadgame") || !Q_stricmp(cmd, "cinematic") ||
++            !Q_stricmp(cmd, "demo"))
++            return qtrue;
++    }
++    return qfalse;
++}
++
+ qboolean Com_AddStartupCommands( void ) {
+ 	int		i;
+ 	qboolean	added;
+@@ -737,20 +748,6 @@ void Com_Shutdown (void) {
+ 
+ }
+ 
+-const char *Com_GetMyGamesPath( void ) {
+-	static char	shortPath[MAX_PATH];
+-	char		path[MAX_PATH];
+-	wchar_t		wpath[MAX_PATH];
+-
+-	if ( !shortPath[0] ) {
+-		SHGetFolderPathA( NULL, CSIDL_PERSONAL | CSIDL_FLAG_CREATE, NULL, 0, path );
+-		strcat( path, "\\My Games\\American McGee's Alice\\" );
+-		swprintf( wpath, MAX_PATH, L"%S%S", path, SAVEGAME_DIRECTORY );
+-		SHCreateDirectory( NULL, wpath );
+-		GetShortPathNameA( path, shortPath, MAX_PATH );
+-	}
+-	return shortPath;
+-}
+ 
+ const char *Com_GetArchiveFileName( const char *filename, const char *extension ) {
+ 	static char name[ MAX_OSPATH ];
+@@ -1289,7 +1286,7 @@ void Com_Init( char *commandLine ) {
+ 	Cmd_AddCommand ("writeconfig", Com_WriteConfig_f );
+ 	Cmd_AddCommand ("pause", Com_Pause_f );
+ 
+-	com_maxfps = Cvar_Get ("com_maxfps", "60", CVAR_ARCHIVE);
++	com_maxfps = Cvar_Get ("com_maxfps", "85", CVAR_ARCHIVE);
+ 	deathmatch = Cvar_Get ("deathmatch", "0", 0);
+ 	paused = Cvar_Get ("paused", "0", CVAR_ROM);
+ 	fps = Cvar_Get ("fps", "0", CVAR_TEMP);
+@@ -1381,14 +1378,16 @@ void Com_Frame( void ) {
+ 		timeBeforeFirstEvents = Sys_Milliseconds ();
+ 	}
+ 
+-	// we may want to spin here if things are going too fast
+-	if ( !com_dedicated->integer && com_maxfps->integer > 0 && !com_timedemo->integer ) {
+-		minMsec = 1000 / com_maxfps->integer;
+-	} else {
+-		minMsec = 1;
+-	}
+-	do {
+-		com_frameTime = Com_EventLoop();
++	extern void Sys_PaceFrame(int limit);
++    Sys_PaceFrame(!com_dedicated->integer && !com_timedemo->integer ? com_maxfps->integer : 0);
++    minMsec = 1;
++do {
++		extern int step_ms;
++        com_frameTime = Com_EventLoop();
++        if (step_ms) {
++            msec = step_ms;
++            break;
++        }
+ 		if ( lastTime > com_frameTime ) {
+ 			lastTime = com_frameTime;		// possible on first frame
+ 		}

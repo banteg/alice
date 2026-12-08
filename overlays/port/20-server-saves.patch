@@ -1,0 +1,112 @@
+Initialize untransmitted command fields before archiving. Delay manual quick
+actions until the menu is stable. Observe successful saves and restores.
+
+--- a/qcommon/msg.c
++++ b/qcommon/msg.c
+@@ -446,6 +446,7 @@ MSG_ReadDeltaUsercmd
+ =====================
+ */
+ void MSG_ReadDeltaUsercmd( msg_t *msg, usercmd_t *from, usercmd_t *to ) {
++	Com_Memset(to, 0, sizeof(*to));
+ 	if ( MSG_ReadBits( msg, 1 ) ) {
+ 		to->serverTime = from->serverTime + MSG_ReadBits( msg, 8 );
+ 	} else {
+@@ -551,7 +552,7 @@ typedef struct {
+ } netField_t;
+ 
+ // using the stringizing operator to save typing...
+-#define	NETF(x) #x,(int)&((entityState_t*)0)->x
++#define	NETF(x) #x,(int)offsetof(entityState_t, x)
+ 
+ netField_t	entityStateFields[] =
+ {
+@@ -960,7 +961,7 @@ plyer_state_t communication
+ */
+ 
+ // using the stringizing operator to save typing...
+-#define	PSF(x) #x,(int)&((playerState_t*)0)->x
++#define	PSF(x) #x,(int)offsetof(playerState_t, x)
+ 
+ netField_t	playerStateFields[] =
+ {
+--- a/qcommon/sv_ccmds.c
++++ b/qcommon/sv_ccmds.c
+@@ -423,6 +423,7 @@ qboolean SV_ArchivePersistantFile( qboolean loading ) {
+ 	return qtrue;
+ }
+ 
++void NativeArchiveSample(const char *action);
+ qboolean SV_ArchiveLevelFile( qboolean loading ) {
+ 	const char			*filename;
+ 	qboolean			success;
+@@ -434,6 +435,7 @@ qboolean SV_ArchiveLevelFile( qboolean loading ) {
+ 	filename = Com_GetArchiveFileName( svs.gameName, SAVEGAME_GAME_EXTENSION );
+ 	if ( loading ) {
+ 		success = ge->ReadLevel( filename );
++		if (success) NativeArchiveSample("read");
+ 		if ( success ) {
+ 			filename = Com_GetArchiveFileName( svs.gameName, SAVEGAME_SERVER_EXTENSION );
+ 			FS_FOpenFileRead( filename, &f, qfalse, qtrue );
+@@ -446,6 +448,7 @@ qboolean SV_ArchiveLevelFile( qboolean loading ) {
+ 		return success;
+ 	}
+ 
++	NativeArchiveSample("write");
+ 	ge->WriteLevel( filename, qfalse );
+ 	return qtrue;
+ }
+@@ -533,7 +536,7 @@ void SV_Loadgame_f( void ) {
+ 	const char	*filename;
+ 	char		text[1024];
+ 
+-	if ( !developer->integer && GetIntroStage() != -1 ) {
++	if ( UI_MenuTransition() || ( !developer->integer && GetIntroStage() != -1 ) ) {
+ 		return;
+ 	}
+ 	if ( sv_maxclients->integer > 1 ) {
+@@ -672,7 +675,7 @@ void SV_SaveGame( const char *gamename, qboolean autosave ) {
+ }
+ 
+ void SV_Savegame_f( void ) {
+-	if ( !developer->integer && GetIntroStage() != -1 ) {
++	if ( UI_MenuTransition() || ( !developer->integer && GetIntroStage() != -1 ) ) {
+ 		return;
+ 	}
+ 	if ( server_loading ) {
+--- a/qcommon/sv_snapshot.c
++++ b/qcommon/sv_snapshot.c
+@@ -346,14 +346,14 @@ static void SV_AddEntitiesVisibleFromPoint( vec3_t origin, clientSnapshot_t *fra
+ 
+ 		// broadcast entities are always sent
+ 		if ( ( ent->svflags & SVF_BROADCAST ) || ( ent->svflags & SVF_SENDONCE ) ) {
+-			SV_AddEntToSnapshot( svEnt, ent, eNums, ( qboolean )portal, sky );
++			SV_AddEntToSnapshot( svEnt, ent, eNums, portal != NULL, sky );
+ 			continue;
+ 		}
+ 
+ 		if ( parent ) {
+ 			svParent = SV_SvEntityForGentity( parent );
+ 			if ( svParent->snapshotCounter == sv.snapshotCounter ) {
+-				SV_AddEntToSnapshot( svEnt, ent, eNums, ( qboolean )portal, sky );
++				SV_AddEntToSnapshot( svEnt, ent, eNums, portal != NULL, sky );
+ 				continue;
+ 			}
+ 			pvsEnt = svParent;
+@@ -366,7 +366,7 @@ static void SV_AddEntitiesVisibleFromPoint( vec3_t origin, clientSnapshot_t *fra
+ 		}
+ 
+ 		if ( ent->s.loopSound && ent->s.loopSoundMinDist == LEVEL_WIDE_MIN_DIST ) {
+-			SV_AddEntToSnapshot( svEnt, ent, eNums, ( qboolean )portal, sky );
++			SV_AddEntToSnapshot( svEnt, ent, eNums, portal != NULL, sky );
+ 			continue;
+ 		}
+ 
+@@ -433,7 +433,7 @@ static void SV_AddEntitiesVisibleFromPoint( vec3_t origin, clientSnapshot_t *fra
+ 		}
+ 
+ 		// add it
+-		SV_AddEntToSnapshot( svEnt, ent, eNums, ( qboolean )portal, sky );
++		SV_AddEntToSnapshot( svEnt, ent, eNums, portal != NULL, sky );
+ 
+ 		// if its a portal entity, add everything visible from its camera position
+ 		if ( ent->svflags & SVF_PORTAL ) {

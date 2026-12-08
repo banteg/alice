@@ -1,0 +1,108 @@
+Return defined results, accept temporary list entries and use floating-point
+hit tests. Restrict menu restarts to the group the user applied.
+
+--- a/common/fakkinventory.cpp
++++ b/common/fakkinventory.cpp
+@@ -183,6 +183,7 @@ int CL_Draw3DModel( float x, float y, float w, float h, int hmodel, float *const
+ 
+ 	re.AddRefEntityToScene( &ent );
+ 	re.RenderScene( &refdef );
++	return 1;
+ }
+ #pragma warning( default : 4716 )
+ 
+--- a/common/menu.cpp
++++ b/common/menu.cpp
+@@ -53,8 +53,9 @@ bool Menu::RestoreCVars( const char *name ) {
+ 				uii.Cvar_Set( widget->m_cvarName.c_str(), widget->m_cvarValue.c_str() );
+ 			}
+ 		}
+ 	}
++	return 1;
+ }
+ #pragma warning( default : 4716 )
+ 
+ 
+@@ -112,8 +113,9 @@ bool Menu::ResetCVars( const char *name ) {
+ 				uii.Cvar_Reset( widget->m_cvarName.c_str() );
+ 			}
+ 		}
+ 	}
++	return 1;
+ }
+ #pragma warning( default : 4716 )
+ 
+ 
+--- a/common/menumanager.cpp
++++ b/common/menumanager.cpp
+@@ -90,14 +90,14 @@ void MenuManager::SaveCVars( const char *name ) {
+ 
+ 	menu = m_showMenuStack.Top();
+ 	if ( menu ) {
+-		menu->CheckRestart();
++		menu->CheckRestart(name);
+ 		menu->SaveCVars( name );
+ 		return;
+ 	}
+ 
+ 	menu = m_pushMenuStack.Top();
+ 	if ( menu ) {
+-		menu->CheckRestart();
++		menu->CheckRestart(name);
+ 		menu->SaveCVars( name );
+ 	}
+ }
+@@ -138,6 +138,7 @@ bool MenuManager::RestoreCVars( const char *name ) {
+ 	if ( menu ) {
+ 		return menu->RestoreCVars( name );
+ 	}
++	return false;
+ }
+ #pragma warning( pop )
+ 
+--- a/common/uilistctrl.cpp
++++ b/common/uilistctrl.cpp
+@@ -1,4 +1,4 @@
+-#include <cmath>
++#include <math.h>
+ #include "uilistctrl.h"
+ #include "uiwindowmanager.h"
+ #include "uivertscroll.h"
+@@ -175,7 +175,7 @@ void UIListCtrl::MousePressed( Event *ev ) {
+ 		for ( i = 1; i <= m_columnlist.NumObjects(); i++ ) {
+ 			width = m_columnlist.ObjectAt( i ).m_width;
+ 			end += width;
+-			if ( abs( end - point.x ) <= 2.0f ) {
++			if ( fabsf( end - point.x ) <= 2.0f ) {
+ 				column = i;
+ 				columnend = end;
+ 			} else if ( point.x > end - width && end > point.x ) {
+@@ -197,7 +197,7 @@ void UIListCtrl::MousePressed( Event *ev ) {
+ 		if ( m_clickTime + 500 > uii.realtime && m_currentItem == m_clickItem ) {
+ 			dx = m_clickPoint.x - point.x;
+ 			dy = m_clickPoint.y - point.y;
+-			if ( abs( dx ) <= 2.0f && abs( dy ) <= 2.0f ) {
++			if ( fabsf( dx ) <= 2.0f && fabsf( dy ) <= 2.0f ) {
+ 				Event doubleclicked( EV_UIListBase_ItemDoubleClicked );
+ 
+ 				doubleclicked.AddInteger( m_currentItem );
+--- a/common/ulist.h
++++ b/common/ulist.h
+@@ -20,7 +20,7 @@ public:
+ 	~UList();
+ 
+ 	void AddHead( T &head );
+-	void AddTail( T &tail );
++	void AddTail( const T &tail );
+ 
+ 	bool IterateFromHead(); // Returns true if landed on an item
+ 	bool IterateFromTail(); // ...
+@@ -85,7 +85,7 @@ void UList<T>::AddHead( T &head ) {
+ }
+ 
+ template <class T>
+-void UList<T>::AddTail( T &tail ) {
++void UList<T>::AddTail( const T &tail ) {
+ 	UListItem<T> *newone = new UListItem<T>;
+ 
+ 	newone->item = tail;

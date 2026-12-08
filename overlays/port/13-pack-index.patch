@@ -1,0 +1,169 @@
+Insert the nine remaster aliases only after indexing the real paths. Mount
+language packs by priority and skip overlong names without truncating keys.
+
+--- a/qcommon/files.c
++++ b/qcommon/files.c
+@@ -18,7 +18,7 @@
+ #include "unzip.h"
+ 
+ #define	MAX_FILE_HANDLES	8
+-#define	MAX_ZPATH			80
++#define	MAX_ZPATH			MAX_OSPATH
+ #define	MAX_SEARCH_PATHS	64
+ #define	FILE_HASH_SIZE		1024
+ 
+@@ -1049,7 +1049,9 @@ Creates a new pak_t in the search chain for the contents
+ of a zip file.
+ =================
+ */
+-static pack_t *FS_LoadZipFile( char *zipfile )
++#include "remaster.inc"
++
++static pack_t *FS_LoadZipFile( char *zipfile, bool remaster )
+ {
+ 	fileInPack_t	*buildBuffer;
+ 	pack_t			*pack;
+@@ -1071,7 +1073,7 @@ static pack_t *FS_LoadZipFile( char *zipfile )
+ 	if (err != UNZ_OK)
+ 		return NULL;
+ 
+-	buildBuffer = Z_Malloc( gi.number_entry * sizeof( fileInPack_t ) );
++	buildBuffer = Z_Malloc( (gi.number_entry + (remaster ? skinAliasCount : 0)) * sizeof( fileInPack_t ) );
+ 	fs_headerLongs = Z_Malloc( gi.number_entry * sizeof(int) );
+ 
+ 	pack = Z_Malloc( sizeof( pack_t ) );
+@@ -1081,7 +1083,7 @@ static pack_t *FS_LoadZipFile( char *zipfile )
+ 
+ 	Q_strncpyz( pack->pakFilename, zipfile, sizeof( pack->pakFilename ) );
+ 	pack->handle = uf;
+-	pack->numfiles = gi.number_entry;
++	pack->numfiles = 0;
+ 
+ 	if ( unzGoToFirstFile(uf) ) {
+ 		Com_Error( ERR_FATAL, "Error Unzipping File unzGoToFirstFile" );
+@@ -1096,15 +1098,20 @@ static pack_t *FS_LoadZipFile( char *zipfile )
+ 		if (file_info.uncompressed_size > 0) {
+ 			fs_headerLongs[fs_numHeaderLongs++] = LittleLong(file_info.crc);
+ 		}
+-		Q_strlwr( filename_inzip );
++		if (file_info.size_filename >= sizeof(filename_inzip)) {
++            unzGoToNextFile(uf);
++            continue;
++        }
++        Q_strlwr( filename_inzip );
+ 		hash = FS_HashFileName(filename_inzip);
+-		Q_strncpyz( buildBuffer[i].name, filename_inzip, sizeof( buildBuffer[i].name ) );
+-		buildBuffer[i].zfi = *(unz_s *)uf;
+-		buildBuffer[i].len = file_info.uncompressed_size;
+-		//
+-		buildBuffer[i].next = pack->hashTable[hash];
+-		pack->hashTable[hash] = &buildBuffer[i];
+-		unzGoToNextFile(uf);
++		fileInPack_t *entry = &buildBuffer[pack->numfiles++];
++        Q_strncpyz(entry->name, filename_inzip, sizeof(entry->name));
++        entry->zfi = *(unz_s *)uf;
++        entry->len = file_info.uncompressed_size;
++        entry->next = pack->hashTable[hash];
++        pack->hashTable[hash] = entry;
++        
++unzGoToNextFile(uf);
+ 	}
+ 
+ 	pack->checksum = Com_BlockChecksum( fs_headerLongs, 4 * fs_numHeaderLongs );
+@@ -1113,6 +1120,7 @@ static pack_t *FS_LoadZipFile( char *zipfile )
+ 	Z_Free(fs_headerLongs);
+ 
+ 	pack->buildBuffer = buildBuffer;
++	if (remaster) IndexRemasteredSkins(pack);
+ 	return pack;
+ }
+ 
+@@ -1944,15 +1952,9 @@ then loads the zip headers
+ ================
+ */
+ #define	MAX_PAKFILES	1024
++#include "packages.inc"
+ static void FS_AddGameDirectory( const char *path, const char *dir ) {
+-	int				i;
+-	searchpath_t	*search;
+-	pack_t			*pak;
+-	char			*pakfile;
+-	int				numfiles;
+-	char			**pakfiles;
+-	char			*sorted[MAX_PAKFILES];
+-	const char		*localized;
++    searchpath_t *search;
+ 
+ 	Q_strncpyz( fs_gamedir, dir, sizeof( fs_gamedir ) );
+ 
+@@ -1967,40 +1969,8 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
+ 	search->next = fs_searchpaths;
+ 	fs_searchpaths = search;
+ 
+-	// find all pak files in this directory
+-	pakfile = FS_BuildOSPath( path, dir, "" );
+-	pakfile[ strlen(pakfile) - 1 ] = 0;	// strip the trailing slash
+-
+-	pakfiles = Sys_ListFiles( pakfile, ".pk3", &numfiles );
+-
+-	// sort them so that later alphabetic matches override
+-	// earlier ones.  This makes pak1.pk3 override pak0.pk3
+-	if ( numfiles > MAX_PAKFILES ) {
+-		numfiles = MAX_PAKFILES;
+-	}
+-	for ( i = 0 ; i < numfiles ; i++ ) {
+-		sorted[i] = pakfiles[i];
+-	}
+-
+-	qsort( sorted, numfiles, 4, paksort );
+-
+-	localized = Loc_GetLanguagePak();
+-	if ( localized ) {
+-		sorted[numfiles++] = ( char * )localized;
+-	}
+-
+-	for ( i = 0 ; i < numfiles ; i++ ) {
+-		pakfile = FS_BuildOSPath( path, dir, sorted[i] );
+-		if ( ( pak = FS_LoadZipFile( pakfile ) ) == 0 )
+-			continue;
+-		search = Z_Malloc (sizeof(searchpath_t));
+-		search->pack = pak;
+-		search->next = fs_searchpaths;
+-		fs_searchpaths = search;
+-	}
++	AliceMountPacks(path, dir);
+ 
+-	// done
+-	Sys_FreeFileList( pakfiles );
+ }
+ 
+ /*
+@@ -2054,7 +2024,7 @@ static void FS_Startup( const char *gameName ) {
+ 	fs_gamedirvar = Cvar_Get ("fs_game", "", CVAR_INIT|CVAR_SERVERINFO );
+ 	fs_restrict = Cvar_Get ("fs_restrict", "", CVAR_INIT );
+ 
+-	// add search path elements in reverse priority order
++	languageMounted = false;
+ 	if (fs_cdpath->string[0]) {
+ 		FS_AddGameDirectory( fs_cdpath->string, gameName );
+ 	}
+@@ -2068,7 +2038,10 @@ static void FS_Startup( const char *gameName ) {
+ 		FS_AddGameDirectory(fs_basepath->string, fs_gamedirvar->string);
+ 	}
+ 
+-	fs_mapdir = Cvar_Get( "mapdir", "", 0 );
++	if (g_eLanguage != LANGUAGE_ENGLISH && !languageMounted)
++        Com_Error(ERR_FATAL, "Missing language data. Install %s or packs in %s under base.",
++                  Loc_GetLanguagePak(), localePaths[g_eLanguage]);
++    fs_mapdir = Cvar_Get( "mapdir", "", 0 );
+ 	path = FS_BuildOSPath( fs_basepath->string, fs_gamedir, "/maps/" );
+ 	fs_filedir = Cvar_Get( "fs_filedir", path, 0 );
+ 
+@@ -2412,6 +2385,7 @@ void FS_InitFilesystem( void ) {
+ 	// line variable sets don't happen until after the filesystem
+ 	// has already been initialized
+ 	Com_StartupVariable( "fs_cdpath" );
++	Com_StartupVariable( "fs_remasteredModels" );
+ 	Com_StartupVariable( "fs_basepath" );
+ 	Com_StartupVariable( "fs_game" );
+ 	Com_StartupVariable( "fs_copyfiles" );

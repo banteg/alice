@@ -1,0 +1,189 @@
+Move the live alias pointer out of the serialized 32-bit CIK record.
+Report loading errors through the engine console.
+
+--- a/qcommon/qfiles.h
++++ b/qcommon/qfiles.h
+@@ -585,7 +585,7 @@ typedef struct dtiki_s {
+ 	int    num_surfaces;
+ 	int    num_tags;
+ 	int    num_anims;
+-	void  *alias_list;
++	uint32_t cache_slot;
+ 	int    num_client_initcmds;
+ 	int    ofs_client_initcmds;
+ 	int    num_server_initcmds;
+@@ -603,6 +603,7 @@ typedef struct dtiki_s {
+ 	char   skelName[MAX_SKELNAME];
+ 	int    ofs_animdefs[1];
+ } dtiki_t;
++typedef char check_cik_abi[offsetof(dtiki_t, ofs_animdefs) == 360 ? 1 : -1];
+ 
+ /*
+ ==============================================================================
+--- a/qcommon/tiki_main.cpp
++++ b/qcommon/tiki_main.cpp
+@@ -1,4 +1,4 @@
+-#include <windows.h>
++
+ 
+ extern "C" {
+ #include "q_shared.h"
+@@ -97,6 +97,7 @@ typedef struct {
+ 	char     name[96];
+ 	int      size;
+ 	dtiki_t *tiki;
++    void *alias_list;
+ } tikicache_t;
+ 
+ #define TIKI_MAX_INTERSECT_TRIS		1024
+@@ -224,7 +225,7 @@ void TIKI_Error( const char *fmt, ... ) {
+ 	va_end( argptr );
+ 
+ 	if ( developer && developer->integer >= 2 ) {
+-		MessageBox( NULL, text, "TIKI_Error.", MB_OK );
++		Com_Printf("TIKI: %s\n", text);
+ 		return;
+ 	}
+ 
+@@ -1613,8 +1614,8 @@ void TIKI_FreeTiki( int handle ) {
+ 			return;
+ 		}
+ 
+-		if ( tiki->alias_list ) {
+-			Alias_ListDelete( (AliasList_t *)tiki->alias_list );
++		if ( tikicache[tiki->cache_slot].alias_list ) {
++			Alias_ListDelete( (AliasList_t *)tikicache[tiki->cache_slot].alias_list );
+ 		}
+ 
+ 		for ( i = 0; i < tiki->num_anims; i++ ) {
+@@ -1662,8 +1663,8 @@ const char *TIKI_Alias_Find( int handle, const char *alias ) {
+ 	dtiki_t *tiki;
+ 
+ 	tiki = TIKI_GetTiki( handle );
+-	if ( tiki && tiki->alias_list ) {
+-		return Alias_ListFind( (AliasList_t *)tiki->alias_list, alias );
++	if ( tiki && tikicache[tiki->cache_slot].alias_list ) {
++		return Alias_ListFind( (AliasList_t *)tikicache[tiki->cache_slot].alias_list, alias );
+ 	}
+ 
+ 	return NULL;
+@@ -1674,11 +1675,11 @@ qboolean TIKI_Alias_Add( int handle, const char *alias, const char *name, const
+ 
+ 	tiki = TIKI_GetTiki( handle );
+ 	if ( tiki ) {
+-		if ( !tiki->alias_list ) {
+-			tiki->alias_list = AliasList_New( tiki->name );
++		if ( !tikicache[tiki->cache_slot].alias_list ) {
++			tikicache[tiki->cache_slot].alias_list = AliasList_New( tiki->name );
+ 		}
+ 
+-		return Alias_ListAdd( (AliasList_t *)tiki->alias_list, alias, name, parameters );
++		return Alias_ListAdd( (AliasList_t *)tikicache[tiki->cache_slot].alias_list, alias, name, parameters );
+ 	}
+ 
+ 	return qfalse;
+@@ -1688,8 +1689,8 @@ void TIKI_Alias_Dump( int handle ) {
+ 	dtiki_t *tiki;
+ 
+ 	tiki = TIKI_GetTiki( handle );
+-	if ( tiki && tiki->alias_list ) {
+-		Alias_ListDump( (AliasList_t *)tiki->alias_list );
++	if ( tiki && tikicache[tiki->cache_slot].alias_list ) {
++		Alias_ListDump( (AliasList_t *)tikicache[tiki->cache_slot].alias_list );
+ 	}
+ }
+ 
+@@ -1697,8 +1698,8 @@ void TIKI_Alias_Clear( int handle ) {
+ 	dtiki_t *tiki;
+ 
+ 	tiki = TIKI_GetTiki( handle );
+-	if ( tiki && tiki->alias_list ) {
+-		Alias_ListClear( (AliasList_t *)tiki->alias_list );
++	if ( tiki && tikicache[tiki->cache_slot].alias_list ) {
++		Alias_ListClear( (AliasList_t *)tikicache[tiki->cache_slot].alias_list );
+ 	}
+ }
+ 
+@@ -1706,8 +1707,8 @@ const char *TIKI_Alias_FindRandom( int handle, const char *alias ) {
+ 	dtiki_t *tiki;
+ 
+ 	tiki = TIKI_GetTiki( handle );
+-	if ( tiki && tiki->alias_list ) {
+-		return Alias_ListFindRandom( (AliasList_t *)tiki->alias_list, alias );
++	if ( tiki && tikicache[tiki->cache_slot].alias_list ) {
++		return Alias_ListFindRandom( (AliasList_t *)tikicache[tiki->cache_slot].alias_list, alias );
+ 	}
+ 
+ 	return NULL;
+@@ -1717,8 +1718,8 @@ const char *TIKI_Alias_FindDialog( int handle, const char *alias, int random, in
+ 	dtiki_t *tiki;
+ 
+ 	tiki = TIKI_GetTiki( handle );
+-	if ( tiki && tiki->alias_list ) {
+-		return Alias_ListFindDialog( (AliasList_t *)tiki->alias_list, alias, random, entity_number );
++	if ( tiki && tikicache[tiki->cache_slot].alias_list ) {
++		return Alias_ListFindDialog( (AliasList_t *)tikicache[tiki->cache_slot].alias_list, alias, random, entity_number );
+ 	}
+ 
+ 	return NULL;
+@@ -1728,8 +1729,8 @@ void TIKI_Alias_UpdateDialog( int handle, const char *alias, int number_of_times
+ 	dtiki_t *tiki;
+ 
+ 	tiki = TIKI_GetTiki( handle );
+-	if ( tiki && tiki->alias_list ) {
+-		Alias_ListUpdateDialog( (AliasList_t *)tiki->alias_list, alias, number_of_times_played, been_played_this_loop, last_time_played );
++	if ( tiki && tikicache[tiki->cache_slot].alias_list ) {
++		Alias_ListUpdateDialog( (AliasList_t *)tikicache[tiki->cache_slot].alias_list, alias, number_of_times_played, been_played_this_loop, last_time_played );
+ 	}
+ }
+ 
+@@ -1737,8 +1738,8 @@ void TIKI_Alias_AddActorDialog( int handle, const char *alias, int actor_number,
+ 	dtiki_t *tiki;
+ 
+ 	tiki = TIKI_GetTiki( handle );
+-	if ( tiki && tiki->alias_list ) {
+-		Alias_ListAddActorDialog( (AliasList_t *)tiki->alias_list, alias, actor_number, number_of_times_played, been_played_this_loop, last_time_played );
++	if ( tiki && tikicache[tiki->cache_slot].alias_list ) {
++		Alias_ListAddActorDialog( (AliasList_t *)tikicache[tiki->cache_slot].alias_list, alias, actor_number, number_of_times_played, been_played_this_loop, last_time_played );
+ 	}
+ }
+ 
+@@ -1747,7 +1748,7 @@ void *TIKI_Alias_GetList( int handle ) {
+ 
+ 	tiki = TIKI_GetTiki( handle );
+ 	if ( tiki ) {
+-		return tiki->alias_list;
++		return tikicache[tiki->cache_slot].alias_list;
+ 	}
+ 
+ 	return NULL;
+@@ -3076,9 +3077,9 @@ void TIKI_FreeLevelData( void ) {
+ 	for ( i = 0, cache = tikicache; i < TIKI_MAX_CACHED_TIKIS; i++, cache++ ) {
+ 		tiki = cache->tiki;
+ 		if ( tiki ) {
+-			if ( tiki->alias_list ) {
+-				Alias_ListClearActors( (AliasList_t *)tiki->alias_list );
+-				Alias_ListSort( (AliasList_t *)tiki->alias_list );
++			if ( tikicache[tiki->cache_slot].alias_list ) {
++				Alias_ListClearActors( (AliasList_t *)tikicache[tiki->cache_slot].alias_list );
++				Alias_ListSort( (AliasList_t *)tikicache[tiki->cache_slot].alias_list );
+ 			}
+ 
+ 			if ( !num-- ) {
+@@ -4482,7 +4483,7 @@ qboolean TIKI_RefreshCachedTIKI( dtiki_t *tiki ) {
+ 		tancache[animdef->handle].numuses++;
+ 	}
+ 
+-	tiki->alias_list = NULL;
++	
+ 	return qtrue;
+ }
+ 
+@@ -4553,6 +4554,7 @@ qboolean TIKI_LoadTIKI( const char *path, tikicache_t *cache ) {
+ 	memset( cache, 0, sizeof( tikicache_t ) );
+ 	strncpy( cache->name, path, sizeof( cache->name ) - 1 );
+ 	cache->tiki = tiki;
++	tiki->cache_slot = (uint32_t)(cache - tikicache);
+ 	cache->size = size;
+ 	cache_numtikis++;
+ 	return qtrue;

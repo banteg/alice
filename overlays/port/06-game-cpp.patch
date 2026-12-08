@@ -1,0 +1,132 @@
+Avoid temporary references that the original compiler accepted, pass valid state
+strings and route script breakpoints through the game diagnostics.
+
+--- a/fgame/dialog.cpp
++++ b/fgame/dialog.cpp
+@@ -696,7 +696,7 @@ void TriggerFall::FallToInfinity( Event *ev ) {
+ 			other->gravity = 0.01f;
+ 			other->velocity[2] *= 0.75;
+ 			other->deadflag = DEAD_DYING;
+-			( (Player *)other )->ForceState( "KILLED_FALLING", NULL );
++			( (Player *)other )->ForceState( "KILLED_FALLING", "" );
+ 			if ( !ExecuteThread( "shrink_alice" ) ) {
+ 				warning( "FallToInfinity", "could not start thread shrink_alice" );
+ 			}
+--- a/fgame/g_utils.cpp
++++ b/fgame/g_utils.cpp
+@@ -288,7 +288,7 @@ trace_t G_Trace( vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int content
+ 	return trace;
+ }
+ 
+-trace_t G_Trace( Vector &start, Vector &mins, Vector &maxs, Vector &end, Entity *passent, int contentmask, qboolean cylinder, const char *reason ) {
++trace_t G_Trace( Vector start, Vector mins, Vector maxs, Vector end, Entity *passent, int contentmask, qboolean cylinder, const char *reason ) {
+ 	gentity_t *ent;
+ 	int        entnum;
+ 	trace_t    trace;
+--- a/fgame/g_utils.h
++++ b/fgame/g_utils.h
+@@ -30,7 +30,7 @@ Entity *G_NextEntity( Entity *ent );
+ void G_CalcBoundsOfMove( Vector &start, Vector &end, Vector &mins, Vector &maxs, Vector *minbounds, Vector *maxbounds );
+ 
+ void G_ShowTrace( trace_t *trace, gentity_t *passent, const char *reason );
+-trace_t G_Trace( Vector &start, Vector &mins, Vector &maxs, Vector &end, Entity *passent, int contentmask, qboolean cylindrical, const char *reason );
++trace_t G_Trace( Vector start, Vector mins, Vector maxs, Vector end, Entity *passent, int contentmask, qboolean cylindrical, const char *reason );
+ trace_t G_Trace( vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, gentity_t *passent, int contentmask, qboolean cylindrical, const char *reason );
+ trace_t G_Trace( vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int contentmask, qboolean cylindrical, const char *reason );
+ template <class Type> class Container;
+--- a/fgame/globalcmd.cpp
++++ b/fgame/globalcmd.cpp
+@@ -1133,7 +1133,7 @@ void CThread::RemoveEnt( Event *ev ) {
+ 	}
+ 
+ 	ent = G_GetEntity( num );
+-	ent->PostEvent( Event( EV_Remove ), 0 );
++	ent->PostEvent( EV_Remove, 0 );
+ }
+ 
+ void CThread::KillClass( Event *ev ) {
+@@ -1204,7 +1204,7 @@ void CThread::RemoveClass( Event *ev ) {
+ 			continue;
+ 
+ 		if ( ent->inheritsFrom( classname.c_str() ) ) {
+-			ent->PostEvent( Event( EV_Remove ), 0 );
++			ent->PostEvent( EV_Remove, 0 );
+ 		}
+ 	}
+ }
+@@ -1350,7 +1350,7 @@ void CThread::Assert( Event *ev ) {
+ 
+ void CThread::Break( Event *ev ) {
+ 	// Break into the debugger
+-	__debugbreak();
++	gi.DPrintf("script breakpoint\n");
+ }
+ 
+ void CThread::ThreadCallback( Event *ev ) {
+--- a/fgame/player_util.cpp
++++ b/fgame/player_util.cpp
+@@ -161,7 +161,7 @@ void Player::RemoveEnt( Event *ev ) {
+ 	}
+ 
+ 	ent = G_GetEntity( num );
+-	ent->PostEvent( Event( EV_Remove ), 0 );
++	ent->PostEvent( EV_Remove, 0 );
+ }
+ 
+ //====================
+@@ -238,7 +238,7 @@ void Player::RemoveClass( Event *ev ) {
+ 			continue;
+ 
+ 		if ( ent->inheritsFrom( classname.c_str() ) ) {
+-			ent->PostEvent( Event( EV_Remove ), 0 );
++			ent->PostEvent( EV_Remove, 0 );
+ 		}
+ 	}
+ }
+--- a/fgame/weaputils.cpp
++++ b/fgame/weaputils.cpp
+@@ -1433,7 +1433,7 @@ float BulletAttack( Vector start, Vector dir, Vector right, Vector up, float ran
+ 
+ 					bounce_start = trace.endpos;
+ 
+-					trace = G_Trace( bounce_start, vec_zero, vec_zero, (Vector &)( bounce_start + real_dir ), (Entity *)NULL, MASK_SHOT, qfalse, "BulletAttack2" );
++					trace = G_Trace( bounce_start, vec_zero, vec_zero, ( bounce_start + real_dir ), (Entity *)NULL, MASK_SHOT, qfalse, "BulletAttack2" );
+ 
+ 					// Add tracer
+ 
+--- a/fgame/worldspawn.cpp
++++ b/fgame/worldspawn.cpp
+@@ -523,7 +523,7 @@ void World::SetLavaAlpha( Event *ev ) {
+ 	level.lava_alpha = ev->GetFloat( 1 );
+ }
+ 
+-TargetList *World::GetTargetList( str &targetname, qboolean createnew ) {
++TargetList *World::GetTargetList( str targetname, qboolean createnew ) {
+ 	TargetList *targetlist;
+ 	int         i;
+ 
+@@ -556,7 +556,7 @@ void World::RemoveTargetEntity( str &targetname, Entity *ent ) {
+ 	targetlist->RemoveEntity( ent );
+ }
+ 
+-Entity *World::GetNextEntity( str &targetname, Entity *ent ) {
++Entity *World::GetNextEntity( str targetname, Entity *ent ) {
+ 	TargetList *targetlist;
+ 
+ 	targetlist = GetTargetList( targetname );
+--- a/fgame/worldspawn.h
++++ b/fgame/worldspawn.h
+@@ -53,11 +53,11 @@ public:
+ 	~World();
+ 
+ 	void        FreeTargetList( void );
+-	TargetList *GetTargetList( str &targetname, qboolean createnew = qtrue );
++	TargetList *GetTargetList( str targetname, qboolean createnew = qtrue );
+ 	TargetList *GetTargetList( int index );
+ 	void        AddTargetEntity( str &targetname, Entity *ent );
+ 	void        RemoveTargetEntity( str &targetname, Entity *ent );
+-	Entity     *GetNextEntity( str &targetname, Entity *ent );
++	Entity     *GetNextEntity( str targetname, Entity *ent );
+ 	void        SetSoundtrack( Event *ev );
+ 	void        SetGravity( Event *ev );
+ 	void        SetSkipThread( Event *ev );

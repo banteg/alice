@@ -8,7 +8,9 @@ set(src "${CMAKE_CURRENT_BINARY_DIR}/source")
 find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
 set(stager "${CMAKE_CURRENT_SOURCE_DIR}/../tools/stage_port.py")
 set(overlays "${CMAKE_CURRENT_SOURCE_DIR}/../overlays")
+file(GLOB port_patches CONFIGURE_DEPENDS "${overlays}/port/*.patch")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${stager}"
+    ${port_patches}
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/overlays.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/audio_policy.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/render_fixes.py"
