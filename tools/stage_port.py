@@ -521,6 +521,16 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
     return menuManager.isLocked() ? qtrue : qfalse;
 }
 
+qboolean UI_SaveGridActive( void ) {
+    Menu *menu = menuManager.CurrentMenu();
+    UIWidget *list = uWinMan.ActiveControl();
+    if (!menu || menu->m_name != "loadsave" || !list ||
+        strcmp(list->getName(), "LoadSaveList") || menuManager.isLocked())
+        return qfalse;
+    UIWidget *dialog = list->findSibling("DeleteConfirm");
+    return dialog && dialog->isEnabled() && dialog->IsVisible() ? qfalse : qtrue;
+}
+
 qboolean UI_MenuUp( void ) {""",
         )
     if path == "common/uifakkloadgameclass.cpp":
@@ -1218,7 +1228,8 @@ void UI_SetCvars( void ) {
         s = replace(
             s,
             "qboolean    UI_MenuUp( void );",
-            "qboolean    UI_MenuUp( void );\nqboolean    UI_MenuTransition( void );",
+            "qboolean    UI_MenuUp( void );\nqboolean    UI_MenuTransition( void );\n"
+            "qboolean    UI_SaveGridActive( void );",
         )
         s = replace(
             s,

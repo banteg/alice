@@ -81,6 +81,12 @@ static int layout(int b) {
     }
 }
 
+static bool can_save(void) {
+    extern int sv_saveDisabled;
+    return cls.state == CA_ACTIVE && cl.snap.valid && cl.snap.ps.stats[STAT_HEALTH] > 0 &&
+           !sv_saveDisabled;
+}
+
 static void button(int b, bool down) {
     if (b < 0 || b >= SDL_arraysize(buttons)) return;
     if (!down) {
@@ -103,6 +109,16 @@ static void button(int b, bool down) {
         case SDL_GAMEPAD_BUTTON_SOUTH: key = navigating || !in_guimouse ? K_ENTER : K_MOUSE1; break;
         case SDL_GAMEPAD_BUTTON_EAST:
         case SDL_GAMEPAD_BUTTON_START: key = K_ESCAPE; break;
+        // Only the focused save list should receive its retail JOY shortcuts.
+        // In Settings JOY16 would immediately apply the current page.
+        case SDL_GAMEPAD_BUTTON_WEST:
+            if (!can_save() || !UI_SaveGridActive()) return;
+            break;
+        case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:
+        case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER:
+            if (!UI_SaveGridActive()) return;
+            navigating = true;
+            break;
         default: return;
         }
         if (key >= K_UPARROW && key <= K_RIGHTARROW) navigating = true;
@@ -259,7 +275,12 @@ void PadFrame(bool focus) {
         return;
     }
     bool ui = in_guimouse || UI_MenuUp();
-    if (ui != menu || !focused) reset();
+    if (ui != menu || !focused) {
+        reset();
+        // Pause remembers the selected button. Confirm it immediately when
+        // opening with the pad, until the player moves a pointer.
+        navigating = focused && ui && last_pad;
+    }
     menu = ui;
     if (!focused) {
         GyroFrame(false, false, 0);
@@ -313,7 +334,8 @@ void PadDrawHints(void) {
     }
     if (!pad || !last_pad || !prompts->integer) return;
     if (menu && UI_MenuUp()) {
-        hints(PAD_MENU);
+        if (navigating && UI_SaveGridActive()) hints(can_save() ? PAD_GRID : PAD_BROWSE);
+        else hints(PAD_MENU);
     } else if (!menu && cls.state == CA_ACTIVE && cl.snap.valid &&
                !(cl.snap.ps.stats[STAT_CINEMATIC] & 1)) {
         if (held[SDL_GAMEPAD_BUTTON_RIGHT_STICK]) hints(PAD_SAVE);

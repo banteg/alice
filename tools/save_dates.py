@@ -1,4 +1,4 @@
-"""Open the real save menu with signed-boundary and unsigned retail timestamps."""
+"""Exercise the retail save menu with mouse, gamepads and unsigned timestamps."""
 
 import argparse
 import re
@@ -90,6 +90,106 @@ def quick_actions(binary, media, profile, out):
     same_player(rows["original"], rows["restored"])
 
 
+def controller_grid(binary, media, profile, out):
+    # Add seven manual saves to the opening autosave. Turn a little after
+    # each one so mistakenly loading a neighbouring slot changes the view.
+    lines = [
+        "30 pad attach",
+        "58 pad start 1",
+        "61 pad start 0",
+        "85 pad lefty -28000",
+        "98 pad lefty 0",
+    ]
+
+    def tap(tick, button):
+        lines.extend([f"{tick} pad {button} 1", f"{tick + 2} pad {button} 0"])
+
+    confirm, save = "a", "x"
+    for i in range(1, 9):
+        t = 125 + 110 * (i - 1)
+        if i == 5:
+            lines.extend([f"{t - 10} pad detach", f"{t - 6} pad attach-nintendo"])
+            confirm, save = "b", "y"
+        lines.append(f"{t} sample before{i}")
+        tap(t + 2, "start")
+        if i == 1:
+            tap(t + 34, "dpdown")  # Pause remembers Load/Save on later visits.
+        tap(t + 43, confirm)
+        if i == 8:
+            break
+        if i in (1, 7):
+            lines.append(f"{t + 72} capture {out}/write-{i}.png")
+        tap(t + 77, save)
+        lines.extend(
+            [
+                f"{t + 81} sample after{i}",
+                f"{t + 91} pad rightx 13500",
+                f"{t + 95} pad rightx 0",
+            ]
+        )
+
+    # The second page has just two entries. Cross both ways, wrap from
+    # the top to the bottom of page one, then return to the first manual save.
+    t += 77
+    for button in (
+        "leftshoulder",
+        "rightshoulder",
+        "leftshoulder",
+        "dpup",
+        "dpleft",
+        "dpup",
+        "dpright",
+        "dpup",
+        confirm,
+    ):
+        tap(t, button)
+        t += 8
+    lines.extend([f"{t + 35} sample restored", f"{t + 42} pad detach"])
+    script = out / "grid.txt"
+    script.write_text("\n".join(lines) + "\n")
+    rows, log = drive(
+        binary, media, profile, out, "grid", t + 48, ["+map", "gvillage"], script=script
+    )
+    for i in range(1, 8):
+        slot = f"gvillage{i:04}"
+        save_files(profile, slot)
+        require(
+            rows[f"after{i}"]["menu"] == "0"
+            and rows[f"before{i}"]["angles"] != rows[f"before{i + 1}"]["angles"],
+            f"Save {i} did not return to gameplay",
+        )
+    indices = re.findall(r"^SAVE_DATE index=(\d+)", log, re.MULTILINE)
+    require(
+        list(map(int, indices[-9:])) == [8, 2, 8, 2, 6, 5, 3, 4, 2],
+        f"Wrong page or slot: {indices}",
+    )
+    first = "gvillage0001"
+    saved = archive_sample(log, "write", first)
+    require(archive_sample(log, "read", first) == saved, "Changed archive in Pause")
+    same_player(rows["before1"], rows["restored"])
+
+    # A fresh process can browse and load. The save shortcut has no effect
+    # outside gameplay, even on a pad with the face buttons swapped.
+    lines = ["250 pad attach-nintendo"]
+    tap(305, "dpdown")
+    tap(314, confirm)
+    lines.append(f"349 capture {out}/browse.png")
+    tap(360, save)
+    tap(370, "leftshoulder")
+    tap(383, confirm)
+    lines.append("441 sample reopened")
+    script = out / "browse.txt"
+    script.write_text("\n".join(lines) + "\n")
+    reopened, log = drive(binary, media, profile, out, "reopen", 448, [], script=script)
+    require(
+        "ARCHIVE write" not in log
+        and "You must be in a game to save" not in log
+        and archive_sample(log, "read", first) == saved,
+        "Title menu attempted a save or loaded the wrong slot",
+    )
+    same_player(rows["before1"], reopened["reopened"])
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--binary", type=Path, default=BINARY)
@@ -103,6 +203,8 @@ def main():
             round_trip(args.binary, media, Path(tmp), out)
         with tempfile.TemporaryDirectory(dir=out) as tmp:
             quick_actions(args.binary, media, Path(tmp), out)
+        with tempfile.TemporaryDirectory(dir=out) as tmp:
+            controller_grid(args.binary, media, Path(tmp), out.resolve())
         with tempfile.TemporaryDirectory(dir=out) as tmp:
             profile = Path(tmp)
             saves = profile / "base/save"
@@ -136,7 +238,7 @@ def main():
             )
         check(log)
         print(
-            f"PASS {edition} menu save/load, quick actions and six slots from 1970 through 2106"
+            f"PASS {edition} menu save/load, two gamepad pages, quick actions and dates from 1970 through 2106"
         )
 
 

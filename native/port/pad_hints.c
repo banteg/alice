@@ -7,29 +7,33 @@
 
 typedef struct {
     const char *select, *back, *load, *save, *assign;
+    const char *open, *write, *page;
 } captions_t;
 
 // The common Verdana atlas in both releases contains printable ASCII.
 static const captions_t captions[MAX_LANGUAGES] = {
-    [LANGUAGE_ENGLISH] = {"Select", "Back", "Quickload", "Quicksave", "Assign item"},
-    [LANGUAGE_GERMAN] = {"Auswahl", "Abbruch", "Schnellladen", "Schnellspeichern", "Gegenstand zuweisen"},
-    [LANGUAGE_FRENCH] = {"Valider", "Retour", "Chargement rapide", "Sauvegarde rapide", "Assigner un objet"},
-    [LANGUAGE_SPANISH] = {"Elegir", "Volver", "Cargar partida", "Guardar partida", "Asignar objeto"},
+    [LANGUAGE_ENGLISH] = {"Select", "Back", "Quickload", "Quicksave", "Assign item",
+                         "Load", "Save", "Page"},
+    [LANGUAGE_GERMAN] = {"Auswahl", "Abbruch", "Schnellladen", "Schnellspeichern", "Gegenstand zuweisen",
+                        "Laden", "Speichern", "Seite"},
+    [LANGUAGE_FRENCH] = {"Valider", "Retour", "Chargement rapide", "Sauvegarde rapide", "Assigner un objet",
+                        "Charger", "Sauver", "Page"},
+    [LANGUAGE_SPANISH] = {"Elegir", "Volver", "Cargar partida", "Guardar partida", "Asignar objeto",
+                         "Cargar", "Guardar", "Pagina"},
 };
 
-static const char *face(SDL_Gamepad *pad, SDL_GamepadButton button, int labels) {
-    bool south = button == SDL_GAMEPAD_BUTTON_SOUTH;
-    switch (labels) {
-    case 1: return south ? "A" : "B"; // Xbox
-    case 2: return south ? "B" : "A"; // Nintendo
-    case 3: return south ? "X" : "O"; // PlayStation
-    }
-    switch (SDL_GetGamepadButtonLabel(pad, button)) {
-    case SDL_GAMEPAD_BUTTON_LABEL_A: return "A";
-    case SDL_GAMEPAD_BUTTON_LABEL_B: return "B";
-    case SDL_GAMEPAD_BUTTON_LABEL_CROSS: return "X";
-    case SDL_GAMEPAD_BUTTON_LABEL_CIRCLE: return "O";
-    default: return south ? "A" : "B";
+static const char *const *buttons(SDL_Gamepad *pad, int labels) {
+    // South, east, west, north and the shoulder pair.
+    static const char *const xbox[] = {"A", "B", "X", "Y", "LB/RB"};
+    static const char *const nintendo[] = {"B", "A", "Y", "X", "L/R"};
+    static const char *const playstation[] = {"X", "O", "Sq", "Tri", "L1/R1"};
+    if (labels == 1) return xbox;
+    if (labels == 2) return nintendo;
+    if (labels == 3) return playstation;
+    switch (SDL_GetGamepadButtonLabel(pad, SDL_GAMEPAD_BUTTON_SOUTH)) {
+    case SDL_GAMEPAD_BUTTON_LABEL_B: return nintendo;
+    case SDL_GAMEPAD_BUTTON_LABEL_CROSS: return playstation;
+    default: return xbox;
     }
 }
 
@@ -37,8 +41,9 @@ void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm,
     const captions_t *text = &captions[g_eLanguage];
     SDL_GamepadButton back = confirm == SDL_GAMEPAD_BUTTON_SOUTH
                             ? SDL_GAMEPAD_BUTTON_EAST : SDL_GAMEPAD_BUTTON_SOUTH;
-    const char *keys[] = {face(pad, confirm, labels), face(pad, back, labels)};
-    const char *names[] = {text->select, text->back};
+    const char *const *button = buttons(pad, labels);
+    const char *keys[4] = {button[confirm], button[back]};
+    const char *names[4] = {text->select, text->back};
     int count = 2;
     if (mode == PAD_SAVE) {
         names[0] = text->load;
@@ -47,6 +52,15 @@ void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm,
         keys[0] = "+";
         names[0] = text->assign;
         count = 1;
+    } else if (mode == PAD_GRID || mode == PAD_BROWSE) {
+        names[0] = text->open;
+        if (mode == PAD_GRID) {
+            keys[count] = button[confirm == SDL_GAMEPAD_BUTTON_SOUTH
+                                 ? SDL_GAMEPAD_BUTTON_WEST : SDL_GAMEPAD_BUTTON_NORTH];
+            names[count++] = text->write;
+        }
+        keys[count] = button[4];
+        names[count++] = text->page;
     }
 
     // R_LoadFont caches by name, and the cache is reset at renderer restart.
@@ -58,12 +72,17 @@ void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm,
     float line = re.GetFontHeight(font);
     if (size <= 0 || line <= 0) return;
     float scale = 16 * size / line;
-    float span = (count == 1 ? 20 : 34) * size;
-    for (int i = 0; i < count; ++i)
-        span += 24 * size + re.GetFontStringWidth(font, names[i]) * scale;
+    float span = (20 + (count - 1) * 14) * size;
+    float key_width[4];
+    for (int i = 0; i < count; ++i) {
+        float label = re.GetFontStringWidth(font, keys[i]) * scale;
+        key_width[i] = fmaxf(18 * size, label + 6 * size);
+        span += key_width[i] + 6 * size + re.GetFontStringWidth(font, names[i]) * scale;
+    }
 
     float x = roundf((width - span) / 2);
-    float y = height - 24 * size;
+    // Leave the page arrows just above the strip on the projector screen.
+    float y = height - ((mode == PAD_BROWSE || mode == PAD_GRID) ? 16 : 24) * size;
     const vec4_t ink = {0.045f, 0.032f, 0.025f, 0.88f};
     const vec4_t parchment = {1.0f, 0.92f, 0.75f, 1.0f};
     const vec4_t brass = {0.91f, 0.72f, 0.39f, 1.0f};
@@ -73,15 +92,16 @@ void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm,
     x += 10 * size;
     for (int i = 0; i < count; ++i) {
         re.SetColor(brass);
-        re.DrawBox(x + 4 * size, y - 9 * size, 10 * size, 18 * size);
-        re.DrawBox(x + 2 * size, y - 8 * size, 14 * size, 16 * size);
-        re.DrawBox(x + size, y - 7 * size, 16 * size, 14 * size);
-        re.DrawBox(x, y - 5 * size, 18 * size, 10 * size);
+        float w = key_width[i];
+        re.DrawBox(x + 4 * size, y - 9 * size, w - 8 * size, 18 * size);
+        re.DrawBox(x + 2 * size, y - 8 * size, w - 4 * size, 16 * size);
+        re.DrawBox(x + size, y - 7 * size, w - 2 * size, 14 * size);
+        re.DrawBox(x, y - 5 * size, w, 10 * size);
         re.SetColor(ink);
         float label = re.GetFontStringWidth(font, keys[i]) * scale;
-        re.DrawString(font, keys[i], roundf(x + 9 * size - label / 2), roundf(y - 8 * size),
+        re.DrawString(font, keys[i], roundf(x + (w - label) / 2), roundf(y - 8 * size),
                       0, 0, 0, scale, scale, -1);
-        x += 24 * size;
+        x += w + 6 * size;
         re.SetColor(parchment);
         re.DrawString(font, names[i], roundf(x), roundf(y - 8 * size), 0, 0, 0, scale, scale, -1);
         x += re.GetFontStringWidth(font, names[i]) * scale + 14 * size;

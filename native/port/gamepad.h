@@ -6,7 +6,7 @@ void PadInit(void);
 void PadEvent(const SDL_Event *event);
 void PadFrame(bool focus);
 void PadShutdown(void);
-typedef enum { PAD_MENU, PAD_SAVE, PAD_ASSIGN } pad_hints_t;
+typedef enum { PAD_MENU, PAD_SAVE, PAD_ASSIGN, PAD_BROWSE, PAD_GRID } pad_hints_t;
 void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm, int labels);
 void PadDrawHints(void);
 bool PadNavigatingMenu(void);
