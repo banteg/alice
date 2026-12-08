@@ -34,6 +34,10 @@ verify:
 replay *args: native
     uv run --frozen tools/replay_movement.py {{args}}
 
+# Run the same fixtures on the Intel and PowerPC game and client bundles.
+replay-mac *args: native
+    uv run --frozen tools/replay_mac.py {{args}}
+
 # Rebuild and compare the reference tables. Pass --quick for just movement.
 match *args: native
     uv run --frozen tools/match.py {{args}}

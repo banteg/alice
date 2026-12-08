@@ -1,4 +1,4 @@
-"""Compare the native synthetic world with Pmove in the pinned Windows DLLs."""
+"""Shared movement fixtures and the six original Windows DLL comparisons."""
 
 import argparse
 import csv
@@ -24,16 +24,12 @@ PROFILES = {
     "disc-2000": ("base", "pmove-disc.tsv", "2000"),
     "win-2011": ("bin", "pmove-2011.tsv", "2011"),
 }
-# Win32 field offsets come from tools/movement_layout.c. Keep native pointers out
-# of this layout. These low pages are private to the emulator.
-PS, MOVE, TRACE, CONTENTS, RETURN, STACK = (
-    0x11000,
-    0x12000,
-    0x13000,
-    0x13010,
-    0x13020,
-    0x2FF00,
-)
+# The 32-bit field offsets come from tools/movement_layout.c. Keep native
+# pointers out of this layout. The fixture lives outside every reference image.
+BASE = 0x3000000
+PS, MOVE = BASE + 0x1000, BASE + 0x2000
+TRACE, CONTENTS, RETURN = BASE + 0x3000, BASE + 0x3010, BASE + 0x3020
+STACK = BASE + 0x1FF00
 
 
 def entry(table, dll):
@@ -47,39 +43,43 @@ def entry(table, dll):
 
 
 class World:
-    def __init__(self, data, address):
-        self.address = address
-        self.cpu = cpu = Uc(UC_ARCH_X86, UC_MODE_32)
-        pe = u32(data, 60)
-        opt = pe + 24
-        base = u32(data, opt + 28)
-        count, size = struct.unpack_from("<H12xH", data, pe + 6)
-        cpu.mem_map(base, (u32(data, opt + 56) + 4095) & ~4095)
-        for _, rva, blob, _, _ in sections(data, opt + size, count):
-            if blob:
-                cpu.mem_write(base + rva, blob)
-        cpu.mem_map(0x10000, 0x20000)
-        # Only the two world queries cross into Python. No loader, DllMain,
-        # OS services or host-native execution of game code.
+    """The fixture is shared. Each ABI supplies the call and return convention."""
+
+    endian = "<"
+    pc = UC_X86_REG_EIP
+    stack = STACK
+    ret = b"\xc3"
+
+    def __init__(self, cpu, address):
+        self.address, self.cpu = address, cpu
+        cpu.mem_map(BASE, 0x20000)
         for at, callback in [(TRACE, self.trace), (CONTENTS, self.contents)]:
-            cpu.mem_write(at, b"\xc3")
+            cpu.mem_write(at, self.ret)
             cpu.hook_add(UC_HOOK_CODE, callback, begin=at, end=at)
-        cpu.reg_write(UC_X86_REG_FPCW, 0x027F)
+
+    def arguments(self, count):
+        return self.read(self.cpu.reg_read(UC_X86_REG_ESP) + 4, f"{count}I")
+
+    def integer_result(self, value):
+        self.cpu.reg_write(UC_X86_REG_EAX, value)
+
+    def prepare(self):
+        self.write(self.stack, "II", RETURN, MOVE)
+        self.cpu.reg_write(UC_X86_REG_ESP, self.stack)
 
     def read(self, addr, fmt):
         return struct.unpack(
-            "<" + fmt, self.cpu.mem_read(addr, struct.calcsize("<" + fmt))
+            self.endian + fmt,
+            self.cpu.mem_read(addr, struct.calcsize(self.endian + fmt)),
         )
 
     def write(self, addr, fmt, *args):
-        self.cpu.mem_write(addr, struct.pack("<" + fmt, *args))
+        self.cpu.mem_write(addr, struct.pack(self.endian + fmt, *args))
 
     def trace(self, cpu, *args):
         self.traces += 1
         self.order = ((self.order ^ 2) * 16777619) & 0xFFFFFFFF
-        out, start, mins, _, end, _, mask, _ = self.read(
-            cpu.reg_read(UC_X86_REG_ESP) + 4, "8I"
-        )
+        out, start, mins, _, end, _, mask, _ = self.arguments(8)
         s, e = self.read(start, "3f"), self.read(end, "3f")
         low = self.read(mins + 8, "f")[0] if mins else 0
         a, b = s[2] + low, e[2] + low
@@ -99,10 +99,9 @@ class World:
     def contents(self, cpu, *args):
         self.queries += 1
         self.order = ((self.order ^ 1) * 16777619) & 0xFFFFFFFF
-        (point,) = self.read(cpu.reg_read(UC_X86_REG_ESP) + 4, "I")
-        cpu.reg_write(
-            UC_X86_REG_EAX,
-            32 if self.water and self.read(point + 8, "f")[0] < 128 else 0,
+        (point,) = self.arguments(1)
+        self.integer_result(
+            32 if self.water and self.read(point + 8, "f")[0] < 128 else 0
         )
 
     def reset(self, z=0, mode=0, water=False):
@@ -123,13 +122,12 @@ class World:
     def tick(self, t, forward, right=0):
         self.write(MOVE + 4, "i", t)
         self.write(MOVE + 18, "bb", forward, right)
-        self.write(STACK, "II", RETURN, MOVE)
-        self.cpu.reg_write(UC_X86_REG_ESP, STACK)
+        self.prepare()
         try:
             self.cpu.emu_start(self.address, RETURN, count=2000000)
         except UcError as e:
-            raise RuntimeError(f"{e} at {self.cpu.reg_read(UC_X86_REG_EIP):#x}") from e
-        if self.cpu.reg_read(UC_X86_REG_EIP) != RETURN:
+            raise RuntimeError(f"{e} at {self.cpu.reg_read(self.pc):#x}") from e
+        if self.cpu.reg_read(self.pc) != RETURN:
             raise RuntimeError("Pmove exceeded its instruction budget")
         return (
             *self.read(PS, "i"),
@@ -154,12 +152,50 @@ class World:
         yield "swim", self.tick(150, 91, 37)
 
 
-def compare(build, refs, native):
-    prefix, table, edition = PROFILES[build]
+def windows(data, address):
+    cpu = Uc(UC_ARCH_X86, UC_MODE_32)
+    pe = u32(data, 60)
+    opt = pe + 24
+    base = u32(data, opt + 28)
+    count, size = struct.unpack_from("<H12xH", data, pe + 6)
+    cpu.mem_map(base, (u32(data, opt + 56) + 4095) & ~4095)
+    for _, rva, blob, _, _ in sections(data, opt + size, count):
+        if blob:
+            cpu.mem_write(base + rva, blob)
+    cpu.reg_write(UC_X86_REG_FPCW, 0x027F)
+    return World(cpu, address)
+
+
+def native_results(native, edition):
     report = subprocess.check_output([native / f"alice-move-{edition}"], text=True)
     rows = csv.reader(io.StringIO(report), delimiter="\t")
     _, *fields = next(rows)
-    expected = list(rows)
+    return fields, list(rows)
+
+
+def compare_world(label, world, fields, expected):
+    peak = 0
+    for (case, values), (name, *native_values) in zip(
+        world.replay(), expected, strict=True
+    ):
+        if case != name:
+            raise ValueError(f"expected {case}, got {name}")
+        for field, a, b in zip(fields, values, native_values, strict=True):
+            b = float(b)
+            tolerance = 0.0001 if field in {"x", "y", "z", "vx", "vy", "vz"} else 0
+            if tolerance:
+                b = struct.unpack("<f", struct.pack("<f", b))[0]
+            error = abs(a - b)
+            if not math.isfinite(error) or error > tolerance:
+                raise ValueError(f"{label} {case} {field}: original {a}, native {b}")
+            peak = max(peak, error)
+    print(f"{label}: {len(expected)} cases, max absolute delta {peak:.8g}")
+    return peak
+
+
+def compare(build, refs, native):
+    prefix, table, edition = PROFILES[build]
+    fields, expected = native_results(native, edition)
     for dll in ["fgamex86.dll", "cgamex86.dll"]:
         path = prefix + "/" + dll
         data = verify(
@@ -167,25 +203,8 @@ def compare(build, refs, native):
             PINS[build]["images"][path]["sha256"],
             path,
         )
-        world = World(data, entry(table, dll))
-        peak = 0
-        for (case, values), (label, *native_values) in zip(
-            world.replay(), expected, strict=True
-        ):
-            if case != label:
-                raise ValueError(f"expected {case}, got {label}")
-            for field, a, b in zip(fields, values, native_values, strict=True):
-                b = float(b)
-                tolerance = 0.0001 if field in {"x", "y", "z", "vx", "vy", "vz"} else 0
-                if tolerance:
-                    b = struct.unpack("<f", struct.pack("<f", b))[0]
-                error = abs(a - b)
-                if not math.isfinite(error) or error > tolerance:
-                    raise ValueError(
-                        f"{build} {dll} {case} {field}: original {a}, native {b}"
-                    )
-                peak = max(peak, error)
-        print(f"{build} {dll}: {len(expected)} cases, max absolute delta {peak:.8g}")
+        world = windows(data, entry(table, dll))
+        compare_world(f"{build} {dll}", world, fields, expected)
 
 
 if __name__ == "__main__":

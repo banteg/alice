@@ -15,7 +15,10 @@ import struct
 import subprocess
 from pathlib import Path
 
+from macho32 import Mach32
+
 SHA256 = "8d3da2e12551383807e3fb60073bd0c26c05b54910b3d3099adf043dcd76b69e"
+DMG = Path(__file__).resolve().parents[1] / ".local/refs/mac-1.1.2/AliceMac1.1.2.dmg"
 MODULES = {
     "American McGee's Alice™": "engine",
     "AliceLib": "game",
@@ -56,47 +59,39 @@ def slices(binary):
         yield arch, order, binary[offset : offset + size]
 
 
-def symbols(data, order):
-    # These 32-bit Mach-O images all put __TEXT,__text in section 1.
-    commands = struct.unpack_from(order + "I", data, 16)[0]
-    pos = 28
-    for _ in range(commands):
-        cmd, size = struct.unpack_from(order + "II", data, pos)
-        if cmd == 2:  # LC_SYMTAB
-            sym, count, strings, _ = struct.unpack_from(order + "4I", data, pos + 8)
-            break
-        pos += size
-    else:
-        raise ValueError("Missing LC_SYMTAB")
-    for i in range(count):
-        index, kind, section, _, address = struct.unpack_from(
-            order + "IBBHI", data, sym + 12 * i
-        )
-        # Match nm's T/t entries. Exclude STABS, undefined and non-code symbols.
-        if (kind & 0xEE) == 0x0E and section == 1:
-            start = strings + index
-            name = data[start : data.index(b"\0", start)].decode()
-            yield f"0x{address:08x}", "T" if kind & 1 else "t", name
+def images(dmg):
+    if hashlib.sha256(dmg.read_bytes()).hexdigest() != SHA256:
+        raise ValueError(f"Expected AliceMac1.1.2.dmg with SHA-256 {SHA256}")
+    seen = set()
+    for module, binary in binaries(dmg):
+        for arch, order, data in slices(binary):
+            if (module, arch) in seen:
+                raise ValueError("Duplicate universal binary slice")
+            seen.add((module, arch))
+            yield module, arch, Mach32(data, order)
+    if len(seen) != 10:
+        raise ValueError("Expected five Mac binaries and both architectures")
+
+
+def symbols(image):
+    for sym in image.code():
+        yield f"0x{sym.address:08x}", "T" if sym.kind & 1 else "t", sym.name
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("dmg", type=Path)
+    parser.add_argument("dmg", type=Path, nargs="?", default=DMG)
     parser.add_argument(
         "--out", type=Path, help="Create a new directory for symbol TSVs"
     )
     args = parser.parse_args()
     try:
-        digest = hashlib.sha256(args.dmg.read_bytes()).hexdigest()
-    except OSError as exc:
+        tables = {
+            (module, arch): sorted(symbols(image))
+            for module, arch, image in images(args.dmg)
+        }
+    except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    if digest != SHA256:
-        parser.error(f"Expected AliceMac1.1.2.dmg with SHA-256 {SHA256}")
-    tables = {
-        (module, arch): sorted(symbols(data, order))
-        for module, binary in binaries(args.dmg)
-        for arch, order, data in slices(binary)
-    }
     if len(tables) != 10 or not all(tables.values()):
         parser.error("Could not read all five binaries and both architectures")
     if args.out:

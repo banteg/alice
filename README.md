@@ -294,7 +294,9 @@ The 2000 profile contains the disc 1 executable and DLLs, both texture packs and
 
 `just replay` maps the six hash-checked DLLs into separate Unicorn x86 instances and calls their original `Pmove` entry points. It supplies trace and contents callbacks and never calls `DllMain`. Use `just replay --build disc-2000` for one edition. The JIT needs an environment that supports executable memory.
 
-The five fixtures cover noclip, walking, falling, landing and swimming. The test requires exact command time, water level, walking state, ground entity, callback counts and a hash of callback kinds in order. Positions and velocities use a 0.0001 absolute tolerance after rounding the text report back to float32. The x87 control word is set to 0x027f for this experiment. These are synthetic inputs with a simple collision surface. They do not establish equality of every field, original startup settings or full-level behavior.
+`just replay-mac` runs the Intel and PowerPC versions of both game and client from [Mac 1.1.2](tools/README.md#mac-names). Each module has release and debug variants. The check reads the updater without installing it. The eight original modules add 40 checks to the 30 from Windows.
+
+The five fixtures cover noclip, walking, falling, landing and swimming. The test requires exact command time, water level, walking state, ground entity, callback counts and a hash of callback kinds in order. Positions and velocities use a 0.0001 absolute tolerance after rounding the text report back to float32. The x87 control word is 0x027f for Windows and 0x037f for Intel Mac. These are synthetic inputs with a simple collision surface. They do not establish equality of every field, original startup settings or full-level behavior.
 
 `just random` compares the native pseudo-random generator with the actual seed and draw routines in eight hash-checked x86 images. The [probe](tools/replay_random.py) supplies a private thread storage block to the runtime helper. Five seeds, including the renderer's 1001 and two high-bit values, gave 256 identical successive draws per image. The protected disc executable is excluded. The port uses separate state for the single-threaded callers in the engine, game and client, with 1 as the initial seed. The check covers explicit seeding. Runtime call order and initial state can still differ from Windows.
 
@@ -304,6 +306,8 @@ The Windows comparison builds use Wibo and the sibling [Crimson compiler wrapper
 
 | Command | Result |
 |---|---|
+| `just xinput` | Exercise the original 2011 controller with every button combination and compare all queued input events. |
+| `just vc6-runtime` | Check character conversion, copying, formatting, stack and allocation helpers on the five readable 2000 images. |
 | `just match --quick` | Check Win32 field offsets with both compilers and repeat the movement audits for all six DLLs. |
 | `just match` | Rebuild the complete survey, compare the original renderer objects, pair candidates and verify the texture overlay. |
 | `just renderer tr_shadows` | Show the first difference for each unequal function and save the two objects under `build/renderer/tr_shadows/`. |

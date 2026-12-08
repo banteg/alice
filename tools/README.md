@@ -247,8 +247,10 @@ Install 7-Zip (`7z` or `7zz`). The [publisher’s updater](https://www.applicati
 
 ```sh
 work=$(mktemp -d)
-curl -fL https://www.application-systems.de/download/alice/AliceMac1.1.2.dmg -o "$work/alice.dmg"
-python3 tools/mac_symbols.py "$work/alice.dmg" --out "$work/mac"
+mkdir -p .local/refs/mac-1.1.2
+curl -fL https://www.application-systems.de/download/alice/AliceMac1.1.2.dmg -o .local/refs/mac-1.1.2/AliceMac1.1.2.dmg
+uv run --frozen tools/mac_symbols.py --out "$work/mac"
+just replay-mac
 export LC_ALL=C
 tail -n +2 analysis/pmove.tsv | cut -f2 | sort -u > "$work/names"
 for module in game client; do
@@ -267,6 +269,12 @@ Each intersection should have 31 names. The raw `T` and `t` inventory excludes S
 | ClientLib | 808 | 817 |
 | AliceLib DEBUG | 5,787 | 5,795 |
 | ClientLib DEBUG | 832 | 840 |
+
+### Original Mac movement
+
+`just replay-mac` uses [the Mach-O reader](macho32.py) and [the shared movement fixture](replay_movement.py). It maps each original module's sections into its own Unicorn instance, resolves internal pointers by symbol index and calls the named `Pmove` directly. There is no bundle startup. On Intel the harness uses the stack for arguments and returns math values through the x87 stack. On PowerPC it uses big-endian memory, integer registers 3–10, the link register and floating-point register 1. It supplies the two world callbacks and the external memory, sine, cosine and square root functions used by the scenarios. Unexpected dependencies fail the run.
+
+The [entry table](../analysis/mac-movement.tsv) records the unslid address and visits per case for all 31 names in each module. The runner checks every row. Pass `--out build/entries.tsv` to write a new comparison file. The [numerical checks](../README.md#compare-native-and-original-movement) use the native 2000 build and the same tolerances as the original Windows comparisons.
 
 ## Recordings
 
