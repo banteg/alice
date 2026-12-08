@@ -24,8 +24,10 @@ from alias_evidence import compare_aliases
 from call_targets import follow_calls
 from game_classes import HEADER as CLASS_HEADER
 from game_classes import verify_classes
+from game_events import HEADER as EVENT_HEADER
+from game_events import verify_events
 from link_audit import Evidence, audit, contributions, image_parts
-from match_overlays import renderer_source, vc6_compatibility, vc6_player_events
+from match_overlays import renderer_source, vc6_compatibility, vc6_game_events
 from player_events import declarations, verify_player_events
 from probe_pmove import ROOT, coff, image, u32, verify
 
@@ -532,7 +534,10 @@ def main():
         (args.out / "player-events.tsv").open("w") as responses,
         (args.out / "callees.tsv").open("w") as destinations,
         (args.out / "game-classes.tsv").open("w") as registrations,
+        (args.out / "game-events.tsv").open("w") as handlers,
     ):
+        game_events = csv.writer(handlers, delimiter="\t", lineterminator="\n")
+        game_events.writerow(EVENT_HEADER)
         classes = csv.writer(registrations, delimiter="\t", lineterminator="\n")
         classes.writerow(CLASS_HEADER)
         ledger, details, links, issues, strings, events, callees = [
@@ -648,7 +653,7 @@ def main():
                     renderer_source(stage)
                 else:
                     vc6_compatibility(stage, args.vc9)
-                    vc6_player_events(stage, demo=not args.disc)
+                    vc6_game_events(stage, demo=not args.disc)
                 for mod in PROJECTS:
                     objects = compile_project(args, stage, mod, vc9)
                     if not any(b for _, b in objects):
@@ -666,16 +671,19 @@ def main():
                         data = load(path, build, name)
                         if build == "demo-2000" and mod == "alice":
                             compare_aliases(data, dict(objects)["alias.c"])
-                        # The demo registers eleven fewer player events. Keep
-                        # the other 82 game units identical to the disc build.
+                        # Only three game units need different response tables
+                        # when we compare both 2000 editions in a single run.
                         if build == "demo-2000" and mod == "fgamex86" and args.disc:
-                            vc6_player_events(stage, demo=True)
-                            (demo_player,) = compile_project(
-                                args, stage, mod, False, unit="player"
-                            )
+                            vc6_game_events(stage, demo=True)
+                            replacements = {}
+                            for unit in ("actor", "player", "weapon"):
+                                (replacement,) = compile_project(
+                                    args, stage, mod, False, unit=unit
+                                )
+                                replacements[replacement[0]] = replacement
                             objects = [
-                                demo_player if item[0] == "player.cpp" else item
-                                for item in objects
+                                replacements.get(name, (name, obj))
+                                for name, obj in objects
                             ]
                         located, regions = scan(
                             build,
@@ -690,8 +698,18 @@ def main():
                             callees,
                         )
                         if mod == "fgamex86":
-                            verify_classes(
+                            registered = verify_classes(
                                 build, objects, located, regions, data, classes
+                            )
+                            verify_events(
+                                build,
+                                stage / "src",
+                                objects,
+                                located,
+                                regions,
+                                data,
+                                registered,
+                                game_events,
                             )
                             verify_player_events(
                                 build,

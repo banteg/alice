@@ -47,7 +47,7 @@ python3 -m zipfile -e "$demo" "$work/demo"
 python3 tools/survey.py --source "$src" --demo "$work/demo" --disc "$disc" \
   --remaster "$remaster" --vc9 "$sdk" --jobs 5 --out "$work/survey"
 python3 tools/pair_candidates.py "$work/survey" > "$work/survey/pairs.tsv"
-for t in units renderer pairs linked link-issues string-calls player-events callees game-classes; do
+for t in units renderer pairs linked link-issues string-calls player-events callees game-classes game-events; do
   diff -u "analysis/$t.tsv" "$work/survey/$t.tsv"
 done
 python3 tools/probe_pmove.py --source "$src" --disc "$disc" \
@@ -98,9 +98,17 @@ The [class checker](game_classes.py) first locates the six-argument `ClassDef` c
 
 Independently, the checker reads the compiler's registration code and COFF relocations from `.text` and VC9's `.text$yc`. It requires matching class names on the factory, table and class object. Every class must agree on size, parent and ID. The demo omits 12 named classes. An [observed factory](../analysis/game-classes.tsv) is known by its pointer alone. A located factory also agrees with the primary code survey. Sizes constrain object layouts but tell us little about the order of individual fields.
 
+### Game events
+
+The [response checker](game_events.py) starts at the response pointer passed to each original class constructor. For every static word, the PE relocation must agree with the COFF pointer or zero value. In 18 tables per VC6 DLL the compiler switches from static data to startup stores, sometimes in the middle of a pair. The checker reads those stores separately in COFF and in the game. It requires unique original write sites, complete coverage of the same destinations, a zero-filled tail before initialization and a final null pair. It accepts only the observed immediate loads, zeroing of EAX, absolute stores and return.
+
+In [game-events.tsv](../analysis/game-events.tsv), `initializer` identifies the startup routine that wrote the callback. The event name must agree with the C++ declaration and the name given to the original event constructor. A `located` callback agrees with a separate code search. For a `thunk`, the entire short dispatch sequence matches including the vtable slot offset. A `null` handler must be zero. An `observed` address is known from the registration alone. Repeated registrations can share a handler.
+
+The two 2000 images have one boundary exception. The first `PuffDaddy` pair occupies the address where the reconstruction terminates `Emitter`. Both 2000 checks require that exact adjacency and count each physical pair once. The native game retains two separate terminated arrays.
+
 ### Player events
 
-The [checker](player_events.py) reads the event and member-function pointers from the COFF `Player::Responses` array. VC6 stops initializing the static data halfway through the Holster pair. Its startup routine writes the rest of the array. All destination operands must imply the same table base, and the stores must cover the zero-filled tail in order. The disc and demo compile separate copies of `player.cpp` to account for the different response lists. The rest of the VC6 game objects are shared.
+The [player checker](player_events.py) independently locates `Player::Responses`. VC6 stops initializing the static data halfway through the Holster pair. Its startup routine writes the rest of the array. All destination operands must imply the same table base, and the stores must cover the zero-filled tail in order. The disc and demo compile separate copies of `actor.cpp`, `player.cpp` and `weapon.cpp` to account for the different response lists. The other 80 VC6 game objects are shared.
 
 VC9 initializes the entire array statically. To locate it in the 2011 image the checker uses the ordered event names and terminating null pair. It ignores all callback addresses during the search. In each build the checker reads the object and name at the original calls to the event constructor and requires a single constructor destination. A `located` [callback](../analysis/player-events.tsv) has the same address in the independent code survey. An `observed` callback has only the table's evidence. The reference grades of each callback body remain separate.
 

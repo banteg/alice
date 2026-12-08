@@ -225,6 +225,26 @@ def vc6_player_events(stage, demo):
     )
 
 
+def vc6_game_events(stage, demo):
+    """The 2000 editions also have different Actor and Weapon tables."""
+    vc6_player_events(stage, demo)
+    root = stage / "src/fgame"
+    watch = b"\t{ &EV_Weapon_DeadTimeWatch, &Weapon::DeadTimeWatch },\n"
+    change(root, "weapon.cpp", watch, b"")
+    if demo:
+        for suffix in (b"Attack", b"Stop", b"Update"):
+            event = b"Eyebeam" + suffix
+            change(
+                root,
+                "actor.cpp",
+                b"\t{ &EV_Actor_" + event + b", &Actor::" + event + b" },\n",
+                b"",
+            )
+    else:
+        thrown = b"\t{ &EV_Weapon_ThrownWeapon, &Weapon::SetThrownWeapon },\n"
+        change(root, "weapon.cpp", thrown, watch + thrown)
+
+
 def demo_engine(root):
     # These anchors are exclusive to the 2000 engine. Only the demo has an
     # accessible reference for these functions. Leave VC9 and the port alone.

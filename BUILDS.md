@@ -60,6 +60,20 @@ All [651 registrations](analysis/game-classes.tsv) agree on class name, parent, 
 
 Both 2000 builds allocate 604 bytes for `Chase`. The 2011 build adds a four-byte `path_failed` flag and checks it in `GotoPathNode::Evaluate`. Restoring the earlier layout also corrected the sizes of nine classes that embed a `Chase`. The inlined `Aim` constructor now produces the disc factory at `0x1003d510`. The out-of-line form had incorrectly matched `CameraManager` at `0x10071d60`. Those VC6 changes brought the disc survey from 2,835 to 2,900 candidate starts, a gain of 21,952 covered bytes.
 
+### Game events
+
+The [4,107 response pairs](analysis/game-events.tsv) account for the physical event slots across all registered classes in the three game DLLs. Each event name agrees with the original constructor call. Individual methods can handle several events.
+
+| Image | Pairs | Callback located by code | Dispatch stub matched | Null | Address only |
+|---|---:|---:|---:|---:|---:|
+| 2000 demo | 1,337 | 912 | 45 | 23 | 357 |
+| 2000 disc | 1,385 | 945 | 47 | 23 | 370 |
+| 2011 | 1,385 | 989 | 42 | 23 | 331 |
+
+The [checker](tools/README.md#game-events) reads 18 runtime initializers in each 2000 build. The 134 virtual dispatch entries share 84 distinct stubs. For example, the original 2000 inventory subclasses dispatch `useinvitem` through vtable offset `0x10c`. The 2011 registrations point directly to their methods. Matching a stub establishes the slot, leaving the final method body to be checked separately.
+
+The demo lacks three Actor eye-beam events and the Watch event. On the disc, the Watch event moved relative to four other entries. Both 2000 images place the first `PuffDaddy` event where the 2011 build gives `Emitter` a null terminator. These are differences in the original files. The port keeps the 2011 terminator.
+
 ### Player events
 
 All **298 player registrations** in the [three arrays](analysis/player-events.tsv) agree with the script names in the original DLLs. The disc and remaster register the same 103 events in different orders. The demo registers 92. Rebuilding the smaller demo initializer gained a 672-byte candidate at `0x100dfb00`. Reordering the disc assignments resolved ten conflicts with known function addresses.
