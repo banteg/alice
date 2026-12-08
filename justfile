@@ -49,6 +49,10 @@ renderer unit *args:
 provenance *args:
     uv run --frozen tools/provenance.py {{args}}
 
+# Check Mac coverage notes against the pinned reader and example configuration.
+vorpal *args:
+    uv run --frozen tools/vorpal.py {{args}}
+
 # Follow live recovery progress on http://127.0.0.1:4186/.
 dashboard:
     uv run --frozen tools/dashboard.py

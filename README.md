@@ -4,6 +4,8 @@ A preservation project for American McGee’s Alice. We are recovering one imple
 
 The native Apple silicon app runs the recovered engine, server, game, client, UI and OpenGL renderer. It plays both retail editions with your own data and supports four languages on the multilingual 2011 release. The Windows x64 build uses the same game and SDL host. [Progress and test evidence](progress/README.md) distinguish level coverage from campaign play. Retail files, compilers, the external reconstruction and generated source stay local.
 
+See the [VorpalFix comparison](VORPALFIX.md) for all 72 upstream settings, differences in Mac defaults and the related tests.
+
 ## Play on macOS
 
 Open `build/Alice.app` and choose your game folder. If you have the local reference sets, press Command-Shift-G in the picker and enter the full path to `.local/refs/win-2011` or `.local/refs/disc-2000`. Hold Shift when starting Alice to change the selection. Press **F11** or **Command-Return** to toggle fullscreen. F4 saves the current game and F1 reloads it.

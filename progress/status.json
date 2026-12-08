@@ -1,8 +1,9 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Resolve the remaining renderer differences and document VorpalFix coverage.",
+  "focus": "Resolve the remaining renderer differences and check linked code against the retail images.",
   "milestones": [
+    ["vorpalfix", "VorpalFix inventory", "verified", "All 72 reader options have Mac implementation notes, upstream defaults and related checks. The upstream INI exposes 44. The inventory distinguishes native equivalents and Windows-only settings.", "just vorpal"],
     ["pad-layout", "Automatic Nintendo layout", "verified", "An SDL virtual controller with Nintendo labels put jump and confirm on A. The test checked the swapped prompts and both pairs of face buttons, released a held button across a layout change and returned to a standard pad.", "just controller-prompts"],
     ["save-space", "Free space before saving", "verified", "The profile filesystem check preserves the 4 MiB threshold and saturates at the signed limit. Tests include 2 TiB and block counts that would overflow 64-bit multiplication.", "just port"],
     ["source-history", "Source comparison", "verified", "121 of 381 reconstruction files share 13,064 lines with the older SDK under the exact-run rule. One of 66 original renderer checksums matches after CRLF conversion.", "just provenance"],
