@@ -1,6 +1,6 @@
 # Alice
 
-This native port of *American McGee’s Alice* builds on **[Wemino’s Alice1-decomp](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0)**. We compile that reconstruction of the 2011 Windows release with [our portability changes](tools/stage_port.py) and a [native SDL host](native/port).
+This native port of *American McGee’s Alice* builds on **[Wemino’s Alice1-decomp](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0)**. We compile that reconstruction of the 2011 Windows release with [our portability changes](overlays/port) and a [native SDL host](native/port).
 
 The native Apple silicon app runs the recovered engine, server, game, client, UI and OpenGL renderer. It plays both retail editions with your own data and supports four languages on the multilingual 2011 release. The Windows x64 build uses the same game and SDL host. [Progress and test evidence](progress/README.md) distinguish level coverage from campaign play. Retail files, compilers, the external reconstruction and generated source stay local.
 
@@ -266,11 +266,11 @@ build/native/alice-move-2000
 build/native/alice-move-2011
 ```
 
-The [stager](tools/stage_native.py) checks five source hashes and generates both editions under `build/native/recovered`. It uses the complete movement unit, the recovered system math file and the needed vector definitions from a file that also contains naked x86 assembly. The 2000 variant applies the [three audited changes](PRIOR_ART.md#a-compiler-experiment-that-worked). The host supplies logging and world queries. Commands, acceleration, collision response, gravity and water movement run through recovered code.
+The [stager](tools/stage_native.py) checks five source hashes and generates both editions under `build/native/recovered`. It uses the complete movement unit, the recovered system math file and the needed vector definitions from a file that also contains naked x86 assembly. The 2000 variant applies the [movement patch](overlays/movement/pmove-2000.patch) with [three audited changes](PRIOR_ART.md#a-compiler-experiment-that-worked). The host supplies logging and world queries. Commands, acceleration, collision response, gravity and water movement run through recovered code.
 
 ## Build the recovered modules
 
-Run `just modules` with the native build dependencies installed. [The port stager](tools/stage_port.py) exports the pinned source to a temporary directory and applies checked transformations under `build/port/source`. It omits an unused splash routine that embeds art from the Windows executable. In-game loading screens read the mounted media. The two shared libraries retain separate globals. A native C host loads both twice and verifies the API tables, callbacks and shared entity size.
+Run `just modules` with the native build dependencies installed. [The port stager](tools/stage_port.py) exports the pinned source to a temporary directory and applies the [source overlays](overlays/README.md) to produce `build/port/source`. It omits an unused splash routine that embeds art from the Windows executable. In-game loading screens read the mounted media. The two shared libraries retain separate globals. A native C host loads both twice and verifies the API tables, callbacks and shared entity size.
 
 Run `just dashboard` to follow the [checked progress ledger](progress/README.md) at <http://127.0.0.1:4186/>.
 
@@ -342,4 +342,4 @@ The full survey checks [247 compiled entries](analysis/units.tsv) under each com
 - [Prior art, platform boundaries and source provenance](PRIOR_ART.md)
 - [Individual experiments and reproduction notes](tools/README.md)
 
-The reconstructed source has an [unresolved provenance question](PRIOR_ART.md#what-to-take-from-existing-work). Keep upstream files and generated content out of commits while that review is open.
+The reconstructed source has an [unresolved provenance question](PRIOR_ART.md#what-to-take-from-existing-work). Patches include context and removed lines from the pinned reconstruction. Keep complete upstream files and generated content out of commits while that review is open.
