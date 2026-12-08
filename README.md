@@ -1,10 +1,10 @@
 # Alice
 
-A preservation project for American McGee’s Alice. We are recovering one implementation of the game, compiling it natively and replacing platform dependencies at their original boundaries. The 2011 Windows release is the first engine target. The 2000 Windows game and client DLLs are reference targets from the start.
+This native port of *American McGee’s Alice* builds on **[Wemino’s Alice1-decomp](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0)**. We compile that reconstruction of the 2011 Windows release with [our portability changes](tools/stage_port.py) and a [native SDL host](native/port).
 
 The native Apple silicon app runs the recovered engine, server, game, client, UI and OpenGL renderer. It plays both retail editions with your own data and supports four languages on the multilingual 2011 release. The Windows x64 build uses the same game and SDL host. [Progress and test evidence](progress/README.md) distinguish level coverage from campaign play. Retail files, compilers, the external reconstruction and generated source stay local.
 
-See the [VorpalFix comparison](VORPALFIX.md) for all 72 upstream settings, differences in Mac defaults and the related tests.
+We adapted fixes and options from **[Wemino’s VorpalFix](https://github.com/Wemino/VorpalFix/tree/050ca242337705c74a5f3a6e27310e3eeb71093f)** directly in the engine and SDL host. The [VorpalFix comparison](VORPALFIX.md) covers all 72 upstream settings, differences in Mac defaults and the related tests. See [credits and sources](#credits-and-sources) for the engine’s history and the work behind our verification.
 
 ## Play on macOS
 
@@ -326,6 +326,15 @@ The Windows comparison builds use Wibo and the sibling [Crimson compiler wrapper
 | `just check` | Verify local references, run native and import tests, compare original movement and reproduce the full survey. |
 
 The full survey checks [247 compiled entries](analysis/units.tsv) under each compiler and [985 renderer code sections](analysis/renderer.tsv) under VC9. Of those, 978 match with the original relocation names. Four more match when comparing local jump targets by their offsets. Three still differ in code. All [993 procedure and frame records](analysis/renderer-debug.tsv) agree, along with the 3,013 named variable locations and the [11 auxiliary code sections](analysis/renderer-extra.tsv). The survey checks generated tables against `analysis/` and keeps fresh reports under `build/match/`. Candidate counts are separate from verified code and reference comparisons. The survey reads a pinned Git tree, so uncommitted upstream edits cannot silently change the reference.
+
+## Credits and sources
+
+- **Original game.** Rogue Entertainment developed *American McGee’s Alice*. Electronic Arts published it in 2000.
+- **Engine and game code.** Our [build](tools/fetch_source.py) starts from Wemino’s initial Alice1-decomp commit, `9266dea`. The reconstruction draws on id Software’s [Quake III Arena](https://github.com/id-Software/Quake-III-Arena) and Ritual Entertainment’s [FAKK2 SDK](https://github.com/a1batross/fakk2-sdk/tree/445026040df3131e5ee696b1675370269b363818). Our [source inventory](PRIOR_ART.md#source-inventory) documents the shared SDK code. Redistribution permissions remain unresolved.
+- **Widescreen and fixes.** Wemino’s VorpalFix guided the [native backport](VORPALFIX.md). The [Widescreen Gaming Forum’s Alice report](https://www.wsgf.org/dr/american-mcgees-alice) supplied reference field-of-view angles for 16:10 and 16:9.
+- **Native platform support.** [SDL3](https://github.com/libsdl-org/SDL) and [SDL3_mixer](https://github.com/libsdl-org/SDL_mixer) provide windowing, input and audio. The Mac app includes both licenses.
+- **Binary and format research.** We compare the port against the original Windows releases and the [official Mac 1.1.2 update](tools/README.md#mac-names). [themuffinator’s fnTech3](https://github.com/themuffinator/fnTech3/tree/94ec8326b987c0f91c6bafb3b8a1b1f099714e32) provided retail fingerprints, format research and the message codec used by our [independent recording checker](tools/check_replays.cpp).
+- **Campaign reference.** [Andres “Mad Andy” Montalbetti’s Easy and Nightmare runs](https://speeddemosarchive.com/AmericanMcGeesAlice.html), archived by Speed Demos Archive, supplied the 105 recordings we used to establish the [campaign route](tests/port/campaign.tsv). We recorded separate inputs for the [native playthroughs](#campaign-verification).
 
 ## Research
 
