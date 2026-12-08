@@ -47,7 +47,7 @@ python3 -m zipfile -e "$demo" "$work/demo"
 python3 tools/survey.py --source "$src" --demo "$work/demo" --disc "$disc" \
   --remaster "$remaster" --vc9 "$sdk" --jobs 5 --out "$work/survey"
 python3 tools/pair_candidates.py "$work/survey" > "$work/survey/pairs.tsv"
-for t in units renderer renderer-debug renderer-extra pairs linked link-issues string-calls player-events callees classes responses vtables virtual-methods table-edges metadata confirmed layouts rejected; do
+for t in units renderer renderer-debug renderer-extra renderer-blocks pairs linked link-issues string-calls player-events callees classes responses vtables virtual-methods table-edges metadata confirmed layouts rejected; do
   diff -u "analysis/$t.tsv" "$work/survey/$t.tsv"
 done
 python3 tools/probe_pmove.py --source "$src" --disc "$disc" \
@@ -64,6 +64,8 @@ The survey exports `src` and `vs2008` from the pinned Git revision into temporar
 `candidates.tsv` retains the search result for every eligible code section. `units.tsv` summarizes by project entry. `renderer.tsv` compares raw code bytes and sorted COFF relocation tuples against original library members, including short bodies. The `result` column preserves the strict name comparison. For `resolved_result`, only VC9 `$LN` labels followed by decimal digits can be compared by offset. The reader uses the COFF symbol index, verifies a zero-addend DIR32 reference to an untyped local label in the same code section, and compares its storage class and offset. A label that fails those checks stops the survey. All other references keep their original names. `pairs.tsv` joins by module, filename and decorated name. The pairing tool prints distinct counts for both sides so that repeated aliases can be distinguished from one-to-one pairs.
 
 The VC9 comparison uses `/Z7` to embed debug records for the 35 renderer sources. The [C13 reader](renderer_debug.py) pairs section and offset relocations by COFF symbol index. `renderer-debug.tsv` compares procedure visibility, bounds and flags, frame records including exception handlers, and call-site offsets. Named stack and register locations and instruction offsets for line entries count as multisets within each procedure. This preserves repeated locations. Source file IDs, absolute line numbers and type indices are specific to the build and excluded. Added or missing procedures appear explicitly. `renderer-extra.tsv` checks every `.text$` contribution separately by section and entry, including its labels, code bytes and relocation tuples.
+
+`renderer-blocks.tsv` records the reviewed half-open instruction ranges, changed byte count and relocation count for each differing renderer function. The static checker rejects unexplained differences outside those ranges, branches into the middle of a fragment, unsupported operations and different symbolic results. Run `just renderer-replay` for the separate paired x86 checks, or `just renderer tr_shadows --replay` for one member. See the [model boundaries](../BUILDS.md#why-2011-is-the-practical-starting-point).
 
 ### Link evidence
 

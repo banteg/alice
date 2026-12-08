@@ -45,6 +45,10 @@ check: verify test replay match
 renderer unit *args:
     uv run --frozen tools/renderer.py {{unit}} {{args}}
 
+# Execute the ten reviewed compiler differences from both object files.
+renderer-replay:
+    for unit in tr_sphere_shade tr_mesh tr_shadows; do uv run --frozen tools/renderer.py "$unit" --replay; done
+
 # Check shared text and VC9 source checksums against the two pinned Git trees.
 provenance *args:
     uv run --frozen tools/provenance.py {{args}}

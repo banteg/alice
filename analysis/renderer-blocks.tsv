@@ -1,0 +1,11 @@
+symbol	start	stop	operation	changed_bytes	refs
+?RB_Light_Sphere_ExactDLights@@YAXPAE@Z	0x53	0x5c	pointer setup	9	1
+_RB_ProjectionShadowDeform	0x2d1	0x338	projection loop	28	7
+_RB_ProjectionShadowDeform	0x6d3	0x6fb	whole face x+y	4	5
+_RB_ProjectionShadowDeform	0x929	0x94e	whole face products	8	5
+_RB_ProjectionShadowDeform	0xa58	0xa79	partial face x+y	4	4
+_RB_ProjectionShadowDeform	0xb85	0xb9f	partial face products	8	4
+_RB_ProjectionShadowDeform	0xbdb	0xbe3	projection scale	6	1
+_R_AddSkelSurfaces_V2	0x24b	0x254	origin x	7	1
+_R_AddSkelSurfaces_V2	0x259	0x262	origin y	8	1
+_R_AddSkelSurfaces_V2	0x11f3	0x11fe	surface loads	9	0

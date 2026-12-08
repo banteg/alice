@@ -307,6 +307,7 @@ The Windows comparison builds use Wibo and the sibling [Crimson compiler wrapper
 | `just match --quick` | Check Win32 field offsets with both compilers and repeat the movement audits for all six DLLs. |
 | `just match` | Rebuild the complete survey, compare the original renderer objects, pair candidates and verify the texture overlay. |
 | `just renderer tr_shadows` | Show the first difference for each unequal function and save the two objects under `build/renderer/tr_shadows/`. |
+| `just renderer-replay` | Rebuild the three differing units and execute each changed instruction sequence on x86 with 256 inputs per pair. |
 | `just renderer tr_shadows --candidate /path/to/tr_shadows.c` | Compile one local experiment in a fresh copy of the pinned tree, leaving the baseline alone. |
 | `just check` | Verify local references, run native and import tests, compare original movement and reproduce the full survey. |
 

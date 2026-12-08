@@ -69,6 +69,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("unit", help="member stem, e.g. tr_shadows")
     p.add_argument(
+        "--replay",
+        action="store_true",
+        help="Run the reviewed scheduling differences in the x86 emulator",
+    )
+    p.add_argument(
         "--candidate", type=Path, help="local replacement for this one source file"
     )
     p.add_argument("--source", type=Path, default=LOCAL / "upstream")
@@ -109,6 +114,10 @@ def main():
         (args.out / "original.obj").write_bytes(original)
         (args.out / "rebuilt.obj").write_bytes(rebuilt)
         report(original, rebuilt, unit)
+        if args.replay:
+            from replay_renderer import replay
+
+            replay(original, rebuilt, unit)
 
 
 if __name__ == "__main__":

@@ -223,6 +223,12 @@ Scanning that original library against the 2011 engine located **541 distinct st
 | `tr_sphere_shade.obj` | `RB_Light_Sphere_ExactDLights` | `0x004a4fb0` |
 | `tr_mesh.obj` | `R_AddSkelSurfaces_V2` | `0x0049c0c0` |
 
+The three bodies total 9,616 bytes. All 91 different bytes fall in [ten instruction sequences](analysis/renderer-blocks.tsv). The lighting code exchanges two independent moves. The mesh code loads two stack values in the opposite order and reverses two floating-point additions. Shadow projection uses a different vertex pointer offset and schedules some x87 loads and products differently. Both pointers advance 16 bytes per vertex. The next use of the pointer register on either exit overwrites it.
+
+The [static check](tools/renderer_blocks.py) compares every byte and relocation outside these sequences, checks instruction boundaries and direct branches, and compares expressions, stores and live results inside. It assumes finite nontrapping arithmetic, valid disjoint objects, ordinary memory and a stable positive vertex count when the loop runs. It preserves subtraction order, rounding stores and grouping. It ignores x87 status and exception bookkeeping. NaNs, traps, timing and invalid geometry are outside the argument.
+
+The [x86 replay](tools/replay_renderer.py) is an independent execution check on those sequences. `just renderer-replay` passed all 2,560 pairs using both 53-bit and 64-bit precision settings, all four rounding modes, signed zeros, subnormals and both shadow loop exits. The check compares general registers, flags, live floating-point registers, control, status, tags and ordered writes. These synthetic cases cover the changed sequences. They leave the exact comparison at **982/985**.
+
 Even an equal code contribution leaves the contents and bounds of referenced data open. This comparison does not certify entire objects or prove which sections survived linking. The unsuffixed `bin/fgame.dll` and `bin/cgame.dll` in this package are Xbox PowerPC images importing `xboxkrnl.exe`. Use the `x86`-suffixed DLLs for Windows.
 
 ## Compatibility boundaries

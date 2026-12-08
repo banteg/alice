@@ -21,6 +21,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import confirmed
+import renderer_blocks
 import renderer_debug
 import vtables
 from alias_evidence import compare_aliases
@@ -533,6 +534,7 @@ def compare_renderer(library, objects, path):
     resolved_counts = Counter()
     label_count = 0
     pairs = []
+    differences = {}
     with path.open("x") as out:
         writer = csv.writer(out, delimiter="\t", lineterminator="\n")
         writer.writerow(
@@ -581,6 +583,12 @@ def compare_renderer(library, objects, path):
                         if resolved[name] == candidate[name]
                         else "references-differ"
                     )
+                if checked == "bytes-differ" and name in renderer_blocks.SPANS:
+                    if name in differences:
+                        raise ValueError(f"ambiguous renderer difference {name}")
+                    differences[name] = list(
+                        renderer_blocks.audit(name, resolved[name], candidate[name])
+                    )
                 writer.writerow(
                     [member, name, len(blob), len(refs), result, local, checked]
                 )
@@ -588,6 +596,13 @@ def compare_renderer(library, objects, path):
                 label_count += local
                 resolved_counts[checked] += 1
     renderer_debug.report(pairs, path.parent)
+    with (path.parent / "renderer-blocks.tsv").open("x") as out:
+        writer = csv.writer(out, delimiter="\t", lineterminator="\n")
+        writer.writerow(
+            ["symbol", "start", "stop", "operation", "changed_bytes", "refs"]
+        )
+        for name in sorted(differences):
+            writer.writerows(differences[name])
     print("renderer pre-link", dict(counts), flush=True)
     print(
         "renderer resolved",

@@ -3,6 +3,7 @@
   "target": "macOS · Apple silicon",
   "focus": "Resolve the remaining renderer differences and check linked code against the retail images.",
   "milestones": [
+    ["renderer-blocks", "Renderer instruction differences", "verified", "Ten sequences account for all 91 changed bytes. Their modeled stores and live results agree for finite nontrapping arithmetic. All 2,560 paired x86 runs passed. The three functions remain byte-different.", "just renderer-replay"],
     ["codeview", "Original renderer debug records", "verified", "All 993 procedure and frame records, 3,013 named variable locations and 2,103 recorded call-site offsets agree. All 11 startup, shutdown and exception sections match separately. Three regular code sections still differ.", "just match"],
     ["pad-diagram", "2011 controller diagram", "verified", "The original diagram reversed the shoulder actions. All eight callouts now follow the current bindings. Tests compare captions with the four retail layouts, switch face buttons and check Xbox, Nintendo and PlayStation labels at 4:3 and 16:9.", "just controller-prompts"],
     ["binding-labels", "Live button labels and Clear", "verified", "The Controls list shows the connected pad's bindings. A new replay adds and clears a shoulder or face button, cancels a change, switches layouts, separates Swim Down from Use and returns to the keyboard. It checks labels and menu pixels on both editions.", "just controller-prompts"],
