@@ -11,11 +11,12 @@ TABLE = "?Responses@Player@@2PAU?$ResponseDef@VPlayer@@@@A"
 
 
 def declarations(folder):
-    # The player inherits events from several source files.
+    # Most game events use EV_ names. Window events also include W_ names
+    # and static class members such as UIFloatingWindow::W_ClosePressed.
     result = defaultdict(set)
     for path in folder.glob("*.cpp"):
         for key, name in re.findall(
-            rb'\bEvent\s+(EV_\w+)\s*\(\s*"([^"]+)"', path.read_bytes()
+            rb'\bEvent\s+((?:\w+::)?\w+)\s*\(\s*"([^"]+)"', path.read_bytes()
         ):
             result[key.decode()].add(name.decode("ascii"))
     return result

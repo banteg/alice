@@ -196,6 +196,26 @@ def demo_ui(root):
         b"UINotepad::UINotepad()",
         b"inline UINotepad::UINotepad()",
     )
+    # The overloaded event receiver starts a VC6 runtime initializer at
+    # response offset 36. Keep the filename overload's boolean result.
+    change(
+        root,
+        "common/uinotepad.h",
+        b"bool         OpenFile( Event *ev );",
+        b"void         OpenFile( Event *ev );",
+    )
+    change(
+        root,
+        "common/uinotepad.cpp",
+        b"bool UINotepad::OpenFile( Event *ev ) {\n\treturn OpenFile(",
+        b"void UINotepad::OpenFile( Event *ev ) {\n\tOpenFile(",
+    )
+    change(
+        root,
+        "common/uinotepad.cpp",
+        b"( void ( UINotepad::* )( Event * ) )( bool ( UINotepad::* )( Event * ) )&UINotepad::OpenFile",
+        b"&UINotepad::OpenFile",
+    )
 
 
 def vc6_compatibility(stage, sdk):

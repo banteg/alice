@@ -47,7 +47,7 @@ python3 -m zipfile -e "$demo" "$work/demo"
 python3 tools/survey.py --source "$src" --demo "$work/demo" --disc "$disc" \
   --remaster "$remaster" --vc9 "$sdk" --jobs 5 --out "$work/survey"
 python3 tools/pair_candidates.py "$work/survey" > "$work/survey/pairs.tsv"
-for t in units renderer pairs linked link-issues string-calls player-events callees classes game-events vtables virtual-methods; do
+for t in units renderer pairs linked link-issues string-calls player-events callees classes responses vtables virtual-methods; do
   diff -u "analysis/$t.tsv" "$work/survey/$t.tsv"
 done
 python3 tools/probe_pmove.py --source "$src" --disc "$disc" \
@@ -102,15 +102,15 @@ Independently, the checker reads the compiler's registration code and COFF reloc
 
 ### Game events
 
-The [response checker](game_events.py) starts at the response pointer passed to each original class constructor. For every static word, the PE relocation must agree with the COFF pointer or zero value. In 18 tables per VC6 DLL the compiler switches from static data to startup stores, sometimes in the middle of a pair. The checker reads those stores separately in COFF and in the game. It requires unique original write sites, complete coverage of the same destinations, a zero-filled tail before initialization and a final null pair. It accepts only the observed immediate loads, zeroing of EAX, absolute stores and return.
+The [response checker](game_events.py) starts at the response pointer passed to each original class constructor. For every static word in a DLL, the PE relocation must agree with the COFF pointer or zero value. In the fixed-base engine, all possible absolute store operands are indexed before reading the initializer. In four demo engine tables and 18 tables per VC6 game DLL the compiler switches from static data to startup stores, sometimes in the middle of a pair. The checker reads those stores separately in COFF and in the game. It requires unique original write sites, complete coverage of the same destinations, a zero-filled tail before initialization and a final null pair. It accepts only the observed immediate loads, zeroing of EAX, absolute stores and return.
 
-In [game-events.tsv](../analysis/game-events.tsv), `initializer` identifies the startup routine that wrote the callback. The event name must agree with the C++ declaration and the name given to the original event constructor. A `located` callback agrees with a separate code search. For a `thunk`, the entire short dispatch sequence matches including the vtable slot offset. A `null` handler must be zero. An `observed` address is known from the registration alone. Repeated registrations can share a handler.
+In [responses.tsv](../analysis/responses.tsv), `initializer` identifies the startup routine that wrote the callback. The event name must agree with the C++ declaration and the name given to the original event constructor. A `located` callback agrees with a separate code search. For a `thunk`, the entire short dispatch sequence matches including the vtable slot offset. A `null` handler must be zero. An `observed` address is known from the registration alone. Repeated registrations can share a handler.
 
 The two 2000 images have one boundary exception. The first `PuffDaddy` pair occupies the address where the reconstruction terminates `Emitter`. Both 2000 checks require that exact adjacency and count each physical pair once. The native game retains two separate terminated arrays.
 
 ### Registered code
 
-The last three columns of [classes.tsv](../analysis/classes.tsv) and [game-events.tsv](../analysis/game-events.tsv) describe code at the pointer supplied by the original image. `body_bytes` is the COFF length. The [checker](call_targets.py) requires all definitions of a symbol to agree on length and result, and all registrations of the same symbol to agree on its address.
+The last three columns of [classes.tsv](../analysis/classes.tsv) and [responses.tsv](../analysis/responses.tsv) describe code at the pointer supplied by the original image. `body_bytes` is the COFF length. The [checker](call_targets.py) requires all definitions of a symbol to agree on length and result, and all registrations of the same symbol to agree on its address.
 
 The `body_check` value `equal` requires a complete byte comparison including independently resolved operands. For `unresolved`, every fixed byte and base fixup matches but one or more operands still lack independent support. A `different` result means that fixed code, a known reference or a literal differs. A `fixups` result means the PE base relocations differ. An unbound handler has no code.
 

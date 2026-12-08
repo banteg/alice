@@ -68,17 +68,24 @@ The demo registers a 464-byte `UIWidget` and a 480-byte `UILabel`. The remaster 
 
 ### Game events
 
-The [4,107 response pairs](analysis/game-events.tsv) account for the physical event slots across all registered classes in the three game DLLs. Each event name agrees with the original constructor call. Individual methods can handle several events.
+The [5,048 response pairs](analysis/responses.tsv) cover the event slots of all 787 registered classes. The three game DLLs contribute 4,107 pairs. Each event name agrees with the original constructor call. Individual methods can handle several events.
 
 | Image | Pairs | Callback located by code | Dispatch stub matched | Null | Located by registration |
 |---|---:|---:|---:|---:|---:|
-| 2000 demo | 1,337 | 912 | 45 | 23 | 357 |
-| 2000 disc | 1,385 | 945 | 47 | 23 | 370 |
-| 2011 | 1,385 | 989 | 42 | 23 | 331 |
+| 2000 demo game | 1,337 | 912 | 45 | 23 | 357 |
+| 2000 disc game | 1,385 | 945 | 47 | 23 | 370 |
+| 2011 game | 1,385 | 989 | 42 | 23 | 331 |
+| 2000 demo engine | 300 | 195 | 1 | 0 | 104 |
+| 2011 engine | 302 | 230 | 1 | 0 | 71 |
+| 2000 demo client | 113 | 98 | 0 | 0 | 15 |
+| 2000 disc client | 113 | 98 | 0 | 0 | 15 |
+| 2011 client | 113 | 87 | 0 | 0 | 26 |
 
-The [checker](tools/README.md#game-events) reads 18 runtime initializers in each 2000 build. The 134 virtual dispatch entries share 84 distinct stubs. For example, the original 2000 inventory subclasses dispatch `useinvitem` through vtable offset `0x10c`. The 2011 registrations point directly to their methods. Matching a stub establishes the slot, leaving the final method body to be checked separately.
+The [checker](tools/README.md#game-events) reads 18 runtime initializers in each 2000 game DLL. The 134 game dispatch entries share 84 distinct stubs. For example, the original 2000 inventory subclasses dispatch `useinvitem` through vtable offset `0x10c`. The 2011 registrations point directly to their methods. Matching a stub establishes the slot, leaving the final method body to be checked separately.
 
 The demo lacks three Actor eye-beam events and the Watch event. On the disc, the Watch event moved relative to four other entries. Both 2000 images place the first `PuffDaddy` event where the 2011 build gives `Emitter` a null terminator. These are differences in the original files. The port keeps the 2011 terminator.
+
+The demo engine fills four arrays at startup. One of them changes from static to runtime initialization between the event pointer and the handler for `UINotepad::OpenFile`. Its original initializer at `0x004c8f60` writes the handler at array offset 36. Compiling the event receiver as a void overload reproduces all 15 stores. The filename overload retains its boolean return value. The 2011 engine fills all 302 pairs statically.
 
 ### Code at registered addresses
 
@@ -90,7 +97,9 @@ The [body check](tools/README.md#registered-code) uses the original pointer to s
 | 2000 disc | 81 | 23 | 104 | 1,852 |
 | 2011 | 129 | 38 | 167 | 2,044 |
 
-All 221 registered factories in the 2011 build agree on fixed bytes and base fixups. Each still has unresolved references. Of 1,320 direct handler registrations, 173 match completely, 1,144 have unresolved references and three differ in code. The three belong to `Actor`. The table records the address even where the code differs.
+The two engine tables add 35 complete starts in the demo and 40 in 2011. Each 2000 client adds six and the 2011 client adds 23. These counts exclude starts already found by the code search or call pass.
+
+All 221 registered factories in the 2011 game DLL agree on fixed bytes and base fixups. Each still has unresolved references. Of 1,320 direct handler registrations, 173 match completely, 1,144 have unresolved references and three differ in code. The three belong to `Actor`. The table records the address even where the code differs.
 
 ### Virtual methods
 

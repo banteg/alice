@@ -570,7 +570,7 @@ def main():
         (args.out / "player-events.tsv").open("w") as responses,
         (args.out / "callees.tsv").open("w") as destinations,
         (args.out / "classes.tsv").open("w") as registrations,
-        (args.out / "game-events.tsv").open("w") as handlers,
+        (args.out / "responses.tsv").open("w") as handlers,
         (args.out / "vtables.tsv").open("w") as tables,
         (args.out / "virtual-methods.tsv").open("w") as virtuals,
     ):
@@ -754,18 +754,19 @@ def main():
                         registered = verify_classes(
                             build, mod, objects, located, regions, data, classes, check
                         )
+                        verify_events(
+                            build,
+                            mod,
+                            stage / "src",
+                            objects,
+                            located,
+                            regions,
+                            data,
+                            registered,
+                            game_events,
+                            check,
+                        )
                         if mod == "fgamex86":
-                            verify_events(
-                                build,
-                                stage / "src",
-                                objects,
-                                located,
-                                regions,
-                                data,
-                                registered,
-                                game_events,
-                                check,
-                            )
                             verify_player_events(
                                 build,
                                 dict(objects)["player.cpp"],

@@ -10,6 +10,7 @@ from game_events import (
     ResponseTable,
     decode_stores,
     destinations,
+    event_name,
     table_words,
     verify_callback,
 )
@@ -45,6 +46,20 @@ class ResponseTests(unittest.TestCase):
         fields, entry = self.read()
         self.assertEqual(entry, TEXT)
         self.assertEqual(fields, {0: 0x3450, 4: TEXT + 30, 8: 0, 12: 0})
+
+    def test_fixed_base_store_index_and_duplicate(self):
+        self.fixups = None
+        self.assertEqual(self.read()[0][4], TEXT + 30)
+        self.code += self.code
+        with self.assertRaisesRegex(ValueError, "competing stores"):
+            self.read()
+
+    def test_event_declaration_names(self):
+        self.assertEqual(event_name("?EV_Remove@@3VEvent@@A"), "EV_Remove")
+        self.assertEqual(
+            event_name("?W_ClosePressed@UIFloatingWindow@@2VEvent@@A"),
+            "UIFloatingWindow::W_ClosePressed",
+        )
 
     def test_every_absolute_pointer_requires_a_fixup(self):
         for fixup in list(self.fixups):

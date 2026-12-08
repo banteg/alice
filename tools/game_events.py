@@ -1,5 +1,6 @@
 """Compare game response tables at the addresses passed to ClassDef."""
 
+import re
 from collections import Counter, defaultdict
 from struct import unpack_from
 from typing import NamedTuple
@@ -11,6 +12,7 @@ from probe_pmove import DIR32, image, u32
 
 HEADER = [
     "build",
+    "module",
     "class",
     "slot",
     "event",
@@ -158,6 +160,14 @@ def compiled_tables(objects):
 def destinations(text, fixups):
     """Index absolute stores in code by their original destination."""
     sites = defaultdict(list)
+    if fixups is None:
+        # The fixed-base engine has no HIGHLOW directory. Find all possible
+        # operands including overlapping ones. Require a unique site for
+        # each address before interpreting the entire initializer below.
+        fixups = (
+            text.start + match.start()
+            for match in re.finditer(rb"(?<=\xc7\x05)|(?<=\xa3)", text.raw)
+        )
     for address in fixups:
         pos = address - text.start
         if 2 <= pos <= len(text.raw) - 4 and (
@@ -170,7 +180,9 @@ def destinations(text, fixups):
 def original_stores(text, fixups, sites, offsets, base):
     def read(pos, destination):
         address = u32(text.raw, pos)
-        if (destination or bool(address)) != (pos + text.start in fixups):
+        if fixups is not None and (destination or bool(address)) != (
+            pos + text.start in fixups
+        ):
             raise ValueError("Response operand disagrees with PE fixups")
         return address
 
@@ -195,7 +207,7 @@ def table_words(text, data, fixups, sites, table, base, *, shared_end=False):
     for offset in range(0, end, 4):
         address = base + offset
         pointer = offset in table.static
-        if (address in fixups) != pointer:
+        if fixups is not None and (address in fixups) != pointer:
             raise ValueError(f"Unexpected response table fixup at {address:#x}")
         if pointer:
             words[offset] = u32(data.raw, address - data.start)
@@ -237,12 +249,20 @@ def verify_callback(method, address, known, thunks, text):
     return f"{owner}::{member}", "located" if candidates else "observed"
 
 
-def verify_events(build, root, objects, located, regions, dll, classes, writer, check):
+def event_name(symbol):
+    fields = symbol.removeprefix("?").split("@@", 1)[0].split("@")
+    return "::".join(reversed(fields))
+
+
+def verify_events(
+    build, module, root, objects, located, regions, binary, classes, writer, check
+):
     tables, thunks = compiled_tables(objects)
     text, data = regions[b".text"], regions[b".data"]
-    fixups = image(dll)[1]
+    fixups = None if module == "alice" else image(binary)[1]
     sites = destinations(text, fixups)
-    names = declarations(root / "fgame")
+    folder = {"alice": "qcommon", "cgamex86": "cgame", "fgamex86": "fgame"}[module]
+    names = declarations(root / folder)
     for key, events in declarations(root / "common").items():
         names[key].update(events)
     calls = constructors(text, regions[b".rdata"] if build == "win-2011" else data)
@@ -272,7 +292,7 @@ def verify_events(build, root, objects, located, regions, dll, classes, writer, 
         for pos in range(0, table.size - 8, 8):
             obj = words[pos]
             callback = words.get(pos + 4, 0)
-            identifier = expected[pos].removeprefix("?").split("@")[0]
+            identifier = event_name(expected[pos])
             ((event, ctor),) = calls[obj]
             ctors.add(ctor)
             if names.get(identifier) != {event}:
@@ -284,6 +304,7 @@ def verify_events(build, root, objects, located, regions, dll, classes, writer, 
             writer.writerow(
                 [
                     build,
+                    module,
                     key,
                     pos // 8,
                     event,
@@ -300,13 +321,19 @@ def verify_events(build, root, objects, located, regions, dll, classes, writer, 
         known["??0Event@@QAE@PBDH000@Z"] and ctors != known["??0Event@@QAE@PBDH000@Z"]
     ):
         raise ValueError(f"Inconsistent Event constructors in {build}")
-    if count != (1337 if build == "demo-2000" else 1385) or len(initializers) != (
-        0 if build == "win-2011" else 18
-    ):
+    expected = {
+        "alice": (300, 4) if build == "demo-2000" else (302, 0),
+        "cgamex86": (113, 0),
+        "fgamex86": (
+            1337 if build == "demo-2000" else 1385,
+            0 if build == "win-2011" else 18,
+        ),
+    }[module]
+    if (count, len(initializers)) != expected:
         raise ValueError(
             f"Unexpected response count or runtime initialization in {build}"
         )
     print(
-        f"{build}: {count} responses, {len(initializers)} initializers, {dict(results)}",
+        f"{build} {module}: {count} responses, {len(initializers)} initializers, {dict(results)}",
         flush=True,
     )

@@ -108,7 +108,7 @@ disc-2000	alice	uiwidget.cpp	compiled	549	293	0	256	0	0	0	0
 disc-2000	alice	uifloatingwindow.cpp	compiled	41	19	0	22	0	0	0	0
 disc-2000	alice	menu.cpp	compiled	28	0	0	28	0	0	0	0
 disc-2000	alice	menumanager.cpp	compiled	70	35	0	35	0	0	0	0
-disc-2000	alice	uinotepad.cpp	compiled	111	54	0	57	0	0	0	0
+disc-2000	alice	uinotepad.cpp	compiled	113	56	0	57	0	0	0	0
 disc-2000	alice	uiconsole.cpp	compiled	75	19	0	56	0	0	0	0
 disc-2000	alice	ucolor.cpp	compiled	22	10	0	12	0	0	0	0
 disc-2000	alice	uibutton.cpp	compiled	69	27	0	42	0	0	0	0
@@ -242,7 +242,7 @@ demo-2000	alice	uiwidget.cpp	compiled	549	293	82	46	0	128	128	22416
 demo-2000	alice	uifloatingwindow.cpp	compiled	41	19	6	5	0	11	11	1776
 demo-2000	alice	menu.cpp	compiled	28	0	6	4	0	18	18	3312
 demo-2000	alice	menumanager.cpp	compiled	70	35	15	2	0	18	18	3712
-demo-2000	alice	uinotepad.cpp	compiled	111	54	19	10	0	28	28	4944
+demo-2000	alice	uinotepad.cpp	compiled	113	56	19	10	0	28	28	4944
 demo-2000	alice	uiconsole.cpp	compiled	75	19	13	11	0	32	32	4544
 demo-2000	alice	ucolor.cpp	compiled	22	10	1	1	0	10	10	816
 demo-2000	alice	uibutton.cpp	compiled	69	27	18	1	0	23	23	3424
