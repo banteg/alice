@@ -244,7 +244,11 @@ fullscreen-check *args: port
 
 # Visible test. Switch desktop modes in Settings with an SDL virtual gamepad.
 fullscreen-controller *args: automation
-    uv run --frozen tools/fullscreen.py --gamepad --binary build/automation/alice {{args}}
+    uv run --frozen tools/fullscreen.py --gamepad --focus --binary build/automation/alice {{args}}
+
+# Visible test. Exercise the same modes in the signed Mac application.
+fullscreen-app *args: app
+    uv run --frozen tools/fullscreen.py --app build/Alice.app --out build/fullscreen-app {{args}}
 
 # Start all four 2011 localizations and check profile language pack priority.
 localization *args: automation

@@ -8,8 +8,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from check_widescreen import crop, mean_error, pixels
 from playtest import MEDIA, ROOT, check, snapshots
 from session import SCRIPTS, distance, pad_focus, require
+from verify_install import audit_app
 
 
 def trial(binary, media, profile, out, name, frames, args, script, *, size="640x480"):
@@ -187,7 +189,28 @@ def custom_window(binary, media, out):
         )
 
 
-def pad_settings(binary, media, out, options, *, dpad=False):
+BOXES = ("before", "toggled", "reopened", "repeated")
+
+
+def check_checkbox(captures, size):
+    """Compare the actual Fullscreen check mark across a canceled edit."""
+    w, h = size
+    ui = min(w, 4 * h // 3)
+    left = (w - ui) // 2 + round(260 * ui / 640)
+    y1, y2 = round(158 * h / 480), round(174 * h / 480)
+    boxes = []
+    for path in captures:
+        data = pixels(path)
+        require(len(data) == w * h * 3, f"Unexpected drawable size in {path}")
+        boxes.append(crop(data[y1 * w * 3 : y2 * w * 3], w, left, round(16 * ui / 640)))
+    a, b, c, d = boxes
+    require(
+        mean_error(a, b) > 1 and mean_error(a, c) < 0.25 and mean_error(b, d) < 0.25,
+        "Fullscreen did not toggle, reset after Cancel and toggle again",
+    )
+
+
+def pad_settings(binary, media, out, options, *, dpad=False, focus=False):
     """Visit Video and toggle the desktop mode in both directions by pad alone."""
     journal = "dpad-display.txt" if dpad else "controller-display.txt"
     script = (SCRIPTS / journal).read_text()
@@ -207,6 +230,12 @@ def pad_settings(binary, media, out, options, *, dpad=False):
             ("pad-exit", "10", (1024, 768), 3),
         ):
             start = ["--windowed", "+set", "r_mode", "0"] if desktop is None else []
+            run = script
+            if dpad:
+                captures = [out / f"{tag}-{name}.png" for name in BOXES]
+                for name, capture in zip(BOXES, captures, strict=True):
+                    capture.unlink(missing_ok=True)
+                    run = run.replace(f"sample box-{name}", f"capture {capture}")
             text = trial(
                 binary,
                 media,
@@ -215,7 +244,7 @@ def pad_settings(binary, media, out, options, *, dpad=False):
                 tag,
                 585,
                 [*start, *options, "+map", "gvillage"],
-                script,
+                run,
             )
             check(text, "gvillage", 585)
             sizes = display(text, states, window)
@@ -243,14 +272,19 @@ def pad_settings(binary, media, out, options, *, dpad=False):
                 "Game advanced in Settings or left stick did not resume movement",
             )
             if dpad:
+                check_checkbox(captures, sizes[0])
                 require(
-                    all(
-                        "group=group_video link=r_fullscreen " in pad_focus(text, i)
-                        for i in (259, 386)
-                    )
-                    and rows[235]["cursor"] == rows[315]["cursor"],
-                    "D-pad did not reach Fullscreen twice with a stationary pointer",
+                    rows[235]["cursor"] == rows[315]["cursor"],
+                    "D-pad moved the pointer",
                 )
+                if focus:
+                    require(
+                        all(
+                            "group=group_video link=r_fullscreen " in pad_focus(text, i)
+                            for i in (259, 386)
+                        ),
+                        "D-pad did not reach Fullscreen twice",
+                    )
             else:
                 w, h = sizes[-1]
                 x, y = map(int, rows[446]["cursor"].split(","))
@@ -267,7 +301,7 @@ def pad_settings(binary, media, out, options, *, dpad=False):
     return desktop
 
 
-def verify(binary, edition, out, antialias, gamepad=False, dpad=False):
+def verify(binary, edition, out, antialias, gamepad=False, dpad=False, focus=False):
     media = ROOT / ".local/refs" / MEDIA[edition]
     out.mkdir(parents=True, exist_ok=True)
     options = []
@@ -284,7 +318,7 @@ def verify(binary, edition, out, antialias, gamepad=False, dpad=False):
             "0",
         ]
     if gamepad or dpad:
-        w, h = pad_settings(binary, media, out, options, dpad=dpad)
+        w, h = pad_settings(binary, media, out, options, dpad=dpad, focus=focus)
         device = "D-pad" if dpad else "gamepad"
         print(
             f"PASS {edition} {device}: Cancel, Apply to {w}x{h}, relaunch, windowed and walking",
@@ -368,12 +402,21 @@ def verify(binary, edition, out, antialias, gamepad=False, dpad=False):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=ROOT / "build/port/alice")
+    builds = p.add_mutually_exclusive_group()
+    builds.add_argument("--binary", type=Path, default=ROOT / "build/port/alice")
+    builds.add_argument(
+        "--app", type=Path, help="Verify the signed Mac app before and after play"
+    )
     p.add_argument("--edition", choices=MEDIA)
     p.add_argument(
         "--gamepad",
         action="store_true",
-        help="Use only a virtual pad in the automation build",
+        help="Use only a virtual SDL gamepad",
+    )
+    p.add_argument(
+        "--focus",
+        action="store_true",
+        help="Also check D-pad focus records in the automation build",
     )
     p.add_argument(
         "--dpad",
@@ -387,15 +430,21 @@ def main():
     )
     p.add_argument("--out", type=Path, default=ROOT / "build/fullscreen")
     args = p.parse_args()
+    if args.app and args.focus:
+        p.error("The signed Mac app does not report menu focus")
+    binary = args.app / audit_app(args.app) if args.app else args.binary
     for edition in [args.edition] if args.edition else MEDIA:
         verify(
-            args.binary,
+            binary,
             edition,
             args.out.resolve() / edition,
             args.antialias,
             args.gamepad,
             args.dpad,
+            args.focus,
         )
+    if args.app:
+        audit_app(args.app)
 
 
 if __name__ == "__main__":

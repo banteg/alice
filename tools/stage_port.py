@@ -660,6 +660,25 @@ qboolean UI_MenuUp( void ) {""",
         )
         # The SDL input devices survive renderer and sound restarts.
         s = replace(s, "; in_restart\\n", "\\n", 2)
+    if path in ("common/uicheckbox.cpp", "common/uislider.cpp"):
+        # The disc has no highlight.tga. RegisterShader still returns a
+        # material, but drawing handle zero hides the check mark or thumb
+        # behind the opaque default texture. Tint the underlying art instead.
+        bounds = (
+            "m_indent, y, m_checkWidth, m_checkHeight"
+            if path == "common/uicheckbox.cpp"
+            else "pos - m_thumbWidth * 0.5, 0, m_thumbWidth, m_frame.size.height"
+        )
+        draw = f"DrawPicStretched( {bounds}, 0, 0, 1, 1, highlight_material->hMat );"
+        s = replace(
+            s,
+            draw,
+            f"""if ( highlight_material->hMat ) {{
+            {draw}
+        }} else {{
+            DrawBox( {bounds}, UColor( 0.1f, 0.5f, 0.5f, 0.45f ), m_screenAlpha );
+        }}""",
+        )
     if path == "common/uicheckbox.cpp":
         # The mouse checkbox has two hard-coded commands outside the normal
         # cvar snapshot. ApplyMenuPitch handles them when the page is saved.

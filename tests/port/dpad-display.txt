@@ -25,8 +25,10 @@
 247 pad dpdown 0
 252 pad dpdown 1
 254 pad dpdown 0
+258 sample box-before
 259 pad a 1
 261 pad a 0
+265 sample box-toggled
 267 pad dpup 1
 269 pad dpup 0
 273 pad dpup 1
@@ -48,8 +50,10 @@
 374 pad dpdown 0
 379 pad dpdown 1
 381 pad dpdown 0
+385 sample box-reopened
 386 pad a 1
 388 pad a 0
+392 sample box-repeated
 393 pad dpup 1
 395 pad dpup 0
 399 pad dpup 1

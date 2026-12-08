@@ -6,10 +6,10 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from check_widescreen import pixels
+from check_widescreen import crop, pixels
 from control import BINARY
 from playtest import MEDIA, ROOT
-from session import drive, require
+from session import SCRIPTS, drive, require
 
 # Change the ramp during the opening scene, return to identity, then brighten play.
 RAMPS = {15: 2, 45: 0.5, 72: 1, 97: 1.5}
@@ -72,6 +72,13 @@ def compare(binary, media, out, filters):
 def slider(binary, media, out):
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         profile = Path(tmp)
+        script = (SCRIPTS / "gamma.txt").read_text()
+        thumbs = [out / "thumb-idle.png", out / "thumb-focused.png"]
+        for path in thumbs:
+            path.unlink(missing_ok=True)
+            script = script.replace(f"sample {path.stem}", f"capture {path}")
+        journal = profile / "slider.txt"
+        journal.write_text(script)
         rows, _ = drive(
             binary,
             media,
@@ -80,7 +87,17 @@ def slider(binary, media, out):
             "gamma",
             345,
             [*STRICT_GL, "+set", "r_gamma", "1", "+map", "gvillage"],
+            script=journal,
         )
+        # The thumb is centered at gamma 1. Hover on the right end of the
+        # track so the cursor stays out of this 10 × 12 interior sample.
+        for focused, path in zip((False, True), thumbs, strict=True):
+            rgb = crop(pixels(path)[640 * 205 * 3 : 640 * 217 * 3], 640, 183, 10)
+            colors = set(zip(rgb[::3], rgb[1::3], rgb[2::3], strict=True))
+            require(
+                len(colors) > 40 and (sum(rgb[1::3]) > sum(rgb[::3])) == focused,
+                f"Expected a textured thumb with a teal tint only on focus in {path}",
+            )
         require(
             rows["slider"]["time"] == rows["applied"]["time"]
             and rows["settings"]["menu"] == "1"

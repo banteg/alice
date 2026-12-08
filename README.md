@@ -136,6 +136,8 @@ On macOS, window sizes are in points. Retina displays render at full pixel densi
 
 To switch modes with a gamepad, pause with Start, use the left stick or D-pad to open **Settings → Video**, toggle **Fullscreen** and choose **Apply**. Press Start to back out. `just fullscreen-controller` performs that round trip on the actual desktop with a virtual pad and a temporary profile. It also cancels a change, relaunches in fullscreen, switches back to a window and walks after each transition. Add `--dpad` to navigate without moving the pointer, or `--antialias` to check the render targets at each size. The fullscreen tests briefly switch macOS Spaces.
 
+Run `just fullscreen-app --dpad --antialias` to check the signed app. It compares the visible Fullscreen check mark before and after each toggle, including after Cancel. The 2000 disc lacks the remaster's focus texture, so the port tints the check mark and slider thumb instead. Use `--gamepad` for the analog pointer or omit both input flags to test keyboard and mouse.
+
 Fresh profiles use the original PC limit of 85 fps. Set `+set com_maxfps 60` to change the cap or `+set com_maxfps 0` to remove it. The limiter sleeps on a monotonic clock and carries fractional frame time forward. `just pacing` checks the 85 fps and 30 fps caps, uncapped play and fixed-time replays.
 
 Widescreen is automatic. Try `just play --size 1920x1080 +set r_mode 0` to use a specific window size. The camera keeps its original vertical framing and shows more of the world at the sides. A 90° horizontal view at 4:3 becomes 106.26° at 16:9. Scripted cameras and zoom use their own angles. The original view stays intact at 4:3.

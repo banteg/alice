@@ -11,7 +11,9 @@
 163 move 15 -23
 166 press 1
 169 release 1
+195 sample thumb-idle
 196 move 104 49
+198 sample thumb-focused
 199 press 1
 201 release 1
 209 sample slider
