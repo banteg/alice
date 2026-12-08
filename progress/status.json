@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Pass the palace grounds, Facade and Keep, then verify the final encounter and ending.",
+  "focus": "Play through the Facade and Keep, then verify the final encounter and ending on both editions.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["original-objects", "Win32 comparison objects", "verified", "Both VC6 and VC9 compiled all 247 project entries with the comparison overlays. Of 985 renderer sections, 978 match by bytes and relocation names. Four more match after resolving all 207 local references to section offsets. Three differ in code. Candidate addresses require further verification.", "just match"],
@@ -85,7 +85,9 @@
     ["tower2", "The flooded tower", "verified", "Both editions crossed the rotating fans and pipe, used the air bubbles, defeated four Snarks and used all three switches. Each raised the water by 256 units in five seconds. The 32nd fresh restore started the last maze with 37 health in release and sanitizer builds.", "just campaign --difficulty easy --restore"],
     ["hedge3", "The spike gear", "verified", "Both editions traversed the upper galleries and walked on the spike gear while it turned 12 degrees per second. Alice reached the last tower with 99 health.", "just campaign --difficulty easy --restore"],
     ["tower3", "The final tower", "verified", "Both editions crossed the crank, gears, cage, wheels and latch. Player snapshots identified all sixteen supporting platforms with no recovery teleport. All 34 autosaves reopened in fresh processes in release and sanitizer builds.", "just campaign --difficulty easy --restore"],
-    ["playthrough", "Complete input-only campaign", "partial", "34 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
+    ["grounds1", "The palace drawbridge", "verified", "Both editions defeated the Jabberwock with the assembled Eyestaff. The drawbridge turned nine degrees per second and supported Alice after it lowered. She reached the causeway at full health.", "just campaign --difficulty easy --restore"],
+    ["grounds2", "The lava causeway", "verified", "Both editions passed all four ambush triggers and collected three super essences. Each restored both vials to 100. Alice reached the Facade with 88 health. All 36 autosaves reopened in fresh processes in release and sanitizer builds.", "just campaign --difficulty easy --restore"],
+    ["playthrough", "Complete input-only campaign", "partial", "36 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
   ],
   "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
   "restore": {"run":"restore-sweep","build":"32b2637 · LLVM 22 AddressSanitizer","live":false},
