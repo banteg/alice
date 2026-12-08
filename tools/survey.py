@@ -134,7 +134,7 @@ def project(stage, module, vc9):
             "/MT",
             "/Gy",
             "/GF",
-            "/GR",
+            "/GR-" if props.get("RuntimeTypeInfo") == "false" else "/GR",
         ]
         if vc9:
             flags += ["/EHsc", "/GS-", "/D_VC80_UPGRADE=0x0600"]
