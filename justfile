@@ -46,6 +46,10 @@ mac-registry *args:
 match *args: native
     uv run --frozen tools/match.py {{args}}
 
+# Compare isolated C candidates for the three naked x86 routines.
+c-match *args:
+    uv run --frozen tools/c_match.py {{args}}
+
 # Run the entire offline reference suite on a provisioned checkout.
 check: verify test replay match
 
