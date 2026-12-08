@@ -16,7 +16,7 @@ HEADER = [
     "symbol",
     "targets",
 ]
-STEPS = ("search", "call", "registration", "virtual", "metadata")
+STEPS = ("search", "call", "registration", "virtual", "api", "metadata")
 
 
 def union(spans):
@@ -137,6 +137,7 @@ def coverage(out):
         ("classes", "registration", "factory"),
         ("responses", "registration", "callback"),
         ("virtual-methods", "virtual", "address"),
+        ("dll-api", "api", "address"),
         ("metadata", "metadata", "address"),
     ):
         with (out / (source + ".tsv")).open() as stream:
@@ -150,7 +151,10 @@ def coverage(out):
                     "anchored",
                 ):
                     continue
-                if step in ("registration", "virtual") and row["body_check"] != "equal":
+                if (
+                    step in ("registration", "virtual", "api")
+                    and row["body_check"] != "equal"
+                ):
                     continue
                 length = int(row.get("body_bytes", row.get("bytes")))
                 image[step].add((int(row[field], 16), length))

@@ -113,12 +113,14 @@ class MetadataTests(unittest.TestCase):
             "search": {(0, 10), (20, 10)},
             "call": {(2, 3), (20, 10)},
             "virtual": {(0, 20)},
+            "api": {(20, 10), (22, 10)},
             "metadata": {(0, 20), (22, 10)},
         }
         rows = list(summarize(stages))
         self.assertEqual(rows[1], ["call", 2, 1, 0, 3, 20])
         self.assertEqual(rows[3], ["virtual", 1, 0, 10, 3, 30])
-        self.assertEqual(rows[4], ["metadata", 2, 1, 2, 4, 32])
+        self.assertEqual(rows[4], ["api", 2, 1, 2, 4, 32])
+        self.assertEqual(rows[5], ["metadata", 2, 0, 0, 4, 32])
 
     def test_initializer_cannot_supply_its_own_operands(self):
         f = self.method()

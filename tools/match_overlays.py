@@ -101,7 +101,7 @@ def vc6_string_calls(root):
                     totals[i] += lines[index].count(old)
                     lines[index] = lines[index].replace(old, new)
             path.write_bytes(b"".join(lines))
-    if totals != [171, 6]:
+    if totals != [174, 6]:
         raise ValueError(f"Unexpected CRT string comparison counts {totals}")
 
 
@@ -350,8 +350,17 @@ def vc6_layouts(root):
     path.write_bytes(src[:a] + src[b + 1 : c] + src[c + 3 :])
 
 
+def reordered(src, start, end, order):
+    a = src.index(start)
+    b = src.index(end, a)
+    fields = src[a:b].splitlines()
+    if sorted(order) != list(range(len(fields))):
+        raise ValueError("Unexpected callback layout")
+    return src[:a] + b"\n".join(fields[i] for i in order) + src[b:]
+
+
 @contextmanager
-def demo_client_imports(stage):
+def demo_interfaces(stage):
     # The disc retained the 2011 order. The demo exchanges eleven scene
     # callbacks with seven drawing and query callbacks, preserving each group.
     path = stage / "src/cgame/cg_public.h"
@@ -361,11 +370,70 @@ def demo_client_imports(stage):
     c = src.index(b"\t// =========== Swipes", b)
     if src[a:b].count(b"( *R_") != 11 or src[b:c].count(b"( *R_") != 7:
         raise ValueError("Unexpected client renderer callbacks")
-    path.write_bytes(src[:a] + src[b:c] + src[a:b] + src[c:])
+    # Slot offsets relative to the returned pointers in the demo DLLs.
+    client = reordered(
+        src[:a] + src[b:c] + src[a:b] + src[c:],
+        b"\tvoid ( *CG_Init )",
+        b"\n\n} clientGameExport_t;",
+        (1, 2, 0, 3, 6, 4, 5),
+    )
+    game = stage / "src/fgame/g_public.h"
+    original = game.read_bytes()
+    server = reordered(
+        original,
+        b"\tvoid ( *ClientBegin )",
+        b"\n\n\tvoid ( *BotBegin )",
+        (1, 2, 0, 4, 3),
+    )
     try:
+        path.write_bytes(client)
+        game.write_bytes(server)
         yield
     finally:
         path.write_bytes(src)
+        game.write_bytes(original)
+
+
+def vc6_dll_api(root):
+    path = root / "cgame/cg_main.c"
+    src = path.read_bytes()
+    a = src.index(b"void CG_Init( clientGameImport_t *imported,")
+    b = src.index(b"\n}", a) + 1
+    update = b"\tcgi.UpdateLoadingScreen();\n"
+    if src[a:b].count(update) != 4:
+        raise ValueError("Unexpected CG_Init loading calls")
+    path.write_bytes(src[:a] + src[a:b].replace(update, b"") + src[b:])
+
+    # The two game callbacks go directly from L_InitEvents to Viewmodel
+    # setup and from closing the player log to level cleanup respectively.
+    change(root, "fgame/g_main.cpp", b"\t\tSwap_Init();\n", b"")
+    for message in (b"*resetdialog", b"*cleartext"):
+        change(
+            root,
+            "fgame/g_main.cpp",
+            b'\t\tgi.WidgetPrintf( "aliceDialog", "' + message + b'" );\n',
+            b"",
+        )
+
+    # The 2000 game copies 111 dwords. Slot 110 takes two arguments and
+    # executes the locationprint command. The later loading callback at
+    # that index (and its sixty game-side calls) is absent here.
+    change(root, "fgame/g_public.h", b"\tvoid ( *UpdateLoadingScreen )( void );\n", b"")
+    change(
+        root,
+        "qcommon/sv_game.c",
+        b"\timport.UpdateLoadingScreen = CL_UpdateLoadingScreen;\n",
+        b"",
+    )
+    for unit, count in (
+        ("archive", 6),
+        ("compiler", 1),
+        ("g_main", 21),
+        ("g_spawn", 9),
+        ("level", 15),
+        ("program", 8),
+    ):
+        change(root, f"fgame/{unit}.cpp", b"gi.UpdateLoadingScreen();", b"", count)
 
 
 def vc6_compatibility(stage, sdk):
@@ -377,6 +445,7 @@ def vc6_compatibility(stage, sdk):
     demo_engine(root)
     demo_ui(root)
     vc6_layouts(root)
+    vc6_dll_api(root)
     change(
         root,
         "common/uiwidget3d.h",

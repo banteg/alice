@@ -17,10 +17,12 @@ import xml.etree.ElementTree as ET
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from functools import lru_cache
 from pathlib import Path
 
 import confirmed
+import dll_api
 import renderer_blocks
 import renderer_debug
 import vtables
@@ -33,7 +35,7 @@ from game_events import HEADER as EVENT_HEADER
 from game_events import verify_events
 from link_audit import Evidence, audit, contributions, image_parts, layout_rows
 from match_overlays import (
-    demo_client_imports,
+    demo_interfaces,
     player_date,
     renderer_source,
     vc6_compatibility,
@@ -497,7 +499,19 @@ def scan(
     metadata = confirmed.Metadata()
     calls = [(body, called[i]) for i, body in pending if i in called]
 
-    def finish(registered, vtable_writers):
+    def finish(registered, vtable_writers, api):
+        dll_api.verify(
+            build,
+            module,
+            data,
+            definitions,
+            located,
+            image_sections,
+            correct_fixups,
+            check,
+            metadata,
+            api,
+        )
         # The 2000 images and 2011 client supply ClassDef pointers in
         # registration code, independently of any virtual method search.
         info, methods = vtables.verify(
@@ -629,24 +643,15 @@ def main():
     if args.vc9 and not args.remaster:
         p.error("--vc9 requires --remaster")
     args.out.mkdir()
-    with (
-        (args.out / "units.tsv").open("w") as units,
-        (args.out / "candidates.tsv").open("w") as rows,
-        (args.out / "linked.tsv").open("w") as summaries,
-        (args.out / "link-issues.tsv").open("w") as findings,
-        (args.out / "string-calls.tsv").open("w") as calls,
-        (args.out / "player-events.tsv").open("w") as responses,
-        (args.out / "callees.tsv").open("w") as destinations,
-        (args.out / "classes.tsv").open("w") as registrations,
-        (args.out / "responses.tsv").open("w") as handlers,
-        (args.out / "vtables.tsv").open("w") as tables,
-        (args.out / "virtual-methods.tsv").open("w") as virtuals,
-        (args.out / "table-edges.tsv").open("w") as edges,
-        (args.out / "metadata.tsv").open("w") as extra,
-        (args.out / "layouts.tsv").open("w") as layout_output,
-        (args.out / "rejected.tsv").open("w") as rejection_output,
-    ):
-        rejected = csv.writer(rejection_output, delimiter="\t", lineterminator="\n")
+    with ExitStack() as stack:
+
+        def table(name):
+            stream = stack.enter_context((args.out / (name + ".tsv")).open("w"))
+            return csv.writer(stream, delimiter="\t", lineterminator="\n")
+
+        api = table("dll-api")
+        api.writerow(dll_api.HEADER)
+        rejected = table("rejected")
         rejected.writerow(
             [
                 "build",
@@ -659,28 +664,31 @@ def main():
                 "alternatives",
             ]
         )
-        layouts = csv.writer(layout_output, delimiter="\t", lineterminator="\n")
+        layouts = table("layouts")
         layouts.writerow(
             ["build", "module", "symbol", "base", "starts", "operands", "offset_counts"]
         )
-        additional = csv.writer(extra, delimiter="\t", lineterminator="\n")
+        additional = table("metadata")
         additional.writerow(confirmed.HEADER)
         vtable_writers = (
-            csv.writer(tables, delimiter="\t", lineterminator="\n"),
-            csv.writer(virtuals, delimiter="\t", lineterminator="\n"),
-            csv.writer(edges, delimiter="\t", lineterminator="\n"),
+            table("vtables"),
+            table("virtual-methods"),
+            table("table-edges"),
         )
         vtable_writers[0].writerow(vtables.TABLE_HEADER)
         vtable_writers[1].writerow(vtables.METHOD_HEADER)
         vtable_writers[2].writerow(vtables.EDGE_HEADER)
-        game_events = csv.writer(handlers, delimiter="\t", lineterminator="\n")
+        game_events = table("responses")
         game_events.writerow(EVENT_HEADER)
-        classes = csv.writer(registrations, delimiter="\t", lineterminator="\n")
+        classes = table("classes")
         classes.writerow(CLASS_HEADER)
-        ledger, details, links, issues, strings, events, callees = [
-            csv.writer(f, delimiter="\t", lineterminator="\n")
-            for f in [units, rows, summaries, findings, calls, responses, destinations]
-        ]
+        ledger = table("units")
+        details = table("candidates")
+        links = table("linked")
+        issues = table("link-issues")
+        strings = table("string-calls")
+        events = table("player-events")
+        callees = table("callees")
         callees.writerow(
             [
                 "build",
@@ -797,11 +805,10 @@ def main():
                     stage, load(directory, first, subdir + "fgamex86.dll")
                 )
                 for mod in PROJECTS:
-                    # Compile both sides of the demo ABI with its own import
-                    # table. The disc client and all VC9 objects use the later order.
+                    # Build both sides of the two demo-only callback layouts.
                     demo_objects = None
-                    if not vc9 and args.demo and mod in ("alice", "cgamex86"):
-                        with demo_client_imports(stage):
+                    if not vc9 and args.demo and (mod != "fgamex86" or not args.disc):
+                        with demo_interfaces(stage):
                             demo_objects = compile_project(args, stage, mod, False)
                     objects = (
                         demo_objects
@@ -825,17 +832,18 @@ def main():
                             objects = demo_objects
                         if build == "demo-2000" and mod == "alice":
                             compare_aliases(data, dict(objects)["alias.c"])
-                        # Only three game units need different response tables
-                        # when we compare both 2000 editions in a single run.
+                        # Three response tables and one API initializer differ
+                        # when comparing both 2000 editions in a single run.
                         if build == "demo-2000" and mod == "fgamex86" and args.disc:
                             vc6_game_events(stage, demo=True)
                             player_date(stage, data, date)
                             replacements = {}
-                            for unit in ("actor", "player", "weapon"):
-                                (replacement,) = compile_project(
-                                    args, stage, mod, False, unit=unit
-                                )
-                                replacements[replacement[0]] = replacement
+                            with demo_interfaces(stage):
+                                for unit in ("actor", "player", "weapon", "g_main"):
+                                    (replacement,) = compile_project(
+                                        args, stage, mod, False, unit=unit
+                                    )
+                                    replacements[replacement[0]] = replacement
                             objects = [
                                 replacements.get(name, (name, obj))
                                 for name, obj in objects
@@ -884,7 +892,7 @@ def main():
                             check,
                             metadata,
                         )
-                        for row in finish(registered, vtable_writers):
+                        for row in finish(registered, vtable_writers, api):
                             additional.writerow([build, mod, *row])
                         if mod == "fgamex86":
                             verify_player_events(
