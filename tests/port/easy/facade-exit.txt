@@ -1,0 +1,492 @@
+# Leave the gate, take the outer ramp and climb onto the parapet.
+1 move 0 73
+3 down W
+25 move 20 -37
+61 move 390 0
+88 move 370 0
+98 move -40 0
+101 down Space
+101 move -10 0
+104 up Space
+104 move -260 0
+105 move 580 0
+106 move -720 0
+107 move 820 0
+108 move -890 0
+109 move 940 0
+110 move -990 0
+111 move 1030 0
+112 move -1060 0
+113 move 1090 0
+114 move -1120 0
+115 move 1150 0
+116 move -1170 0
+117 move 1190 0
+118 move -1210 0
+119 move 1220 0
+120 move -1230 0
+121 move 430 0
+131 move -140 -9
+164 move -160 0
+171 move -680 -154
+178 move 130 0
+198 move -130 0
+225 down Space
+233 up Space
+247 up W
+252 down Space
+259 down W
+259 up Space
+294 up W
+299 down W
+349 up W
+349 move -890 163
+353 down W
+
+# Cross to the next ledge and descend above the bridge patrol.
+359 down Space
+364 up Space
+386 move -280 -36
+411 move -190 0
+425 move 160 0
+428 down Space
+431 up Space
+431 move -260 0
+432 move 580 0
+433 move -720 0
+434 move 820 0
+435 move -890 0
+436 move 940 0
+437 move -990 0
+438 move 1030 0
+439 move -1060 0
+440 move 1090 0
+441 move -1120 0
+442 move 1150 0
+443 move -1170 0
+444 move 1190 0
+445 move -1210 0
+446 move 1220 0
+447 move -1230 0
+448 move 580 0
+456 up W
+462 down W
+462 move -590 -82
+469 move -390 0
+513 move -10 0
+525 move 600 227
+531 up W
+538 move -590 -109
+542 down W
+565 up W
+576 move -250 9
+583 down W
+583 move 40 0
+603 move 200 0
+612 move 1070 -27
+630 move -130 0
+642 move -490 0
+648 move -450 0
+667 move -320 0
+680 move 300 -45
+696 move 140 0
+
+# Wait for both Clubs and the Heart to converge. Collect their essences.
+700 press 1
+725 release 1
+739 down D
+755 up D
+755 move 1300 0
+761 up W
+768 down W
+768 move -20 36
+780 up W
+780 move -1290 18
+788 move 1420 18
+791 down W
+797 up W
+797 move -1400 0
+
+# Cross the bridge. Follow the stone passage up to the first imps.
+804 down W
+804 move -70 -27
+830 move -130 0
+848 move 20 0
+874 move 30 0
+925 move -20 27
+947 move -520 -90
+959 move -420 0
+979 move 260 0
+995 down Space
+995 move -200 0
+1000 up Space
+1019 move 230 0
+
+# Back away from the lip for a running jump, then pull up.
+1058 up W
+1058 down S
+1058 move -370 0
+1063 up S
+1063 down W
+1067 down Space
+1073 up Space
+1096 move 1240 0
+1101 down Space
+1107 up Space
+1169 up W
+1172 down W
+1227 move 170 118
+1247 move 50 0
+1256 move -1020 0
+1269 move -250 0
+1286 move 1250 109
+1305 move -1090 0
+1324 move -180 -173
+1343 move 670 0
+
+# Drop beneath the crossing and jump the gap over the lava.
+1345 down Space
+1345 move 50 0
+1348 up Space
+1348 move 260 0
+1349 move -580 0
+1350 move 720 0
+1351 move -820 0
+1352 move 890 0
+1353 move -940 0
+1354 move 990 0
+1355 move -1030 0
+1356 move 1060 0
+1357 move -1090 0
+1358 move 1120 0
+1359 move -1150 0
+1360 move 1170 0
+1361 move -1190 0
+1362 move 520 0
+1368 down Space
+1368 move 480 82
+1374 up Space
+1384 move -310 109
+1399 down Space
+1399 move -190 -227
+1404 up Space
+1418 move -590 118
+1424 move 290 0
+1431 move 350 -9
+
+# Clear the last rock for the large essence at the turn.
+1437 down Space
+1437 move -270 0
+1440 up Space
+1440 move -260 0
+1441 move 580 0
+1442 move -720 0
+1443 move 820 0
+1444 move -890 0
+1445 move 940 0
+1446 move -990 0
+1447 move 1030 0
+1448 move -1060 0
+1449 move 1090 0
+1450 move -1120 0
+1451 move 1150 0
+1452 move -1170 0
+1453 move 370 36
+1457 move 580 46
+1466 move 840 -55
+1474 move -1740 -82
+1496 move 80 0
+1519 down Space
+1519 move -70 0
+1522 up Space
+1522 move -260 0
+1523 move 580 0
+1524 move -720 0
+1525 move 820 0
+1526 move -890 0
+1527 move 940 0
+1528 move -990 0
+1529 move 1030 0
+1530 move -1060 0
+1531 move 1090 0
+1532 move -1120 0
+1533 move 1150 0
+1534 move -1170 0
+1535 move 1190 0
+1536 move -1210 0
+1537 move 1220 0
+1538 move -1230 0
+1539 move 1250 0
+1540 move -710 0
+
+# Freeze the imps and cross the tunnel above the sleeping Jabberspawn.
+1548 down 0
+1551 up 0
+1572 press 1
+1575 down Space
+1575 move 260 0
+1584 up Space
+1594 release 1
+1605 move -70 18
+1627 move 380 0
+1652 move 500 -27
+1674 move -120 0
+1690 move -200 64
+1702 move -370 0
+1728 down Space
+1728 move 60 -118
+1735 up Space
+1757 move 230 72
+1775 move -210 0
+1813 move 550 0
+1826 move 50 137
+1837 up W
+1837 move -1720 -273
+1846 down W
+1846 move -440 27
+
+# Climb the staggered steps, grab the high ledge and pass the Phantasm.
+1853 down Space
+1858 up Space
+1871 move 840 -36
+1875 down Space
+1881 up Space
+1897 move -930 82
+1901 down Space
+1901 move 580 0
+1906 up Space
+1922 move 310 27
+1926 down Space
+1926 move -210 0
+1933 up Space
+1954 up W
+1957 down W
+
+# Reach the first steam vent. Rise beside the Heart and use the Jacks.
+2014 down 9
+2020 up 9
+2020 move 360 0
+2028 move -390 0
+2042 move 20 -136
+2050 up W
+2059 down W
+2059 move 1700 109
+2068 up W
+2068 move -750 27
+2094 down W
+2094 move 920 27
+2103 up W
+2103 move -1080 -82
+2115 down 6
+2119 up 6
+2119 move -60 -163
+2137 press 1
+2153 release 1
+2153 down W
+2153 move -120 136
+2158 up W
+2182 down W
+2182 move 300 64
+2195 up W
+2237 move 260 -36
+
+# Step off the steam onto the gallery and cross to the second vent.
+2248 down W
+2248 move 220 173
+2260 up W
+2266 down W
+2266 move -860 91
+2273 move 560 0
+2284 move -750 72
+2300 down Space
+2300 move -10 0
+2303 up Space
+2303 move 260 0
+2304 move -580 0
+2305 move 720 0
+2306 move -820 0
+2307 move 890 0
+2308 move -940 0
+2309 move 990 0
+2310 move -1030 0
+2311 move 1060 0
+2312 move -1090 0
+2313 move 1120 0
+2314 move -1150 0
+2315 move 1170 0
+2316 move -1190 0
+2317 move 1210 0
+2318 move -1220 0
+2319 move 1230 0
+2320 move -1250 0
+2321 move 1270 0
+2322 move -670 -164
+2331 move -20 -308
+2345 up W
+2345 down S
+2351 up S
+
+# Stay in the rising steam and turn back to clear the lower guard.
+2376 down W
+2376 move -20 209
+2381 up W
+2387 move -1780 200
+2391 press 1
+2410 release 1
+2428 move 1500 -319
+
+# Leave the updraft at the small essence. Climb both lips into the hall.
+2518 down W
+2518 move -110 291
+2532 up W
+2541 down W
+2541 move 490 -127
+2546 down Space
+2551 up Space
+2567 move 770 0
+2572 down Space
+2572 move -830 -27
+2578 up Space
+2596 up W
+2600 down W
+2656 move -710 -27
+2667 down Space
+2667 move -190 -1
+2674 up Space
+2696 up W
+2700 down W
+2760 move -740 137
+2776 move 760 0
+2795 move 260 -18
+2804 move 590 27
+2827 move 160 64
+2834 move 590 0
+2841 move -1060 -82
+
+# Jump through the window and recover at both ends of the landing.
+2848 down Space
+2848 move 340 0
+2854 up Space
+2872 move 300 227
+2884 up W
+2896 down W
+2896 move 900 -227
+2904 move 610 0
+2925 up W
+2931 down W
+2931 move 1190 -155
+2939 move -210 0
+
+# Take the long ramp. Drop the two Hearts at the doors and collect both pickups.
+2950 down 9
+2954 up 9
+2954 move -80 0
+2998 down Space
+2998 move 10 0
+3001 up Space
+3001 move -260 0
+3002 move 580 0
+3003 move -720 0
+3004 move 820 0
+3005 move -890 0
+3006 move 940 0
+3007 move -990 0
+3008 move 1030 0
+3009 move -1060 0
+3010 move 1090 0
+3011 move -1120 0
+3012 move 1150 0
+3013 move -570 0
+3023 down Space
+3023 move -20 0
+3026 up Space
+3026 move 260 0
+3027 move -580 0
+3028 move 720 0
+3029 move -820 0
+3030 move 890 0
+3031 move -940 0
+3032 move 990 0
+3033 move -1030 0
+3034 move 1060 0
+3035 move -1090 0
+3036 move 1120 0
+3037 move -1150 0
+3038 move 580 0
+3048 move -10 0
+3072 down Space
+3072 move 30 0
+3075 up Space
+3075 move -260 0
+3076 move 580 0
+3077 move -720 0
+3078 move 820 0
+3079 move -890 0
+3080 move 940 0
+3081 move -990 0
+3082 move 1030 0
+3083 move -1060 0
+3084 move 1090 0
+3085 move -1120 0
+3086 move 1150 0
+3087 move -1170 0
+3088 move 590 0
+3096 move -10 0
+3112 move 20 -9
+3115 press 1
+3132 release 1
+3151 move -490 173
+3167 up W
+3181 down W
+3181 move -60 9
+3193 up W
+3198 down W
+3203 move 730 -127
+3240 move 200 91
+3254 move -690 -119
+
+# Climb the inner ramp. Clear the landing and pull up onto it.
+3270 move 200 -191
+3310 move 140 -18
+3332 press 1
+3352 release 1
+3370 move -60 228
+3412 down Space
+3418 up Space
+3444 up W
+3448 down W
+
+# Take the second ramp and turn back for the large essence.
+3505 move 30 -155
+3517 move 130 -64
+3538 down Space
+3538 move -220 282
+3544 up Space
+3544 move 240 0
+3557 move 1420 264
+3569 up W
+
+# Cross the upper gallery and send the Jacks down the far slope.
+3576 down 6
+3581 up 6
+3581 down W
+3581 move 1580 -246
+3599 down Space
+3599 move 420 0
+3605 up Space
+3622 move 40 228
+3640 press 1
+3653 release 1
+3672 move -50 -219
+
+# Jump onto the lift and let the entire departure run.
+3703 move 60 -18
+3712 down Space
+3712 move -20 0
+3718 up Space
+3733 up W
+3737 sample models
+3753 sample models
+3784 sample models
+3816 sample models
+3905 sample keep-arrival

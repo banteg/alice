@@ -30,6 +30,7 @@ def observations(text, *, arrival=None):
                 "AIR ",
                 "CHESS ",
                 "TRIGGER ",
+                "CHANGELEVEL ",
                 "USE_OBJECT ",
                 "WATER ",
                 "DEAD_TIME ",

@@ -18,6 +18,7 @@ from campaign import (
     check_clock_tower,
     check_drawbridge,
     check_encounter,
+    check_facade_lift,
     check_first_tower,
     check_forest_return,
     check_handoff,
@@ -464,6 +465,29 @@ class AutomationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_causeway(bad, active)
 
+    def test_facade_lift_needs_the_rise_and_the_full_turn(self):
+        rows = [
+            {"frame": str(i), "time": str(time), "cinematic": "1"}
+            for i, time in enumerate((1400, 2150, 3650, 5300))
+        ]
+        motion = [(0, 0), (75, 51.2), (300, 204.8), (547.5, 13.76)]
+        valid = "TRIGGER time=1000 entity=69 model=*14 thread=Facade_Lift\n" + "".join(
+            f"MODEL frame={i} entity=70 parent=1023 origin=320.000,2976.000,{rise - 1580:.3f} "
+            f"angles=0.000,{yaw:.3f},0.000 anim=0 pose=0 name=*15\n"
+            for i, (rise, yaw) in enumerate(motion)
+        )
+        check_facade_lift(valid, rows)
+        for text, active in (
+            (valid.replace("*14", "*18"), rows),
+            (valid.replace("*15", "*16", 1), rows),
+            (valid.replace("13.760", "0.000"), rows),
+            (valid.replace("-1505.000", "-1515.000"), rows),
+            (valid, [*rows[:-1], rows[-1] | {"time": "5150"}]),
+            (valid, [*rows[:-1], rows[-1] | {"cinematic": "0"}]),
+        ):
+            with self.assertRaises(ValueError):
+                check_facade_lift(text, active)
+
     def test_water_requires_three_switches_and_completed_moves(self):
         rises = [
             f"TRIGGER time={time} entity=41 model=*{model} thread=MoveWater{i}\n"
@@ -591,6 +615,7 @@ class AutomationTests(unittest.TestCase):
                 "CONTROL time=1000 move=127,0,0 buttons=0",
                 "ARCHIVE write slot=gvillage0000",
                 frame(0, 1050, 2),
+                "CHANGELEVEL source=gvillage model=*13 time=1050",
                 f"EXIT request {pair} time=1050",
                 f"EXIT commit {pair} time=2100",
                 f"Server: {target}",
@@ -602,6 +627,7 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual(len(validate(text, rows, False)), 2)
         for old, new in (
             ("EXIT commit", "missing"),
+            ("model=*13", "model=*14"),
             ("origin=-3378", "origin=-3320"),
             ("$player_start", "$wrong"),
             ("held=Knife", "held="),

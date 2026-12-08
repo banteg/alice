@@ -297,6 +297,11 @@ HOOKS = {
     ],
     "fgame/trigger.cpp": [
         (
+            "Director.PlayerNotReady();",
+            r"""    printf("CHANGELEVEL source=%s model=%s time=%d\n",
+            level.mapname.c_str(), model.c_str(), level.inttime);""",
+        ),
+        (
             "void Trigger::StartThread( Event *ev ) {\n\tif ( thread.length() ) {",
             r"""        printf("TRIGGER time=%d entity=%d model=%s thread=%s\n",
             level.inttime, entnum, model.c_str(), thread.c_str());""",

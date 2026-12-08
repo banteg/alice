@@ -53,6 +53,7 @@ EASY = (
     "tower3-exit.txt",
     "grounds1-exit.txt",
     "grounds2-exit.txt",
+    "facade-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -134,6 +135,12 @@ ENCOUNTERS = {
     "tower2": {"c_snark": 4},
     "hedge3": {"c_boojum": 2, "c_clockwork": 2, "c_jabberspawn": 2},
     "grounds2": {"cardguard_diamond": 1, "cardguard_spade": 5},
+    "facade": {
+        "cardguard_club": 2,
+        "cardguard_heart": 8,
+        "cardguard_spade": 1,
+        "c_boojum": 1,
+    },
 }
 
 
@@ -663,6 +670,78 @@ def check_causeway(section, active):
         )
 
 
+def check_facade_lift(section, active):
+    # Facade_Lift orders a 1500-unit rise and a 1024-degree turn over ten
+    # seconds. Only the opening part of the move is visible before the load.
+    trigger = re.findall(
+        r"^TRIGGER time=(\d+) entity=\d+ model=\*14 thread=Facade_Lift$",
+        section,
+        re.MULTILINE,
+    )
+    require(len(trigger) == 1, f"Expected one Facade lift activation, got {trigger}")
+    states = {s["frame"]: s for s in active if int(s["time"]) >= int(trigger[0])}
+    samples = []
+    for frame, z, yaw in re.findall(
+        r"^MODEL frame=(\d+) entity=\d+ parent=\d+ origin=320\.000,2976\.000,(-?[\d.]+) "
+        r"angles=0\.000,([\d.]+),0\.000 .* name=\*15$",
+        section,
+        re.MULTILINE,
+    ):
+        if (state := states.get(frame)) and state["cinematic"] != "0":
+            samples.append((int(state["time"]), float(z) + 1580, float(yaw)))
+    require(
+        len(samples) >= 4 and samples[0][1:] == (0, 0) and samples[-1][1] > 530,
+        f"Missing the start or rise of the Facade lift: {samples}",
+    )
+    # Use height to unwrap the yaw when the first revolution completes.
+    previous = None
+    for now, rise, yaw in samples[1:]:
+        angle_error = (yaw - rise * 1024 / 1500 + 180) % 360 - 180
+        require(
+            rise > 0 and abs(angle_error) < 0.1,
+            f"Lift misaligned at {now}: {rise}, {yaw}",
+        )
+        if previous:
+            elapsed = (now - previous[0]) / 1000
+            require(
+                elapsed > 0 and abs(rise - previous[1] - 150 * elapsed) < 0.01,
+                f"Unexpected lift speed at {now}: {samples}",
+            )
+        previous = now, rise
+
+
+def check_facade(section, active):
+    # The recordings jump directly to the upper causeway. Require the route
+    # through the lower cave and both steam shafts in the input playthrough.
+    stop = watch_time(section.partition("EXIT request ")[0])
+    require(
+        any(
+            int(s["time"]) < stop
+            and s["health"] == s["mana"] == "100"
+            and math.dist(vector(s), (-1720, -185, -2736)) < 32
+            for s in active
+        ),
+        "Missing the large essence beyond the lava gap",
+    )
+    after = stop + 20_000
+    for x, y, low, high in ((-1232, -2608, -2530, -2310), (-496, -2872, -2500, -1720)):
+        rises = [
+            (int(s["time"]), vector(s)[2])
+            for s in active
+            if int(s["time"]) > after
+            and s["ground"] == "1023"
+            and abs(vector(s)[0] - x) <= 80
+            and abs(vector(s)[1] - y) <= 80
+            and vector(s, "velocity")[2] > 0
+        ]
+        require(
+            rises and rises[0][1] < low and rises[-1][1] > high,
+            f"Missing the steam ascent at {x}, {y}",
+        )
+        after = rises[-1][0]
+    check_facade_lift(section, active)
+
+
 def validate(text, rows, assisted, media=None):
     """Check the ordered handoffs and first active snapshot of each visit."""
     sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
@@ -708,7 +787,9 @@ def validate(text, rows, assisted, media=None):
         previous = last
 
         # Constrain the event source as well as the requested map and spawn.
-        markers = re.findall(r"^(?:EXIT |PROBE |SCRIPT map ).*$", section, re.MULTILINE)
+        markers = re.findall(
+            r"^(?:EXIT |PROBE |CHANGELEVEL |SCRIPT map ).*$", section, re.MULTILINE
+        )
         want = []
         if i + 1 < len(rows):
             next_row = rows[i + 1]
@@ -717,9 +798,15 @@ def validate(text, rows, assisted, media=None):
             if site.startswith("*"):
                 if assisted:
                     want.append(f"PROBE effect source={level(target)} model={site}")
+                want.append(f"CHANGELEVEL source={level(target)} model={site}")
             else:
                 want.append(f"SCRIPT map {pair}")
-            want += [f"EXIT request {pair}", f"EXIT commit {pair}"]
+            want.append(f"EXIT request {pair}")
+            if not assisted and level(target) == "facade":
+                # The ascending platform reaches *18 just before the cutscene's
+                # four-second wait expires. Both paths name the same entrance.
+                want.append(f"SCRIPT map {pair}")
+            want.append(f"EXIT commit {pair}")
             if not assisted:
                 check_encounter(level(target), section)
                 if level(target) == "wchess1":
@@ -742,6 +829,8 @@ def validate(text, rows, assisted, media=None):
                     check_drawbridge(section, active)
                 if level(target) == "grounds2":
                     check_causeway(section, active)
+                if level(target) == "facade":
+                    check_facade(section, active)
                 pickups = {
                     "wforest$wforest_start1": ("Eyestaff_staff",),
                     "wchess1$wchess1_start1": ("mallet",),
