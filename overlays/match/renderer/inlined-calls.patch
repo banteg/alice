@@ -1,0 +1,109 @@
+Recover the helper calls identified by S_FRAMEPROC. The three GL_TexEnv
+calls also restore the scope of the statics in GL_State.
+
+--- a/renderer/tr_backend.c
++++ b/renderer/tr_backend.c
+@@ -345,28 +345,16 @@ void GL_State( unsigned long stateBits )
+ 					glState.texEnvCombine = GLS_TEXENV_COMBINE;
+ 				}
+ 
+-				if ( glState.texEnv[glState.currenttmu] != GL_COMBINE_ARB )
+-				{
+-					glState.texEnv[glState.currenttmu] = GL_COMBINE_ARB;
+-					qglTexEnvf( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE_ARB );
+-				}
++				GL_TexEnv( GL_COMBINE_ARB );
+ 			}
+ 			else
+ 			{
+-				if ( glState.texEnv[glState.currenttmu] != GL_MODULATE )
+-				{
+-					glState.texEnv[glState.currenttmu] = GL_MODULATE;
+-					qglTexEnvf( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
+-				}
++				GL_TexEnv( GL_MODULATE );
+ 			}
+ 		}
+ 		else
+ 		{
+-			if ( glState.texEnv[glState.currenttmu] != GL_COMBINE4_NV )
+-			{
+-				glState.texEnv[glState.currenttmu] = GL_COMBINE4_NV;
+-				qglTexEnvf( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE4_NV );
+-			}
++			GL_TexEnv( GL_COMBINE4_NV );
+ 		}
+ 	}
+ 
+--- a/renderer/tr_draw.c
++++ b/renderer/tr_draw.c
+@@ -148,7 +148,7 @@ void RE_StretchRaw (int x, int y, int w, int h, int cols, int rows, const byte *
+ 	GLimp_Suspend();
+ }
+ 
+-void RE_StretchRawBlend (int x, int y, int w, int h, int cols, int rows, int fade, const byte *data) {
++void RE_StretchRawBlend (int x, int y, int w, int h, int cols, int rows, int a, const byte *data) {
+ 	int			i, j;
+ 
+ 	R_SyncRenderThread();
+@@ -324,11 +324,11 @@ void DrawInitialLoadingScreen( int frames, qboolean bFreeBuffer, int initialFade
+ 		int				now, deltaTime;
+ 		float			deltaFade, newFadeValue;
+ 
+-		Set2DWindow( 0, 0, glConfig.vidWidth, glConfig.vidHeight, 0, glConfig.vidWidth, glConfig.vidHeight, 0, -1, 1 );
++		SetFull2DWindow( qtrue );
+ 		Draw_SetColor( g_color_table[0] );
+ 		DrawBox( 0, 0, 1280, 960 );
+ 		Draw_SetColor( NULL );
+-		Set2DWindow( 0, 0, glConfig.vidWidth, glConfig.vidHeight, 0, glConfig.vidWidth, glConfig.vidHeight, 0, -1, 1 );
++		SetFull2DWindow( qtrue );
+ 
+ 		xscale = glConfig.wideScreen ? glConfig.vidWidth / 640.0 * 0.75 : glConfig.vidWidth / 640.0;
+ 		yscale = glConfig.vidHeight / 480.0;
+--- a/renderer/tr_font.cpp
++++ b/renderer/tr_font.cpp
+@@ -78,7 +78,7 @@ void R_DrawString( fontheader_t *font, const char *text, float x, float y, float
+ 		R_LoadFontShader( font );
+ 	}
+ 
+-	charHeight = R_GetFontHeight( font ) * scaley;
++	charHeight = (font ? (float)(s_fontGeneralScale * s_fontHeightScale * font->height) : 0.f) * scaley;
+ 
+ 	RB_BeginSurface( (shader_t *)font->shader, 0 );
+ 
+--- a/renderer/tr_util.cpp
++++ b/renderer/tr_util.cpp
+@@ -84,20 +84,13 @@ void RB_Vertex3f( float x, float y, float z ) {
+ }
+ 
+ void RB_Vertex2f( float x, float y ) {
+-	tess.xyz[tess.numVertexes][0] = x;
+-	tess.xyz[tess.numVertexes][1] = y;
+-	tess.xyz[tess.numVertexes][2] = 0;
+-	addTriangle();
++	RB_Vertex3f( x, y, 0 );
+ }
+ 
+ void RB_Color4f( float r, float g, float b, float a ) {
+-	float scale;
+-
+-	scale = tr.identityLightByte;
+-
+-	cntColor[0] = scale * r;
+-	cntColor[1] = scale * g;
+-	cntColor[2] = scale * b;
++	cntColor[0] = tr.identityLightByte * r;
++	cntColor[1] = tr.identityLightByte * g;
++	cntColor[2] = tr.identityLightByte * b;
+ 	cntColor[3] = a * 255.0;
+ }
+ 
+@@ -106,7 +99,7 @@ void RB_Color3f( float r, float g, float b ) {
+ }
+ 
+ void RB_Color3fv( vec3_t col ) {
+-	RB_Color4f( col[0], col[1], col[2], 1.0 );
++	RB_Color3f( col[0], col[1], col[2] );
+ }
+ 
+ void RB_Color4bv( byte *colors ) {

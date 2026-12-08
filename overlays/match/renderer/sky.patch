@@ -1,0 +1,67 @@
+Use the shared parser and preserve the x87 rounding point in the portal bounds.
+Pass the shader to FillCloudBox as in the original debug signature.
+
+--- a/renderer/tr_sky.c
++++ b/renderer/tr_sky.c
+@@ -470,7 +470,7 @@ static void FillCloudySkySide( const int mins[2], const int maxs[2], qboolean ad
+ 	}
+ }
+ 
+-static void FillCloudBox( int stage )
++static void FillCloudBox( shader_t *shader, int stage )
+ {
+ 	int i;
+ 
+@@ -591,7 +591,7 @@ void R_BuildCloudData( shaderCommands_t *input )
+ 			if ( !tess.xstages[i] ) {
+ 				break;
+ 			}
+-			FillCloudBox( i );
++			FillCloudBox( shader, i );
+ 		}
+ 	}
+ }
+--- a/renderer/tr_sky_portal.cpp
++++ b/renderer/tr_sky_portal.cpp
+@@ -24,7 +24,6 @@ void R_Sky_Reset( void ) {
+ 
+ void R_Sky_AddSurf( msurface_t *surf ) {
+ 	static int last_sky_warning;
+-	float      v;
+ 
+ 	if ( tr.skyRendering ) {
+ 		if ( tr.refdef.time - 1000 > last_sky_warning ) {
+@@ -39,18 +38,12 @@ void R_Sky_AddSurf( msurface_t *surf ) {
+ 	}
+ 
+ 	if ( tr.currentLeaf ) {
+-		v = ( tr.skyMins[0] < tr.currentLeaf->mins[0] ) ? tr.skyMins[0] : tr.currentLeaf->mins[0];
+-		tr.skyMins[0] = v;
+-		v = ( tr.skyMaxs[0] > tr.currentLeaf->maxs[0] ) ? tr.skyMaxs[0] : tr.currentLeaf->maxs[0];
+-		tr.skyMaxs[0] = v;
+-		v = ( tr.skyMins[1] < tr.currentLeaf->mins[1] ) ? tr.skyMins[1] : tr.currentLeaf->mins[1];
+-		tr.skyMins[1] = v;
+-		v = ( tr.skyMaxs[1] > tr.currentLeaf->maxs[1] ) ? tr.skyMaxs[1] : tr.currentLeaf->maxs[1];
+-		tr.skyMaxs[1] = v;
+-		v = ( tr.skyMins[2] < tr.currentLeaf->mins[2] ) ? tr.skyMins[2] : tr.currentLeaf->mins[2];
+-		tr.skyMins[2] = v;
+-		v = ( tr.skyMaxs[2] > tr.currentLeaf->maxs[2] ) ? tr.skyMaxs[2] : tr.currentLeaf->maxs[2];
+-		tr.skyMaxs[2] = v;
++		tr.skyMins[0] = (float)( (double)min( tr.skyMins[0], tr.currentLeaf->mins[0] ) );
++		tr.skyMaxs[0] = (float)( (double)max( tr.skyMaxs[0], tr.currentLeaf->maxs[0] ) );
++		tr.skyMins[1] = (float)( (double)min( tr.skyMins[1], tr.currentLeaf->mins[1] ) );
++		tr.skyMaxs[1] = (float)( (double)max( tr.skyMaxs[1], tr.currentLeaf->maxs[1] ) );
++		tr.skyMins[2] = (float)( (double)min( tr.skyMins[2], tr.currentLeaf->mins[2] ) );
++		tr.skyMaxs[2] = (float)( (double)max( tr.skyMaxs[2], tr.currentLeaf->maxs[2] ) );
+ 	}
+ }
+ 
+@@ -150,7 +143,7 @@ void R_Sky_Render( void ) {
+ 
+ 	if ( r_skyportal->integer ) {
+ 		s = r_skyportal_origin->string;
+-		if ( sscanf( s, "%f %f %f", &newParms.or.origin[0], &newParms.or.origin[1], &newParms.or.origin[2] ) != 3 ) {
++		if ( !VectorFromString( s, newParms.or.origin ) ) {
+ 			ri.Printf( PRINT_WARNING, "WARNING: Invalid sky portal origin: %s\n", r_skyportal_origin->string );
+ 			return;
+ 		}

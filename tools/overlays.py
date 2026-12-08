@@ -78,7 +78,8 @@ def parse(path):
 
 def load(group):
     hunks = defaultdict(list)
-    for patch in sorted((ROOT / group).glob("*.patch")):
+    path = ROOT / group
+    for patch in [path] if path.is_file() else sorted(path.glob("*.patch")):
         for name, hunk in parse(patch):
             hunks[name].append(hunk)
     if not hunks:
@@ -86,14 +87,33 @@ def load(group):
     return hunks
 
 
-def apply(files, group):
-    """Validate a whole group before publishing any change to the staged tree."""
+def _changes(group, read):
     changed = {}
     for name, hunks in load(group).items():
-        if name not in files:
-            raise ValueError(f"{hunks[0].label}: missing source {name}")
-        data = files[name]
+        try:
+            data = read(name)
+        except (KeyError, FileNotFoundError) as exc:
+            raise ValueError(f"{hunks[0].label}: missing source {name}") from exc
         for hunk in hunks:
             data = hunk.apply(name, data)
         changed[name] = data
-    files.update(changed)
+    return changed
+
+
+def apply(files, group):
+    """Validate a whole group before publishing any change to the staged tree."""
+    files.update(_changes(group, files.__getitem__))
+
+
+def apply_to(root, group):
+    """Patch a staged directory. Return the originals for temporary overlays."""
+    originals = {}
+
+    def read(name):
+        path = root / name
+        originals[path] = path.read_bytes()
+        return originals[path]
+
+    for name, data in _changes(group, read).items():
+        (root / name).write_bytes(data)
+    return originals

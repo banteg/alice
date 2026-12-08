@@ -167,7 +167,7 @@ All 410 direct references to slots and 96 references to unique jumps in the orig
 
 ### The 2011 controller
 
-The [comparison overlay](tools/match_overlays.py) keeps the two normalized right-stick components separate and subtracts the dead zone from the clamped length. This restores the original stack locations in `IN_XInputMove`. All 1,126 bytes agree, including the [48 operands](tools/xinput.py) after linking. Other calls identify the two menu queries. Four startup stores locate the previous controller state independently.
+The [comparison overlay](overlays/match/vc9/input.patch) keeps the two normalized right-stick components separate and subtracts the dead zone from the clamped length. This restores the original stack locations in `IN_XInputMove`. All 1,126 bytes agree, including the [48 operands](tools/xinput.py) after linking. Other calls identify the two menu queries. Four startup stores locate the previous controller state independently.
 
 `just xinput` replays the original routine with injected controller states. All 70,588 states and 1,296,393 ordered events agreed with the [event model](tools/replay_xinput.py), including all 65,536 button combinations. The Mac port uses SDL with its own adjustable radial dead zones, trigger hysteresis, prompts and shortcuts. Its separate checks use `just controller` and `just campaign --controller --restore`.
 
@@ -269,7 +269,7 @@ The library also has [11 auxiliary code sections](analysis/renderer-extra.tsv) o
 
 The [CodeView comparison](analysis/renderer-debug.tsv) now matches the scope, bounds, flags and frame record of all 993 original procedures, including the eight startup and shutdown routines. All 2,103 recorded call-site offsets agree. All 3,013 variable records match by name and storage location within their function. The original has 16,193 instruction offsets associated with source lines. The reconstruction reproduces 16,052 of them including duplicates, with identical lists for 881 procedures. Absolute source line numbers and PDB type indices remain outside this check.
 
-The [comparison source](tools/renderer_source.py) uses the original normal interpolation helper, removing the extra `InterpolateNormal3` and an unreachable call from the reconstruction. It recovers the original external or internal linkage of every renderer function. In `RB_ProjectionShadowDeform`, separate face counters and a shared distance temporary restore all 23 variable locations. All 124 line offsets agree there. Different bytes fell from 157 to 58 of 3,622. This source is one way to reproduce the available records. The original spelling and the external type database are unknown.
+The [comparison source](overlays/match/renderer) uses the original normal interpolation helper, removing the extra `InterpolateNormal3` and an unreachable call from the reconstruction. It recovers the original external or internal linkage of every renderer function. In `RB_ProjectionShadowDeform`, separate face counters and a shared distance temporary restore all 23 variable locations. All 124 line offsets agree there. Different bytes fell from 157 to 58 of 3,622. This source is one way to reproduce the available records. The original spelling and the external type database are unknown.
 
 Scanning that original library against the 2011 engine located **541 distinct starts**. The independently recompiled source survey reaches **538 of those same addresses**. The remaining three are the same three whose object bytes differ.
 

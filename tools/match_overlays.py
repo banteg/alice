@@ -6,7 +6,6 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
 from probe_pmove import ROOT, u32, verify
-from renderer_source import restore as restore_renderer
 
 
 def change(root, path, old, new, count=1):
@@ -714,51 +713,3 @@ def demo_engine(root):
         b'printf( "recursive shutdown',
     )
     change(root, "qcommon/cm_polylib.c", b'Com_Printf ("(%5.1f,', b'printf ("(%5.1f,')
-
-
-def vc9_input(stage):
-    # Preserve the original right-stick components through normalization.
-    # The dead zone comes out of the clamped magnitude in place.
-    root, path = stage / "src", "win32/win_input.c"
-    change(root, path, b"float        scale;", b"float        nx, ny;")
-    change(
-        root,
-        path,
-        b"fy /= len;\n\t\t\tfx /= len;",
-        b"nx = fx / len;\n\t\t\tny = fy / len;",
-    )
-    change(
-        root,
-        path,
-        b"scale = len - XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE;",
-        b"len -= XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE;",
-    )
-    change(root, path, b"( fx * scale )", b"( nx * len )")
-    change(root, path, b"( -scale * fy )", b"( -ny * len )")
-
-
-def vc9_editor(stage):
-    # The VC9 allocation of registers around the two width measurements
-    # depends on these expressions remaining at their points of use.
-    root, path = stage / "src", "common/uimultilineedit.cpp"
-    for name in (b"w", b"restlen"):
-        change(root, path, b"\tint                   " + name + b";\n", b"")
-    change(
-        root,
-        path,
-        b"\t\t\t\t\t\trestlen = second->column - first->column;\n",
-        b"",
-    )
-    change(
-        root,
-        path,
-        b"getWidth( &text[first->column], restlen )",
-        b"getWidth( &text[first->column], second->column - first->column )",
-    )
-    change(root, path, b"\t\t\t\t\t\tw = x2 - x;\n", b"")
-    change(root, path, b"if ( w != 0 )", b"if ( ( x2 - x ) != 0 )")
-    change(root, path, b"DrawBox( x, y, w,", b"DrawBox( x, y, x2 - x,")
-
-
-def renderer_source(stage):
-    restore_renderer(stage / "src/renderer")

@@ -42,14 +42,13 @@ from link_audit import Evidence, audit, contributions, image_parts, layout_rows
 from match_overlays import (
     demo_interfaces,
     player_date,
-    renderer_source,
     vc6_compatibility,
     vc6_game_events,
-    vc9_editor,
-    vc9_input,
 )
 from player_events import declarations, verify_player_events
 from probe_pmove import ROOT, coff, image, u32, verify
+
+import overlays
 
 REV = "9266deaeffdd553f525b863ee0f1ca5936e5c6d0"
 PINS = json.loads((ROOT / "decomp/builds.json").read_text())
@@ -885,9 +884,8 @@ def main():
                 if args.remaster:
                     loading_headers(args.source, stage, args.remaster)
                 if vc9:
-                    renderer_source(stage)
-                    vc9_editor(stage)
-                    vc9_input(stage)
+                    overlays.apply_to(stage / "src", "match/renderer")
+                    overlays.apply_to(stage / "src", "match/vc9")
                 else:
                     vc6_compatibility(stage, args.vc9)
                     vc6_game_events(stage, demo=not args.disc)

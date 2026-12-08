@@ -1,0 +1,34 @@
+Preserve the right-stick components and subtract the dead zone from the clamped length in place.
+
+--- a/win32/win_input.c
++++ b/win32/win_input.c
+@@ -935,7 +935,7 @@ int IN_XInputMove( void ) {
+ 	float        fx, fy;
+ 	float        lx, ly;
+ 	float        len;
+-	float        scale;
++	float        nx, ny;
+ 	int          i;
+ 	int          oldb, newb;
+ 
+@@ -973,15 +973,15 @@ int IN_XInputMove( void ) {
+ 			fx = state.Gamepad.sThumbRX;
+ 			fy = state.Gamepad.sThumbRY;
+ 			len = sqrtf( fx * fx + fy * fy );
+-			fy /= len;
+-			fx /= len;
++			nx = fx / len;
++			ny = fy / len;
+ 			if ( len > XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE ) {
+ 				if ( len > 32767.0 ) {
+ 					len = 32767.0;
+ 				}
+-				scale = len - XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE;
+-				Sys_QueEvent( 0, SE_JOYSTICK_AXIS, AXIS_UP, (int)( fx * scale ), 0, NULL );
+-				Sys_QueEvent( 0, SE_JOYSTICK_AXIS, AXIS_ROLL, (int)( -scale * fy ), 0, NULL );
++				len -= XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE;
++				Sys_QueEvent( 0, SE_JOYSTICK_AXIS, AXIS_UP, (int)( nx * len ), 0, NULL );
++				Sys_QueEvent( 0, SE_JOYSTICK_AXIS, AXIS_ROLL, (int)( -ny * len ), 0, NULL );
+ 			} else {
+ 				Sys_QueEvent( 0, SE_JOYSTICK_AXIS, AXIS_UP, 0, 0, NULL );
+ 				Sys_QueEvent( 0, SE_JOYSTICK_AXIS, AXIS_ROLL, 0, 0, NULL );
