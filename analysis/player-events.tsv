@@ -74,7 +74,7 @@ disc-2000	71	damage_multiplier	0x1030fd28	SetDamageMultiplier	0x10111570	located
 disc-2000	72	waitForState	0x1030f7c0	WaitForState	0x10111450	located
 disc-2000	73	logstats	0x1030fc00	LogStats	0x10116890	located
 disc-2000	74	takepain	0x1030e728	SetTakePain	0x101115e0	located
-disc-2000	75	skipcinematic	0x1030f1c0	SkipCinematic	0x10117190	observed
+disc-2000	75	skipcinematic	0x1030f1c0	SkipCinematic	0x10117190	located
 disc-2000	76	resethaveitem	0x1030f600	ResetHaveItem	0x101109a0	observed
 disc-2000	77	show	0x101e5350	PlayerShowModel	0x10111660	located
 disc-2000	78	knifeattack	0x1030fba8	KnifeAttackEvent	0x10112a70	observed
@@ -177,7 +177,7 @@ demo-2000	71	damage_multiplier	0x102f3cc0	SetDamageMultiplier	0x100fcb60	located
 demo-2000	72	waitForState	0x102f3808	WaitForState	0x100fca40	located
 demo-2000	73	logstats	0x102f3b98	LogStats	0x101006c0	located
 demo-2000	74	takepain	0x102f2938	SetTakePain	0x100fcbd0	located
-demo-2000	75	skipcinematic	0x102f3210	SkipCinematic	0x10100fc0	observed
+demo-2000	75	skipcinematic	0x102f3210	SkipCinematic	0x10100fc0	located
 demo-2000	76	resethaveitem	0x102f3650	ResetHaveItem	0x100fbf90	observed
 demo-2000	77	show	0x101c9d38	PlayerShowModel	0x100fcc50	located
 demo-2000	78	knifeattack	0x102f3b40	KnifeAttackEvent	0x100fe070	observed

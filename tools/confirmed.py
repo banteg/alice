@@ -138,6 +138,7 @@ def coverage(out):
         ("responses", "registration", "callback"),
         ("virtual-methods", "virtual", "address"),
         ("dll-api", "api", "address"),
+        ("string-exports", "api", "address"),
         ("metadata", "metadata", "address"),
     ):
         with (out / (source + ".tsv")).open() as stream:

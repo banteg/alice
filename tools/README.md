@@ -150,9 +150,15 @@ MSVC declares some deleting destructors as weak externals with a library search 
 
 Each row in [dll-api.tsv](../analysis/dll-api.tsv) covers one stored callback. `located` means the code search found that name at the same address. `earlier_start` also allows aliases. A body with unresolved operands remains separate from complete comparisons. The demo, retail and 2011 layouts are checked against their own images even when the exported code has the same address.
 
+### Exported string class
+
+The [export check](string_exports.py) compares the 2000 string implementation's COFF `.drectve` records with the complete set of decorated names in each readable PE export directory. The VC6 overlay emits the class exports in `str.cpp` and shares the method declarations and assignment operator with every translation unit. This keeps the other units from emitting a second export set. The additional constructor uses the unsigned format and emits its format symbol like the signed one.
+
+Each record in [string-exports.tsv](../analysis/string-exports.tsv) identifies an ordinal and address. The checker compares each data symbol's complete initialized bytes, including the one-byte zero-fill, and checks method bodies at those addresses. The `api` step includes only complete bodies. Exported data can resolve operands but contributes no code bytes.
+
 ### Combined coverage
 
-The [final pass](confirmed.py) uses the DLL interfaces, class records, event arrays and virtual tables as an address book for previously unresolved external symbols. It compares each complete body again, checking its fixups, fixed bytes and every relocated operand. It excludes instructions that supplied these DLL addresses or class registrations, or populated event arrays. No address inferred from this pass can become evidence for another result. [metadata.tsv](../analysis/metadata.tsv) gives the entry source and the additional targets used for each successful comparison. Some were already checked as virtual methods.
+The [final pass](confirmed.py) uses the DLL interfaces, named exports, class records, event arrays and virtual tables as an address book for previously unresolved external symbols. It compares each complete body again, checking its fixups, fixed bytes and every relocated operand. It excludes instructions that supplied these DLL addresses or class registrations, or populated event arrays. No address inferred from this pass can become evidence for another result. [metadata.tsv](../analysis/metadata.tsv) gives the entry source and the additional targets used for each successful comparison. Some were already checked as virtual methods.
 
 [confirmed.tsv](../analysis/confirmed.tsv) joins these results with the initial `fixed` and `anchored` candidates, direct callees and complete comparisons at registered, virtual and API addresses. Within each image, the six steps accumulate distinct starts and the union of their byte ranges. `added_starts` counts previously unverified bodies, including bodies that had a tentative search address. `spans` counts distinct address and length pairs for that step before removing overlap with earlier steps. The library overlaps the 2011 engine and is excluded. Zeroes for the on-disc 2000 engine mean there was no comparable code image.
 

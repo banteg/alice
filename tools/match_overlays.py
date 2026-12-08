@@ -101,8 +101,79 @@ def vc6_string_calls(root):
                     totals[i] += lines[index].count(old)
                     lines[index] = lines[index].replace(old, new)
             path.write_bytes(b"".join(lines))
-    if totals != [174, 6]:
+    if totals != [175, 6]:
         raise ValueError(f"Unexpected CRT string comparison counts {totals}")
+
+
+def vc6_string_exports(root):
+    """Restore the 2000 str interface in the temporary VC6 tree only."""
+    header, implementation = "common/str.h", "common/str.cpp"
+    # Let the owning translation unit emit the out-of-line exports once.
+    # Forcing a copy of every method in every caller changes VC6 inlining.
+    change(
+        root,
+        header,
+        b"class str {",
+        b"#ifdef BUILD_STR\nclass __declspec(dllexport) str {\n#else\nclass str {\n#endif",
+    )
+    for previous, declaration in (
+        (b"str( const int num );", b"str( const unsigned num );"),
+        (b"str &operator+=( const int a );", b"str &operator+=( const bool a );"),
+        (
+            b"int cmpn( const char *text, int n ) const;",
+            b"int cmpn( const str &text, int n ) const;",
+        ),
+        (
+            b"int icmpn( const char *text, int n ) const;",
+            b"int icmpn( const str &text, int n ) const;",
+        ),
+    ):
+        change(root, header, previous, previous + b"\n\t" + declaration)
+
+    # All five exported assignment bodies dereference both operands
+    # unconditionally. Retain the new reference before releasing the old.
+    path = root / header
+    src = path.read_bytes()
+    a = src.index(b"inline void str::operator=( const str &text ) {")
+    b = src.index(b"\n}", a)
+    path.write_bytes(
+        src[:a]
+        + b"""inline void str::operator=( const str &text ) {
+	text.m_data->AddRef();
+	m_data->DelRef();
+	m_data = text.m_data;"""
+        + src[b:]
+    )
+
+    # The exported unsigned constructor, like the signed one, also puts
+    # its format literal into the compiler's export directives.
+    a = src.index(b"inline str::str( const int num )")
+    b = src.index(b"\n}", a) + 2
+    ctor = src[a:b].replace(b"int num", b"unsigned num").replace(b"%d", b"%u")
+    path = root / implementation
+    src = path.read_bytes()
+    a = src.index(b"static const int STR_ALLOC_GRAN")
+    path.write_bytes(
+        b"#define BUILD_STR\n"
+        + src[:a]
+        + ctor
+        + b"\n\n"
+        + src[a:]
+        + b"""
+str &str::operator+=( const bool a ) {
+	append( a ? "true" : "false" );
+	return *this;
+}
+
+int str::cmpn( const str &text, int n ) const {
+	return str::cmpn( c_str(), text.c_str(), n );
+}
+
+int str::icmpn( const str &text, int n ) const {
+	return str::icmpn( m_data->data, text.m_data->data, n );
+}
+"""
+    )
 
 
 def vc6_classes(root):
@@ -439,6 +510,7 @@ def vc6_dll_api(root):
 def vc6_compatibility(stage, sdk):
     root = stage / "src"
     vc6_string_calls(root)
+    vc6_string_exports(root)
     constructors(root)
     vc6_classes(root)
     demo_aliases(root)

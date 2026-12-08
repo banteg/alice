@@ -25,6 +25,7 @@ import confirmed
 import dll_api
 import renderer_blocks
 import renderer_debug
+import string_exports
 import vtables
 from alias_evidence import compare_aliases
 from call_targets import follow_calls, registered_check
@@ -499,7 +500,18 @@ def scan(
     metadata = confirmed.Metadata()
     calls = [(body, called[i]) for i, body in pending if i in called]
 
-    def finish(registered, vtable_writers, api):
+    def finish(registered, vtable_writers, api, exports):
+        string_exports.verify(
+            build,
+            module,
+            data,
+            objects,
+            located,
+            image_sections,
+            check,
+            metadata,
+            exports,
+        )
         dll_api.verify(
             build,
             module,
@@ -651,6 +663,8 @@ def main():
 
         api = table("dll-api")
         api.writerow(dll_api.HEADER)
+        exports = table("string-exports")
+        exports.writerow(string_exports.HEADER)
         rejected = table("rejected")
         rejected.writerow(
             [
@@ -892,7 +906,7 @@ def main():
                             check,
                             metadata,
                         )
-                        for row in finish(registered, vtable_writers, api):
+                        for row in finish(registered, vtable_writers, api, exports):
                             additional.writerow([build, mod, *row])
                         if mod == "fgamex86":
                             verify_player_events(

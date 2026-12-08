@@ -1,4 +1,5 @@
 build	module	address	bytes	entry_via	unit	symbol	targets
+demo-2000	alice	0x00406bb0	48	search	uifakkloadgameclass.cpp	??Astr@@QAEAADH@Z	?dummy@?1???Astr@@QAEAADH@Z@4DA=0x0052fec4
 demo-2000	alice	0x004b4050	48	search	uiwindowmanager.cpp	?DeactivateCurrentControl@UIWindowManager@@QAEXXZ	?W_Deactivated@@3VEvent@@A=0x00aa4c30
 demo-2000	alice	0x004bc470	128	search	uiwidget.cpp	?Disable@UIWidget@@QAEXXZ	?EV_Widget_Hide@@3VEvent@@A=0x00aa6278
 demo-2000	alice	0x004ce860	32	search	uilistctrl.cpp	?FrameInitialized@UIListCtrl@@UAEXXZ	?FrameInitialized@UIListBase@@UAEXXZ=0x004d3e40 ?OnSizeChanged@UIListCtrl@@QAEXPAVEvent@@@Z=0x004ce880
@@ -73,10 +74,16 @@ demo-2000	alice	0x0041f3f0	16	virtual	cl_uiview3d.cpp	?classinfo@View3D@@UAEPAVC
 demo-2000	alice	0x0041c9d0	16	virtual	maprunnerclass.cpp	?classinfo@ViewSpawnerClass@@UAEPAVClassDef@@XZ	?ClassInfo@ViewSpawnerClass@@2VClassDef@@A=0x005323b8
 demo-2000	alice	0x00413e30	16	virtual	cl_uibind.cpp	?classinfo@bindlistener@@UAEPAVClassDef@@XZ	?ClassInfo@bindlistener@@2VClassDef@@A=0x005316e8
 demo-2000	alice	0x004022e0	16	virtual	invlistener.cpp	?classinfo@invlistener@@UAEPAVClassDef@@XZ	?ClassInfo@invlistener@@2VClassDef@@A=0x0052f6a8
+demo-2000	alice	0x00407b60	32	export	str.cpp	?tolower@str@@QAEXXZ	?tolower@str@@SAPADPAD@Z=0x0044fb20
+demo-2000	alice	0x00407b80	32	export	str.cpp	?toupper@str@@QAEXXZ	?toupper@str@@SAPADPAD@Z=0x0044fb50
 disc-2000	cgamex86	0x30004be0	112	search	cg_beam.cpp	?AddBeamSegmentToList@@YAXHQAUpolyVert_t@@HHH@Z	_cgi=0x3029eb60
 disc-2000	cgamex86	0x30004d80	256	search	cg_beam.cpp	?RenderSegment@@YAXVVector@@000QAEHH@Z	_cgi=0x3029eb60
 disc-2000	cgamex86	0x3001bfb0	64	search	cg_commands.cpp	?AliasResource@@YAXHPBD00@Z	_cgi=0x3029eb60
+disc-2000	cgamex86	0x3001f500	48	search	cg_commands.cpp	_CG_EventHelp_f	_cgi=0x3029eb60
+disc-2000	cgamex86	0x3001f530	48	search	cg_commands.cpp	_CG_DumpEventHelp_f	_cgi=0x3029eb60
 disc-2000	cgamex86	0x3001f5a0	48	search	cg_commands.cpp	_CG_ClassTree_f	_cgi=0x3029eb60
+disc-2000	cgamex86	0x3001f5d0	48	search	cg_commands.cpp	_CG_ClassEvents_f	_cgi=0x3029eb60
+disc-2000	cgamex86	0x3001f600	48	search	cg_commands.cpp	_CG_DumpClassEvents_f	_cgi=0x3029eb60
 disc-2000	cgamex86	0x30010190	240	search	cg_commands.cpp	?RemoveEntity@emitterthing_t@@UAEXH@Z	_cgi=0x3029eb60
 disc-2000	cgamex86	0x30010a60	224	search	cg_commands.cpp	?RemoveEntity@commandthing_t@@UAEXH@Z	_cgi=0x3029eb60
 disc-2000	cgamex86	0x3000d050	176	search	cg_commands.cpp	?SetBounceDecal@ClientGameCommandManager@@AAEXPAVEvent@@@Z	_cgi=0x3029eb60
@@ -115,18 +122,26 @@ disc-2000	cgamex86	0x3002de90	64	search	class.cpp	?checkInheritance@@YA?AW4qbool
 disc-2000	cgamex86	0x3002ded0	80	search	class.cpp	?checkInheritance@@YA?AW4qboolean@@PBD0@Z	_cgi=0x3029eb60
 disc-2000	cgamex86	0x3002e290	80	search	class.cpp	?inheritsFrom@Class@@QAE?AW4qboolean@@PBD@Z	_cgi=0x3029eb60
 disc-2000	cgamex86	0x3002e2e0	64	search	class.cpp	?isInheritedBy@Class@@QAE?AW4qboolean@@PBD@Z	_cgi=0x3029eb60
+disc-2000	cgamex86	0x300084c0	48	search	listener.cpp	??Astr@@QAEAADH@Z	?dummy@?1???Astr@@QAEAADH@Z@4DA=0x3005fe8c
 disc-2000	cgamex86	0x30033570	32	search	listener.cpp	?ScriptRemove@Listener@@AAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x30288f80
 disc-2000	cgamex86	0x3002e130	16	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x3004e4cc
+disc-2000	cgamex86	0x30034550	64	call	listener.cpp	?ObjectAt@?$Container@PAVEvent@@@@QAEAAPAVEvent@@H@Z	_cgi=0x3029eb60
 disc-2000	cgamex86	0x3002e050	16	virtual	class.cpp	?classinfo@Class@@UAEPAVClassDef@@XZ	?ClassInfo@Class@@2VClassDef@@A=0x30288df0
 disc-2000	cgamex86	0x3000c350	16	virtual	cg_commands.cpp	?classinfo@ClientGameCommandManager@@UAEPAVClassDef@@XZ	?ClassInfo@ClientGameCommandManager@@2VClassDef@@A=0x300600b0
 disc-2000	cgamex86	0x3001f7c0	16	virtual	cg_commands.cpp	?classinfo@EmitterLoader@@UAEPAVClassDef@@XZ	?ClassInfo@EmitterLoader@@2VClassDef@@A=0x30250820
 disc-2000	cgamex86	0x300302f0	16	virtual	listener.cpp	?classinfo@Event@@UAEPAVClassDef@@XZ	?ClassInfo@Event@@2VClassDef@@A=0x30288f50
 disc-2000	cgamex86	0x300334c0	16	virtual	listener.cpp	?classinfo@Listener@@UAEPAVClassDef@@XZ	?ClassInfo@Listener@@2VClassDef@@A=0x30289038
 disc-2000	cgamex86	0x30039210	16	virtual	script.cpp	?classinfo@Script@@UAEPAVClassDef@@XZ	?ClassInfo@Script@@2VClassDef@@A=0x30294db8
+disc-2000	cgamex86	0x30009120	32	export	str.cpp	?tolower@str@@QAEXXZ	?tolower@str@@SAPADPAD@Z=0x30039f60
+disc-2000	cgamex86	0x30009140	32	export	str.cpp	?toupper@str@@QAEXXZ	?toupper@str@@SAPADPAD@Z=0x30039f90
 demo-2000	cgamex86	0x30004be0	112	search	cg_beam.cpp	?AddBeamSegmentToList@@YAXHQAUpolyVert_t@@HHH@Z	_cgi=0x3029eb60
 demo-2000	cgamex86	0x30004d80	256	search	cg_beam.cpp	?RenderSegment@@YAXVVector@@000QAEHH@Z	_cgi=0x3029eb60
 demo-2000	cgamex86	0x3001bfb0	64	search	cg_commands.cpp	?AliasResource@@YAXHPBD00@Z	_cgi=0x3029eb60
+demo-2000	cgamex86	0x3001f500	48	search	cg_commands.cpp	_CG_EventHelp_f	_cgi=0x3029eb60
+demo-2000	cgamex86	0x3001f530	48	search	cg_commands.cpp	_CG_DumpEventHelp_f	_cgi=0x3029eb60
 demo-2000	cgamex86	0x3001f5a0	48	search	cg_commands.cpp	_CG_ClassTree_f	_cgi=0x3029eb60
+demo-2000	cgamex86	0x3001f5d0	48	search	cg_commands.cpp	_CG_ClassEvents_f	_cgi=0x3029eb60
+demo-2000	cgamex86	0x3001f600	48	search	cg_commands.cpp	_CG_DumpClassEvents_f	_cgi=0x3029eb60
 demo-2000	cgamex86	0x30010190	240	search	cg_commands.cpp	?RemoveEntity@emitterthing_t@@UAEXH@Z	_cgi=0x3029eb60
 demo-2000	cgamex86	0x30010a60	224	search	cg_commands.cpp	?RemoveEntity@commandthing_t@@UAEXH@Z	_cgi=0x3029eb60
 demo-2000	cgamex86	0x3000d050	176	search	cg_commands.cpp	?SetBounceDecal@ClientGameCommandManager@@AAEXPAVEvent@@@Z	_cgi=0x3029eb60
@@ -165,14 +180,18 @@ demo-2000	cgamex86	0x3002de90	64	search	class.cpp	?checkInheritance@@YA?AW4qbool
 demo-2000	cgamex86	0x3002ded0	80	search	class.cpp	?checkInheritance@@YA?AW4qboolean@@PBD0@Z	_cgi=0x3029eb60
 demo-2000	cgamex86	0x3002e290	80	search	class.cpp	?inheritsFrom@Class@@QAE?AW4qboolean@@PBD@Z	_cgi=0x3029eb60
 demo-2000	cgamex86	0x3002e2e0	64	search	class.cpp	?isInheritedBy@Class@@QAE?AW4qboolean@@PBD@Z	_cgi=0x3029eb60
+demo-2000	cgamex86	0x300084c0	48	search	listener.cpp	??Astr@@QAEAADH@Z	?dummy@?1???Astr@@QAEAADH@Z@4DA=0x3005fe8c
 demo-2000	cgamex86	0x30033570	32	search	listener.cpp	?ScriptRemove@Listener@@AAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x30288f80
 demo-2000	cgamex86	0x3002e130	16	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x3004e4cc
+demo-2000	cgamex86	0x30034550	64	call	listener.cpp	?ObjectAt@?$Container@PAVEvent@@@@QAEAAPAVEvent@@H@Z	_cgi=0x3029eb60
 demo-2000	cgamex86	0x3002e050	16	virtual	class.cpp	?classinfo@Class@@UAEPAVClassDef@@XZ	?ClassInfo@Class@@2VClassDef@@A=0x30288df0
 demo-2000	cgamex86	0x3000c350	16	virtual	cg_commands.cpp	?classinfo@ClientGameCommandManager@@UAEPAVClassDef@@XZ	?ClassInfo@ClientGameCommandManager@@2VClassDef@@A=0x300600b0
 demo-2000	cgamex86	0x3001f7c0	16	virtual	cg_commands.cpp	?classinfo@EmitterLoader@@UAEPAVClassDef@@XZ	?ClassInfo@EmitterLoader@@2VClassDef@@A=0x30250820
 demo-2000	cgamex86	0x300302f0	16	virtual	listener.cpp	?classinfo@Event@@UAEPAVClassDef@@XZ	?ClassInfo@Event@@2VClassDef@@A=0x30288f50
 demo-2000	cgamex86	0x300334c0	16	virtual	listener.cpp	?classinfo@Listener@@UAEPAVClassDef@@XZ	?ClassInfo@Listener@@2VClassDef@@A=0x30289038
 demo-2000	cgamex86	0x30039210	16	virtual	script.cpp	?classinfo@Script@@UAEPAVClassDef@@XZ	?ClassInfo@Script@@2VClassDef@@A=0x30294db8
+demo-2000	cgamex86	0x30009120	32	export	str.cpp	?tolower@str@@QAEXXZ	?tolower@str@@SAPADPAD@Z=0x30039f60
+demo-2000	cgamex86	0x30009140	32	export	str.cpp	?toupper@str@@QAEXXZ	?toupper@str@@SAPADPAD@Z=0x30039f90
 disc-2000	fgamex86	0x10008af0	48	search	actor.cpp	?EyebeamStop@Actor@@QAEXPAVEvent@@@Z	?EV_Eyebeam_Stop@@3VEvent@@A=0x101e79d8
 disc-2000	fgamex86	0x1000f950	112	search	actor.cpp	?AttackModeEvent@Actor@@QAEXPAVEvent@@@Z	?EV_Actor_AttackPlayer@@3VEvent@@A=0x101de2e0 ?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x1000fb30	112	search	actor.cpp	?MinimumMeleeHeight@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
@@ -180,6 +199,7 @@ disc-2000	fgamex86	0x1000fba0	112	search	actor.cpp	?SetDamageAngles@Actor@@QAEXP
 disc-2000	fgamex86	0x10010b70	192	search	actor.cpp	?Likes@Actor@@QAE?AW4qboolean@@PAVEntity@@@Z	?ClassInfo@Actor@@2VClassDef@@A=0x101dedc8
 disc-2000	fgamex86	0x10010c30	144	search	actor.cpp	?Hates@Actor@@QAE?AW4qboolean@@PAVEntity@@@Z	?ClassInfo@Actor@@2VClassDef@@A=0x101dedc8
 disc-2000	fgamex86	0x10018ad0	80	search	actor.cpp	?GotoEvent@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
+disc-2000	fgamex86	0x10002140	48	search	actor.cpp	??Astr@@QAEAADH@Z	?dummy@?1???Astr@@QAEAADH@Z@4DA=0x101e0bc0
 disc-2000	fgamex86	0x1001caa0	96	search	actor.cpp	?AnimName@Animate@@QAEPBDW4bodypart_t@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x1001dd40	112	search	actor.cpp	?SetMaxGibs@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x1001e720	112	search	actor.cpp	?SetFeetWidth@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
@@ -192,6 +212,7 @@ disc-2000	fgamex86	0x100253c0	176	search	actor.cpp	?checkname@Actor@@QAE?AW4qboo
 disc-2000	fgamex86	0x100260e0	208	search	actor.cpp	?FindPartActor@Actor@@QAEPAV1@PBD@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x100275b0	80	search	actor.cpp	?StopDialog@Actor@@QAEXPAVEvent@@@Z	?EV_Actor_DialogDone@@3VEvent@@A=0x101df238 ?EV_Actor_HeadTwitch@@3VEvent@@A=0x101df970 ?EV_Actor_HeadTwitchEveryFrame@@3VEvent@@A=0x101dec10 ?EV_SetControllerAngles@@3VEvent@@A=0x101e67a0
 disc-2000	fgamex86	0x10027e10	112	search	actor.cpp	?SetMaxMouthAngle@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
+disc-2000	fgamex86	0x100283b0	576	search	actor.cpp	?SaveMode@Actor@@QAEXXZ	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x10028de0	112	search	actor.cpp	?SetMaxBossHealth@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x10028e50	112	search	actor.cpp	?SetWaterLevel@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x100292c0	112	search	actor.cpp	?SetSpawnChance@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
@@ -227,6 +248,7 @@ disc-2000	fgamex86	0x10041160	48	search	behavior.cpp	?ShowInfo@PlayAnim@@UAEXAAV
 disc-2000	fgamex86	0x10046a70	80	search	behavior.cpp	??0FlyToPoint@@QAE@XZ	??_7FlyToPoint@@6B@=0x1019ac80
 disc-2000	fgamex86	0x1004e360	144	search	behavior.cpp	?ShowInfo@Investigate@@UAEXAAVActor@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x1004eed0	64	search	behavior.cpp	?ShowInfo@TurnInvestigate@@UAEXAAVActor@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
+disc-2000	fgamex86	0x10050060	144	search	behavior.cpp	?Begin@PickupEntity@@UAEXAAVActor@@@Z	?EV_Actor_NotifyBehavior@@3VEvent@@A=0x101e0aa8 ?c_str@str@@QBEPBDXZ=0x10001f90
 disc-2000	fgamex86	0x100503d0	48	search	behavior.cpp	?Begin@ThrowEntity@@UAEXAAVActor@@@Z	?EV_Actor_NotifyBehavior@@3VEvent@@A=0x101e0aa8
 disc-2000	fgamex86	0x100506b0	112	search	behavior.cpp	?SetArgs@BurrowAttack@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x10053750	112	search	behavior.cpp	?End@Shock@@UAEXAAVActor@@@Z	?EV_Remove@@3VEvent@@A=0x101fce60
@@ -290,8 +312,13 @@ disc-2000	fgamex86	0x100a9fb0	64	search	g_spawn.cpp	?getKey@SpawnArgs@@QAEPBDH@Z
 disc-2000	fgamex86	0x100a9ff0	64	search	g_spawn.cpp	?getValue@SpawnArgs@@QAEPBDH@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x100ad840	192	search	g_utils.cpp	?G_FindConfigstringIndex@@YAHPADHHW4qboolean@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x100aee60	48	search	g_utils.cpp	?G_FadeSound@@YAXM@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
+disc-2000	fgamex86	0x100b0110	48	search	gamecmds.cpp	?G_EventHelpCmd@@YA?AW4qboolean@@PAUgentity_s@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
+disc-2000	fgamex86	0x100b0140	48	search	gamecmds.cpp	?G_DumpEventsCmd@@YA?AW4qboolean@@PAUgentity_s@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
+disc-2000	fgamex86	0x100b0170	64	search	gamecmds.cpp	?G_ClassEventsCmd@@YA?AW4qboolean@@PAUgentity_s@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
+disc-2000	fgamex86	0x100b01b0	64	search	gamecmds.cpp	?G_DumpClassEventsCmd@@YA?AW4qboolean@@PAUgentity_s@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x100b1cc0	48	search	gamescript.cpp	??0GameScript@@QAE@XZ	??_7GameScript@@6B@=0x1019c050
 disc-2000	fgamex86	0x100b3890	48	search	gibs.cpp	?Stop@Gib@@QAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x101fce60
+disc-2000	fgamex86	0x100b6fa0	112	search	globalcmd.cpp	?PrintInt@CThread@@QAEXPAVEvent@@@Z	??_C@_02MECO@?$CFd?$AA@=0x101b6c10 ?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x100b80f0	128	search	globalcmd.cpp	?CuePlayer@CThread@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x100b8d80	192	search	globalcmd.cpp	?MusicVolumeEvent@CThread@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x100b8e40	128	search	globalcmd.cpp	?RestoreMusicVolumeEvent@CThread@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
@@ -483,6 +510,7 @@ disc-2000	fgamex86	0x10144930	96	call	sentient.cpp	?RemoveObjectAt@?$Container@P
 disc-2000	fgamex86	0x1015b900	32	call	trigger.cpp	??0TriggerSpeaker@@QAE@XZ	??_7TriggerSpeaker@@6B@=0x1019f2b4
 disc-2000	fgamex86	0x1007e380	16	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x1019b5a8
 disc-2000	fgamex86	0x100d7aa0	112	call	listener.cpp	?IsVectorAt@Event@@QAE?AW4qboolean@@H@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
+disc-2000	fgamex86	0x100d98c0	64	call	listener.cpp	?ObjectAt@?$Container@PAVEvent@@@@QAEAAPAVEvent@@H@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x100db210	112	registration	misc.cpp	?AngleSpeed@ExplodingWall@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101e8d10
 disc-2000	fgamex86	0x10040010	16	registration	behavior.cpp	?AnimDone@GotoPathNode@@QAEXPAVEvent@@@Z	?EV_Behavior_AnimDone@@3VEvent@@A=0x101e2528
 disc-2000	fgamex86	0x10041400	16	registration	behavior.cpp	?AnimDone@Talk@@QAEXPAVEvent@@@Z	?EV_Behavior_AnimDone@@3VEvent@@A=0x101e2528
@@ -792,12 +820,15 @@ disc-2000	fgamex86	0x10077470	16	virtual	cannonball.cpp	?classinfo@cannonball@@U
 disc-2000	fgamex86	0x10119c90	16	virtual	program.cpp	?classinfo@def_t@@UAEPAVClassDef@@XZ	?ClassInfo@def_t@@2VClassDef@@A=0x10310668
 disc-2000	fgamex86	0x101199d0	16	virtual	program.cpp	?classinfo@dfunction_t@@UAEPAVClassDef@@XZ	?ClassInfo@dfunction_t@@2VClassDef@@A=0x10310708
 disc-2000	fgamex86	0x10119bb0	16	virtual	program.cpp	?classinfo@type_t@@UAEPAVClassDef@@XZ	?ClassInfo@type_t@@2VClassDef@@A=0x103106c8
+disc-2000	fgamex86	0x10002ca0	32	export	str.cpp	?tolower@str@@QAEXXZ	?tolower@str@@SAPADPAD@Z=0x10155cf0
+disc-2000	fgamex86	0x10002d20	32	export	str.cpp	?toupper@str@@QAEXXZ	?toupper@str@@SAPADPAD@Z=0x10155d20
 demo-2000	fgamex86	0x1000f600	112	search	actor.cpp	?AttackModeEvent@Actor@@QAEXPAVEvent@@@Z	?EV_Actor_AttackPlayer@@3VEvent@@A=0x101c3088 ?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x1000f7e0	112	search	actor.cpp	?MinimumMeleeHeight@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x1000f850	112	search	actor.cpp	?SetDamageAngles@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x10010820	192	search	actor.cpp	?Likes@Actor@@QAE?AW4qboolean@@PAVEntity@@@Z	?ClassInfo@Actor@@2VClassDef@@A=0x101c3b70
 demo-2000	fgamex86	0x100108e0	144	search	actor.cpp	?Hates@Actor@@QAE?AW4qboolean@@PAVEntity@@@Z	?ClassInfo@Actor@@2VClassDef@@A=0x101c3b70
 demo-2000	fgamex86	0x100187f0	80	search	actor.cpp	?GotoEvent@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
+demo-2000	fgamex86	0x10002140	48	search	actor.cpp	??Astr@@QAEAADH@Z	?dummy@?1???Astr@@QAEAADH@Z@4DA=0x101c5868
 demo-2000	fgamex86	0x1001c7c0	96	search	actor.cpp	?AnimName@Animate@@QAEPBDW4bodypart_t@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x1001da60	112	search	actor.cpp	?SetMaxGibs@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x1001e440	112	search	actor.cpp	?SetFeetWidth@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
@@ -810,6 +841,7 @@ demo-2000	fgamex86	0x100250e0	176	search	actor.cpp	?checkname@Actor@@QAE?AW4qboo
 demo-2000	fgamex86	0x10025e00	208	search	actor.cpp	?FindPartActor@Actor@@QAEPAV1@PBD@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x100272d0	80	search	actor.cpp	?StopDialog@Actor@@QAEXPAVEvent@@@Z	?EV_Actor_DialogDone@@3VEvent@@A=0x101c3fe0 ?EV_Actor_HeadTwitch@@3VEvent@@A=0x101c4718 ?EV_Actor_HeadTwitchEveryFrame@@3VEvent@@A=0x101c39b8 ?EV_SetControllerAngles@@3VEvent@@A=0x101cb188
 demo-2000	fgamex86	0x10027b30	112	search	actor.cpp	?SetMaxMouthAngle@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
+demo-2000	fgamex86	0x100280d0	576	search	actor.cpp	?SaveMode@Actor@@QAEXXZ	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x10028b00	112	search	actor.cpp	?SetMaxBossHealth@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x10028b70	112	search	actor.cpp	?SetWaterLevel@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x10028fe0	112	search	actor.cpp	?SetSpawnChance@Actor@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
@@ -845,6 +877,7 @@ demo-2000	fgamex86	0x10040e80	48	search	behavior.cpp	?ShowInfo@PlayAnim@@UAEXAAV
 demo-2000	fgamex86	0x10046790	80	search	behavior.cpp	??0FlyToPoint@@QAE@XZ	??_7FlyToPoint@@6B@=0x10182c80
 demo-2000	fgamex86	0x1004e080	144	search	behavior.cpp	?ShowInfo@Investigate@@UAEXAAVActor@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x1004ebf0	64	search	behavior.cpp	?ShowInfo@TurnInvestigate@@UAEXAAVActor@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
+demo-2000	fgamex86	0x1004fd80	144	search	behavior.cpp	?Begin@PickupEntity@@UAEXAAVActor@@@Z	?EV_Actor_NotifyBehavior@@3VEvent@@A=0x101c5750 ?c_str@str@@QBEPBDXZ=0x10001fa0
 demo-2000	fgamex86	0x100500f0	48	search	behavior.cpp	?Begin@ThrowEntity@@UAEXAAVActor@@@Z	?EV_Actor_NotifyBehavior@@3VEvent@@A=0x101c5750
 demo-2000	fgamex86	0x100503d0	112	search	behavior.cpp	?SetArgs@BurrowAttack@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x10053470	112	search	behavior.cpp	?End@Shock@@UAEXAAVActor@@@Z	?EV_Remove@@3VEvent@@A=0x101e1068
@@ -904,8 +937,13 @@ demo-2000	fgamex86	0x1009c700	64	search	g_spawn.cpp	?getKey@SpawnArgs@@QAEPBDH@Z
 demo-2000	fgamex86	0x1009c740	64	search	g_spawn.cpp	?getValue@SpawnArgs@@QAEPBDH@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x1009ff90	192	search	g_utils.cpp	?G_FindConfigstringIndex@@YAHPADHHW4qboolean@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x100a15b0	48	search	g_utils.cpp	?G_FadeSound@@YAXM@Z	?gi@@3Ugame_import_t@@A=0x101cd268
+demo-2000	fgamex86	0x100a2860	48	search	gamecmds.cpp	?G_EventHelpCmd@@YA?AW4qboolean@@PAUgentity_s@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
+demo-2000	fgamex86	0x100a2890	48	search	gamecmds.cpp	?G_DumpEventsCmd@@YA?AW4qboolean@@PAUgentity_s@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
+demo-2000	fgamex86	0x100a28c0	64	search	gamecmds.cpp	?G_ClassEventsCmd@@YA?AW4qboolean@@PAUgentity_s@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
+demo-2000	fgamex86	0x100a2900	64	search	gamecmds.cpp	?G_DumpClassEventsCmd@@YA?AW4qboolean@@PAUgentity_s@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x100a4410	48	search	gamescript.cpp	??0GameScript@@QAE@XZ	??_7GameScript@@6B@=0x10183c18
 demo-2000	fgamex86	0x100a5fe0	48	search	gibs.cpp	?Stop@Gib@@QAEXPAVEvent@@@Z	?EV_Remove@@3VEvent@@A=0x101e1068
+demo-2000	fgamex86	0x100a96f0	112	search	globalcmd.cpp	?PrintInt@CThread@@QAEXPAVEvent@@@Z	??_C@_02MECO@?$CFd?$AA@=0x1019cb64 ?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x100aa840	128	search	globalcmd.cpp	?CuePlayer@CThread@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x100ab4d0	192	search	globalcmd.cpp	?MusicVolumeEvent@CThread@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x100ab590	128	search	globalcmd.cpp	?RestoreMusicVolumeEvent@CThread@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
@@ -1090,6 +1128,7 @@ demo-2000	fgamex86	0x1012e9b0	96	call	sentient.cpp	?RemoveObjectAt@?$Container@P
 demo-2000	fgamex86	0x101459b0	32	call	trigger.cpp	??0TriggerSpeaker@@QAE@XZ	??_7TriggerSpeaker@@6B@=0x10186b84
 demo-2000	fgamex86	0x100770d0	16	call	class.cpp	??1Class@@UAE@XZ	??_7Class@@6B@=0x10183448
 demo-2000	fgamex86	0x100c3950	112	call	listener.cpp	?IsVectorAt@Event@@QAE?AW4qboolean@@H@Z	?gi@@3Ugame_import_t@@A=0x101cd268
+demo-2000	fgamex86	0x100c5770	64	call	listener.cpp	?ObjectAt@?$Container@PAVEvent@@@@QAEAAPAVEvent@@H@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x100c70c0	112	registration	misc.cpp	?AngleSpeed@ExplodingWall@@QAEXPAVEvent@@@Z	?gi@@3Ugame_import_t@@A=0x101cd268
 demo-2000	fgamex86	0x1003fd30	16	registration	behavior.cpp	?AnimDone@GotoPathNode@@QAEXPAVEvent@@@Z	?EV_Behavior_AnimDone@@3VEvent@@A=0x101c70d8
 demo-2000	fgamex86	0x10041120	16	registration	behavior.cpp	?AnimDone@Talk@@QAEXPAVEvent@@@Z	?EV_Behavior_AnimDone@@3VEvent@@A=0x101c70d8
@@ -1384,6 +1423,8 @@ demo-2000	fgamex86	0x10064170	16	virtual	bubbles.cpp	?classinfo@bubbles@@UAEPAVC
 demo-2000	fgamex86	0x10103d70	16	virtual	program.cpp	?classinfo@def_t@@UAEPAVClassDef@@XZ	?ClassInfo@def_t@@2VClassDef@@A=0x102f44a8
 demo-2000	fgamex86	0x10103ab0	16	virtual	program.cpp	?classinfo@dfunction_t@@UAEPAVClassDef@@XZ	?ClassInfo@dfunction_t@@2VClassDef@@A=0x102f4548
 demo-2000	fgamex86	0x10103c90	16	virtual	program.cpp	?classinfo@type_t@@UAEPAVClassDef@@XZ	?ClassInfo@type_t@@2VClassDef@@A=0x102f4508
+demo-2000	fgamex86	0x10002cb0	32	export	str.cpp	?tolower@str@@QAEXXZ	?tolower@str@@SAPADPAD@Z=0x1013fda0
+demo-2000	fgamex86	0x10002d30	32	export	str.cpp	?toupper@str@@QAEXXZ	?toupper@str@@SAPADPAD@Z=0x1013fdd0
 win-2011	alice	0x00445ea0	78	search	fakkinventory.cpp	??1SafePtrBase@@UAE@XZ	??_7SafePtrBase@@6B@=0x0051f8c8
 win-2011	alice	0x0044f8a0	51	search	alicehud.cpp	??0HUD_ItemFoldout@@QAE@XZ	??_7HUD_ItemFoldout@@6B@=0x0052171c
 win-2011	alice	0x0044f920	48	search	alicehud.cpp	??0HUD_Riser@@QAE@XZ	??_7HUD_Riser@@6B@=0x005217bc

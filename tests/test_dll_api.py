@@ -10,6 +10,7 @@ from dll_api import imported, stores
 from link_audit import Contribution, Reference, Region, Symbol
 from pe_symbols import Export, Image
 from probe_pmove import DIR32
+from string_exports import declarations, exported_data
 
 BASE, DATA = 0x401000, 0x430000
 
@@ -59,6 +60,39 @@ class ExportTests(unittest.TestCase):
                 pack_into("<I", image, offset, value)
                 with self.assertRaises(ValueError):
                     Image(image).exports()
+
+
+class StringExportTests(unittest.TestCase):
+    def test_exact_decorations_and_data(self):
+        self.assertEqual(
+            declarations(b"-defaultlib:LIBCMT -export:??1str@@QAE@XZ /EXPORT:?x,DATA"),
+            {"??1str@@QAE@XZ": "method", "?x": "data"},
+        )
+        for invalid in (
+            b"-export:?x -export:?x,data",
+            b"-export:?x,noname",
+            b"-export:other",
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                declarations(invalid)
+
+    def test_read_complete_literal_or_one_zero_initialized_byte(self):
+        name = "??_C@format"
+        symbols = {1: Symbol(name, 0, 1, 0, 2)}
+
+        def read(segment, raw, size, refs=0):
+            obj = bytes(36) + pack("<I", size)
+            return exported_data(obj, symbols, [(segment, 0, raw, 0, refs)], name)
+
+        self.assertEqual(read(b".bss", b"", 1), b"\0")
+        self.assertEqual(read(b".rdata", b"%d\0", 3), b"%d\0")
+        for invalid in (
+            (b".bss", b"", 4),
+            (b".rdata", b"%d\0", 2),
+            (b".rdata", b"%d\0", 3, 1),
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                read(*invalid)
 
 
 class InterfaceTests(unittest.TestCase):
