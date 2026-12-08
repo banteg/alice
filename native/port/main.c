@@ -10,7 +10,7 @@
 bool hidden, interactive;
 int frames_left = -1;
 int step_ms, replay_ms = 1;
-int display_width = 1280, display_height = 720;
+int display_width, display_height;
 int start_fullscreen = -1;
 const char *capture_path;
 
@@ -24,6 +24,8 @@ static void usage(void) {
 #endif
          "      [+set name value] [+map gvillage]\n"
          "F11 or Alt/Command-Return toggles desktop fullscreen. The profile remembers the mode.\n"
+         "--size sets the custom window size in points. Use +set r_mode 0 to select it.\n"
+         "Use +set r_highDpi 0 for a one-pixel-per-point window. Hidden captures use exact pixels.\n"
          "--step advances the engine clock once per frame (1 to 100 ms). Use with --frames.\n"
          "Choose an English Alice installation, its bin directory or base folder.\n"
          "Use --language to select installed dialogue, menus and subtitles. English is the default.\n"

@@ -221,8 +221,12 @@ sysEvent_t Sys_GetEvent(void) {
             SDL_strlcpy(text, e.text.text, sizeof(text));
             next = text;
             break;
-        case SDL_EVENT_MOUSE_MOTION:
-            return Event(SE_MOUSE, (int)e.motion.xrel, (int)e.motion.yrel);
+        case SDL_EVENT_MOUSE_MOTION: {
+            // Menus consume drawable pixels. Camera sensitivity is independent
+            // of pixel density, and the gamepad cursor already uses vidHeight.
+            float scale = in_guimouse && window ? SDL_GetWindowPixelDensity(window) : 1.0f;
+            return Event(SE_MOUSE, (int)(e.motion.xrel * scale), (int)(e.motion.yrel * scale));
+        }
         case SDL_EVENT_MOUSE_BUTTON_DOWN: case SDL_EVENT_MOUSE_BUTTON_UP:
             code = Mouse(e.button.button);
             if (code) return Event(SE_KEY, code, e.button.down);

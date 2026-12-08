@@ -114,7 +114,9 @@ Run `just controller` for both editions. The separate automation build connects 
 
 Choose **Settings → Video → Fullscreen → Apply** or use **F11**, **Command-Return**, **Option-Return** or the green window button. The resolution selector sets the windowed size. Fullscreen uses the desktop size. Alice remembers the selection in each profile. The window is resizable. To choose a mode on launch use `just play --fullscreen` or `just play --windowed --size 1280x720 +set r_mode 0`. Hidden runs always stay off screen.
 
-`just fullscreen-check` is a visible test. It starts in a window, toggles fullscreen over New Game, clicks the same menu item after the resize, returns to a window, then enters fullscreen while walking. It also exercises Cancel and Apply in the original Video menu, checks that play stays paused throughout and reopens the selected window size after a fullscreen restart.
+On macOS, window sizes are in points. Retina displays render at full pixel density by default, including in fullscreen. Use `+set r_highDpi 0` on launch to reduce GPU load. Hidden captures always use the requested pixel size. Mode 0 remembers your custom window dimensions in `r_customwidth` and `r_customheight`. The original mode -1 and obsolete preset indices fall back to mode 0.
+
+`just fullscreen-check` is a visible test. It starts in a window, toggles fullscreen over New Game, clicks the same menu item after the resize, returns to a window, then enters fullscreen while walking. It also exercises Cancel and Apply in the original Video menu, checks that play stays paused throughout and reopens preset and custom window sizes after a restart.
 
 Fresh profiles use the original PC limit of 85 fps. Set `+set com_maxfps 60` to change the cap or `+set com_maxfps 0` to remove it. The limiter sleeps on a monotonic clock and carries fractional frame time forward. `just pacing` checks the 85 fps and 30 fps caps, uncapped play and fixed-time replays.
 

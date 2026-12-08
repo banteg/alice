@@ -24,8 +24,7 @@ def trial(binary, media, profile, out, name, frames, args, script, *, size="640x
                 media,
                 "--profile",
                 profile,
-                "--size",
-                size,
+                *(["--size", size] if size else []),
                 "--step",
                 "50",
                 "--frames",
@@ -58,6 +57,11 @@ def trial(binary, media, profile, out, name, frames, args, script, *, size="640x
 
 
 def display(text, states, window=(640, 480)):
+    initial = re.search(r"^DISPLAY initial .* density=([0-9.]+)$", text, re.MULTILINE)
+    require(initial, "Missing window pixel density")
+    density = float(initial[1])
+    require(0 < density <= 8, f"Invalid density {density}")
+    expected = tuple(round(points * density) for points in window)
     matches = re.findall(
         r"^DISPLAY (?:initial|changed) fullscreen=(\d) size=(\d+)x(\d+)",
         text,
@@ -69,7 +73,9 @@ def display(text, states, window=(640, 480)):
     sizes = [(int(w), int(h)) for _, w, h in matches]
     for state, (w, h) in zip(states, sizes, strict=True):
         if state == "0":
-            require((w, h) == window, f"Wrong window bounds {w}x{h}")
+            require(
+                (w, h) == expected, f"Wrong window bounds {w}x{h}, expected {expected}"
+            )
     return sizes
 
 
@@ -144,6 +150,41 @@ def settings(binary, media, out, args, desktop):
             size="1280x720",
         )
         require(display(text, "10", (800, 600))[0] == desktop, "Lost display bounds")
+
+
+def custom_window(binary, media, out):
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        profile = Path(tmp)
+        text = trial(
+            binary,
+            media,
+            profile,
+            out,
+            "custom",
+            40,
+            ["--windowed", "+set", "r_highDpi", "0", "+set", "r_mode", "-1"],
+            "18 sample custom\n",
+            size="713x481",
+        )
+        require(
+            display(text, "0", (713, 481)) == [(713, 481)], "Failed to disable high DPI"
+        )
+        text = trial(
+            binary,
+            media,
+            profile,
+            out,
+            "custom-reopen",
+            40,
+            ["+set", "r_mode", "999"],
+            "18 sample custom\n",
+            size=None,
+        )
+        require(
+            display(text, "0", (713, 481)) == [(713, 481)]
+            and 'seta r_mode "999"' not in (profile / "base/config.cfg").read_text(),
+            "Invalid preset did not fall back to the saved custom size",
+        )
 
 
 def verify(binary, edition, out, antialias):
@@ -229,8 +270,9 @@ def verify(binary, edition, out, antialias):
         if antialias:
             verify_targets(text, bounds)
     settings(binary, media, out, args, sizes[1])
+    custom_window(binary, media, out)
     print(
-        f"PASS {edition} 640x480 ↔ {w}x{h}, menu click, live movement, Settings Cancel/Apply and relaunches",
+        f"PASS {edition} {sizes[0][0]}x{sizes[0][1]} ↔ {w}x{h}, menu click, live movement, Settings Cancel/Apply and custom size",
         flush=True,
     )
 
