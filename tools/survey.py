@@ -27,7 +27,12 @@ from game_classes import verify_classes
 from game_events import HEADER as EVENT_HEADER
 from game_events import verify_events
 from link_audit import Evidence, audit, contributions, image_parts
-from match_overlays import renderer_source, vc6_compatibility, vc6_game_events
+from match_overlays import (
+    player_date,
+    renderer_source,
+    vc6_compatibility,
+    vc6_game_events,
+)
 from player_events import declarations, verify_player_events
 from probe_pmove import ROOT, coff, image, u32, verify
 
@@ -654,6 +659,10 @@ def main():
                 else:
                     vc6_compatibility(stage, args.vc9)
                     vc6_game_events(stage, demo=not args.disc)
+                first, directory, subdir = next(item for item in targets if item[1])
+                date = player_date(
+                    stage, load(directory, first, subdir + "fgamex86.dll")
+                )
                 for mod in PROJECTS:
                     objects = compile_project(args, stage, mod, vc9)
                     if not any(b for _, b in objects):
@@ -675,6 +684,7 @@ def main():
                         # when we compare both 2000 editions in a single run.
                         if build == "demo-2000" and mod == "fgamex86" and args.disc:
                             vc6_game_events(stage, demo=True)
+                            player_date(stage, data, date)
                             replacements = {}
                             for unit in ("actor", "player", "weapon"):
                                 (replacement,) = compile_project(

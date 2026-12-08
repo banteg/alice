@@ -77,10 +77,12 @@ The [link audit](link_audit.py) starts with the survey's unique candidates. It r
 | corroborated | At least two distinct source starts yield the same address for a symbol. Several references or folded copies at one start count once. |
 | single | An address has only one referring start and no independent location. |
 | split | References to one symbol imply competing addresses. Examples include changed structure layouts and different runtime helpers. |
-| changed_data | The original destination lacks the expected constant bytes. The compiler's build date is one such difference. |
+| changed_data | The original destination lacks the expected constant bytes. A different class name is one example. |
 | contradiction | A function or local target disagrees with an independently determined address. |
 
-[link-issues.tsv](../analysis/link-issues.tsv) lists each concrete disagreement and a representative site for each competing inference. An offset identifies the first byte of the operand relative to the source function. Changed literals are identified by their referring instruction so the table remains reproducible when the compiler expands `__DATE__`. The complete local `candidates.tsv` includes a `link_evidence` column.
+[link-issues.tsv](../analysis/link-issues.tsv) lists each concrete disagreement and a representative site for each competing inference. An offset identifies the first byte of the operand relative to the source function. Changed literals are identified by their referring instruction. The complete local `candidates.tsv` includes a `link_evidence` column.
+
+For the game version string the [comparison overlay](match_overlays.py) supplies the day of the PE link timestamp at a fixed UTC−6 offset. The timestamp is in the COFF header. No string is read from the game to choose the date. This rule reproduces the MSVC month, space-padded day and year in all three DLLs. It does not identify the original build time zone or prove compilation and linking occurred on the same machine.
 
 The search for constants checks both `.rdata` and `.data`, including zero-initialized tails. VC6 placed many strings in the latter. An anchored call verifies the destination address of that call. The destination's own body and outgoing references have their own grade. A relinked body alone cannot establish matching global layouts or runtime behavior.
 

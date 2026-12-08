@@ -52,12 +52,9 @@ disc-2000	fgamex86	split	game.cpp	?_newInstance@Game@@SAPAVClass@@XZ	0x100af150	
 disc-2000	fgamex86	split	game.cpp	??0Game@@QAE@XZ	0x100ebcc0	0x2e	??_7Game@@6B@	0x1019d864	-	1
 disc-2000	fgamex86	split	game.cpp	?_newInstance@Game@@SAPAVClass@@XZ	0x100af150	0x46	?Init@Game@@QAEXXZ	0x100af1c0	-	1
 disc-2000	fgamex86	split	game.cpp	??0Game@@QAE@XZ	0x100ebcc0	0x33	?Init@Game@@QAEXXZ	0x100ebd80	-	1
-disc-2000	fgamex86	changed_data	player.cpp	?GameVersion@Player@@QAEXPAVEvent@@@Z	0x10104330	0x15	<literal>	0x101cf4d0	-	1
 demo-2000	fgamex86	split	game.cpp	?_newInstance@Game@@SAPAVClass@@XZ	0x100a18a0	0x41	??_7Game@@6B@	0x10183bf4	-	1
 demo-2000	fgamex86	split	game.cpp	??0Game@@QAE@XZ	0x100d7b70	0x2e	??_7Game@@6B@	0x1018511c	-	1
 demo-2000	fgamex86	split	actor.cpp	?Archive@FollowLeader@@UAEXAAVArchiver@@@Z	0x1002b4d0	0x39	?ArchiveInteger@Archiver@@QAEXPAH@Z	0x10036490	-	95
 demo-2000	fgamex86	split	inventoryitem.cpp	?Archive@RageBox@@UAEXAAVArchiver@@@Z	0x100b8100	0x262	?ArchiveInteger@Archiver@@QAEXPAH@Z	0x100367d0	-	1
 demo-2000	fgamex86	split	game.cpp	?_newInstance@Game@@SAPAVClass@@XZ	0x100a18a0	0x46	?Init@Game@@QAEXXZ	0x100a1910	-	1
 demo-2000	fgamex86	split	game.cpp	??0Game@@QAE@XZ	0x100d7b70	0x33	?Init@Game@@QAEXXZ	0x100d7c30	-	1
-demo-2000	fgamex86	changed_data	player.cpp	?GameVersion@Player@@QAEXPAVEvent@@@Z	0x100ef920	0x15	<literal>	0x101b428c	-	1
-win-2011	fgamex86	changed_data	player.cpp	?GameVersion@Player@@QAEXPAVEvent@@@Z	0x100a8c70	0x16	<literal>	0x101733a0	-	1

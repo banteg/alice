@@ -2,8 +2,9 @@
 
 import csv
 import re
+from datetime import datetime, timedelta, timezone
 
-from probe_pmove import ROOT, verify
+from probe_pmove import ROOT, u32, verify
 
 
 def change(root, path, old, new, count=1):
@@ -12,6 +13,42 @@ def change(root, path, old, new, count=1):
     if data.count(old) != count:
         raise ValueError(f"Unexpected anchor count in {file}")
     file.write_bytes(data.replace(old, new))
+
+
+def game_date(dll):
+    """Infer the compilation day from the COFF link timestamp alone."""
+    pe = u32(dll, 60)
+    if dll[pe : pe + 4] != b"PE\0\0":
+        raise ValueError("Missing PE header")
+    # A fixed offset reproduces all three dates without depending on host
+    # time zone, locale or current time. It cannot tell us where cl ran.
+    day = datetime.fromtimestamp(u32(dll, pe + 8), timezone(timedelta(hours=-6)))
+    month = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+    ][day.month - 1]
+    return f'"{month} {day.day:2d} {day.year}"'.encode("ascii")
+
+
+def player_date(stage, dll, previous=b"__DATE__"):
+    date = game_date(dll)
+    change(
+        stage / "src",
+        "fgame/player.cpp",
+        b"GAMEVERSION, " + previous + b" );",
+        b"GAMEVERSION, " + date + b" );",
+    )
+    return date
 
 
 def constructors(root):
