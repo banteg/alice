@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "target": "macOS · Apple silicon",
-  "focus": "Verify the mirror puzzle, both Queen encounters and the ending on both editions.",
+  "focus": "Verify both Queen encounters, the checkpoint between them, the ending movie and the return from credits on both editions.",
   "milestones": [
     ["inputs", "Reference sets", "verified", "91 files verified across the demo and both retail editions.", "just verify"],
     ["original-objects", "Win32 comparison objects", "verified", "Both VC6 and VC9 compiled all 247 project entries with the comparison overlays. Of 985 renderer sections, 978 match by bytes and relocation names. Four more match after resolving all 207 local references to section offsets. Three differ in code. Candidate addresses require further verification.", "just match"],
@@ -88,7 +88,8 @@
     ["grounds1", "The palace drawbridge", "verified", "Both editions defeated the Jabberwock with the assembled Eyestaff. The drawbridge turned nine degrees per second and supported Alice after it lowered. She reached the causeway at full health.", "just campaign --difficulty easy --restore"],
     ["grounds2", "The lava causeway", "verified", "Both editions passed all four ambush triggers and collected three super essences. Each restored both vials to 100. Alice reached the Facade with 88 health. All 36 autosaves reopened in fresh processes in release and sanitizer builds.", "just campaign --difficulty easy --restore"],
     ["facade", "The Palace Facade", "verified", "Both editions climbed both steam shafts and rode the rotating lift. The exit trigger and cutscene requested the same entrance to the Keep. Only one map change occurred.", "just campaign --difficulty easy --restore"],
-    ["playthrough", "Complete input-only campaign", "partial", "37 of 38 transitions reached by live play. The rest of the route, the final encounter and the ending need input-based verification.", "just campaign --mode input"]
+    ["keep", "The mirror rooms", "verified", "Both editions turned the mirror through 315°, 60°, 0° and 300°, cleared the three painting trials and reached the Queen’s Lair. All 38 transition saves reopened in fresh processes.", "just campaign --difficulty easy --restore"],
+    ["playthrough", "Complete input-only campaign", "partial", "All 38 transitions reached from New Game on easy in both editions and both builds. The final encounters and ending still need verification across both editions.", "just campaign --mode input"]
   ],
   "loaded": {"disc-2000":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"],"win-2011":["centipede1","centipede2","facade","fortress1","fortress2","funhouse","garden1","garden2","garden3","garden4","grounds1","grounds2","gvillage","hatter1","hatter2","hedge1","hedge2","hedge3","jlair1","jlair2","keep","pandemonium","potears1","potears2","potears3","qlair","rchess1","skool1","skool2","tower1","tower2","tower3","utemple","wchess1","wchess2","wforest"]},
   "restore": {"run":"restore-sweep","build":"32b2637 · LLVM 22 AddressSanitizer","live":false},
