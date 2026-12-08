@@ -30,6 +30,16 @@ The VC6 comparison infers [nine per-file inlining choices](tools/README.md#link-
 * Each candidate must occur exactly once in that PE’s `.text`. In DLLs its absolute relocation sites must also equal the PE’s `HIGHLOW` fixups within the span. Duplicate starts are counted once and overlapping spans are unioned. Short functions, repeated bodies and inlined code limit coverage. A unique byte pattern still needs independent bounds, symbol and reference checks.
 * The 2000 CD engine has extra executable sections, an entry point outside ordinary `.text` and unrecognizable code at the expected client call site. The same objects give 2,146 candidates in the demo. Treat the CD result as a limitation of static comparison against this particular wrapped image. The demo cannot establish retail engine parity.
 
+### Which matches use assembly?
+
+The survey counts code locations, including inline assembly. Three functions in the [pinned reconstruction](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0/src) use naked x86 bodies. Their locations alone give no credit for recovery in C.
+
+* [BoxOnPlaneSide](https://github.com/id-Software/Quake-III-Arena/blob/master/code/game/q_math.c#L774-L1000) in id Software’s Quake III source has the same eight-way jump table, x87 instruction order and final flag tests. The two assembly bodies agree after removing whitespace and explicit `ds:` qualifiers.
+* [S_WriteLinearBlastStereo16](https://github.com/id-Software/Quake-III-Arena/blob/master/code/client/snd_mix.c#L57-L98) agrees with id’s x86 mixer after removing whitespace, including the backwards pair loop and packed store.
+* [Q_rsqrt](https://github.com/id-Software/Quake-III-Arena/blob/master/code/game/q_math.c#L525-L543) has a C implementation in Quake III. The Alice reconstruction instead uses a logical shift and an expanded Newton step in x87 assembly. Its original source form remains open.
+
+These are precedents for the first two implementations. We do not have Alice’s original source to establish their lineage. The [native math](native/port/math.c) and [mixer](overlays/port/23-audio-device.patch) already use portable C.
+
 ## Which functions still match with the addresses filled in?
 
 The [link audit](tools/link_audit.py) reconstructs the bytes of individual contributions at their original addresses. It accepts a location for each target from a local label, an independently located function or the unique occurrence of a complete literal section. It applies the COFF addends, encodes absolute and relative operands, then checks every byte. This includes functions whose entire body matched during the first search.
