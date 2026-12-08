@@ -1,4 +1,4 @@
-"""Exercise the native Settings page through the retail menu and a new process."""
+"""Exercise the native Settings pages through the retail menu and a new process."""
 
 import argparse
 import re
@@ -11,24 +11,34 @@ from session import SCRIPTS, drive, require
 
 # Coordinates are in the retail menu's 640 by 480 canvas. Each list advances
 # one step, and each checkbox toggles. Read the engine variables back directly.
-OPTIONS = {
+ADVANCED = {
     "r_multisamples": (280, 103, "0", "2"),
-    "r_ssaa": (280, 145, "1", "1.25"),
-    "r_swapInterval": (268, 169, "1", "0"),
-    "joy_prompts": (268, 200, "1", "0"),
-    "joy_sensitivity": (280, 246, "1", "1.25"),
-    "joy_deadzone": (280, 287, "0.2", "0.25"),
-    "joy_gyro": (268, 311, "0", "1"),
-    "joy_gyroSensitivity": (280, 357, "1", "1.25"),
-    "cg_letterbox": (268, 382, "1", "0"),
+    "r_ssaa": (280, 144, "1", "1.25"),
+    "com_maxfps": (280, 185, "85", "90"),
+    "cg_camerascale": (280, 226, "0.2", "0.315"),
+    "r_swapInterval": (268, 251, "1", "0"),
+    "cg_letterbox": (268, 277, "1", "0"),
+    "ui_consoleHUD": (268, 303, "0", "1"),
+    "ui_originalIntro": (268, 329, "0", "1"),
+    "ui_consoleTitle": (268, 355, "0", "1"),
 }
+GAMEPAD = {
+    "joy_prompts": (268, 87, "1", "0"),
+    "joy_labels": (280, 135, "0", "1"),
+    "joy_swapButtons": (268, 161, "0", "1"),
+    "joy_sensitivity": (280, 211, "1", "1.25"),
+    "joy_deadzone": (280, 255, "0.2", "0.25"),
+    "joy_gyro": (268, 282, "0", "1"),
+    "joy_gyroSensitivity": (280, 331, "1", "1.25"),
+}
+OPTIONS = ADVANCED | GAMEPAD
 
 
 def readback(tick):
     return f"{tick} cmd " + ";".join(OPTIONS)
 
 
-def journal(out):
+def journal(out, console_art):
     # Pause the village and enter Settings with the same clicks as Video.
     lines = [
         line
@@ -50,24 +60,41 @@ def journal(out):
 
     lines.extend([f"160 capture {out}/settings.png", readback(161)])
     tick = 164
-    for label in ("cancel", "escape", "apply"):
-        click(tick, 170, 416)
-        tick += 31
-        lines.append(f"{tick} sample {label}")
-        lines.append(f"{tick + 1} capture {out}/{label}.png")
-        tick += 3
-        for target_x, target_y, _, _ in OPTIONS.values():
-            click(tick, target_x, target_y)
-            tick += 11
-        lines.append(readback(tick))
-        tick += 4
-        if label == "escape":
-            lines.extend([f"{tick} down Escape", f"{tick + 3} up Escape"])
-        else:
-            click(tick, 242 if label == "cancel" else 105, 416)
-        tick += 32
-        lines.append(readback(tick))
-        tick += 4
+    # Probe all variables at each step to catch changes to the inactive page.
+    # The 2000 disc lacks the title art. Click its empty row to verify that
+    # the unavailable control cannot change the setting.
+    applied = set()
+    expected = [set()]
+    for page, button, controls in (
+        ("advanced", 109, ADVANCED),
+        ("gamepad", 242, GAMEPAD),
+    ):
+        for action in ("cancel", "escape", "apply"):
+            label = f"{page}-{action}"
+            click(tick, button, 416)
+            tick += 31
+            lines.append(f"{tick} sample {label}")
+            lines.append(f"{tick + 1} capture {out}/{label}.png")
+            tick += 3
+            for target_x, target_y, _, _ in controls.values():
+                click(tick, target_x, target_y)
+                tick += 11
+            lines.append(readback(tick))
+            changed = applied.union(controls)
+            if not console_art:
+                changed.discard("ui_consoleTitle")
+            expected.append(changed)
+            tick += 4
+            if action == "escape":
+                lines.extend([f"{tick} down Escape", f"{tick + 3} up Escape"])
+            else:
+                click(tick, 242 if action == "cancel" else 105, 416)
+            if action == "apply":
+                applied = changed
+            tick += 32
+            lines.append(readback(tick))
+            expected.append(applied)
+            tick += 4
     lines.extend(
         [
             f"{tick} sample applied",
@@ -80,21 +107,21 @@ def journal(out):
     )
     path = out / "advanced.txt"
     path.write_text("\n".join(lines) + "\n")
-    return path, tick + 81
+    return path, tick + 81, expected
 
 
-def verify(log, indices):
+def verify(log, states):
     for name, values in OPTIONS.items():
         actual = re.findall(
             rf'^"{name}" is:"([^"]+)"', log, re.MULTILINE | re.IGNORECASE
         )
-        expected = [values[2 + i] for i in indices]
+        expected = [values[2 + (name in changed)] for changed in states]
         require(actual == expected, f"{name} expected {expected}, got {actual}")
 
 
-def test(binary, media, out, language):
+def test(binary, media, out, language, console_art):
     out.mkdir(parents=True, exist_ok=True)
-    path, frames = journal(out)
+    path, frames, expected = journal(out, console_art)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         profile = Path(tmp)
         rows, log = drive(
@@ -109,11 +136,15 @@ def test(binary, media, out, language):
             language=language,
             audio=True,
         )
-        verify(log, [0, 1, 0, 1, 0, 1, 1])
-        for label in ("cancel", "escape", "apply", "applied"):
+        verify(log, expected)
+        for label in [
+            f"{page}-{action}"
+            for page in ("advanced", "gamepad")
+            for action in ("cancel", "escape", "apply")
+        ] + ["applied"]:
             require(
                 rows[label]["menu"] == "1"
-                and rows[label]["time"] == rows["cancel"]["time"],
+                and rows[label]["time"] == rows["advanced-cancel"]["time"],
                 f"Lost pause state at {label}",
             )
         require(
@@ -134,7 +165,7 @@ def test(binary, media, out, language):
             script=path,
             language=language,
         )
-        verify(log, [1])
+        verify(log, expected[-1:])
         require(
             "Antialiasing: 800x600 with 2 samples for 640x480" in log,
             "Missing applied scene targets on relaunch",
@@ -153,9 +184,10 @@ def main():
                 ROOT / ".local/refs" / path,
                 args.out.resolve() / edition / language,
                 language,
+                edition == "win-2011",
             )
             print(
-                f"PASS {edition} {language} — {len(OPTIONS)} settings, Cancel, Escape, Apply and relaunch"
+                f"PASS {edition} {language} — {len(OPTIONS)} settings checked on both pages, Cancel, Escape, Apply and relaunch"
             )
 
 
