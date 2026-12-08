@@ -1,0 +1,35 @@
+# Compare the two captions with all label sets. Swap the face buttons,
+# leave Pause, jump and change layout back during a held button.
+20 pad attach
+58 pad start 1
+61 pad start 0
+91 pad start 1
+95 pad start 0
+130 sample paused
+130 capture @OUT@/auto.png
+133 cmd set joy_labels 1; set joy_swapButtons 0
+135 capture @OUT@/xbox.png
+136 cmd set joy_labels 2; set joy_swapButtons 0
+138 capture @OUT@/nintendo.png
+139 cmd set joy_labels 1; set joy_swapButtons 1
+141 capture @OUT@/swap.png
+142 cmd set joy_labels 2; set joy_swapButtons 1
+144 capture @OUT@/both.png
+145 cmd set joy_labels 3; set joy_swapButtons 0
+147 capture @OUT@/ps.png
+148 cmd set joy_labels 3; set joy_swapButtons 1
+150 capture @OUT@/psswap.png
+160 pad a 1
+164 pad a 0
+195 sample resumed
+199 pad b 1
+204 pad b 0
+212 sample jump
+243 cmd bind JOY13 +forward; bind JOY16 +back
+248 pad x 1
+254 pad x 0
+262 pad y 1
+267 cmd set joy_swapButtons 0
+270 pad y 0
+284 sample still
+290 pad detach

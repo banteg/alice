@@ -14,6 +14,7 @@ static SDL_JoystickID device;
 static bool initialized, focused, menu, navigating, gyro_on, last_pad;
 static int held[SDL_GAMEPAD_BUTTON_COUNT + 2];
 static cvar_t *enabled, *deadzone, *look, *gyro, *gyro_scale, *prompts;
+static cvar_t *swap_faces, *labels;
 static float cursor_x, cursor_y;
 static int last_time;
 enum { LT = SDL_GAMEPAD_BUTTON_COUNT, RT };
@@ -60,20 +61,34 @@ static void bind_item(int key) {
     Com_Printf("Gamepad: %s selects %s\n", Key_KeynumToString(key), name);
 }
 
+// Swapping twice restores the original position. The hints use this same
+// mapping in reverse to find the printed label for each logical action.
+static int layout(int b) {
+    if (!swap_faces->integer) return b;
+    switch (b) {
+    case SDL_GAMEPAD_BUTTON_SOUTH: return SDL_GAMEPAD_BUTTON_EAST;
+    case SDL_GAMEPAD_BUTTON_EAST: return SDL_GAMEPAD_BUTTON_SOUTH;
+    case SDL_GAMEPAD_BUTTON_WEST: return SDL_GAMEPAD_BUTTON_NORTH;
+    case SDL_GAMEPAD_BUTTON_NORTH: return SDL_GAMEPAD_BUTTON_WEST;
+    default: return b;
+    }
+}
+
 static void button(int b, bool down) {
     if (b < 0 || b >= SDL_arraysize(buttons)) return;
-    int key = buttons[b];
     if (!down) {
         // Always release the key chosen on press, even across menu changes.
-        key = held[b];
+        int key = held[b];
         held[b] = 0;
         if (key && keys[key].down) CL_KeyEvent(key, qfalse, Sys_Milliseconds());
         return;
     }
+    int logical = layout(b);
+    int key = buttons[logical];
     if (!focused || !key || held[b]) return;
     last_pad = true;
     if (menu && !UI_BindActive()) {
-        switch (b) {
+        switch (logical) {
         case SDL_GAMEPAD_BUTTON_DPAD_UP:    key = K_UPARROW; break;
         case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: key = K_RIGHTARROW; break;
         case SDL_GAMEPAD_BUTTON_DPAD_DOWN:  key = K_DOWNARROW; break;
@@ -129,6 +144,8 @@ static void discover(void) {
 void PadRegisterSettings(void) {
     enabled = Cvar_Get("in_gamepad", "1", CVAR_ARCHIVE);
     prompts = Cvar_Get("joy_prompts", "1", CVAR_ARCHIVE);
+    swap_faces = Cvar_Get("joy_swapButtons", "0", CVAR_ARCHIVE);
+    labels = Cvar_Get("joy_labels", "0", CVAR_ARCHIVE);
     deadzone = Cvar_Get("joy_deadzone", "0.2", CVAR_ARCHIVE);
     look = Cvar_Get("joy_sensitivity", "1", CVAR_ARCHIVE);
     gyro = Cvar_Get("joy_gyro", "0", CVAR_ARCHIVE);
@@ -269,14 +286,18 @@ void PadFrame(bool focus) {
 
 // Called after the retail UI has drawn its views. Keep binding dialogs, movies
 // and save thumbnails free of prompts. Normal gameplay has no permanent strip.
+static void hints(pad_hints_t mode) {
+    DrawPadHints(pad, mode, layout(SDL_GAMEPAD_BUTTON_SOUTH), labels->integer);
+}
+
 void PadDrawHints(void) {
     if (!pad || !last_pad || !focused || !prompts->integer || UI_BindActive() ||
         cls.takingScreenshot || cls.state == CA_CINEMATIC) return;
     if (menu && UI_MenuUp()) {
-        DrawPadHints(pad, PAD_MENU);
+        hints(PAD_MENU);
     } else if (!menu && cls.state == CA_ACTIVE && cl.snap.valid &&
                !(cl.snap.ps.stats[STAT_CINEMATIC] & 1)) {
-        if (held[SDL_GAMEPAD_BUTTON_RIGHT_STICK]) DrawPadHints(pad, PAD_SAVE);
-        else if (held[SDL_GAMEPAD_BUTTON_LEFT_STICK]) DrawPadHints(pad, PAD_ASSIGN);
+        if (held[SDL_GAMEPAD_BUTTON_RIGHT_STICK]) hints(PAD_SAVE);
+        else if (held[SDL_GAMEPAD_BUTTON_LEFT_STICK]) hints(PAD_ASSIGN);
     }
 }

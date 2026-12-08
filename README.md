@@ -74,7 +74,7 @@ Press the backtick key to open and close the console during play. New profiles a
 
 ### Controllers
 
-Plug in a controller before or during play. Alice uses the first SDL gamepad and falls back to another connected pad on disconnect. Keyboard and mouse remain available. Face buttons below refer to physical positions.
+Plug in a controller before or during play. Alice uses the first SDL gamepad and falls back to another connected pad on disconnect. Keyboard and mouse remain available. The table uses the default physical positions. Set `+set joy_swapButtons 1` to exchange bottom with right and left with top. The new positions also apply in menus and to the save shortcuts.
 
 | Control | Action |
 |---|---|
@@ -89,7 +89,7 @@ Plug in a controller before or during play. Alice uses the first SDL gamepad and
 | D-pad | Select an item, hold the left stick button and press a direction to assign the held item |
 | Right stick button + bottom / right | Quickload / quicksave |
 
-Menu prompts follow the last input device. They use the face-button labels SDL reports for the pad. During play, hold the left stick button for the D-pad shortcut or the right stick button for quickload and quicksave. Use `+set joy_prompts 0` to hide prompts.
+Menu prompts follow the last input device. They use the face-button labels SDL reports for the pad. Set `joy_labels` to 1 for Xbox, 2 for Nintendo, or 3 for PlayStation. The default 0 uses automatic detection. This changes only the labels. During play, hold the left stick button for the D-pad shortcut or the right stick button for quickload and quicksave. Use `+set joy_prompts 0` to hide prompts.
 
 Set `+set joy_gyro 1` to aim with a supported motion sensor. The sensor is off by default. `joy_gyroSensitivity` and `joy_sensitivity` scale gyro and right-stick look independently. Both default to 1. The radial `joy_deadzone` defaults to 0.2. Use `+set in_gamepad 0` to disable the controller. Config and item shortcuts are saved per profile.
 

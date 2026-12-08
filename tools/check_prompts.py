@@ -113,6 +113,62 @@ def compare(binary, media, out, size):
         require(bright >= 30, f"Unreadable text on frame {n}: {bright} light pixels")
 
 
+def layout(binary, media, out):
+    script = out / "layout.txt"
+    script.write_text(
+        (SCRIPTS / "controller-layout.txt").read_text().replace("@OUT@", str(out))
+    )
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        rows, log = drive(
+            binary,
+            media,
+            Path(tmp),
+            out,
+            "layout",
+            300,
+            ["+map", "gvillage"],
+            script=script,
+        )
+    require(
+        rows["paused"]["menu"] == "1"
+        and rows["resumed"]["menu"] == "0"
+        and rows["jump"]["ground"] == "1023"
+        and rows["still"]["ground"] == "1022",
+        "Swapped back and jump buttons did not work",
+    )
+    # Bind the upper two face buttons to opposite movement directions. Release
+    # the second after changing the layout while the button is still held.
+    first, last = log.split("INPUT frame=262 pad y 1")
+    require(
+        "move=127,0,0" in first.split("INPUT frame=248 pad x 1")[1]
+        and "move=-127,0,0" in last
+        and "move=-127,0,0" not in last.split("INPUT frame=284 sample still")[1],
+        "Swapped movement buttons did not press and release correctly",
+    )
+
+    def keys(label):
+        # Sample only the opaque brass keycaps. The retail pause menu keeps
+        # animating behind the translucent strip between captures.
+        data = pixels(out / f"{label}.png")
+        return tuple(
+            b"".join(
+                data[(640 * y + x) * 3 : (640 * y + x + 14) * 3]
+                for y in range(449, 463)
+            )
+            for x in (253, 334)
+        )
+
+    auto, nintendo, ps = keys("auto"), keys("nintendo"), keys("ps")
+    require(
+        auto == keys("xbox") == keys("both")
+        and nintendo == keys("swap")
+        and auto[1] == nintendo[0]
+        and ps == keys("psswap")[::-1]
+        and len(set(auto + ps)) == 4,
+        "Controller label overrides did not follow the confirm/back layout",
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--binary", type=Path, default=BINARY)
@@ -127,8 +183,13 @@ def main():
             args.out.resolve() / edition,
             size,
         )
+        layout(
+            args.binary,
+            ROOT / ".local/refs" / MEDIA[edition],
+            args.out.resolve() / edition,
+        )
         print(
-            f"PASS {edition} {size} menu, stick shortcuts, input switching, unplug and opt-out"
+            f"PASS {edition} {size} menu, stick shortcuts, input switching, unplug, opt-out, button swaps and labels"
         )
 
 

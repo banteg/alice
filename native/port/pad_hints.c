@@ -17,19 +17,27 @@ static const captions_t captions[MAX_LANGUAGES] = {
     [LANGUAGE_SPANISH] = {"Elegir", "Volver", "Cargar partida", "Guardar partida", "Asignar objeto"},
 };
 
-static const char *face(SDL_Gamepad *pad, SDL_GamepadButton button) {
+static const char *face(SDL_Gamepad *pad, SDL_GamepadButton button, int labels) {
+    bool south = button == SDL_GAMEPAD_BUTTON_SOUTH;
+    switch (labels) {
+    case 1: return south ? "A" : "B"; // Xbox
+    case 2: return south ? "B" : "A"; // Nintendo
+    case 3: return south ? "X" : "O"; // PlayStation
+    }
     switch (SDL_GetGamepadButtonLabel(pad, button)) {
     case SDL_GAMEPAD_BUTTON_LABEL_A: return "A";
     case SDL_GAMEPAD_BUTTON_LABEL_B: return "B";
     case SDL_GAMEPAD_BUTTON_LABEL_CROSS: return "X";
     case SDL_GAMEPAD_BUTTON_LABEL_CIRCLE: return "O";
-    default: return button == SDL_GAMEPAD_BUTTON_SOUTH ? "A" : "B";
+    default: return south ? "A" : "B";
     }
 }
 
-void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode) {
+void DrawPadHints(SDL_Gamepad *pad, pad_hints_t mode, SDL_GamepadButton confirm, int labels) {
     const captions_t *text = &captions[g_eLanguage];
-    const char *keys[] = {face(pad, SDL_GAMEPAD_BUTTON_SOUTH), face(pad, SDL_GAMEPAD_BUTTON_EAST)};
+    SDL_GamepadButton back = confirm == SDL_GAMEPAD_BUTTON_SOUTH
+                            ? SDL_GAMEPAD_BUTTON_EAST : SDL_GAMEPAD_BUTTON_SOUTH;
+    const char *keys[] = {face(pad, confirm, labels), face(pad, back, labels)};
     const char *names[] = {text->select, text->back};
     int count = 2;
     if (mode == PAD_SAVE) {
