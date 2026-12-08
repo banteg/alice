@@ -422,7 +422,7 @@ disc-2000	fgamex86	nature.cpp	compiled	57	24	15	2	0	16	16	3056
 disc-2000	fgamex86	navigate.cpp	compiled	184	75	24	3	0	82	82	22272
 disc-2000	fgamex86	object.cpp	compiled	87	36	17	4	0	30	30	6368
 disc-2000	fgamex86	path.cpp	compiled	57	12	16	5	0	24	24	4448
-disc-2000	fgamex86	player.cpp	compiled	800	430	80	39	0	251	251	74784
+disc-2000	fgamex86	player.cpp	compiled	800	430	80	38	0	252	252	74848
 disc-2000	fgamex86	player_combat.cpp	compiled	52	7	9	8	0	28	28	5856
 disc-2000	fgamex86	player_util.cpp	compiled	62	5	13	7	0	37	37	12384
 disc-2000	fgamex86	PlayerStart.cpp	compiled	69	27	14	6	0	22	22	3984
@@ -505,7 +505,7 @@ demo-2000	fgamex86	nature.cpp	compiled	57	24	15	2	0	16	16	3056
 demo-2000	fgamex86	navigate.cpp	compiled	184	75	24	3	0	82	82	22272
 demo-2000	fgamex86	object.cpp	compiled	87	36	17	4	0	30	30	6368
 demo-2000	fgamex86	path.cpp	compiled	57	12	16	5	0	24	24	4448
-demo-2000	fgamex86	player.cpp	compiled	800	430	80	44	0	246	246	73216
+demo-2000	fgamex86	player.cpp	compiled	800	430	80	43	0	247	247	73280
 demo-2000	fgamex86	player_combat.cpp	compiled	52	7	9	10	0	26	26	4192
 demo-2000	fgamex86	player_util.cpp	compiled	62	5	13	7	0	37	37	12384
 demo-2000	fgamex86	PlayerStart.cpp	compiled	69	27	14	6	0	22	22	3984

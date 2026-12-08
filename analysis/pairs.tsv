@@ -1845,6 +1845,7 @@ disc-2000	fgamex86	0x10111340	0x100b3ad0	172	1	player.cpp	?StopCoolItem@Player@@
 disc-2000	fgamex86	0x10111450	0x100b3ba0	70	1	player.cpp	?WaitForState@Player@@QAEXPAVEvent@@@Z
 disc-2000	fgamex86	0x10111570	0x100b3c10	83	1	player.cpp	?SetDamageMultiplier@Player@@QAEXPAVEvent@@@Z
 disc-2000	fgamex86	0x101115e0	0x100b3c80	77	1	player.cpp	?SetTakePain@Player@@QAEXPAVEvent@@@Z
+disc-2000	fgamex86	0x10111660	0x100aa850	36	1	player.cpp	?PlayerShowModel@Player@@QAEXPAVEvent@@@Z
 disc-2000	fgamex86	0x101116e0	0x100aa8b0	27	1	player.cpp	?FullStats@Player@@QAEXPAVEvent@@@Z
 disc-2000	fgamex86	0x10111850	0x100bda30	252	1	player_combat.cpp	?FindEnemyInFOVFromTagWithOffset@Player@@QAEPAVEntity@@MMVstr@@VVector@@@Z
 disc-2000	fgamex86	0x10111970	0x100bd3f0	574	1	player_combat.cpp	?FindClosestEntityInRadius@@YAPAVEntity@@VVector@@0MM@Z

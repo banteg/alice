@@ -135,7 +135,9 @@ def project(stage, module, vc9):
             "/MT",
             "/Gy",
             "/GF",
-            "/GR-" if props.get("RuntimeTypeInfo") == "false" else "/GR",
+            # The 2000 images have no class locators before the virtual
+            # tables. Only the later engine and game use the project default.
+            "/GR-" if not vc9 or props.get("RuntimeTypeInfo") == "false" else "/GR",
         ]
         if vc9:
             flags += ["/EHsc", "/GS-", "/D_VC80_UPGRADE=0x0600"]

@@ -105,6 +105,16 @@ def vc6_string_calls(root):
 
 
 def vc6_classes(root):
+    # Both 2000 Player display methods end at the same empty method as
+    # two independently located calls. The event handler calls it and
+    # returns with stack cleanup. The virtual override tail-calls it.
+    change(
+        root,
+        "fgame/player.cpp",
+        b"\tEntity::showModel();\n",
+        b"\tEntity::showModel();\n\tUpdateWeapons();\n",
+        2,
+    )
     # Both 2000 DLLs allocate 604 bytes for Chase. The later, unsaved
     # path_failed flag also shifts nine behaviors that contain a Chase.
     change(root, "fgame/steering.h", b"\tqboolean path_failed;\n", b"")

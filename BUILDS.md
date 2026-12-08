@@ -10,8 +10,8 @@ I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-dec
 
 | Reference | Compiler | Units compiled | Unique candidate starts | Candidate spans / executable code section |
 |---|---|---:|---:|---:|
-| 2000 disc game | VC6 SP3 | 83/83 | 2,902 | 890,430 / 1,673,525 B · 53.2% |
-| 2000 demo game | VC6 SP3 | 83/83 | 2,819 | 847,998 / 1,576,165 B · 53.8% |
+| 2000 disc game | VC6 SP3 | 83/83 | 2,904 | 890,558 / 1,673,525 B · 53.2% |
+| 2000 demo game | VC6 SP3 | 83/83 | 2,821 | 848,126 / 1,576,165 B · 53.8% |
 | 2000 disc client | VC6 SP3 | 30/30 | 550 | 155,502 / 311,785 B · 49.9% |
 | 2000 demo client | VC6 SP3 | 30/30 | 550 | 155,502 / 311,785 B · 49.9% |
 | 2000 disc engine | VC6 SP3 | 134/134 | 0 on disk | **Unknown** |
@@ -85,8 +85,8 @@ The [5,048 response pairs](analysis/responses.tsv) cover the event slots of all 
 
 | Image | Pairs | Callback located by code | Dispatch stub matched | Null | Located by registration |
 |---|---:|---:|---:|---:|---:|
-| 2000 demo game | 1,337 | 912 | 45 | 23 | 357 |
-| 2000 disc game | 1,385 | 945 | 47 | 23 | 370 |
+| 2000 demo game | 1,337 | 913 | 45 | 23 | 356 |
+| 2000 disc game | 1,385 | 946 | 47 | 23 | 369 |
 | 2011 game | 1,385 | 989 | 42 | 23 | 331 |
 | 2000 demo engine | 300 | 195 | 1 | 0 | 104 |
 | 2011 engine | 302 | 230 | 1 | 0 | 71 |
@@ -145,11 +145,13 @@ All **298 player registrations** in the [three arrays](analysis/player-events.ts
 
 | Image | Player table | Names checked | Callbacks also located by code |
 |---|---|---:|---:|
-| 2000 demo | `0x101b1bf0` | 92 | 66 |
-| 2000 disc | `0x101ccb70` | 103 | 73 |
+| 2000 demo | `0x101b1bf0` | 92 | 67 |
+| 2000 disc | `0x101ccb70` | 103 | 74 |
 | 2011 | `0x101a9d20` | 103 | 82 |
 
-For the remaining 77 rows we know the address the game calls for a named event. The reconstructed function still needs an independent match. [How the arrays were recovered](tools/README.md#player-events).
+For the remaining 75 rows we know the address the game calls for a named event. The reconstructed function still needs an independent match. [How the arrays were recovered](tools/README.md#player-events).
+
+The 2000 `show` handler and the virtual `Player::showModel` each clear the same flags as `Entity::showModel`. Both then call a short method. The event handler returns with stack cleanup and the virtual method ends in a tail jump. Adding `UpdateWeapons()` to both VC6 comparison bodies restores their two 64-byte signatures in each image. The disc addresses are `0x10111660` and `0x101116a0`. The demo addresses are `0x100fcc50` and `0x100fcc90`. Four callers agree on the destination in each image. Its body is just a return with padding, so its source name remains an inference.
 
 ### Which comparison routine did the game use?
 
@@ -163,11 +165,11 @@ I joined candidates by **module, source filename and decorated COFF name**, then
 
 | Pair | Distinct start pairs | Fraction of located 2000 starts | Fraction of located 2011 starts | Pairs with ≥128 fixed bytes on each side |
 |---|---:|---:|---:|---:|
-| Retail game ↔ 2011 game | 2,644 | 91.1% | 83.6% | 1,108 |
+| Retail game ↔ 2011 game | 2,645 | 91.1% | 83.7% | 1,108 |
 | Retail client ↔ 2011 client | 493 | 89.6% | 83.4% | 200 |
 | Demo engine ↔ 2011 engine | 1,818 | 88.5% | 69.2% | 691 |
 
-The first two rows yield **3,137 paired DLL locations**. This is a conditional overlap among the candidates we could locate. It cannot establish that 91% of the game is identical. It does justify sharing translation units and isolating differences when measurements require them. The overlap reaches actors, player state, cameras, script compilation, the interpreter and event dispatch.
+The first two rows yield **3,138 paired DLL locations**. This is a conditional overlap among the candidates we could locate. It cannot establish that 91% of the game is identical. It does justify sharing translation units and isolating differences when measurements require them. The overlap reaches actors, player state, cameras, script compilation, the interpreter and event dispatch.
 
 The [address pairs](analysis/pairs.tsv) include a conservative byte count and one representative symbol per pair. The [per-unit table](analysis/units.tsv) includes short, ambiguous and absent cases. Inline/template copies can recur across units, so summing unit rows double-counts some code.
 

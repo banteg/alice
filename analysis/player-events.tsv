@@ -76,7 +76,7 @@ disc-2000	73	logstats	0x1030fc00	LogStats	0x10116890	located
 disc-2000	74	takepain	0x1030e728	SetTakePain	0x101115e0	located
 disc-2000	75	skipcinematic	0x1030f1c0	SkipCinematic	0x10117190	observed
 disc-2000	76	resethaveitem	0x1030f600	ResetHaveItem	0x101109a0	observed
-disc-2000	77	show	0x101e5350	PlayerShowModel	0x10111660	observed
+disc-2000	77	show	0x101e5350	PlayerShowModel	0x10111660	located
 disc-2000	78	knifeattack	0x1030fba8	KnifeAttackEvent	0x10112a70	observed
 disc-2000	79	icewandattack	0x10310300	IceWandAttackEvent	0x10113020	observed
 disc-2000	80	jacksattack	0x1030ebb8	JacksAttackEvent	0x10113d10	observed
@@ -179,7 +179,7 @@ demo-2000	73	logstats	0x102f3b98	LogStats	0x101006c0	located
 demo-2000	74	takepain	0x102f2938	SetTakePain	0x100fcbd0	located
 demo-2000	75	skipcinematic	0x102f3210	SkipCinematic	0x10100fc0	observed
 demo-2000	76	resethaveitem	0x102f3650	ResetHaveItem	0x100fbf90	observed
-demo-2000	77	show	0x101c9d38	PlayerShowModel	0x100fcc50	observed
+demo-2000	77	show	0x101c9d38	PlayerShowModel	0x100fcc50	located
 demo-2000	78	knifeattack	0x102f3b40	KnifeAttackEvent	0x100fe070	observed
 demo-2000	79	clearthermal	0x102f2a50	ClearThermalEvent	0x100e0090	located
 demo-2000	80	clear_catmessage	0x102f3700	ClearCatMessage	0x100e00b0	located

@@ -235,7 +235,7 @@ disc-2000	fgamex86	0x1000a0e0	16	17	short	player.cpp	??0Vector@@QAE@XZ
 disc-2000	fgamex86	0x10108240	16	4	short	player.cpp	?SetGrabbed@Player@@QAEXH@Z
 disc-2000	fgamex86	0x1000f490	32	20	multiple	player.cpp	?setXYZ@Vector@@QAEXMMM@Z
 disc-2000	fgamex86	0x1010b020	16	1	short	player.cpp	?getName@State@@QAEPBDXZ
-disc-2000	fgamex86	0x1010e0a0	16	2	short	player.cpp	?UpdateWeapons@Player@@QAEXXZ
+disc-2000	fgamex86	0x1010e0a0	16	4	short	player.cpp	?UpdateWeapons@Player@@QAEXXZ
 disc-2000	fgamex86	0x1010f620	16	4	short	player.cpp	?WeaponsOut@Player@@QAE?AW4qboolean@@XZ
 disc-2000	fgamex86	0x1010f790	16	1	short	player.cpp	?WeaponsNotHolstered@Player@@QAEXXZ
 disc-2000	fgamex86	0x1010f7a0	16	2	short	player.cpp	?WeaponsHolstered@Player@@QAEXXZ
@@ -462,7 +462,7 @@ demo-2000	fgamex86	0x10009d90	16	16	short	player.cpp	??0Vector@@QAE@XZ
 demo-2000	fgamex86	0x100f3830	16	3	short	player.cpp	?SetGrabbed@Player@@QAEXH@Z
 demo-2000	fgamex86	0x1000f140	32	20	multiple	player.cpp	?setXYZ@Vector@@QAEXMMM@Z
 demo-2000	fgamex86	0x100f6610	16	1	short	player.cpp	?getName@State@@QAEPBDXZ
-demo-2000	fgamex86	0x100f9690	16	2	short	player.cpp	?UpdateWeapons@Player@@QAEXXZ
+demo-2000	fgamex86	0x100f9690	16	4	short	player.cpp	?UpdateWeapons@Player@@QAEXXZ
 demo-2000	fgamex86	0x100fac10	16	4	short	player.cpp	?WeaponsOut@Player@@QAE?AW4qboolean@@XZ
 demo-2000	fgamex86	0x100fad80	16	1	short	player.cpp	?WeaponsNotHolstered@Player@@QAEXXZ
 demo-2000	fgamex86	0x100fad90	16	2	short	player.cpp	?WeaponsHolstered@Player@@QAEXXZ
