@@ -308,6 +308,8 @@ The checks require exact agreement on command time, collision and water state, m
 
 ## Work on matching
 
+`just mac-registry` compares the original Mac update's 286 classes and 1,798 event bindings across Intel, PowerPC and the Windows references. The [registration report](BUILDS.md#what-survived-in-the-original-mac-port) lists the four class size differences and the callback order changes.
+
 The Windows comparison builds use Wibo and the sibling [Crimson compiler wrapper](../crimson/tools/match/cl.sh) with its `msvc6.3` profile. Set `ALICE_CL` for a compatible wrapper elsewhere. The VC9 root is `.local/vc9`, with `VC/bin/cl.exe`, `VC/lib/libcmt.lib` and `WinSDK/Include`. To extract it locally, install `msiextract` from msitools and run `just vc9`. This checks the [MSI fingerprint](https://phab.mercurial-scm.org/D8466?id=21168) before extraction.
 
 | Command | Result |

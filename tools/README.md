@@ -251,6 +251,7 @@ mkdir -p .local/refs/mac-1.1.2
 curl -fL https://www.application-systems.de/download/alice/AliceMac1.1.2.dmg -o .local/refs/mac-1.1.2/AliceMac1.1.2.dmg
 uv run --frozen tools/mac_symbols.py --out "$work/mac"
 just replay-mac
+just mac-registry
 export LC_ALL=C
 tail -n +2 analysis/pmove.tsv | cut -f2 | sort -u > "$work/names"
 for module in game client; do
@@ -269,6 +270,14 @@ Each intersection should have 31 names. The raw `T` and `t` inventory excludes S
 | ClientLib | 808 | 817 |
 | AliceLib DEBUG | 5,787 | 5,795 |
 | ClientLib DEBUG | 832 | 840 |
+
+### Original Mac classes and events
+
+`just mac-registry` checks the [ten original image slices](../analysis/mac-registry.tsv) against one another and the pinned Windows references. The [reader](mac_registry.py) starts from each address in `__mod_init_func` and runs the compiler's `__StaticInit` glue inside Unicorn. It records the arguments at the named `ClassDef` and `Event` constructors. On Intel the position-independent code helpers must have their original four-byte register loads and return. Other constructors, destructor registration, string allocation and the two forms of `sscanf` are intercepted and return zero. An unknown external call or an exhausted instruction budget fails the run. This isolates registration from the rest of startup.
+
+Every [class descriptor](../analysis/mac-classes.tsv), response table and factory must agree with its original symbol. Each row gives the release addresses for both architectures. The registry checks the event object, flags, name, format, argument list and description across variants. The last three fields stay out of the repository and contribute to the event digest. Virtual tables start with `classinfo` and the two destructor entries. The scan stops at the next named object, section end or non-code word. The PowerPC client has a named member pointer right after the final `EmitterLoader` method.
+
+The [response comparison](mac_compare.py) follows three words per [Mac slot](../analysis/mac-responses.tsv). The first points at an event object. An odd second word identifies a virtual byte displacement plus one, an even nonzero word points at the handler and zero suppresses it. All object adjustments are zero. For Windows virtual callbacks, the original thunk's displacement selects a pointer from the PE table and the COFF catalogue supplies its name. The comparison consumes repeated entries separately, including two `CameraManager::SetPath` registrations. Use `just mac-registry --out build/new-mac-tables` for fresh tables.
 
 ### Original Mac movement
 

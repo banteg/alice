@@ -241,6 +241,20 @@ The [native harness](native/movement.c) runs both recovered movement variants on
 
 The [Mac replay](tools/replay_mac.py) runs the same cases in both architectures of AliceLib, ClientLib and their debug variants from 1.1.2. All four Intel modules and both PowerPC debug modules matched the native 2000 results exactly. Both PowerPC release modules differed by at most 0.000003815. The [entry counts](analysis/mac-movement.tsv) show 20 of 31 named functions in release and 27 in debug from ordinary commands alone. The separate ground, step and slide probes reach four more in each module, including `AddPlane` through `PM_FakkSlideMove`. Inlining can bypass a named entry. A zero count alone does not establish an unused function.
 
+### What survived in the original Mac port
+
+The [Mac registry](analysis/mac-registry.tsv) is consistent across Intel and PowerPC and between release and debug modules. Counting each module once gives 286 [classes](analysis/mac-classes.tsv), 1,543 event declarations and 1,798 [response slots](analysis/mac-responses.tsv). The engine comparison uses the 2000 demo because the retail Windows executable is wrapped. The game and client use the retail DLLs.
+
+| Module | Classes | Sizes equal to 2000 | Responses | Event declarations |
+|---|---:|---:|---:|---:|
+| Engine | 59 | 58 | 300 | 242 |
+| Game | 221 | 221 | 1,385 | 1,183 |
+| Client | 6 | 3 | 113 | 118 |
+
+Class names, parents and IDs agree with both Windows builds. The Mac and 2000 game share the 604-byte `Chase` layout and virtual dispatch for five inventory item callbacks. Those five use direct calls in 2011. The Mac game has the 2011 response order throughout, including 18 `Player` and five `Weapon` positions that differ from the 2000 disc. It has its own zero terminator for `Emitter`. All 300 Mac engine responses have the demo order. The 2011 engine also has `UILabel::SetDropShadow` and `UIWidget::LayoutHighlightTextWidget`.
+
+Four sizes in the 2000 comparison differ by four bytes. The Mac `Script` is smaller in both engine and client. The client also has a smaller `EmitterLoader` and a larger `ClientGameCommandManager`. The [initializer replay](tools/README.md#original-mac-classes-and-events) checks registration metadata. It leaves implementation equivalence and the actual member layouts open.
+
 ### Why 2011 is the practical starting point
 
 The 2011 engine hash agrees with [the upstream asset extractor](https://github.com/Wemino/Alice1-decomp/blob/9266deaeffdd553f525b863ee0f1ca5936e5c6d0/extract_assets.py#L62-L72). Its `lib/renderer.lib` is especially valuable. All 42 COFF members retain compiler command lines. The CodeView records in `tr_init.obj` identify frontend and backend 15.00.30729.01. The Win32 build used VC9, `/O2 /Ob2 /MT /Gy /GS-` for this unit. Seven console-named objects contain no code. The 35 code-bearing objects retain names, relocations and debug information.

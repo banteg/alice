@@ -38,6 +38,10 @@ replay *args: native
 replay-mac *args: native
     uv run --frozen tools/replay_mac.py {{args}}
 
+# Recover original Mac class and event tables and compare both Windows releases.
+mac-registry *args:
+    uv run --frozen tools/mac_compare.py {{args}}
+
 # Rebuild and compare the reference tables. Pass --quick for just movement.
 match *args: native
     uv run --frozen tools/match.py {{args}}
