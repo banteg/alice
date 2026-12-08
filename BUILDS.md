@@ -40,6 +40,20 @@ The survey counts code locations, including inline assembly. Three functions in 
 
 These are precedents for the first two implementations. We do not have Alice’s original source to establish their lineage. The [native math](native/port/math.c) and [mixer](overlays/port/23-audio-device.patch) already use portable C.
 
+The [C candidates](decomp/c) reproduce the tested outputs. **None of the three reproduce the original instructions**, even with relocations masked. Section sizes include compiler padding.
+
+| Function | 2000 original / C bytes | 2011 original / C bytes | Equal outputs per image |
+| --- | ---: | ---: | ---: |
+| `Q_rsqrt` | 64 / 64 | 56 / 56 | 1,784 raw x87 returns |
+| `BoxOnPlaneSide` | 638 / 176 | 638 / 165 | 1,563 side masks |
+| `S_WriteLinearBlastStereo16` | 128 / 128 | 116 / 107 | 65,546 PCM samples |
+
+The exploratory builds tried 1,664 reciprocal-square-root expressions and declarations, 72 switch-based plane tests and 432 stereo loops under both compilers. In the retained VC9 square root, the first instruction agrees. At offset 4 the compiler loads the integer constant while the original multiplies by one half. Keeping the products in double precision and locally disabling VC9’s precise rounding preserves the result in ST(0). Before the pragma, every normal input in the corpus agreed after storage as a float but differed in ST(0).
+
+The original plane test writes eight local code addresses into a static table on its first call. The compilers emitted static switch tables for the expanded cases. The shorter candidate tests the three sign bits directly. The original mixer encodes explicit DS prefixes on ordinary memory accesses, even when DS is already the default. The compiled C loops omitted those prefixes.
+
+Run [the comparison and replay](tools/README.md#c-candidates-for-x86-routines) to check the demo and 2011 engines and all six game and client DLLs. The experiment leaves the survey counts and playable port unchanged.
+
 ## Which functions still match with the addresses filled in?
 
 The [link audit](tools/link_audit.py) reconstructs the bytes of individual contributions at their original addresses. It accepts a location for each target from a local label, an independently located function or the unique occurrence of a complete literal section. It applies the COFF addends, encodes absolute and relative operands, then checks every byte. This includes functions whose entire body matched during the first search.

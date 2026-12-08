@@ -30,6 +30,17 @@ For each adjusted reference, let `W` be the linked 32-bit word, `A` the COFF add
 
 Expected for **each 2000 DLL** — 28 unique unmodified sections, 31 adjusted, 533 PE base fixups, 66 local function references, 152 references to initialized data and 426 references to 12 inferred addresses. The TSV sizes include compiler padding. The VC9 run below audits the original source directly.
 
+## C candidates for x86 routines
+
+On a checkout provisioned for `just match`, run `just c-match --replay --dlls`. [The probe](c_match.py) compiles the pinned reference units and [isolated C candidates](../decomp/c) with the engine project flags. Use `--candidates DIR` to try other `q_math.c` and `snd_mix.c` files. Inspect both sets of objects under `build/c-match/{vc6,vc9}`. Each run replaces those objects.
+
+The probe locates the original functions by their complete assembly section signatures and checks the [paired addresses](../analysis/pairs.tsv) where available. It compares section length, fixed bytes and relocation sites. A different instruction sequence is a reported research result. Missing references, compile failures and replay discrepancies fail the command.
+
+* `--replay` runs the pinned executable bytes and the separately relocated C object code in independent Unicorn instances. [The replay](replay_c.py) checks the return address, stack and callee-saved registers. It uses x87 control word `0x027f` and compares the returned significand and exponent directly. Inputs include zero, subnormals and samples from every positive normal exponent. Plane cases cover axial contacts and all eight sign masks near both distance boundaries. The stereo cases cover every signed 16-bit output level and clipping in both directions.
+* `--dlls` repeats the math checks with the same C objects against the demo, disc and 2011 game and client DLLs. The mixer only runs in the engine. The protected disc executable is outside this comparison.
+
+The [results](../BUILDS.md#which-matches-use-assembly) describe this corpus. They do not establish equivalence on every input or with other rounding modes.
+
 ## Cross-build survey
 
 Use the Git repository fetched above and Python 3.13. The [study](../BUILDS.md) describes the results and limitations. Supply the following local roots with the exact [pinned inputs](../decomp/builds.json). The survey checks every binary it reads by SHA-256.
