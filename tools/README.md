@@ -108,6 +108,14 @@ In [game-events.tsv](../analysis/game-events.tsv), `initializer` identifies the 
 
 The two 2000 images have one boundary exception. The first `PuffDaddy` pair occupies the address where the reconstruction terminates `Emitter`. Both 2000 checks require that exact adjacency and count each physical pair once. The native game retains two separate terminated arrays.
 
+### Registered code
+
+The last three columns of [game-classes.tsv](../analysis/game-classes.tsv) and [game-events.tsv](../analysis/game-events.tsv) describe code at the pointer supplied by the original image. `body_bytes` is the COFF length. The [checker](call_targets.py) requires all definitions of a symbol to agree on length and result, and all registrations of the same symbol to agree on its address.
+
+The `body_check` value `equal` requires a complete byte comparison including independently resolved operands. For `unresolved`, every fixed byte and base fixup matches but one or more operands still lack independent support. A `different` result means that fixed code, a known reference or a literal differs. A `fixups` result means the PE base relocations differ. An unbound handler has no code.
+
+`earlier_start` indicates whether the primary code search (`search`) or an already verified direct call target (`call`) identified this start. Count the remaining `equal` results once per build and address to measure new coverage. The registration address cannot supply anchors to the call pass or to another registered body.
+
 ### Player events
 
 The [player checker](player_events.py) independently locates `Player::Responses`. VC6 stops initializing the static data halfway through the Holster pair. Its startup routine writes the rest of the array. All destination operands must imply the same table base, and the stores must cover the zero-filled tail in order. The disc and demo compile separate copies of `actor.cpp`, `player.cpp` and `weapon.cpp` to account for the different response lists. The other 80 VC6 game objects are shared.

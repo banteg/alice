@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from struct import unpack_from
 from typing import NamedTuple
 
+from call_targets import BODY_HEADER
 from link_audit import contributions, object_parts
 from player_events import constructors, declarations
 from probe_pmove import DIR32, image, u32
@@ -18,6 +19,7 @@ HEADER = [
     "callback",
     "target",
     "initializer",
+    *BODY_HEADER,
 ]
 
 
@@ -235,7 +237,7 @@ def verify_callback(method, address, known, thunks, text):
     return f"{owner}::{member}", "located" if candidates else "observed"
 
 
-def verify_events(build, root, objects, located, regions, dll, classes, writer):
+def verify_events(build, root, objects, located, regions, dll, classes, writer, check):
     tables, thunks = compiled_tables(objects)
     text, data = regions[b".text"], regions[b".data"]
     fixups = image(dll)[1]
@@ -290,6 +292,7 @@ def verify_events(build, root, objects, located, regions, dll, classes, writer):
                     f"0x{callback:08x}",
                     verdict,
                     f"0x{entry:08x}" if pos + 4 in table.stores else "-",
+                    *check(expected.get(pos + 4), callback),
                 ]
             )
     count = sum(results.values())

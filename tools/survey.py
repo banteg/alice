@@ -21,7 +21,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from alias_evidence import compare_aliases
-from call_targets import follow_calls
+from call_targets import follow_calls, registered_check
 from game_classes import HEADER as CLASS_HEADER
 from game_classes import verify_classes
 from game_events import HEADER as EVENT_HEADER
@@ -296,6 +296,7 @@ def scan(
     image_sections = image_parts(data)
     size, find, correct_fixups = matcher(data, image_sections[b".text"])
     located, rows, pending = [], [], []
+    definitions = defaultdict(list)
     all_spans = set()
     for unit, obj in objects:
         if obj is None:
@@ -305,6 +306,8 @@ def scan(
         spans = set()
         for body in contributions(unit, obj):
             name = body.entry.name
+            if module == "fgamex86" and body.entry.storage == 2:
+                definitions[name].append(body)
             length, parts, absolute = body.signature()
             result = find(length, parts, absolute)
             if isinstance(result, int):
@@ -441,7 +444,12 @@ def scan(
         size,
         flush=True,
     )
-    return located, image_sections
+    check = None
+    if module == "fgamex86":
+        check = registered_check(
+            located, definitions, exact, image_sections, correct_fixups
+        )
+    return located, image_sections, check
 
 
 def compare_renderer(library, objects, path):
@@ -695,7 +703,7 @@ def main():
                                 replacements.get(name, (name, obj))
                                 for name, obj in objects
                             ]
-                        located, regions = scan(
+                        located, regions, check = scan(
                             build,
                             mod,
                             data,
@@ -709,7 +717,7 @@ def main():
                         )
                         if mod == "fgamex86":
                             registered = verify_classes(
-                                build, objects, located, regions, data, classes
+                                build, objects, located, regions, data, classes, check
                             )
                             verify_events(
                                 build,
@@ -720,6 +728,7 @@ def main():
                                 data,
                                 registered,
                                 game_events,
+                                check,
                             )
                             verify_player_events(
                                 build,

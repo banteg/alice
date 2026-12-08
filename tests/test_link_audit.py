@@ -6,7 +6,7 @@ from pathlib import Path
 from struct import pack
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from call_targets import Callee, follow_calls
+from call_targets import Callee, follow_calls, registered_check
 from link_audit import Contribution, Evidence, Reference, Region, Symbol, audit
 from probe_pmove import DIR32, REL32
 
@@ -29,6 +29,39 @@ def compare(text, located, ro=b"", rw=b"", zero=0):
             b".data": Region(DATA + 4096, rw, len(rw) + zero),
         },
     )
+
+
+class RegistrationTests(unittest.TestCase):
+    def test_repeated_slots_do_not_count_as_code_search_or_call_evidence(self):
+        known = body("known", b"\xc3")
+        code = b"\xc3" * 3
+        check = registered_check(
+            [(known, BASE)],
+            {k: [body(k, b"\xc3")] for k in ("known", "called", "short")},
+            {(BASE + 1, 1)},
+            {b".text": Region(BASE, code, len(code))},
+            lambda *_: True,
+        )
+        self.assertEqual(check(None, 0), ("-", "-", "-"))
+        self.assertEqual(check("known", BASE), (1, "equal", "search"))
+        self.assertEqual(check("called", BASE + 1), (1, "equal", "call"))
+        for _ in range(2):
+            self.assertEqual(check("short", BASE + 2), (1, "equal", "-"))
+        with self.assertRaisesRegex(ValueError, "Competing registration"):
+            check("short", BASE)
+
+    def test_every_compiler_copy_must_agree(self):
+        copies = [body("f", b"\xc3"), body("f", b"\xcc", unit="other.c")]
+        check = registered_check(
+            [],
+            {"f": copies},
+            set(),
+            {b".text": Region(BASE, b"\xc3", 1)},
+            lambda *_: True,
+        )
+        for name in ("f", "absent"):
+            with self.assertRaisesRegex(ValueError, "inconsistent"):
+                check(name, BASE)
 
 
 class CallTargetTests(unittest.TestCase):

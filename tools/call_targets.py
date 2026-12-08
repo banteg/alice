@@ -6,6 +6,8 @@ from typing import NamedTuple
 from link_audit import Evidence, anchors
 from probe_pmove import DIR32, REL32, u32
 
+BODY_HEADER = ["body_bytes", "body_check", "earlier_start"]
+
 
 class Callee(NamedTuple):
     address: int
@@ -87,3 +89,38 @@ def follow_calls(located, pending, parts, correct_fixups):
         ((address, callers),) = addresses.items()
         result = check_body(body, address, text, resolve, correct_fixups)
         yield index, Callee(address, len(callers), result)
+
+
+def registered_check(located, definitions, called, parts, correct_fixups):
+    """Compare each factory or handler at its registered address exactly once."""
+    text = parts[b".text"]
+    resolve = anchors(located, parts)
+    primary = {addr for _, addr in located}
+    direct = {addr for addr, _ in called}
+    results = {}
+
+    def check(symbol, address):
+        if not symbol:
+            return "-", "-", "-"
+        if symbol in results:
+            previous, record = results[symbol]
+            if previous != address:
+                raise ValueError(f"Competing registration addresses for {symbol}")
+            return record
+        # An inline definition can occur in several objects. All copies
+        # have to agree on length and outcome. Never pick the best one.
+        verdicts = {
+            (len(body.code), check_body(body, address, text, resolve, correct_fixups))
+            for body in definitions.get(symbol, [])
+        }
+        if len(verdicts) != 1:
+            raise ValueError(f"Missing or inconsistent definitions for {symbol}")
+        ((size, evidence),) = verdicts
+        earlier = (
+            "search" if address in primary else "call" if address in direct else "-"
+        )
+        record = size, evidence, earlier
+        results[symbol] = address, record
+        return record
+
+    return check

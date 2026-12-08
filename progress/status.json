@@ -3,6 +3,7 @@
   "target": "macOS · Apple silicon",
   "focus": "Resolve the remaining renderer differences and check linked code against the retail images.",
   "milestones": [
+    ["registered-code", "Code at event and factory addresses", "verified", "Excluding prior search and call results, complete comparisons recover 167 additional starts in 2011, 104 on the disc and 100 in the demo. All 221 remaster factories agree on fixed bytes and base fixups, with unresolved references remaining.", "just match"],
     ["game-dates", "Original version dates", "verified", "The PE header timestamps at UTC−6 predict all three compiler dates. The game version code points at the matching date string in each original image.", "just match"],
     ["game-events", "Game event dispatch", "verified", "4,107 event names agree with the original registrations in three game DLLs. Code search located 2,846 callbacks and all 134 virtual dispatch entries match their stubs. The remaining entries have 69 null handlers and 1,058 observed addresses.", "just match"],
     ["game-classes", "Game class layouts", "verified", "All 651 class registrations agree on name, parent, spawn ID and size. The 2000 pathfinding object is four bytes smaller. Restoring the earlier layout and factory code added 65 candidate starts and 21,952 bytes to the disc game survey.", "just match"],

@@ -5,6 +5,7 @@ from collections import defaultdict
 from struct import unpack_from
 from typing import NamedTuple
 
+from call_targets import BODY_HEADER
 from link_audit import object_parts
 from probe_pmove import DIR32, REL32, image
 
@@ -37,6 +38,7 @@ HEADER = [
     "responses",
     "factory",
     "factory_check",
+    *BODY_HEADER,
 ]
 
 
@@ -156,7 +158,7 @@ def compiled_entry(match, refs, sections):
     )
 
 
-def verify_classes(build, objects, located, regions, dll, writer):
+def verify_classes(build, objects, located, regions, dll, writer, check):
     known = defaultdict(set)
     for body, address in located:
         if body.entry.storage == 2:
@@ -210,6 +212,7 @@ def verify_classes(build, objects, located, regions, dll, writer):
                 f"0x{entry.table:08x}",
                 f"0x{entry.factory:08x}",
                 "located" if candidate else "observed",
+                *check(match.factory, entry.factory),
             ]
         )
     print(

@@ -66,7 +66,7 @@ Both 2000 builds allocate 604 bytes for `Chase`. The 2011 build adds a four-byte
 
 The [4,107 response pairs](analysis/game-events.tsv) account for the physical event slots across all registered classes in the three game DLLs. Each event name agrees with the original constructor call. Individual methods can handle several events.
 
-| Image | Pairs | Callback located by code | Dispatch stub matched | Null | Address only |
+| Image | Pairs | Callback located by code | Dispatch stub matched | Null | Located by registration |
 |---|---:|---:|---:|---:|---:|
 | 2000 demo | 1,337 | 912 | 45 | 23 | 357 |
 | 2000 disc | 1,385 | 945 | 47 | 23 | 370 |
@@ -75,6 +75,18 @@ The [4,107 response pairs](analysis/game-events.tsv) account for the physical ev
 The [checker](tools/README.md#game-events) reads 18 runtime initializers in each 2000 build. The 134 virtual dispatch entries share 84 distinct stubs. For example, the original 2000 inventory subclasses dispatch `useinvitem` through vtable offset `0x10c`. The 2011 registrations point directly to their methods. Matching a stub establishes the slot, leaving the final method body to be checked separately.
 
 The demo lacks three Actor eye-beam events and the Watch event. On the disc, the Watch event moved relative to four other entries. Both 2000 images place the first `PuffDaddy` event where the 2011 build gives `Emitter` a null terminator. These are differences in the original files. The port keeps the 2011 terminator.
+
+### Code at registered addresses
+
+The [body check](tools/README.md#registered-code) uses the original pointer to select a function, then compares its compiler output at that address. After removing repeated addresses and starts already identified by the primary search or direct calls, these additional bodies match with all operands accounted for.
+
+| Game DLL | Direct handlers | Virtual dispatch stubs | Total starts | Bytes |
+|---|---:|---:|---:|---:|
+| 2000 demo | 77 | 23 | 100 | 1,788 |
+| 2000 disc | 81 | 23 | 104 | 1,852 |
+| 2011 | 129 | 38 | 167 | 2,044 |
+
+All 221 registered factories in the 2011 build agree on fixed bytes and base fixups. Each still has unresolved references. Of 1,320 direct handler registrations, 173 match completely, 1,144 have unresolved references and three differ in code. The three belong to `Actor`. The table records the address even where the code differs.
 
 ### Player events
 
