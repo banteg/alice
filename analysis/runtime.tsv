@@ -10,7 +10,7 @@ win-2011	alice	__CIcos	_cos_.obj	64	297	225	0x004da0c0	unique	-	16	22
 win-2011	alice	__CIlog	_log_.obj	64	336	264	0x004d9b70	unique	-	4	6
 win-2011	alice	__CIpow	_pow_.obj	64	650	546	0x004d9e30	unique	-	4	5
 win-2011	alice	__CIsin	_sin_.obj	64	297	225	0x004da340	unique	-	23	33
-win-2011	alice	__CIsqrt	_sqrt_.obj	0	186	134	0x004d5930	unique	-	16	17
+win-2011	alice	__CIsqrt	_sqrt_.obj	0	186	134	0x004d5930	unique	-	17	18
 win-2011	alice	__CItan	_tan_.obj	64	301	229	0x004df0f0	unique	-	1	2
 win-2011	alice	__CxxThrowException@8	throw.obj	0	76	68	0x004da83a	unique	-	9	25
 win-2011	alice	__allmul	llmul.obj	0	52	52	0x004d9af0	unique	-	1	1
@@ -22,7 +22,7 @@ win-2011	alice	__errno	dosmap.obj	0	19	11	0x004d8c6c	linked	__getptd_noexit	2	4
 win-2011	alice	__findclose	findfile.obj	0	38	30	0x004d9664	unique	-	3	5
 win-2011	alice	__findfirst64i32	findfi32.obj	0	304	248	0x004d9405	unique	-	3	5
 win-2011	alice	__findnext64i32	findfi32.obj	0	303	243	0x004d9535	unique	-	2	3
-win-2011	alice	__ftol2_sse	ftol2.obj	0	171	163	0x004d4f80	unique	-	129	250
+win-2011	alice	__ftol2_sse	ftol2.obj	0	171	163	0x004d4f80	unique	-	130	254
 win-2011	alice	__getcwd	getcwd.obj	0	73	49	0x004d8ffd	unique	-	3	4
 win-2011	alice	__getdrive	drive.obj	0	201	169	0x004d993d	unique	-	1	1
 win-2011	alice	__gmtime64	gmtime64.obj	0	39	31	0x004dad73	linked	___getgmtimebuf __gmtime64_s	1	1

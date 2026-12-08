@@ -30,6 +30,7 @@ import string_exports
 import system_imports
 import vc6_runtime
 import vtables
+import xinput
 from alias_evidence import compare_aliases
 from call_targets import follow_calls, registered_check
 from confirmed import union
@@ -45,6 +46,7 @@ from match_overlays import (
     vc6_compatibility,
     vc6_game_events,
     vc9_editor,
+    vc9_input,
 )
 from player_events import declarations, verify_player_events
 from probe_pmove import ROOT, coff, image, u32, verify
@@ -596,7 +598,11 @@ def scan(
             metadata.bind(name, address)
         for name, address in methods.items():
             metadata.bind(name, address, entry="virtual")
-        return metadata.compare(
+        if (build, module) == ("win-2011", "alice"):
+            yield xinput.verify(
+                located, definitions, image_sections, correct_fixups, metadata
+            )
+        yield from metadata.compare(
             located, calls, definitions, image_sections, correct_fixups
         )
 
@@ -881,6 +887,7 @@ def main():
                 if vc9:
                     renderer_source(stage)
                     vc9_editor(stage)
+                    vc9_input(stage)
                 else:
                     vc6_compatibility(stage, args.vc9)
                     vc6_game_events(stage, demo=not args.disc)

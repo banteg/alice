@@ -102,6 +102,10 @@ vc6-runtime *args:
 xinput-exports +files:
     uv run --frozen tools/system_imports.py "$@"
 
+# Exercise the original 2011 controller event stream, including every button mask.
+xinput *args:
+    uv run --frozen tools/replay_xinput.py {{args}}
+
 # Use the 2011 media and a separate writable profile. Pass +map gvillage to jump in.
 play *args: port
     build/port/alice --data "$PWD/.local/refs/win-2011/bin" --profile "$PWD/build/user/2011" {{args}}

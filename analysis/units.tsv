@@ -627,7 +627,7 @@ win-2011	alice	uifakkbindlist.cpp	compiled	59	26	12	0	0	21	21	5177
 win-2011	alice	uipopupmenu.cpp	compiled	48	18	7	0	0	23	23	4241
 win-2011	alice	container.cpp	compiled	274	104	145	9	0	16	14	1438
 win-2011	alice	win_bounds.cpp	compiled	2	2	0	0	0	0	0	0
-win-2011	alice	win_input.c	compiled	34	13	0	1	0	20	20	4475
+win-2011	alice	win_input.c	compiled	34	13	0	0	0	21	21	5601
 win-2011	alice	win_main.c	compiled	48	29	2	0	0	17	17	4680
 win-2011	alice	win_net.c	compiled	20	3	0	0	0	17	17	5199
 win-2011	alice	win_shared.c	compiled	9	1	0	0	0	8	8	587

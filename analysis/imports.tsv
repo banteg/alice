@@ -743,7 +743,7 @@ win-2011	alice	ADVAPI32.dll	RegCloseKey	_RegCloseKey@4	0x00514014	0x0046cd1c	2	0
 win-2011	alice	SHELL32.dll	ShellExecuteA	_ShellExecuteA@24	0x00514238	0x0046cd4c	1	0
 win-2011	alice	SHELL32.dll	SHGetFolderPathA	_SHGetFolderPathA@20	0x0051423c	0x0046cd46	1	0
 win-2011	alice	SHELL32.dll	#165	_SHCreateDirectory@8	0x00514240	0x0046cd40	1	0
-win-2011	alice	XINPUT1_3.dll	#2	_XInputGetState@8	0x0051439c	0x005096b2	0	0
+win-2011	alice	XINPUT1_3.dll	#2	_XInputGetState@8	0x0051439c	0x005096b2	0	1
 win-2011	cgamex86	KERNEL32.dll	RtlUnwind	_RtlUnwind@16	0x30064000	0x3005fe64	0	0
 win-2011	cgamex86	KERNEL32.dll	RaiseException	_RaiseException@16	0x30064004	0x3005fe6a	0	0
 win-2011	cgamex86	KERNEL32.dll	HeapAlloc	_HeapAlloc@12	0x30064008	0x3005fe70	0	0

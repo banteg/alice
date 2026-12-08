@@ -698,6 +698,27 @@ def demo_engine(root):
     change(root, "qcommon/cm_polylib.c", b'Com_Printf ("(%5.1f,', b'printf ("(%5.1f,')
 
 
+def vc9_input(stage):
+    # Preserve the original right-stick components through normalization.
+    # The dead zone comes out of the clamped magnitude in place.
+    root, path = stage / "src", "win32/win_input.c"
+    change(root, path, b"float        scale;", b"float        nx, ny;")
+    change(
+        root,
+        path,
+        b"fy /= len;\n\t\t\tfx /= len;",
+        b"nx = fx / len;\n\t\t\tny = fy / len;",
+    )
+    change(
+        root,
+        path,
+        b"scale = len - XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE;",
+        b"len -= XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE;",
+    )
+    change(root, path, b"( fx * scale )", b"( nx * len )")
+    change(root, path, b"( -scale * fy )", b"( -ny * len )")
+
+
 def vc9_editor(stage):
     # The VC9 allocation of registers around the two width measurements
     # depends on these expressions remaining at their points of use.

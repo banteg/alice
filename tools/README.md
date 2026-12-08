@@ -178,6 +178,12 @@ With `--vc9`, the [survey](survey.py) reads the [pinned x86 import libraries](..
 
 The SDK ships XInput 9.1.0. It gives the x86 decoration for `XInputGetState`. Two independently recorded 32-bit XInput 1.3 images give ordinal 2. Their hashes and named export lists are in the same manifest. Run `just xinput-exports /path/to/xinput1_3.dll` with either recorded file to check its list. The normal comparison uses the recorded lists and requires neither file.
 
+### 2011 controller input
+
+The [controller comparison](xinput.py) removes the entire `IN_XInputMove` range from the evidence used to relink it. The other full code candidates, imports, VC9 runtime and unique literals identify the main targets. For the two short UI queries, other direct calls must agree with each other and the compiled fixed instructions at their destination. The input startup function contains four adjacent stores to one zero-initialized state. Its address must agree at all 17 uses in the controller routine. The `joystick` row in [metadata.tsv](../analysis/metadata.tsv) records the resulting addresses without making them available to other comparisons.
+
+Run `just xinput` to replay that row. The [harness](replay_xinput.py) supplies a controller state and the menu and binding flags. It collects calls to the event queue. The original code handles dead zones, conversions, button transitions and previous state. Each frame checks return value, stack, event order and the entire next state. Tests include triggers from 0 to 255, stick values around the thresholds, a 4,096-frame seeded sequence and every button mask starting from its complement. `--quick` skips the last sweep. This covers the original 2011 routine in isolation. Use the SDL tests for native behavior.
+
 ### Combined coverage
 
 The [final pass](confirmed.py) uses runtime targets, the DLL interfaces, named exports, class records, event arrays and virtual tables as an address book for previously unresolved external symbols. It compares each complete body again, checking its fixups, fixed bytes and every relocated operand. It excludes instructions that supplied these DLL addresses or class registrations, or populated event arrays. No address inferred from this pass can become evidence for another result. [metadata.tsv](../analysis/metadata.tsv) gives the entry source and the additional targets used for each successful comparison. Some were already checked as virtual methods.

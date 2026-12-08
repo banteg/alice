@@ -1643,6 +1643,7 @@ demo-2000	fgamex86	0x10103ab0	16	virtual	program.cpp	?classinfo@dfunction_t@@UAE
 demo-2000	fgamex86	0x10103c90	16	virtual	program.cpp	?classinfo@type_t@@UAEPAVClassDef@@XZ	?ClassInfo@type_t@@2VClassDef@@A=0x102f4508
 demo-2000	fgamex86	0x10002cb0	32	export	str.cpp	?tolower@str@@QAEXXZ	?tolower@str@@SAPADPAD@Z=0x1013fda0
 demo-2000	fgamex86	0x10002d30	32	export	str.cpp	?toupper@str@@QAEXXZ	?toupper@str@@SAPADPAD@Z=0x1013fdd0
+win-2011	alice	0x00463130	1126	joystick	win_input.c	_IN_XInputMove	_IN_XInputApplyDeadZone=0x00463100 _Sys_QueEvent=0x00464d00 _UI_BindActive=0x004490b0 _UI_MenuUp=0x00448ed0 _XInputGetState@8=0x005096b2 __CIsqrt=0x004d5930 __ftol2_sse=0x004d4f80 __real@40c0f88000000000=0x005261e0 __real@40dfffc000000000=0x00519fd8 __real@4607c400=0x005261ec __real@46fffe00=0x005261e8 _xinputButtons=0x00526028 _xinputOldState=0x007cf87c
 win-2011	alice	0x00401000	93	search	alias.c	_AliasListNode_New	_memset=0x004d4950
 win-2011	alice	0x00401060	71	search	alias.c	_AliasList_New	_memset=0x004d4950 _strncpy=0x004d49d0
 win-2011	alice	0x00401400	387	search	alias.c	_Alias_ListSort	_memset=0x004d4950 _strncmp=0x004d4d39

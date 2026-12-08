@@ -18,7 +18,7 @@ I built [Wemino’s initial reconstruction](https://github.com/Wemino/Alice1-dec
 | 2000 demo engine | VC6 SP3 | 134/134 | 2,146 | 494,193 / 1,037,570 B · 47.6% |
 | 2011 game | VC9 SP1 | 83/83 | 3,161 | 942,005 / 1,411,966 B · 66.7% |
 | 2011 client | VC9 SP1 | 30/30 | 591 | 185,048 / 402,318 B · 46.0% |
-| 2011 engine | VC9 SP1 | 134/134 | 2,626 | 746,724 / 1,123,470 B · 66.5% |
+| 2011 engine | VC9 SP1 | 134/134 | 2,627 | 747,850 / 1,123,470 B · 66.6% |
 
 All 247 entries now compile in both profiles. The [VC6 accommodations](tools/match_overlays.py) close 11 compilation gaps. They include specializations using the original constructor bodies, an SDK declaration header and the loading images generated from the 2011 reference. These are comparison inputs, so the 2000 results do not establish the original input implementation or splash artwork.
 
@@ -157,13 +157,19 @@ All [3,914 other references](analysis/vc6-runtime.tsv) agree. Holding out the me
 
 The 2011 images reference [151 named runtime code targets](analysis/runtime.tsv) with a single definition in the pinned x86 library. Searching the library independently located 118 by their fixed code. Another 28 became unique when checked against known destinations, including the 11-byte C++ deallocation wrapper that jumps to `free`. Five needed independent calls from the runtime itself. In the engine, ten such callers distinguish `memcpy` from four that select `memmove`, despite their identical fixed code.
 
-All 5,850 game operands in this set agree with the resulting addresses. That resolves the last unknown operands in **299 more Alice bodies covering 45,514 bytes**. No runtime library body or library byte is added to the Alice totals.
+All 5,855 game operands in this set agree with the resulting addresses. That resolves the last unknown operands in **299 more Alice bodies covering 45,514 bytes**. No runtime library body or library byte is added to the Alice totals.
 
 ### Engine imports
 
 The [PE import tables](analysis/imports.tsv) give 921 slots across eight readable images. The SDK import libraries and two recorded XInput 1.3 export tables identify 883 named lookups and 38 ordinal lookups. The 2011 engine uses XInput 1.3 ordinal 2, `XInputGetState`. The [import check](tools/README.md#system-imports) uses a jump to a slot only where the jump is unique. It leaves 26 repeated jump locations ambiguous.
 
-All 410 direct references to slots and 95 references to unique jumps in the original engine candidates agree. Those addresses complete seven more bodies in the demo engine and seven in the 2011 engine.
+All 410 direct references to slots and 96 references to unique jumps in the original engine candidates agree. Those addresses complete seven more bodies in the demo engine and seven in the 2011 engine.
+
+### The 2011 controller
+
+The [comparison overlay](tools/match_overlays.py) keeps the two normalized right-stick components separate and subtracts the dead zone from the clamped length. This restores the original stack locations in `IN_XInputMove`. All 1,126 bytes agree, including the [48 operands](tools/xinput.py) after linking. Other calls identify the two menu queries. Four startup stores locate the previous controller state independently.
+
+`just xinput` replays the original routine with injected controller states. All 70,588 states and 1,296,393 ordered events agreed with the [event model](tools/replay_xinput.py), including all 65,536 button combinations. The Mac port uses SDL with its own adjustable radial dead zones, trigger hysteresis, prompts and shortcuts. Its separate checks use `just controller` and `just campaign --controller --restore`.
 
 ### How much linked code has a complete comparison?
 
@@ -173,9 +179,9 @@ The [combined count](analysis/confirmed.tsv) includes a function only after the 
 |---|---:|---:|---:|---:|---:|
 | 2000 demo | 769 | 252 | 1,522 | 2,543 | 196,614 |
 | 2000 disc | Unknown | 252 | 1,575 | 1,827 | 131,511 |
-| 2011 | 931 | 287 | 1,537 | 2,755 | 193,464 |
+| 2011 | 932 | 287 | 1,537 | 2,756 | 194,590 |
 
-In 2011, the virtual tables add complete comparisons for 198 starts. The DLL tables add one more. The [additional operands](analysis/metadata.tsv) then account for **888 more starts and 73,876 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.
+In 2011, the virtual tables add complete comparisons for 198 starts. The DLL tables add one more. The [additional operands](analysis/metadata.tsv) then account for **889 more starts and 75,002 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.
 
 ### Player events
 
