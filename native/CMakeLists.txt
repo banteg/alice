@@ -7,14 +7,17 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(src "${CMAKE_CURRENT_BINARY_DIR}/source")
 find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
 set(stager "${CMAKE_CURRENT_SOURCE_DIR}/../tools/stage_port.py")
+set(overlays "${CMAKE_CURRENT_SOURCE_DIR}/../overlays")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${stager}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../tools/overlays.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/audio_policy.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/render_fixes.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/widescreen.py")
 option(ALICE_AUTOMATION "Enable the local test driver and campaign observations" OFF)
 if(ALICE_AUTOMATION)
   set(stage_options --automation)
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/automation_overlay.py")
+  file(GLOB automation_patches CONFIGURE_DEPENDS "${overlays}/automation/*.patch")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${automation_patches})
 endif()
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${stager}" "${src}" ${stage_options} COMMAND_ERROR_IS_FATAL ANY)
 include("${src}/projects.cmake")

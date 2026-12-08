@@ -1,0 +1,56 @@
+Keep the explicit camera, platform and assisted exit commands out of ordinary builds.
+
+--- a/fgame/gamecmds.cpp
++++ b/fgame/gamecmds.cpp
+@@ -7,6 +7,7 @@
+ //
+ 
+ #include "gamecmds.h"
++#include "trigger.h"
+ #include "g_local.h"
+ #include "camera.h"
+ #include "viewthing.h"
+@@ -14,6 +15,8 @@
+ #include "navigate.h"
+ #include "globalcmd.h"
+ #include "game.h"
++#include "animate.h"
++#include "scene_probe.inc"
+ 
+ typedef struct
+ {
+@@ -377,6 +380,34 @@ qboolean G_ConsoleCommand( void ) {
+ 	result = qfalse;
+ 	try {
+ 		ent = &g_entities[0];
++        if (!Q_stricmp(gi.argv(0), "test_camera") && ent->entity) {
++            TestSceneCamera(*ent->entity);
++            return qtrue;
++        }
++        if (!Q_stricmp(gi.argv(0), "test_platform") && gi.argc() == 2 && ent->entity) {
++            Entity *platform = G_FindTarget(NULL, gi.argv(1));
++            if (!platform || strncmp(platform->TargetName(), "flusher", 7))
++                gi.Error(ERR_DROP, "Missing flusher platform");
++            Vector top = platform->origin;
++            top.z += platform->mins.z + 18;
++            ent->entity->velocity = vec_zero;
++            ent->entity->setOrigin(top);
++            printf("PROBE platform name=%s id=%d z=%.3f\n",
++                   platform->TargetName(), platform->entnum, top.z);
++            return qtrue;
++        }
++        if (!Q_stricmp(gi.argv(0), "test_exit") && gi.argc() == 2 && ent->entity) {
++            Entity *exit = NULL;
++            while ((exit = G_FindClass(exit, "trigger_changelevel")) != NULL) {
++                if (exit->model != gi.argv(1)) continue;
++                printf("PROBE effect source=%s model=%s\n", level.mapname.c_str(), exit->model.c_str());
++                Event *effect = new Event(EV_Trigger_Effect);
++                effect->AddEntity(ent->entity);
++                exit->ProcessEvent(effect);
++                return qtrue;
++            }
++            gi.Error(ERR_DROP, "Missing changelevel trigger %s", gi.argv(1));
++        }
+ 		result = G_ProcessClientCommand( ent );
+ 	}
+ 

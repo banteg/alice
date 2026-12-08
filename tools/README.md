@@ -336,7 +336,7 @@ The second comparison preserves the decoded state and changes the encoder’s re
 
 ## Campaign driver
 
-`just automation` stages a separate build under `build/automation` with `ALICE_AUTOMATION=ON`. The [hooks](automation_overlay.py) report accepted movement, script map events, requested and committed exits, and player state during demo playback. The ordinary app omits these hooks, the assisted `test_exit` command and the `--drive` interface. Staging checks that every source anchor occurs exactly once.
+`just automation` stages a separate build under `build/automation` with `ALICE_AUTOMATION=ON`. The [hooks](../overlays/automation) report accepted movement, script map events, requested and committed exits, and player state during demo playback. The ordinary app omits these hooks, the assisted `test_exit` command and the `--drive` interface. Staging checks that every source anchor occurs exactly once.
 
 For a live test, run this from the checkout after building. The [controller](control.py) drives a hidden process on a fixed 50 ms clock with offline audio. A call to `step` applies all listed events at the start of the next frame and waits for the requested number of ticks. Held keys stay down until released.
 

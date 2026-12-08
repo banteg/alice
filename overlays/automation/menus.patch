@@ -1,0 +1,98 @@
+Record focus, button assignments, save slots and menu animation timing.
+
+--- a/common/menumanager.cpp
++++ b/common/menumanager.cpp
+@@ -174,6 +174,7 @@ void MenuManager::PopMenu( qboolean restore_cvars ) {
+ 		menu = m_pushMenuStack.Top();
+ 		if ( menu ) {
+ 			menu->PostEvent( new Event( "showmenu" ), delay );
++            printf("MENU return=%s\n", menu->m_name.c_str());
+ 		}
+ 
+ 		Lock( NULL );
+--- a/common/uibindbutton.cpp
++++ b/common/uibindbutton.cpp
+@@ -193,6 +193,7 @@ void UIBindButton::DrawUnpressed( void ) {
+ 	if ( m_bindingIndex > 0 ) {
+         if (const char *label = PadBindingLabel(m_bindCommand.c_str())) {
+             str text(label);
++            printf("BIND command=[%s] label=[%s]\n", m_bindCommand.c_str(), text.c_str());
+             if (m_hasKeyImage) {
+                 m_material = uWinMan.RegisterShader("ui/load/blank");
+                 m_hasKeyImage = false;
+--- a/common/uifakkloadgameclass.cpp
++++ b/common/uifakkloadgameclass.cpp
+@@ -412,6 +412,8 @@ void UIFAKKLoadGameClass::SelectGame( Event *ev ) {
+ 				datestr = "";
+ 			} else {
+ 				datestr = GetItem( index )->getListItemString( 2 );
++                printf("SAVE_DATE index=%d slot=%s utc=%s\n", index,
++                    GetItem( index )->getListItemString( 3 ).c_str(), datestr.c_str());
+ 			}
+ 
+ 			widget = findSibling( str( "DateTime" ) );
+--- a/common/uilabel.cpp
++++ b/common/uilabel.cpp
+@@ -124,6 +124,8 @@ void UILabel::Draw( void ) {
+             DiagramGlyphs(this, m_screenAlpha);
+         str caption;
+         if (DiagramTitle(this, caption)) {
++            printf("DIAGRAM x=%d y=%d title=%s\n",
++                (int)m_frame.pos.x, (int)m_frame.pos.y, caption.c_str());
+             if (!caption.length()) return;
+             UIRect2D frame = getClientFrame();
+             float width = m_font->getWidth(caption.c_str(), -1) * m_fontScale;
+--- a/common/uiwidget.cpp
++++ b/common/uiwidget.cpp
+@@ -2064,6 +2064,8 @@ void UIWidget::Motion( void ) {
+ 	case D_FROM_BOTTOM:
+ 		step = frac * ( 480.0f - m_startingPos.y );
+ 		setFrame( UIRect2D( UIPoint2D( m_frame.pos.x, 480.0f - step ), m_frame.size ) );
++        printf("MOTION time=%d dir=%d frac=%.6f x=%.3f y=%.3f\n",
++            uii.realtime, m_direction, frac, m_frame.pos.x, m_frame.pos.y);
+ 		break;
+ 	case D_FROM_TOP:
+ 		edge = 0;
+@@ -2086,6 +2088,8 @@ void UIWidget::Motion( void ) {
+ 	case D_FROM_RIGHT:
+ 		step = frac * ( 640.0f - m_startingPos.x );
+ 		setFrame( UIRect2D( UIPoint2D( 640.0f - step, m_frame.pos.y ), m_frame.size ) );
++        printf("MOTION time=%d dir=%d frac=%.6f x=%.3f y=%.3f\n",
++            uii.realtime, m_direction, frac, m_frame.pos.x, m_frame.pos.y);
+ 		break;
+ 	case D_FROM_POINT:
+ 		setFrame( UIRect2D( UIPoint2D( m_startingPos.x * frac + m_motionOrigin.x * ( 1.0 - frac ), frac * m_startingPos.y + ( 1.0 - frac ) * m_motionOrigin.y ), m_frame.size ) );
+--- a/common/uiwidget3d.cpp
++++ b/common/uiwidget3d.cpp
+@@ -326,6 +326,8 @@ int UIAlice3D::Draw3DModel( float *origin, int hmodel, float *offset, float *del
+ 	} else {
+ 		ent.surfaces[surfnum] &= ~MDL_SURFACE_SKINOFFSET_BIT0;
+ 	}
++    printf("BLINK time=%u closed=%d\n", blinkTime,
++        (ent.surfaces[surfnum] & MDL_SURFACE_SKINOFFSET_BIT0) != 0);
+ 
+ 	return uii.AddRefEntityToScene( &ent );
+ }
+--- a/common/uiwindowmanager.cpp
++++ b/common/uiwindowmanager.cpp
+@@ -87,6 +87,9 @@ void UIWindowManager::ActivateControl( UIWidget *control ) {
+ 		}
+ 
+ 		m_activeControl = control;
++        printf("MENU focus=%d kind=%s group=%s link=%s title=%s\n",
++                control->getOrderNumber(), control->getClassname(), control->m_groupId.c_str(),
++                control->m_cvarName.c_str(), control->getTitle());
+ 		control->setMouseOver( true );
+ 		control->ActivateOrder();
+ 		control->BringToFrontPropogated();
+--- a/qcommon/cl_ui.cpp
++++ b/qcommon/cl_ui.cpp
+@@ -1522,6 +1522,8 @@ void UI_ForceMenu( const char *name ) {
+ 	currentMenu = menuManager.CurrentMenu();
+ 	if ( !currentMenu || ( currentMenu->m_name != str( name ) ) ) {
+ 		menuManager.ForceMenu( name );
++        if (menuManager.CurrentMenu() && menuManager.CurrentMenu()->m_name == str(name))
++            printf("MENU forced=%s\n", name);
+ 	}
+ 
+ 	UI_FocusMenuIfExists();

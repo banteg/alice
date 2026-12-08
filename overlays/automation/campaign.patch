@@ -1,0 +1,223 @@
+Trace player commands, scripted interactions, scene changes and level handoffs.
+
+--- a/fgame/actor.cpp
++++ b/fgame/actor.cpp
+@@ -4320,6 +4320,11 @@ void Actor::ProcessActorStateMachine( void ) {
+ 
+ 		laststate = currentState;
+ 		currentState = currentState->Evaluate( *this, &conditionals );
++        if (currentState && laststate != currentState &&
++            (!strcmp(model.c_str(), "models/c_queen1.tik") ||
++             !strcmp(model.c_str(), "models/c_q2_body.tik")))
++            printf("QUEEN time=%d entity=%d model=%s state=%s health=%.3f\n",
++                level.inttime, entnum, model.c_str(), currentState->getName(), health);
+ 
+ 		// Change the behavior if the state has changed
+ 
+--- a/fgame/behavior.cpp
++++ b/fgame/behavior.cpp
+@@ -561,6 +561,9 @@ qboolean TurnTo::Evaluate( Actor &self ) {
+ 
+ 	seek.SetMaxSpeed( self.movespeed );
+ 	seek.Evaluate( self );
++    if (!strcmp(self.model.c_str(), "models/alice.tik"))
++        printf("TURN time=%d speed=%.4f yaw=%.4f offset=%.4f\n",
++               level.inttime, self.movespeed, self.angles[YAW], seek.steeringforce[YAW]);
+ 
+ 	if ( seek.steeringforce[YAW] > 1 ) {
+ 		anim_name = "turn_left";
+--- a/fgame/dialog.cpp
++++ b/fgame/dialog.cpp
+@@ -585,6 +585,9 @@ void SmashableWall::DamageEvent( Event *ev ) {
+ 	hideModel();
+ 	PostEvent( EV_Remove, FRAMETIME );
+ 	BreakingEffect( Vector( 0, 0, 100 ), world );
++    printf("WALL_BREAK time=%d entity=%d model=%s thread=%s eyebeam=%d\n",
++        level.inttime, entnum, model.c_str(), killThread.c_str(),
++        ev->NumArgs() >= 9 && ev->GetInteger(9) == MOD_EYEBEAM);
+ }
+ 
+ void LavaEffects::LavaRandom( Event *ev ) {
+--- a/fgame/g_main.cpp
++++ b/fgame/g_main.cpp
+@@ -865,6 +865,8 @@ void G_BeginIntermission( const char *map ) {
+ 	gi.SetSaveDisabled( (int)level.intermissiontime );
+ 
+ 	level.nextmap = map;
++    printf("EXIT request source=%s target=%s time=%d\n",
++            level.mapname.c_str(), level.nextmap.c_str(), level.inttime);
+ 
+ 	// find an intermission spot
+ 	ent = G_FindClass( NULL, "info_player_intermission" );
+@@ -918,6 +920,8 @@ void G_ExitLevel( void ) {
+ 	gi.SendConsoleCommand( command );
+ 
+ 	Com_sprintf( command, sizeof( command ), "gamemap \"%s\"\n", level.nextmap.c_str() );
++    printf("EXIT commit source=%s target=%s time=%d\n",
++            level.mapname.c_str(), level.nextmap.c_str(), level.inttime);
+ 	gi.SendConsoleCommand( command );
+ 
+ 	level.nextmap = "";
+--- a/fgame/g_phys.cpp
++++ b/fgame/g_phys.cpp
+@@ -786,6 +786,10 @@ void G_Physics_Pusher( Entity *ent ) {
+ 	pushed_p = pushed;
+ 	while ( part ) {
+ 		move = AlicePusherStep(*part, level.frametime);
++        if (move.z && !strncmp(part->TargetName(), "flusher", 7))
++            printf("PLATFORM time=%d name=%s z=%.3f raw=%.3f step=%.3f\n",
++                   level.inttime, part->TargetName(), part->origin.z,
++                   part->velocity.z * level.frametime, move.z);
+ 		amove = part->avelocity * level.frametime;
+ 
+ 		if ( !G_Push( part, move, amove ) ) {
+--- a/fgame/globalcmd.cpp
++++ b/fgame/globalcmd.cpp
+@@ -846,6 +846,8 @@ void CThread::RegisterAliasAndCache( Event *ev ) {
+ }
+ 
+ void CThread::MapEvent( Event *ev ) {
++    printf("SCRIPT map source=%s target=%s\n",
++            level.mapname.c_str(), ev->GetString(1));
+ 	G_BeginIntermission( ev->GetString( 1 ) );
+ 	doneProcessing = true;
+ }
+--- a/fgame/level.cpp
++++ b/fgame/level.cpp
+@@ -660,11 +660,13 @@ void Level::DeadTime( float time ) {
+ 	Animate   *animate;
+ 
+ 	level.dead_time_end = level.time + time;
++    int delayed = 0, frozen = 0;
+ 
+ 	for ( event = EventQueue->prev; event != EventQueue; event = next ) {
+ 		next = event->prev;
+ 		if ( event->GetSourceObject()->allowDeadTime() ) {
+ 			event->time += time;
++            ++delayed;
+ 
+ 			node = event->next;
+ 			while ( ( node != EventQueue ) && ( event->time >= node->time ) ) {
+@@ -682,6 +684,7 @@ void Level::DeadTime( float time ) {
+ 			if ( edict->s.anim >= 0 ) {
+ 				edict->s.frame = animate->CurrentFrame( legs ) | FRAME_EXPLICIT;
+ 				animate->PostEvent( EV_EndDeadTime_Legs, 0 );
++                ++frozen;
+ 			}
+ 
+ 			if ( edict->s.torso_anim >= 0 ) {
+@@ -690,6 +693,8 @@ void Level::DeadTime( float time ) {
+ 			}
+ 		}
+ 	}
++    printf("DEAD_TIME time=%d seconds=%.3f events=%d animations=%d\n",
++        level.inttime, time, delayed, frozen);
+ }
+ 
+ /*
+--- a/fgame/misc.cpp
++++ b/fgame/misc.cpp
+@@ -1721,6 +1721,10 @@ void UseObject::Start( Event *ev ) {
+ 		if ( !ExecuteThread( move_thread ) ) {
+ 			warning( "Start", "Null game script" );
+ 		}
++        else {
++            printf("USE_OBJECT time=%d entity=%d model=%s thread=%s\n",
++                level.inttime, entnum, model.c_str(), move_thread.c_str());
++        }
+ 	}
+ 
+ 	if ( ( spawnflags & MULTI_STATE ) && objectState ) {
+@@ -1791,6 +1795,10 @@ void UseObject::Stop( Entity *activator ) {
+ 			if ( !ExecuteThread( stop_thread ) ) {
+ 				warning( "Stop", "Null game script" );
+ 			}
++            else {
++                printf("USE_OBJECT time=%d entity=%d model=%s thread=%s\n",
++                    level.inttime, entnum, model.c_str(), stop_thread.c_str());
++            }
+ 		}
+ 	}
+ 
+--- a/fgame/mover.cpp
++++ b/fgame/mover.cpp
+@@ -69,6 +69,9 @@ void Mover::MoveDone( Event *ev ) {
+ 	//
+ 	if ( moveflags & MOVE_ORIGIN ) {
+ 		setOrigin( finaldest );
++        if (!strcmp(TargetName(), "water"))
++            printf("WATER time=%d model=%s z=%.3f\n",
++                   level.inttime, model.c_str(), origin.z);
+ 	}
+ 
+ 	if ( moveflags & MOVE_ANGLES ) {
+--- a/fgame/player.cpp
++++ b/fgame/player.cpp
+@@ -960,6 +960,8 @@ void Player::ResetDrownTime( void ) {
+ 	float  time;
+ 
+ 	air_finished = level.time + 5.0 + mock_turtle_shell * 15.0;
++    if (waterlevel == 3 && mock_turtle_shell)
++        printf("AIR time=%d until=%.0f\n", level.inttime, air_finished * 1000);
+ 
+ 	if ( waterlevel ) {
+ 		if ( !breath_effect ) {
+@@ -1455,6 +1457,7 @@ qboolean Player::checkuse( Conditional &condition ) {
+ }
+ 
+ void Player::SetChessPuzzle( Event *ev ) {
++    printf("CHESS time=%d active=%d\n", level.inttime, !!ev->GetInteger(1));
+ 	if ( ev->GetInteger( 1 ) ) {
+ 		poweruptype |= POWERUP_CHESSPUZZLE;
+ 	} else {
+@@ -7870,6 +7873,10 @@ void Player::ClientThink( Event *ev ) {
+ 	}
+ 
+ 	last_ucmd = *current_ucmd;
++    printf("CONTROL time=%d move=%d,%d,%d angles=%d,%d,%d buttons=%u\n",
++            last_ucmd.serverTime, last_ucmd.forwardmove, last_ucmd.rightmove,
++            last_ucmd.upmove, last_ucmd.angles[0], last_ucmd.angles[1],
++            last_ucmd.angles[2], (unsigned)last_ucmd.buttons);
+ 	new_buttons = current_ucmd->buttons & ~buttons;
+ 	buttons = current_ucmd->buttons;
+ 
+@@ -8392,6 +8399,8 @@ void Player::showModel( void ) {
+ void Player::FullStats( Event *ev ) {
+ 	mana = max_mana;
+ 	health = max_health;
++    printf("FULL_STATS time=%d health=%d mana=%d\n",
++            level.inttime, (int)health, (int)mana);
+ }
+ 
+ void ActiveWeapon::Archive( Archiver &arc ) {
+--- a/fgame/sentient.cpp
++++ b/fgame/sentient.cpp
+@@ -1559,6 +1559,8 @@ void Sentient::ArmorDamage( Event *ev ) {
+ 		damage = self->health - min_health;
+ 
+ 	health -= damage;
++    printf("DAMAGE time=%d entity=%d model=%s amount=%.3f health=%.3f\n",
++            level.inttime, entnum, model.c_str(), damage, health);
+ 
+ 	if ( meansofdeath == MOD_FIRE || meansofdeath == MOD_EYEBEAM || meansofdeath == MOD_FIRESWORD || meansofdeath == MOD_FIRE_BLOCKABLE ||
+ 		meansofdeath == MOD_LAVA || meansofdeath == MOD_BLUNDERBUSS )
+--- a/fgame/trigger.cpp
++++ b/fgame/trigger.cpp
+@@ -283,6 +283,8 @@ void Trigger::SetModelEvent( Event *ev ) {
+ 
+ void Trigger::StartThread( Event *ev ) {
+ 	if ( thread.length() ) {
++        printf("TRIGGER time=%d entity=%d model=%s thread=%s\n",
++            level.inttime, entnum, model.c_str(), thread.c_str());
+ 		if ( !ExecuteThread( thread, qtrue ) ) {
+ 			warning( "StartThread", "Null game script" );
+ 		}
+@@ -1393,6 +1395,8 @@ void TriggerChangeLevel::ChangeLevel( Event *ev ) {
+ 	// tell the script that the player's not ready so that if we return to this map,
+ 	// we can do something about it.
+ 	Director.PlayerNotReady();
++    printf("CHANGELEVEL source=%s model=%s time=%d\n",
++            level.mapname.c_str(), model.c_str(), level.inttime);
+ 
+ 	//
+ 	// make sure we execute the thread before changing

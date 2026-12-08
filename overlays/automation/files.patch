@@ -1,0 +1,123 @@
+Measure buffered saves against direct writes and read named pack members on request.
+
+--- a/qcommon/files.c
++++ b/qcommon/files.c
+@@ -1,4 +1,5 @@
+ #include "disk.h"
++#include <SDL3/SDL_stdinc.h>
+ /*****************************************************************************
+  * name:		files.c
+  *
+@@ -10,6 +11,7 @@
+ 
+ 
+ #include <errno.h>
++#include <SDL3/SDL_timer.h>
+ #include <sys/stat.h>
+ 
+ #include "q_shared.h"
+@@ -43,6 +45,9 @@ typedef struct {
+ 	int			memoryPos;
+ 	int			memoryLength;
+ 	int			memorySize;
++    Uint64 saveStart;
++    unsigned writes, seeks;
++    FILE *reference;
+ } fileHandleData_t;
+ 
+ static	char		fs_gamedir[MAX_OSPATH];	// this will be a single file name with no separators
+@@ -108,6 +113,7 @@ static void FS_ResetMemoryFile( fileHandleData_t *fh, int value ) {
+ }
+ 
+ #include "save_io.inc"
++#include "save_probe.inc"
+ 
+ /*
+ ==============
+@@ -353,6 +359,9 @@ on files returned by FS_FOpenFile...
+ ==============
+ */
+ void FS_FCloseFile( fileHandle_t f ) {
++    const Uint64 start = fsh[f].saveStart;
++    const unsigned writes = fsh[f].writes, seeks = fsh[f].seeks;
++    if (start) CheckArchiveBytes(&fsh[f]);
+ 	if ( !fs_searchpaths ) {
+ 		Com_Error( ERR_FATAL, "Filesystem call made without initialization\n" );
+ 	}
+@@ -360,6 +369,7 @@ void FS_FCloseFile( fileHandle_t f ) {
+     if (fsh[f].memoryFile) {
+         int ok = AliceDrainArchive(&fsh[f], 0);
+         if (fclose(fsh[f].handleFiles.file.o)) ok = 0;
++    if (start) printf("SAVE_IO mode=buffer writes=%u seeks=%u ns=%llu\n", writes, seeks, (unsigned long long)(SDL_GetTicksNS() - start));
+         Com_Memset(&fsh[f], 0, sizeof(fsh[f]));
+         if (!ok) Com_Error(ERR_DROP, "Could not finish writing the save file");
+         return;
+@@ -376,6 +386,7 @@ void FS_FCloseFile( fileHandle_t f ) {
+ 
+ 	// we didn't find it as a pak, so close it as a unique file
+ 	fclose (fsh[f].handleFiles.file.o);
++    if (start) printf("SAVE_IO mode=direct writes=%u seeks=%u ns=%llu\n", writes, seeks, (unsigned long long)(SDL_GetTicksNS() - start));
+ 	Com_Memset( &fsh[f], 0, sizeof( fsh[f] ) );
+ }
+ 
+@@ -410,6 +421,15 @@ fileHandle_t FS_FOpenFileWrite( const char *filename ) {
+ 	//Com_DPrintf( "writing to: %s\n", ospath );
+ 	fsh[f].handleFiles.file.o = NativeFOpen( ospath, "wb" );
+     fsh[f].memoryFile = fsh[f].handleFiles.file.o && AliceBufferArchive(filename);
++    if (fsh[f].memoryFile) {
++        fsh[f].saveStart = SDL_GetTicksNS();
++        if (Cvar_VariableIntegerValue("test_directSave")) {
++            fsh[f].memoryFile = 0;
++        } else if (Cvar_VariableIntegerValue("test_compareSave")) {
++            fsh[f].reference = tmpfile();
++            if (!fsh[f].reference) Com_Error(ERR_FATAL, "Cannot open save reference");
++        }
++    }
+ 
+ 	Q_strncpyz( fsh[f].name, filename, sizeof( fsh[f].name ) );
+ 
+@@ -784,6 +804,9 @@ int FS_Write( const void *buffer, int len, fileHandle_t h ) {
+ 	}
+ 
+ 	if ( fsh[h].memoryFile == 1 ) {
++        ++fsh[h].writes;
++        if (fsh[h].reference && fwrite(buffer, 1, len, fsh[h].reference) != (size_t)len)
++            Com_Error(ERR_FATAL, "Reference save write failed");
+ 		if (AliceBufferWrite(&fsh[h], buffer, len)) return len;
+         if (!AliceDrainArchive(&fsh[h], 1))
+             Com_Error(ERR_DROP, "Could not flush the save file");
+@@ -791,6 +814,7 @@ int FS_Write( const void *buffer, int len, fileHandle_t h ) {
+     {
+ 		f = FS_FileForHandle(h);
+ 		buf = (byte *)buffer;
++        ++fsh[h].writes;
+ 
+ 		remaining = len;
+ 		tries = 0;
+@@ -861,6 +885,9 @@ int FS_Seek( fileHandle_t f, long offset, int origin ) {
+ 		Com_Error( ERR_FATAL, "Bad origin in FS_Seek\n" );
+ 		break;
+ 	}
++    ++fsh[f].seeks;
++    if (fsh[f].reference && fseek(fsh[f].reference, offset, _origin))
++        Com_Error(ERR_FATAL, "Reference save seek failed");
+ 
+ 	if ( fsh[f].memoryFile == 1 ) {
+ 		return FS_SeekMemoryFile( _origin, &fsh[f], offset );
+@@ -1506,6 +1533,16 @@ void FS_TouchFile_f( void ) {
+ 	}
+ 
+ 	FS_FOpenFileRead( Cmd_Argv( 1 ), &f, qfalse, qfalse );
++    if (f) {
++        byte chunk[8192];
++        unsigned int checksum = 0;
++        int length = 0, count;
++        while ((count = FS_Read(chunk, sizeof(chunk), f)) > 0) {
++            checksum = SDL_crc32(checksum, chunk, count);
++            length += count;
++        }
++        printf("TOUCH %s %d %08x\n", Cmd_Argv(1), length, checksum);
++    }
+ 	if ( f ) {
+ 		FS_FCloseFile( f );
+ 	}

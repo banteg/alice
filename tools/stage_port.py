@@ -5,6 +5,7 @@ import re
 import tempfile
 from pathlib import Path
 
+import overlays
 from audio_policy import policy
 from render_fixes import renderer
 from survey import ROOT, project, stage_sources
@@ -1467,11 +1468,7 @@ def main():
     p.add_argument("--source", type=Path, default=ROOT / ".local/upstream")
     p.add_argument("--automation", action="store_true")
     args = p.parse_args()
-    patches = {}
-    if args.automation:
-        from automation_overlay import HOOKS
-
-        patches = HOOKS.copy()
+    files = {}
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
         stage_sources(args.source, stage, True)
@@ -1486,14 +1483,14 @@ def main():
             rel = path.relative_to(stage / "src").as_posix()
             text = path.read_bytes().decode("latin1").replace("\r\n", "\n")
             if rel == "win32/win_snd.c":
-                write(args.out / "audio_policy.inc", policy(text).encode("latin1"))
+                files["audio_policy.inc"] = policy(text).encode("latin1")
             text = widescreen(rel, adapt(rel, text), replace)
             text = renderer(rel, text, replace, region)
-            for anchor, hook in patches.pop(rel, ()):
-                text = replace(text, anchor, anchor + "\n" + hook)
-            write(args.out / rel, text.encode("latin1"))
-        if patches:
-            raise ValueError(f"Missing automation sources: {sorted(patches)}")
+            files[rel] = text.encode("latin1")
+        if args.automation:
+            overlays.apply(files, "automation")
+        for rel, data in files.items():
+            write(args.out / rel, data)
         cmake = []
         for project_name, module in [
             ("fgamex86", "game"),

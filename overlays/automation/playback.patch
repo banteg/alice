@@ -1,0 +1,53 @@
+Trace the final movie frame, weighted sound choices and original demo snapshots.
+
+--- a/qcommon/alias.c
++++ b/qcommon/alias.c
+@@ -718,6 +718,8 @@ const char *Alias_ListFindRandom( AliasList_t *list, const char *alias ) {
+ 	for ( i = 0; i < number_of_aliases; i++ ) {
+ 		weight += list->sorted_list[min_index + i]->weight;
+ 		if ( random_weight < weight ) {
++            if (number_of_aliases > 1)
++                printf("ALIAS %s %s\n", alias, list->sorted_list[min_index + i]->real_name);
+ 			return list->sorted_list[min_index + i]->real_name;
+ 		}
+ 	}
+--- a/qcommon/cl_cin.c
++++ b/qcommon/cl_cin.c
+@@ -1139,6 +1139,8 @@ static void RoQShutdown( void ) {
+ 	Com_DPrintf( "finished cinematic\n" );
+ 	cin->status = FMV_IDLE;
+ 	Sys_EndStreamedFile( cin->iFile );
++    printf("ROQ end frames=%ld fps=%d bytes=%ld size=%ld\n",
++        cin->numQuads, (int)cin->roqFPS, cin->RoQPlayed, cin->ROQSize);
+ 	FS_FCloseFile( cin->iFile );
+ 	S_MILES_ReleaseMP3Memory();
+ 	cls.state = CA_DISCONNECTED;
+--- a/qcommon/cl_parse.c
++++ b/qcommon/cl_parse.c
+@@ -3,6 +3,7 @@ void NativeDemoPacket(int state);
+ 
+ #include "q_shared.h"
+ #include "client.h"
++#include "bg_public.h"
+ 
+ char *svc_strings[256] = {
+ 	"svc_bad",
+@@ -291,6 +292,18 @@ void CL_ParseSnapshot( msg_t *msg ) {
+ 
+ 	// copy to the current good spot
+ 	cl.snap = newSnap;
++    if (clc.demoplaying) {
++        const playerState_t *ps = &cl.snap.ps;
++        printf("TRAIL seq=%d time=%d command=%d origin=%.9g,%.9g,%.9g "
++               "velocity=%.9g,%.9g,%.9g angles=%.9g,%.9g,%.9g "
++               "ground=%d cinematic=%d health=%d mana=%d\n",
++               cl.snap.messageNum, cl.snap.serverTime, ps->commandTime,
++               ps->origin[0], ps->origin[1], ps->origin[2],
++               ps->velocity[0], ps->velocity[1], ps->velocity[2],
++               ps->viewangles[0], ps->viewangles[1], ps->viewangles[2],
++               ps->groundEntityNum, ps->stats[STAT_CINEMATIC],
++               ps->stats[STAT_HEALTH], ps->stats[STAT_MANA]);
++    }
+ 	NativeDemoPacket(0);
+ 	cl.snap.ping = 999;
+ 	// calculate ping time
