@@ -514,6 +514,15 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
         s = replace(
             s, "mapname[strchr( s, '$' ) - s]", "mapname[(int)(strchr( s, '$' ) - s)]"
         )
+        s = replace(
+            s,
+            "qboolean UI_MenuUp( void ) {",
+            """qboolean UI_MenuTransition( void ) {
+    return menuManager.isLocked() ? qtrue : qfalse;
+}
+
+qboolean UI_MenuUp( void ) {""",
+        )
     if path == "common/uifakkloadgameclass.cpp":
         # The old _findfirst backend accepted "save/*.ssv" as a directory.
         # SDL and the pack index both take the directory and suffix separately.
@@ -662,6 +671,15 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
         for ty in ("playerState_t", "entityState_t"):
             s = replace(s, "(int)&((" + ty + "*)0)->x", "(int)offsetof(" + ty + ", x)")
     if path == "qcommon/sv_ccmds.c":
+        # Quick actions reach the command buffer even when the animating
+        # menu ignores button presses. Loading then can leave the UI paused.
+        # Do not change the separate automatic save/load path on a map change.
+        s = replace(
+            s,
+            "if ( !developer->integer && GetIntroStage() != -1 ) {",
+            "if ( UI_MenuTransition() || ( !developer->integer && GetIntroStage() != -1 ) ) {",
+            2,
+        )
         s = replace(
             s,
             "qboolean SV_ArchiveLevelFile( qboolean loading ) {",
@@ -1157,6 +1175,11 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
     classpointerList.Resize( num );""",
         )
     if path == "qcommon/qcommon.h":
+        s = replace(
+            s,
+            "qboolean    UI_MenuUp( void );",
+            "qboolean    UI_MenuUp( void );\nqboolean    UI_MenuTransition( void );",
+        )
         s = replace(
             s,
             "void SetIntroStage( int stage );",

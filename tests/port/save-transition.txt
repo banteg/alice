@@ -1,0 +1,30 @@
+# Make a quicksave and walk away.
+60 down Escape
+62 up Escape
+100 sample original
+102 down F4
+104 up F4
+107 down W
+120 up W
+137 sample away
+
+# Neither direction of the pause animation should accept F1 or F4.
+140 down Escape
+141 up Escape
+142 down F1
+143 up F1
+144 down F4
+145 up F4
+175 sample paused
+190 down Escape
+191 up Escape
+192 down F4
+193 up F4
+194 down F1
+195 up F1
+224 sample resumed
+
+# The first deliberate reload after the animation must still work.
+230 down F1
+232 up F1
+282 sample restored

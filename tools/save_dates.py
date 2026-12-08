@@ -72,6 +72,24 @@ def round_trip(binary, media, profile, out):
     same_player(rows["before"], rows["restored"])
 
 
+def quick_actions(binary, media, profile, out):
+    rows, log = drive(
+        binary, media, profile, out, "save-transition", 290, ["+map", "gvillage"]
+    )
+    # A double load could restore the right position but lose the pause state.
+    saved = archive_sample(log, "write", "quicksave")
+    require(archive_sample(log, "read", "quicksave") == saved, "Changed quicksave")
+    require(
+        log.index("ARCHIVE read slot=quicksave ") > log.index("INPUT frame=230 down F1")
+        and rows["paused"]["menu"] == "1"
+        and rows["resumed"]["menu"] == "0"
+        and distance(rows["original"], rows["away"]) > 100,
+        "A quick action interrupted the menu animation",
+    )
+    same_player(rows["away"], rows["resumed"])
+    same_player(rows["original"], rows["restored"])
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--binary", type=Path, default=BINARY)
@@ -83,6 +101,8 @@ def main():
         media = ROOT / ".local/refs" / path
         with tempfile.TemporaryDirectory(dir=out) as tmp:
             round_trip(args.binary, media, Path(tmp), out)
+        with tempfile.TemporaryDirectory(dir=out) as tmp:
+            quick_actions(args.binary, media, Path(tmp), out)
         with tempfile.TemporaryDirectory(dir=out) as tmp:
             profile = Path(tmp)
             saves = profile / "base/save"
@@ -115,7 +135,9 @@ def main():
                 script=script,
             )
         check(log)
-        print(f"PASS {edition} menu save/load and six slots from 1970 through 2106")
+        print(
+            f"PASS {edition} menu save/load, quick actions and six slots from 1970 through 2106"
+        )
 
 
 if __name__ == "__main__":
