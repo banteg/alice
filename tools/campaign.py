@@ -52,6 +52,7 @@ EASY = (
     "hedge3-exit.txt",
     "tower3-exit.txt",
     "grounds1-exit.txt",
+    "grounds2-exit.txt",
 )
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
@@ -132,6 +133,7 @@ ENCOUNTERS = {
     "hedge2": {"c_snark": 2},
     "tower2": {"c_snark": 4},
     "hedge3": {"c_boojum": 2, "c_clockwork": 2, "c_jabberspawn": 2},
+    "grounds2": {"cardguard_diamond": 1, "cardguard_spade": 5},
 }
 
 
@@ -621,6 +623,46 @@ def check_drawbridge(section, active):
     )
 
 
+def check_causeway(section, active):
+    before_exit = section.partition("EXIT request ")[0]
+    waves = re.findall(
+        r"^TRIGGER time=(\d+) entity=\d+ model=\*(\d+) thread=Spawner(\d+)$",
+        before_exit,
+        re.MULTILINE,
+    )
+    stop = watch_time(before_exit)
+    require(
+        [(model, name) for _, model, name in waves]
+        == [("29", "02"), ("30", "04"), ("31", "06"), ("32", "08")]
+        and int(waves[0][0])
+        < stop
+        < int(waves[1][0])
+        < stop + 20_000
+        <= int(waves[2][0]),
+        f"Expected the Watch over the second causeway ambush: {waves}",
+    )
+    # The outer trail passes all three super essences. An audio effect
+    # alone doesn't show that both vials were filled on the correct bank.
+    require(
+        before_exit.count("EFFECT sound/item/essence/super/mtespu.wav\n") == 3,
+        "Expected three super essence pickups on the causeway",
+    )
+    for wave, point in zip(
+        waves[1:],
+        [(1704, 4752, -704), (3992, 3800, -704), (6096, 1176, -640)],
+        strict=True,
+    ):
+        require(
+            any(
+                int(s["time"]) > int(wave[0])
+                and s["health"] == s["mana"] == "100"
+                and math.dist(vector(s), point) < 32
+                for s in active
+            ),
+            f"Missing full vials at {point}",
+        )
+
+
 def validate(text, rows, assisted, media=None):
     """Check the ordered handoffs and first active snapshot of each visit."""
     sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
@@ -698,6 +740,8 @@ def validate(text, rows, assisted, media=None):
                     check_clock_tower(section, active)
                 if level(target) == "grounds1":
                     check_drawbridge(section, active)
+                if level(target) == "grounds2":
+                    check_causeway(section, active)
                 pickups = {
                     "wforest$wforest_start1": ("Eyestaff_staff",),
                     "wchess1$wchess1_start1": ("mallet",),

@@ -14,6 +14,7 @@ from campaign import (
     EASY,
     MEDIUM,
     check_arena,
+    check_causeway,
     check_clock_tower,
     check_drawbridge,
     check_encounter,
@@ -432,6 +433,36 @@ class AutomationTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_drawbridge(bad, active)
+
+    def test_causeway_needs_every_wave_and_all_three_refills(self):
+        watch = (
+            "DEAD_TIME time=15000 seconds=20.000 events=12 animations=20\n"
+            "EFFECT sound/item/watch/use_watch.wav\n"
+        )
+        pickup = "EFFECT sound/item/essence/super/mtespu.wav\n"
+        waves = [
+            f"TRIGGER time={time} entity=97 model=*{28 + i} thread=Spawner0{2 * i}\n"
+            for i, time in enumerate([10000, 21000, 36000, 54000], 1)
+        ]
+        states = [
+            {"time": time, "health": "100", "mana": "100", "origin": xyz}
+            for time, xyz in zip(
+                ("33000", "47000", "61000"),
+                ("1704,4752,-704", "3992,3800,-704", "6096,1176,-640"),
+                strict=True,
+            )
+        ]
+        valid = waves[0] + watch + "".join(wave + pickup for wave in waves[1:])
+        check_causeway(valid, states)
+        for bad, active in (
+            (valid.replace(waves[1], ""), states),
+            (valid.replace("36000", "34000"), states),
+            (valid.replace(pickup, "", 1), states),
+            (valid, [states[0] | {"mana": "85"}, *states[1:]]),
+            (valid, [*states[:2], states[1] | {"time": "65000"}]),
+        ):
+            with self.assertRaises(ValueError):
+                check_causeway(bad, active)
 
     def test_water_requires_three_switches_and_completed_moves(self):
         rises = [

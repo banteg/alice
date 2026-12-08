@@ -1,0 +1,216 @@
+# Leave the collapsing entrance with the Jacks. Follow the path over the lava.
+1 down Escape
+3 up Escape
+12 down 6
+17 up 6
+33 down W
+38 press 1
+44 move -198 0
+53 move 109 0
+62 move 34 0
+71 move 111 0
+80 move 3 0
+89 move -64 0
+98 move -12 0
+107 move -67 0
+116 move -63 0
+125 move -142 0
+134 move -52 0
+
+# Round the first tree, clear the Diamond and Spade and pass the Magma Men.
+143 move -169 0
+152 move -67 0
+161 move -174 0
+170 move 8 0
+179 move 190 0
+188 move 65 0
+197 move -30 0
+206 move 124 0
+215 move -189 0
+224 move -45 0
+233 move 458 0
+242 move 87 0
+251 move 252 0
+260 move 127 0
+269 move 49 0
+278 move 113 0
+287 move 26 0
+296 move 121 0
+305 move 78 0
+314 move 39 0
+323 move 91 0
+332 move 20 0
+341 move 85 0
+350 move 37 0
+359 move -22 0
+368 move -56 0
+377 move -18 0
+386 move -280 0
+395 move -138 0
+404 move -294 0
+413 move 3 0
+422 move 1 0
+431 move -47 0
+440 move 48 0
+449 down Space
+449 move -1 0
+454 up Space
+458 move 2 0
+467 move 79 0
+476 move 163 0
+485 move 194 0
+494 move 273 0
+503 move -429 0
+512 move -147 0
+521 move -298 0
+530 move -91 0
+539 move 21 0
+548 move 26 0
+557 move 7 0
+566 move 161 0
+575 move 35 0
+584 move 127 0
+593 move 35 0
+602 move 19 0
+
+# Use the Watch before the second ambush. Take the northern loop to the first super essence.
+611 release 1
+611 move 52 0
+616 down 0
+622 up 0
+638 move 350 0
+642 press 1
+665 release 1
+673 move 34 0
+682 move 89 0
+691 move 459 0
+700 move 57 0
+709 move 96 0
+718 move 83 0
+727 move 11 0
+736 move 93 0
+745 move 18 0
+754 move -444 0
+763 move -330 0
+772 move 36 0
+781 move -8 0
+790 move -5 0
+799 move -89 0
+808 move -18 0
+817 move -255 0
+826 move -376 0
+835 move -16 0
+844 move -164 0
+853 move -5 0
+862 move 168 0
+871 move 68 0
+880 move -28 0
+889 move -53 0
+898 move -5 0
+907 move -41 0
+916 move -19 0
+925 move 83 0
+934 move 276 0
+943 move 38 0
+952 move 137 0
+961 move 83 0
+970 move 25 0
+979 move 46 0
+988 move -3 0
+997 move -114 0
+1006 move 725 0
+1015 move 72 0
+1024 move -18 0
+1033 move -52 0
+1042 move -89 0
+
+# Ready the Blunderbuss. Return south to meet the third wave on the bridge.
+1051 down 9
+1057 up 9
+1057 move 55 -18
+1077 move 660 0
+1103 move -260 0
+1142 move -390 0
+1168 move -460 -9
+1171 press 1
+1193 release 1
+
+# Follow the next bend to the second super essence and turn south at the wall.
+1202 move -521 0
+1210 move 51 0
+1218 move 3 0
+1226 move 3 0
+1234 move 32 0
+1242 down Space
+1242 move -2 0
+1247 up Space
+1250 move 150 0
+1258 move 290 0
+1266 move 171 0
+1274 move -65 0
+1282 move 49 0
+1290 move -304 0
+1298 move -136 0
+1306 move -507 0
+1314 move -93 0
+1322 move 223 0
+1330 move 81 0
+1338 move 74 0
+1346 move 153 0
+1354 move 26 0
+1362 move 65 0
+1370 move 28 0
+1378 move 495 0
+1386 move 185 0
+1394 move -208 0
+1402 move -321 0
+1410 move -18 0
+1418 move 109 0
+1426 move 637 0
+1434 move -50 36
+1471 move 210 0
+1514 move 100 0
+
+# Clear the last ambush. Follow the outer path to the eastern super essence.
+1552 move -100 0
+1575 move -660 0
+1605 move -100 0
+1609 press 1
+1629 release 1
+1640 move -179 0
+1664 move 1 0
+1672 move 46 0
+1680 move -5 0
+1688 move 100 0
+1696 move 99 0
+1704 move 4 0
+1712 move -46 0
+1720 move -15 0
+1728 move 57 0
+1736 move 98 0
+1744 move -5 0
+1752 move 151 0
+1760 move 41 0
+1768 move -1 0
+1776 move 10 0
+1784 move 32 0
+1792 move 215 0
+1800 move 24 0
+1808 move -51 0
+1816 move -26 0
+1824 move 4 0
+1832 move 8 0
+1840 move -2 -9
+
+# Slip past the Heart and run down the causeway to the Keep.
+1852 move 982 0
+1860 move 70 0
+1897 move -150 0
+1920 move 200 0
+1946 move -420 0
+1970 move -220 0
+1994 move -160 0
+2092 down Space
+2099 up Space
+2132 up W
+2194 sample facade-arrival
