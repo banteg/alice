@@ -47,7 +47,7 @@ python3 -m zipfile -e "$demo" "$work/demo"
 python3 tools/survey.py --source "$src" --demo "$work/demo" --disc "$disc" \
   --remaster "$remaster" --vc9 "$sdk" --jobs 5 --out "$work/survey"
 python3 tools/pair_candidates.py "$work/survey" > "$work/survey/pairs.tsv"
-for t in units renderer pairs linked link-issues string-calls; do
+for t in units renderer pairs linked link-issues string-calls player-events; do
   diff -u "analysis/$t.tsv" "$work/survey/$t.tsv"
 done
 python3 tools/probe_pmove.py --source "$src" --disc "$disc" \
@@ -83,6 +83,12 @@ The [link audit](link_audit.py) starts with the survey's unique candidates. It r
 [link-issues.tsv](../analysis/link-issues.tsv) lists each concrete disagreement and a representative site for each competing inference. An offset identifies the first byte of the operand relative to the source function. Changed literals are identified by their referring instruction so the table remains reproducible when the compiler expands `__DATE__`. The complete local `candidates.tsv` includes a `link_evidence` column.
 
 The search for constants checks both `.rdata` and `.data`, including zero-initialized tails. VC6 placed many strings in the latter. An anchored call verifies the destination address of that call. The destination's own body and outgoing references have their own grade. A relinked body alone cannot establish matching global layouts or runtime behavior.
+
+### Player events
+
+The [checker](player_events.py) reads the event and member-function pointers from the COFF `Player::Responses` array. VC6 stops initializing the static data halfway through the Holster pair. Its startup routine writes the rest of the array. All destination operands must imply the same table base, and the stores must cover the zero-filled tail in order. The disc and demo compile separate copies of `player.cpp` to account for the different response lists. The rest of the VC6 game objects are shared.
+
+VC9 initializes the entire array statically. To locate it in the 2011 image the checker uses the ordered event names and terminating null pair. It ignores all callback addresses during the search. In each build the checker reads the object and name at the original calls to the event constructor and requires a single constructor destination. A `located` [callback](../analysis/player-events.tsv) has the same address in the independent code survey. An `observed` callback has only the table's evidence. The reference grades of each callback body remain separate.
 
 ### String comparisons in the 2000 images
 

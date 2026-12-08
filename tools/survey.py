@@ -22,7 +22,8 @@ from pathlib import Path
 
 from alias_evidence import compare_aliases
 from link_audit import Evidence, audit, contributions, image_parts
-from match_overlays import renderer_source, vc6_compatibility
+from match_overlays import renderer_source, vc6_compatibility, vc6_player_events
+from player_events import declarations, verify_player_events
 from probe_pmove import ROOT, coff, image, u32, verify
 
 REV = "9266deaeffdd553f525b863ee0f1ca5936e5c6d0"
@@ -388,6 +389,7 @@ def scan(build, module, data, objects, ledger, details, links, issues, strings):
         size,
         flush=True,
     )
+    return located, image_sections
 
 
 def compare_renderer(library, objects, path):
@@ -482,11 +484,15 @@ def main():
         (args.out / "linked.tsv").open("w") as summaries,
         (args.out / "link-issues.tsv").open("w") as findings,
         (args.out / "string-calls.tsv").open("w") as calls,
+        (args.out / "player-events.tsv").open("w") as responses,
     ):
-        ledger, details, links, issues, strings = [
+        ledger, details, links, issues, strings, events = [
             csv.writer(f, delimiter="\t", lineterminator="\n")
-            for f in [units, rows, summaries, findings, calls]
+            for f in [units, rows, summaries, findings, calls, responses]
         ]
+        events.writerow(
+            ["build", "slot", "event", "object", "method", "callback", "target"]
+        )
         strings.writerow(["build", "module", "symbol", "address", "references"])
         links.writerow(
             [
@@ -577,6 +583,7 @@ def main():
                     renderer_source(stage)
                 else:
                     vc6_compatibility(stage, args.vc9)
+                    vc6_player_events(stage, demo=not args.disc)
                 for mod in PROJECTS:
                     objects = compile_project(args, stage, mod, vc9)
                     if not any(b for _, b in objects):
@@ -594,7 +601,18 @@ def main():
                         data = load(path, build, name)
                         if build == "demo-2000" and mod == "alice":
                             compare_aliases(data, dict(objects)["alias.c"])
-                        scan(
+                        # The demo registers eleven fewer player events. Keep
+                        # the other 82 game units identical to the disc build.
+                        if build == "demo-2000" and mod == "fgamex86" and args.disc:
+                            vc6_player_events(stage, demo=True)
+                            (demo_player,) = compile_project(
+                                args, stage, mod, False, unit="player"
+                            )
+                            objects = [
+                                demo_player if item[0] == "player.cpp" else item
+                                for item in objects
+                            ]
+                        located, regions = scan(
                             build,
                             mod,
                             data,
@@ -605,6 +623,15 @@ def main():
                             issues,
                             strings,
                         )
+                        if mod == "fgamex86":
+                            verify_player_events(
+                                build,
+                                dict(objects)["player.cpp"],
+                                located,
+                                regions,
+                                declarations(stage / "src/fgame"),
+                                events,
+                            )
 
 
 if __name__ == "__main__":

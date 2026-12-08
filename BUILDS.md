@@ -43,9 +43,21 @@ The [link audit](tools/link_audit.py) reconstructs the bytes of individual contr
 
 For 2011 that gives **1,032 distinct starts and 103,700 bytes**. The [results](analysis/linked.tsv) separate another tier where several addresses contain the right literal bytes, or two or more independent callers imply the same target. Including those weaker observations brings the 2011 total to 4,434 starts. A matching call operand establishes where that call goes. Each callee needs its own check. The renderer library is compared separately and overlaps the engine.
 
-The [disagreements](analysis/link-issues.tsv) still include initialization routines with the wrong class names and conflicting player event targets on disc. The 2011 audit found no conflicting code targets and one changed literal, the build date in `Player::GameVersion`. Many addresses remain singly referenced or inferred. See [the evidence grades](tools/README.md#link-evidence) and the individual results in `build/match/candidates.tsv` after running `just match`.
+No call now contradicts an independently located target in this survey. The [disagreements](analysis/link-issues.tsv) still include class initializers with the wrong names and ambiguous address assignments. The only changed literal in the 2011 audit was the build date in `Player::GameVersion`. Many addresses remain singly referenced or inferred. See [the evidence grades](tools/README.md#link-evidence) and the individual results in `build/match/candidates.tsv` after running `just match`.
 
 The [demo overlay](tools/match_overlays.py) restores the `demo` directory, `music/intro`, joystick threshold 0.15 and four diagnostic calls. In `FS_ReadFileEx`, the journal messages at offsets `0xec` and `0x227` call `Com_DPrintf`. The cache hit still uses `Com_Printf`. The recursion warning in `CL_Shutdown` and winding coordinates in `pw` use CRT `printf` at `0x004e766f`. The [survey](tools/survey.py) checks the selected stdout stream and three shared calls against the `fprintf` destination used by OpenGL logging. The masked instructions alone could not distinguish any of these choices.
+
+### Player events
+
+All **298 player registrations** in the [three arrays](analysis/player-events.tsv) agree with the script names in the original DLLs. The disc and remaster register the same 103 events in different orders. The demo registers 92. Rebuilding the smaller demo initializer gained a 672-byte candidate at `0x100dfb00`. Reordering the disc assignments resolved ten conflicts with known function addresses.
+
+| Image | Player table | Names checked | Callbacks also located by code |
+|---|---|---:|---:|
+| 2000 demo | `0x101b1bf0` | 92 | 66 |
+| 2000 disc | `0x101ccb70` | 103 | 73 |
+| 2011 | `0x101a9d20` | 103 | 82 |
+
+For the remaining 77 rows we know the address the game calls for a named event. The reconstructed function still needs an independent match. [How the arrays were recovered](tools/README.md#player-events).
 
 ### Which comparison routine did the game use?
 

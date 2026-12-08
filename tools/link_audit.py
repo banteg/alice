@@ -86,13 +86,12 @@ class Contribution:
         )
 
 
-def contributions(unit, data):
-    """Yield the same single-entry .text sections used by the candidate survey."""
+def object_parts(data):
+    """Read i386 symbols by original index, skipping auxiliary records."""
     machine, count, _, table, ns, opt, _ = unpack_from("<HHIIIHH", data)
     if machine != 0x14C or opt:
         raise ValueError("expected i386 COFF")
     symbols = {}
-    entries = defaultdict(list)
     i = 0
     while i < ns:
         raw, value, section, ty, storage, aux = unpack_from(
@@ -103,10 +102,17 @@ def contributions(unit, data):
             raw = data[start : data.index(b"\0", start)]
         sym = Symbol(raw.rstrip(b"\0").decode("latin1"), value, section, ty, storage)
         symbols[i] = sym
-        if section > 0 and value == 0 and ty == 32:
-            entries[section].append(sym)
         i += 1 + aux
-    parts = list(sections(data, 20, count))
+    return symbols, list(sections(data, 20, count))
+
+
+def contributions(unit, data):
+    """Yield the same single-entry .text sections used by the candidate survey."""
+    symbols, parts = object_parts(data)
+    entries = defaultdict(list)
+    for sym in symbols.values():
+        if sym.section > 0 and sym.value == 0 and sym.type == 32:
+            entries[sym.section].append(sym)
     for idx, (seg, _, code, reloc, nr) in enumerate(parts, 1):
         if seg != b".text" or len(entries[idx]) != 1:
             continue

@@ -3,6 +3,7 @@
   "target": "macOS · Apple silicon",
   "focus": "Resolve the remaining renderer differences and check linked code against the retail images.",
   "milestones": [
+    ["player-events", "Player event registrations", "verified", "All 298 entries in the three game DLLs agree with original script names. The independent code search located 221 of the callbacks. The demo has 11 fewer entries than the disc.", "just match"],
     ["pad-exit", "Gamepad through the village", "verified", "A virtual gamepad started on medium, crossed the gap and held the stick through the first exit. Both editions arrived with 85 health and continued from the autosave with a new pad. Release and ASan also checked that mouse sensitivity leaves stick speed alone.", "just controller"],
     ["vc6-strings", "2000 string comparisons", "verified", "176 call sites select the original CRT routines in the VC6 comparison build. All 18 entry points in the demo engine and four DLLs passed 1,179,648 single-byte comparisons and 774 prefix cases.", "just strings"],
     ["linked-bodies", "Relinked function bodies", "verified", "1,032 distinct 2011 starts match with every operand filled in across the engine, game and client. The audit separates repeated data, inferred addresses and conflicting targets.", "just match"],

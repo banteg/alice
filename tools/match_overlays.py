@@ -140,6 +140,63 @@ def demo_aliases(root):
     )
 
 
+def vc6_player_events(stage, demo):
+    """Arrange whole event/handler pairs in the order used by each 2000 DLL."""
+    path = stage / "src/fgame/player.cpp"
+    source = path.read_bytes()
+    anchor = b"\t{ &EV_Player_KnifeAttack, &Player::KnifeAttackEvent },\n"
+    start = source.index(anchor) + len(anchor)
+    end = source.index(b"\t{ &EV_Player_CheshireCatHelp,", start)
+    entries = source[start:end].splitlines(keepends=True)
+    indexed = {
+        line.split(b"&EV_Player_")[1].split(b",")[0].decode(): line for line in entries
+    }
+    disc = [
+        "IceWandAttack",
+        "JacksAttack",
+        "ClearThermal",
+        "ClearCatMessage",
+        "ChessPuzzle",
+        "BossLevel",
+        "KillAllDemons",
+        "DeadTime",
+        "SetLastFiredTime",
+        "DeadTimeWatch",
+        "JacksSecondaryAttack",
+        "MalletAttack",
+        "EyestaffBeamStop",
+        "EyestaffSkyAttack",
+        "EyestaffSkyStop",
+        "InQueen2",
+        "SwimsInWater",
+        "HasMockTurtleShell",
+        "RestoreWeapon",
+        "Stealth",
+        "StealthToggle",
+    ]
+    if len(entries) != len(disc) or set(indexed) != set(disc):
+        raise ValueError("Unexpected player response block")
+    order = (
+        [
+            "ClearThermal",
+            "ClearCatMessage",
+            "ChessPuzzle",
+            "DeadTime",
+            "SetLastFiredTime",
+            "BossLevel",
+            "MalletAttack",
+            "SwimsInWater",
+            "HasMockTurtleShell",
+            "RestoreWeapon",
+        ]
+        if demo
+        else disc
+    )
+    path.write_bytes(
+        source[:start] + b"".join(indexed[key] for key in order) + source[end:]
+    )
+
+
 def demo_engine(root):
     # These anchors are exclusive to the 2000 engine. Only the demo has an
     # accessible reference for these functions. Leave VC9 and the port alone.
