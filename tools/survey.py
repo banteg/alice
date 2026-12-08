@@ -21,6 +21,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import confirmed
+import renderer_debug
 import vtables
 from alias_evidence import compare_aliases
 from call_targets import follow_calls, registered_check
@@ -161,6 +162,13 @@ def project(stage, module, vc9):
         ]
         if vc9:
             flags += ["/EHsc", "/GS-", "/D_VC80_UPGRADE=0x0600"]
+            # Keep C13 records in each local object. The renderer library's
+            # /Zi records point at a separate type server we do not have.
+            if module == "alice" and (
+                "/renderer/" in rel
+                or Path(rel).name in {"win_gamma.c", "win_glimp.c", "win_qgl.c"}
+            ):
+                flags.append("/Z7")
         else:
             flags += ["/GX"]
             if rel.endswith("/tr_draw.c"):
@@ -524,6 +532,7 @@ def compare_renderer(library, objects, path):
     counts = Counter()
     resolved_counts = Counter()
     label_count = 0
+    pairs = []
     with path.open("x") as out:
         writer = csv.writer(out, delimiter="\t", lineterminator="\n")
         writer.writerow(
@@ -541,6 +550,8 @@ def compare_renderer(library, objects, path):
             if not any(contributions(member, original)):
                 continue
             [(unit, rebuilt)] = by_stem[Path(member).stem]
+            if rebuilt:
+                pairs.append((member, original, rebuilt))
             compiler = 0x00847809 if unit.endswith(".cpp") else 0x00837809
             before, _ = coff(original, compiler)
             after = coff(rebuilt, compiler)[0] if rebuilt else {}
@@ -576,6 +587,7 @@ def compare_renderer(library, objects, path):
                 counts[result] += 1
                 label_count += local
                 resolved_counts[checked] += 1
+    renderer_debug.report(pairs, path.parent)
     print("renderer pre-link", dict(counts), flush=True)
     print(
         "renderer resolved",

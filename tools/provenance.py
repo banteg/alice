@@ -12,6 +12,7 @@ from struct import unpack_from
 
 from probe_pmove import ROOT, sections
 from references import LOCAL
+from renderer_debug import subsections
 from survey import REV, archive_members, load, union
 
 SDK = "445026040df3131e5ee696b1675370269b363818"
@@ -126,19 +127,11 @@ def checksums(blocks):
     """Read C13 file checksums via byte offsets into the object's string table."""
     tables = {}
     for block in blocks:
-        if block[:4] != b"\x04\0\0\0":
-            raise ValueError("expected CodeView C13")
-        p = 4
-        while p < len(block):
-            kind, length = unpack_from("<II", block, p)
-            p += 8
-            if p + length > len(block):
-                raise ValueError("truncated CodeView subsection")
+        for kind, _, payload in subsections(block):
             if kind in (0xF3, 0xF4):
                 if kind in tables:
                     raise ValueError("duplicate CodeView table")
-                tables[kind] = block[p : p + length]
-            p += (length + 3) & ~3
+                tables[kind] = payload
     if tables.keys() != {0xF3, 0xF4}:
         raise ValueError("missing CodeView file tables")
     names, records = tables[0xF3], tables[0xF4]
