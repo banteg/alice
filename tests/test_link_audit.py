@@ -7,6 +7,7 @@ from struct import pack
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from call_targets import Callee, follow_calls, registered_check
+from confirmed import Metadata, summarize
 from link_audit import Contribution, Evidence, Reference, Region, Symbol, audit
 from probe_pmove import DIR32, REL32
 
@@ -29,6 +30,79 @@ def compare(text, located, ro=b"", rw=b"", zero=0):
             b".data": Region(DATA + 4096, rw, len(rw) + zero),
         },
     )
+
+
+class MetadataTests(unittest.TestCase):
+    def setUp(self):
+        self.metadata = Metadata()
+        self.metadata.bind("object", DATA)
+        self.metadata.bind("method", BASE, entry="virtual")
+        # mov eax, object+4; ret
+        self.code = b"\xb8" + pack("<I", DATA + 4) + b"\xc3"
+        self.parts = {b".text": Region(BASE, self.code, len(self.code))}
+
+    def method(self, name="method", *, storage=2, unit="a.cpp", tail=b"\xc3"):
+        target = Symbol("object", 0, 0, 0, storage)
+        return body(
+            name,
+            b"\xb8" + pack("<I", 4) + tail,
+            [Reference(1, DIR32, target)],
+            unit=unit,
+        )
+
+    def compare(self, located=(), called=(), copies=(), fixups=True):
+        return list(
+            self.metadata.compare(
+                located, called, {"method": copies}, self.parts, lambda *_: fixups
+            )
+        )
+
+    def test_address_addend_and_same_body_by_three_routes(self):
+        f = self.method()
+        called = [(f, Callee(BASE, 1, "unresolved"))]
+        (row,) = self.compare([(f, BASE)], called, [f])
+        self.assertEqual(
+            row, ["0x00401000", 6, "search", "a.cpp", "method", "object=0x00430000"]
+        )
+        self.assertEqual(self.compare(called=called, copies=[f])[0][2], "call")
+        self.assertEqual(self.compare(copies=[f])[0][2], "virtual")
+
+    def test_external_only_all_copies_and_body_bytes(self):
+        f = self.method()
+        other = self.method(unit="b.cpp", tail=b"\xcc")
+        for copies in ([other], [f, other], [self.method(storage=3)]):
+            self.assertEqual(self.compare(copies=copies), [])
+        self.assertEqual(self.compare(copies=[f], fixups=False), [])
+        self.assertEqual(self.compare(copies=[self.method(tail=b"\xc3\x90")]), [])
+
+    def test_disagreements_cannot_be_used_as_anchors(self):
+        self.metadata.bind("object", DATA)
+        with self.assertRaisesRegex(ValueError, "Conflicting metadata"):
+            self.metadata.bind("object", DATA + 4)
+        self.parts[b".text"] = Region(BASE, b"\xb8" + pack("<I", DATA) + b"\xc3", 6)
+        self.assertEqual(self.compare(copies=[self.method()]), [])
+        with self.assertRaisesRegex(ValueError, "contradicts"):
+            self.compare([(self.method(), BASE)])
+
+    def test_overlap_and_shared_addresses(self):
+        stages = {
+            "search": {(0, 10), (20, 10)},
+            "call": {(2, 3), (20, 10)},
+            "virtual": {(0, 20)},
+            "metadata": {(0, 20), (22, 10)},
+        }
+        rows = list(summarize(stages))
+        self.assertEqual(rows[1], ["call", 2, 1, 0, 3, 20])
+        self.assertEqual(rows[3], ["virtual", 1, 0, 10, 3, 30])
+        self.assertEqual(rows[4], ["metadata", 2, 1, 2, 4, 32])
+
+    def test_initializer_cannot_supply_its_own_operands(self):
+        f = self.method()
+        for start in (BASE - 1, BASE, BASE + 1, BASE + 5):
+            self.metadata.initializers = {(start, start + 2)}
+            self.assertEqual(self.compare([(f, BASE)]), [])
+        self.metadata.initializers = {(BASE - 4, BASE), (BASE + 6, BASE + 7)}
+        self.assertEqual(len(self.compare([(f, BASE)])), 1)
 
 
 class RegistrationTests(unittest.TestCase):

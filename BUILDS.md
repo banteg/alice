@@ -114,6 +114,18 @@ Of the 281 complete comparisons, **184 starts and 2,750 bytes** are additional t
 
 The virtual table predicted the address of `UIMultiLineEdit::Draw` before the code search could identify it. Inlining the two differences used for text width and selection length in the temporary VC9 source reproduced all 1,960 fixed bytes at `0x004cd260`. Of its 52 relocations, 32 resolve independently and 20 use other callers as evidence. This 2,168-byte body belongs to the corroborated tier.
 
+### How much linked code has a complete comparison?
+
+The [combined count](analysis/confirmed.tsv) includes a function only after the checker compares the entire body with every operand resolved. It counts a shared address once per image and takes the union of the byte ranges. The [last pass](tools/README.md#combined-coverage) uses class, event and virtual table addresses to resolve more operands, excluding the initialization code that supplied those addresses.
+
+| Build | Engine starts | Client starts | Game starts | Total starts | Bytes |
+|---|---:|---:|---:|---:|---:|
+| 2000 demo | 549 | 152 | 692 | 1,393 | 112,200 |
+| 2000 disc | Unknown | 152 | 713 | 865 | 60,067 |
+| 2011 | 794 | 182 | 1,302 | 2,278 | 130,484 |
+
+In 2011, the virtual tables supply 184 new addresses and complete comparisons for 12 previously located functions. The [additional operands](analysis/metadata.tsv) then account for **414 more starts and 10,935 bytes** after removing overlap. These counts depend on the identification of callers and C++ records. The separate 1,032-start result above uses only the original search and its independent targets. Neither count measures the fraction of the game that is playable.
+
 ### Player events
 
 All **298 player registrations** in the [three arrays](analysis/player-events.tsv) agree with the script names in the original DLLs. The disc and remaster register the same 103 events in different orders. The demo registers 92. Rebuilding the smaller demo initializer gained a 672-byte candidate at `0x100dfb00`. Reordering the disc assignments resolved ten conflicts with known function addresses.

@@ -17,12 +17,14 @@ import xml.etree.ElementTree as ET
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 
+import confirmed
 import vtables
 from alias_evidence import compare_aliases
 from call_targets import follow_calls, registered_check
+from confirmed import union
 from game_classes import HEADER as CLASS_HEADER
 from game_classes import verify_classes
 from game_events import HEADER as EVENT_HEADER
@@ -102,14 +104,6 @@ def matcher(data, region):
         return hit
 
     return len(text), find, correct_fixups
-
-
-def union(spans):
-    end = total = 0
-    for start, size in sorted(spans):
-        total += max(0, start + size - max(start, end))
-        end = max(end, start + size)
-    return total
 
 
 def project(stage, module, vc9):
@@ -456,13 +450,14 @@ def scan(
         size,
         flush=True,
     )
-    check = None
-    if module in PROJECTS and (build, module) != ("disc-2000", "alice"):
-        check = registered_check(
-            located, definitions, exact, image_sections, correct_fixups
-        )
+    if module not in PROJECTS or (build, module) == ("disc-2000", "alice"):
+        return None
+    check = registered_check(
+        located, definitions, exact, image_sections, correct_fixups
+    )
+    metadata = confirmed.Metadata()
     if vtable_writers:
-        vtables.verify(
+        info, methods = vtables.verify(
             module,
             objects,
             located,
@@ -472,7 +467,16 @@ def scan(
             correct_fixups,
             *vtable_writers,
         )
-    return located, image_sections, check
+        for name, address in info.items():
+            metadata.bind(name, address)
+        for name, address in methods.items():
+            metadata.bind(name, address, entry="virtual")
+    calls = [(body, called[i]) for i, body in pending if i in called]
+    # Defer the independent retry until all class and event checks are done.
+    retry = partial(
+        metadata.compare, located, calls, definitions, image_sections, correct_fixups
+    )
+    return located, image_sections, check, metadata, retry
 
 
 def compare_renderer(library, objects, path):
@@ -573,7 +577,10 @@ def main():
         (args.out / "responses.tsv").open("w") as handlers,
         (args.out / "vtables.tsv").open("w") as tables,
         (args.out / "virtual-methods.tsv").open("w") as virtuals,
+        (args.out / "metadata.tsv").open("w") as extra,
     ):
+        additional = csv.writer(extra, delimiter="\t", lineterminator="\n")
+        additional.writerow(confirmed.HEADER)
         vtable_writers = (
             csv.writer(tables, delimiter="\t", lineterminator="\n"),
             csv.writer(virtuals, delimiter="\t", lineterminator="\n"),
@@ -735,7 +742,7 @@ def main():
                                 replacements.get(name, (name, obj))
                                 for name, obj in objects
                             ]
-                        located, regions, check = scan(
+                        result = scan(
                             build,
                             mod,
                             data,
@@ -749,10 +756,19 @@ def main():
                             # The client disables RTTI for every C++ file.
                             vtable_writers if vc9 and mod != "cgamex86" else None,
                         )
-                        if check is None:
+                        if result is None:
                             continue
+                        located, regions, check, metadata, retry = result
                         registered = verify_classes(
-                            build, mod, objects, located, regions, data, classes, check
+                            build,
+                            mod,
+                            objects,
+                            located,
+                            regions,
+                            data,
+                            classes,
+                            check,
+                            metadata,
                         )
                         verify_events(
                             build,
@@ -765,7 +781,10 @@ def main():
                             registered,
                             game_events,
                             check,
+                            metadata,
                         )
+                        for row in retry():
+                            additional.writerow([build, mod, *row])
                         if mod == "fgamex86":
                             verify_player_events(
                                 build,
@@ -775,6 +794,8 @@ def main():
                                 declarations(stage / "src/fgame"),
                                 events,
                             )
+
+    confirmed.coverage(args.out)
 
 
 if __name__ == "__main__":

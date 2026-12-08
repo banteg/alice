@@ -47,7 +47,7 @@ python3 -m zipfile -e "$demo" "$work/demo"
 python3 tools/survey.py --source "$src" --demo "$work/demo" --disc "$disc" \
   --remaster "$remaster" --vc9 "$sdk" --jobs 5 --out "$work/survey"
 python3 tools/pair_candidates.py "$work/survey" > "$work/survey/pairs.tsv"
-for t in units renderer pairs linked link-issues string-calls player-events callees classes responses vtables virtual-methods; do
+for t in units renderer pairs linked link-issues string-calls player-events callees classes responses vtables virtual-methods metadata confirmed; do
   diff -u "analysis/$t.tsv" "$work/survey/$t.tsv"
 done
 python3 tools/probe_pmove.py --source "$src" --disc "$disc" \
@@ -123,6 +123,12 @@ The VC9 engine and game supply runtime type information (RTTI). The client disab
 The [table inventory](../analysis/vtables.tsv) checks contiguous code pointers, the end of each table, and consistent target addresses for shared methods. A slot gets its proposed method name from the compiler's order. Where the code search located that method independently, its address must agree. Each [method](../analysis/virtual-methods.tsv) lists its first table and zero-based slot, total uses and the body comparison at the original address. This check resolves operands from the primary search and from the decoded metadata. It never feeds an inferred address back into the primary search.
 
 MSVC declares some deleting destructors as weak externals with a library search and a fallback symbol. If the project lacks the requested definition, the checker compares the named fallback and marks it explicitly. A match there establishes the fallback bytes at that address. It cannot identify the library selected by the linker. The CRT `__purecall` entry has no project body and stays external.
+
+### Combined coverage
+
+The [final pass](confirmed.py) uses the class records, event arrays and virtual tables as an address book for previously unresolved external symbols. It compares each complete body again, checking its fixups, fixed bytes and every relocated operand. It excludes instructions that supplied the class registrations or populated event arrays. No address inferred from this pass can become evidence for another result. [metadata.tsv](../analysis/metadata.tsv) gives the entry source and the additional targets used for each successful comparison. Some were already checked as virtual methods.
+
+[confirmed.tsv](../analysis/confirmed.tsv) joins these results with the initial `fixed` and `anchored` candidates, direct callees and complete comparisons at registered and virtual addresses. Within each image, the five steps accumulate distinct starts and the union of their byte ranges. `added_starts` counts previously unverified bodies, including bodies that had a tentative search address. `spans` counts distinct address and length pairs for that step before removing overlap with earlier steps. The library overlaps the 2011 engine and is excluded. Zeroes for the on-disc 2000 engine mean there was no comparable code image.
 
 ### Player events
 

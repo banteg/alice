@@ -73,6 +73,8 @@ def compiled_stores(body, table):
             return value
         if value:
             raise ValueError("Non-zero addend on response value")
+        if ref.symbol.storage != 2:
+            raise ValueError("Expected external response symbol")
         return ref.symbol.name
 
     writes, end = decode_stores(body.code, 0, read)
@@ -105,6 +107,8 @@ def table_fields(obj, parts, symbols, table, stores):
         if begin <= off < end:
             if kind != DIR32 or off % 4 or off - begin in static:
                 raise ValueError("Unexpected response relocation")
+            if symbols[index].storage != 2:
+                raise ValueError("Expected external response symbol")
             static[off - begin] = symbols[index].name
     if stores and (
         sorted(stores) != list(range(min(stores), size, 4))
@@ -192,10 +196,10 @@ def original_stores(text, fixups, sites, offsets, base):
     # All of these VC6 initializers start on a 16-byte boundary and issue
     # their first absolute store in the first 16 bytes.
     entry = min(sites[a][0] for a in addresses) & ~15
-    writes, _ = decode_stores(text.raw, entry - text.start, read)
+    writes, end = decode_stores(text.raw, entry - text.start, read)
     if writes.keys() != addresses:
         raise ValueError(f"Unexpected response destinations at {entry:#x}")
-    return {a - base: v for a, v in writes.items()}, entry
+    return {a - base: v for a, v in writes.items()}, (entry, text.start + end)
 
 
 def table_words(text, data, fixups, sites, table, base, *, shared_end=False):
@@ -255,7 +259,17 @@ def event_name(symbol):
 
 
 def verify_events(
-    build, module, root, objects, located, regions, binary, classes, writer, check
+    build,
+    module,
+    root,
+    objects,
+    located,
+    regions,
+    binary,
+    classes,
+    writer,
+    check,
+    metadata,
 ):
     tables, thunks = compiled_tables(objects)
     text, data = regions[b".text"], regions[b".data"]
@@ -283,11 +297,12 @@ def verify_events(
         shared = key == "Emitter" and build.endswith("-2000")
         if shared and base + table.size - 8 != classes["PuffDaddy"].table:
             raise ValueError("Expected adjacent 2000 Emitter and PuffDaddy tables")
-        words, entry = table_words(
+        words, initializer = table_words(
             text, data, fixups, sites, table, base, shared_end=shared
         )
-        if entry is not None:
-            initializers.add(entry)
+        if initializer is not None:
+            metadata.initializers.add(initializer)
+            initializers.add(initializer)
         expected = table.static | table.stores
         for pos in range(0, table.size - 8, 8):
             obj = words[pos]
@@ -300,6 +315,9 @@ def verify_events(
             method, verdict = verify_callback(
                 expected.get(pos + 4), callback, known, thunks, text
             )
+            metadata.bind(expected[pos], obj)
+            if callback:
+                metadata.bind(expected[pos + 4], callback, entry="registration")
             results[verdict] += 1
             writer.writerow(
                 [
@@ -312,7 +330,7 @@ def verify_events(
                     method,
                     f"0x{callback:08x}",
                     verdict,
-                    f"0x{entry:08x}" if pos + 4 in table.stores else "-",
+                    f"0x{initializer[0]:08x}" if pos + 4 in table.stores else "-",
                     *check(expected.get(pos + 4), callback),
                 ]
             )

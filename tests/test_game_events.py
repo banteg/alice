@@ -44,7 +44,7 @@ class ResponseTests(unittest.TestCase):
 
     def test_static_event_runtime_handler_and_reordered_stores(self):
         fields, entry = self.read()
-        self.assertEqual(entry, TEXT)
+        self.assertEqual(entry, (TEXT, TEXT + len(self.code)))
         self.assertEqual(fields, {0: 0x3450, 4: TEXT + 30, 8: 0, 12: 0})
 
     def test_fixed_base_store_index_and_duplicate(self):

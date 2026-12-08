@@ -265,4 +265,4 @@ def verify(module, objects, located, parts, definitions, called, fixups, writer,
         dict(Counter(results.values())),
         flush=True,
     )
-    return info | methods
+    return info, methods

@@ -52,6 +52,7 @@ class Definition(NamedTuple):
 class Registration(NamedTuple):
     definition: Definition
     init: int
+    end: int
     info: int
     table: int
     factory: int
@@ -108,7 +109,9 @@ def registrations(text, data, strings, fixups, ctor):
             string_at(strings, alias) if alias else None,
             size,
         )
-        found[key] = Registration(definition, start, info, table, factory)
+        found[key] = Registration(
+            definition, start, text.start + match.end(), info, table, factory
+        )
     return found
 
 
@@ -133,6 +136,8 @@ def compiled_entry(match, refs, sections):
         actual, sym = refs[match.start(i) + 1]
         if kind != actual or len(match[i]) != 5 or integer(match[i]):
             raise ValueError(f"Unexpected registration operand for {sym.name}")
+        if i in (2, 3, 7) and sym.storage != 2:
+            raise ValueError(f"Expected an external class symbol for {sym.name}")
         return sym
 
     def literal(i):
@@ -160,7 +165,9 @@ def compiled_entry(match, refs, sections):
     )
 
 
-def verify_classes(build, module, objects, located, regions, binary, writer, check):
+def verify_classes(
+    build, module, objects, located, regions, binary, writer, check, metadata
+):
     known = defaultdict(set)
     for body, address in located:
         if body.entry.storage == 2:
@@ -204,6 +211,10 @@ def verify_classes(build, module, objects, located, regions, binary, writer, che
                 f"{build} {name} factory does not match {entry.factory:#x}"
             )
         count += bool(candidate)
+        metadata.initializers.add((entry.init, entry.end))
+        metadata.bind(f"?ClassInfo@{name}@@2VClassDef@@A", entry.info)
+        metadata.bind(match.table, entry.table)
+        metadata.bind(match.factory, entry.factory, entry="registration")
         writer.writerow(
             [
                 build,
