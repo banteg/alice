@@ -1,6 +1,10 @@
 // Small, opt-in harness for the real SDL event queue. Commands go through the
 // normal console parser. No player, camera or game state is written here.
+#ifdef ALICE_AUTOMATION
+#include "server.h"
+#else
 #include "q_shared.h"
+#endif
 #include "client.h"
 #include "host.h"
 #include "gamepad.h"
@@ -71,10 +75,21 @@ void ReplayReportModels(int frame) {
         if (es->modelindex <= 0 || es->modelindex >= MAX_MODELS) continue;
         const char *name = CL_ConfigString(CS_MODELS + es->modelindex);
         if (!name || !*name) continue;
-        printf("MODEL frame=%d entity=%d parent=%d origin=%.3f,%.3f,%.3f angles=%.3f,%.3f,%.3f anim=%d pose=%d name=%s\n",
+        printf("MODEL frame=%d entity=%d parent=%d origin=%.3f,%.3f,%.3f angles=%.3f,%.3f,%.3f anim=%d pose=%d",
                frame, es->number, es->parent, es->netorigin[0], es->netorigin[1],
                es->netorigin[2], es->netangles[0], es->netangles[1], es->netangles[2],
-               es->anim, es->frame, name);
+               es->anim, es->frame);
+        // Attached models send a local offset. Report the local game's current
+        // collision origin separately when the same attachment is still live.
+        if (es->parent != ENTITYNUM_NONE && sv.state == SS_GAME && sv.gentities &&
+            es->number >= 0 && es->number < sv.num_entities) {
+            const gentity_t *ent = SV_GentityNum(es->number);
+            if (ent->inuse && ent->s.number == es->number &&
+                ent->s.modelindex == es->modelindex && ent->s.parent == es->parent)
+                printf(" world=%.3f,%.3f,%.3f", ent->currentOrigin[0],
+                       ent->currentOrigin[1], ent->currentOrigin[2]);
+        }
+        printf(" name=%s\n", name);
     }
 }
 
