@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
+import vtables
 from alias_evidence import compare_aliases
 from call_targets import follow_calls, registered_check
 from game_classes import HEADER as CLASS_HEADER
@@ -291,7 +292,17 @@ def string_calls(build, module, located, region, writer):
 
 
 def scan(
-    build, module, data, objects, ledger, details, links, issues, strings, callees
+    build,
+    module,
+    data,
+    objects,
+    ledger,
+    details,
+    links,
+    issues,
+    strings,
+    callees,
+    vtable_writers=None,
 ):
     image_sections = image_parts(data)
     size, find, correct_fixups = matcher(data, image_sections[b".text"])
@@ -306,7 +317,7 @@ def scan(
         spans = set()
         for body in contributions(unit, obj):
             name = body.entry.name
-            if module == "fgamex86" and body.entry.storage == 2:
+            if body.entry.storage == 2 and (module == "fgamex86" or vtable_writers):
                 definitions[name].append(body)
             length, parts, absolute = body.signature()
             result = find(length, parts, absolute)
@@ -449,6 +460,17 @@ def scan(
         check = registered_check(
             located, definitions, exact, image_sections, correct_fixups
         )
+    if vtable_writers:
+        vtables.verify(
+            module,
+            objects,
+            located,
+            image_sections,
+            definitions,
+            exact,
+            correct_fixups,
+            *vtable_writers,
+        )
     return located, image_sections, check
 
 
@@ -548,7 +570,15 @@ def main():
         (args.out / "callees.tsv").open("w") as destinations,
         (args.out / "game-classes.tsv").open("w") as registrations,
         (args.out / "game-events.tsv").open("w") as handlers,
+        (args.out / "vtables.tsv").open("w") as tables,
+        (args.out / "virtual-methods.tsv").open("w") as virtuals,
     ):
+        vtable_writers = (
+            csv.writer(tables, delimiter="\t", lineterminator="\n"),
+            csv.writer(virtuals, delimiter="\t", lineterminator="\n"),
+        )
+        vtable_writers[0].writerow(vtables.TABLE_HEADER)
+        vtable_writers[1].writerow(vtables.METHOD_HEADER)
         game_events = csv.writer(handlers, delimiter="\t", lineterminator="\n")
         game_events.writerow(EVENT_HEADER)
         classes = csv.writer(registrations, delimiter="\t", lineterminator="\n")
@@ -714,6 +744,8 @@ def main():
                             issues,
                             strings,
                             callees,
+                            # The client disables RTTI for every C++ file.
+                            vtable_writers if vc9 and mod != "cgamex86" else None,
                         )
                         if mod == "fgamex86":
                             registered = verify_classes(

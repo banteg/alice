@@ -179,14 +179,19 @@ def image_parts(data):
     return result
 
 
-def anchors(located, parts):
-    """Resolve operands from the primary search, without borrowing any call votes."""
+def anchors(located, parts, metadata=None):
+    """Resolve operands from the primary search and optional decoded metadata."""
     # VC6 merged many constants into the writable section. Check both,
     # including the loader's zero-fill, before calling a location unique.
     data = [area for name, area in parts.items() if name in (b".rdata", b".data")]
     entries = defaultdict(set)
     for body, address in located:
         entries[body.entry.key(body.unit)].add(address)
+    for name, address in (metadata or {}).items():
+        targets = entries["", 0, name]
+        if targets and targets != {address}:
+            raise ValueError(f"Metadata disagrees with located code for {name}")
+        targets.add(address)
 
     @lru_cache(None)
     def location(blob):

@@ -88,6 +88,17 @@ The [body check](tools/README.md#registered-code) uses the original pointer to s
 
 All 221 registered factories in the 2011 build agree on fixed bytes and base fixups. Each still has unresolved references. Of 1,320 direct handler registrations, 173 match completely, 1,144 have unresolved references and three differ in code. The three belong to `Actor`. The table records the address even where the code differs.
 
+### Virtual methods
+
+The [2011 virtual tables](analysis/vtables.tsv) contain 6,454 entries across 347 tables. Following type information and checking each class hierarchy located 1,363 distinct [method targets](analysis/virtual-methods.tsv). Where code search already identified a method by name, all 510 addresses agree. Reused methods count once per image.
+
+| 2011 image | Tables | Slots | Complete bodies | Unresolved operands | Different | External |
+|---|---:|---:|---:|---:|---:|---:|
+| Engine | 81 | 999 | 52 | 232 | 2 | 1 |
+| Game | 266 | 5,455 | 229 | 847 | 0 | 0 |
+
+Of the 281 complete comparisons, **184 starts and 2,750 bytes** are additional to the code search, checked direct calls and registrations. This includes two 30-byte `Event` destructors compared against the compiler's [weak fallback](tools/README.md#virtual-tables). The two differences are `UIMultiLineEdit::Draw` and `KeyEvent`. The 2011 client disables runtime type information and the 2000 images lack this class inventory.
+
 ### Player events
 
 All **298 player registrations** in the [three arrays](analysis/player-events.tsv) agree with the script names in the original DLLs. The disc and remaster register the same 103 events in different orders. The demo registers 92. Rebuilding the smaller demo initializer gained a 672-byte candidate at `0x100dfb00`. Reordering the disc assignments resolved ten conflicts with known function addresses.

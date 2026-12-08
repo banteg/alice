@@ -116,6 +116,14 @@ The `body_check` value `equal` requires a complete byte comparison including ind
 
 `earlier_start` indicates whether the primary code search (`search`) or an already verified direct call target (`call`) identified this start. Count the remaining `equal` results once per build and address to measure new coverage. The registration address cannot supply anchors to the call pass or to another registered body.
 
+### Virtual tables
+
+The VC9 engine and game supply runtime type information (RTTI). The client disables it. The [checker](vtables.py) reads the compiler's type descriptors, hierarchy records and virtual tables from the COFF objects. Copies across translation units must agree. Each decorated type name in the original image leads to a unique complete object locator, then to the pointer just before slot zero. The comparison walks the entire graph, including shared base classes and cycles, checks every fixed byte, and verifies all base fixups where the PE supplies them. The engine has no base relocation directory.
+
+The [table inventory](../analysis/vtables.tsv) checks contiguous code pointers, the end of each table, and consistent target addresses for shared methods. A slot gets its proposed method name from the compiler's order. Where the code search located that method independently, its address must agree. Each [method](../analysis/virtual-methods.tsv) lists its first table and zero-based slot, total uses and the body comparison at the original address. This check resolves operands from the primary search and from the decoded metadata. It never feeds an inferred address back into the primary search.
+
+MSVC declares some deleting destructors as weak externals with a library search and a fallback symbol. If the project lacks the requested definition, the checker compares the named fallback and marks it explicitly. A match there establishes the fallback bytes at that address. It cannot identify the library selected by the linker. The CRT `__purecall` entry has no project body and stays external.
+
 ### Player events
 
 The [player checker](player_events.py) independently locates `Player::Responses`. VC6 stops initializing the static data halfway through the Holster pair. Its startup routine writes the rest of the array. All destination operands must imply the same table base, and the stores must cover the zero-filled tail in order. The disc and demo compile separate copies of `actor.cpp`, `player.cpp` and `weapon.cpp` to account for the different response lists. The other 80 VC6 game objects are shared.
