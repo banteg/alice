@@ -24,8 +24,35 @@ if (!('webkitdirectory' in files) || !canvas.transferControlToOffscreen || !wind
 choose.onclick = () => files.click();
 files.onchange = () => {
     if (!files.files.length) return;
+    selectFolder(() => mediaFiles(files.files));
+    files.value = '';
+};
+
+function canDrop() {
+    return !choose.disabled && !play.disabled;
+}
+
+window.addEventListener('dragover', event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = canDrop() ? 'copy' : 'none';
+    document.body.classList.toggle('dragging', canDrop());
+});
+window.addEventListener('dragleave', event => {
+    if (!event.relatedTarget) document.body.classList.remove('dragging');
+});
+window.addEventListener('drop', event => {
+    document.body.classList.remove('dragging');
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    if (canDrop()) selectFolder(() => droppedMedia(event.dataTransfer.items));
+});
+
+async function selectFolder(read) {
+    choose.disabled = play.disabled = true;
+    message('Reading folder…');
     try {
-        blobs = mediaFiles(files.files);
+        blobs = await read();
         const names = new Set(blobs.map(blob => blob.name));
         const packs = {de: ['g', 'DEU'], fr: ['f', 'FRA'], es: ['s', 'ESN']};
         for (const option of language.options) {
@@ -41,13 +68,13 @@ files.onchange = () => {
         blobs = null;
         message(error.message);
     }
-    files.value = '';
+    choose.disabled = play.disabled = false;
     byId('intro').hidden = !!blobs;
     byId('selection').hidden = !blobs;
     choose.textContent = blobs ? 'Change folder' : 'Choose game folder';
     choose.classList.toggle('primary', !blobs);
     if (blobs) play.focus();
-};
+}
 
 // The audio device belongs to the page. Queue the worker's stereo PCM on a
 // continuous clock, leaving a little headroom for irregular animation frames.

@@ -278,6 +278,24 @@ def screenshot(page, path):
     raise ValueError(f"Blank browser frame for {path.name}")
 
 
+def drop(page, *paths):
+    # Use Chromium's native drag events so the browser supplies real directory entries.
+    session = page.context.new_cdp_session(page)
+    data = {
+        "items": [],
+        "files": [str(p.resolve()) for p in paths],
+        "dragOperationsMask": 1,
+    }
+    try:
+        for event in ("dragEnter", "dragOver", "drop"):
+            session.send(
+                "Input.dispatchDragEvent",
+                {"type": event, "x": 10, "y": 10, "data": data},
+            )
+    finally:
+        session.detach()
+
+
 def launch(context, url, folder, year, out):
     # No scripted worker here. Use the actual launcher, keyboard and mouse
     # to reopen the quicksave produced by playback() in a new page.
@@ -287,6 +305,13 @@ def launch(context, url, folder, year, out):
         page.on("console", lambda entry: print(entry.text, file=log, flush=True))
         page.add_init_script("navigator.getGamepads = () => window.pad ? [pad] : []")
         select(page, url, folder / "base")
+        if context.browser.browser_type.name == "chromium":
+            manifest = "() => blobs.map(b => [b.name, b.data.size]).sort()"
+            expected = page.evaluate(manifest)
+            page.reload()
+            drop(page, folder.parent if year == "2011" else folder)
+            page.locator("#play").wait_for()
+            require(page.evaluate(manifest) == expected, "Drop and picker media differ")
         require(page.locator("#edition").inner_text().startswith(year), "Wrong edition")
         page.locator("#play").click()
         page.locator("#player").wait_for(state="visible", timeout=120_000)
@@ -348,6 +373,11 @@ def invalid_media(browser, url):
         folder = Path(tmp)
         (folder / "game.dll").write_bytes(b"unused")
         page.goto(url)
+        if browser.browser_type.name == "chromium":
+            drop(page, folder / "game.dll")
+            page.get_by_text("individual file", exact=False).wait_for()
+            drop(page, folder, folder / "game.dll")
+            page.get_by_text("one game folder", exact=False).wait_for()
         page.locator("#files").set_input_files(folder)
         page.get_by_text("containing pak0.pk3", exact=False).wait_for()
         require(page.locator("#play").is_hidden(), "Accepted an unrelated folder")

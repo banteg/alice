@@ -17,7 +17,7 @@ just setup
 just web-serve
 ```
 
-Open [127.0.0.1:8080](http://127.0.0.1:8080/) in a recent desktop Chrome or Firefox with WebGL 2 enabled. Choose your [game folder](#game-data-and-saves), select a language if offered, then click **Play**. The picker may call this an upload. The player reads files on demand from your computer and never sends them to the server. Choose the folder again each time you start.
+Open [127.0.0.1:8080](http://127.0.0.1:8080/) in a recent desktop Chrome or Firefox with WebGL 2 enabled. Drop your [game folder](#game-data-and-saves) anywhere on the page or click **Choose game folder**, select a language if offered, then click **Play**. The picker may call this an upload. The player reads files on demand from your computer and never sends them to the server. Choose the folder again each time you start.
 
 Click the game to capture the mouse and press **Esc** to release it. If the browser denies capture, move the pointer inside the game to look around. Pause and resume to try capture again.
 

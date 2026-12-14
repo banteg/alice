@@ -5,6 +5,44 @@ function mediaFiles(files) {
         const path = file.webkitRelativePath.split('/').slice(1).join('/').toLowerCase();
         return {path, file};
     });
+    return filterMedia(paths);
+}
+
+async function droppedMedia(items) {
+    if (items.length !== 1) throw Error('Drop one game folder at a time.');
+    if (!items[0].webkitGetAsEntry) throw Error('Use Choose game folder in this browser.');
+    const folder = items[0].webkitGetAsEntry();
+    if (!folder?.isDirectory) throw Error('Drop a folder, not an individual file.');
+
+    function gameDirectory(path) {
+        if (['bin', 'base', 'bin/base'].includes(path)) return true;
+        const relative = path.replace(/^(bin\/)?base\//, '');
+        return relative === 'loc' || /^(loc\/)?(int|deu|fra|esn)$/.test(relative);
+    }
+
+    const paths = [];
+    async function visit(dir, prefix) {
+        const reader = dir.createReader();
+        // Browsers can split a single directory into multiple batches.
+        for (;;) {
+            const entries = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+            if (!entries.length) break;
+            for (const entry of entries) {
+                const path = prefix + entry.name.toLowerCase();
+                if (entry.isFile) paths.push({path, file: entry});
+                else if (entry.isDirectory && gameDirectory(path)) {
+                    await visit(entry, path + '/');
+                }
+            }
+        }
+    }
+    await visit(folder, '');
+    return Promise.all(filterMedia(paths).map(async ({name, data}) => ({
+        name, data: await new Promise((resolve, reject) => data.file(resolve, reject))
+    })));
+}
+
+function filterMedia(paths) {
     const root = ['base/', 'bin/base/', ''].find(prefix =>
         paths.some(({path}) => path === prefix + 'pak0.pk3'));
     if (root === undefined) throw Error('Choose the installation, bin or base folder containing pak0.pk3.');
