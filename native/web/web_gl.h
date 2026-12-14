@@ -7,6 +7,7 @@ void WebGL_Shutdown(void);
 void WebGL_ActiveTexture(GLenum texture);
 void WebGL_ClientActiveTexture(GLenum texture);
 void WebGL_MultiTexCoord2f(GLenum texture, GLfloat s, GLfloat t);
+void WebGL_Clear(GLbitfield mask);
 void WebGL_Enable(GLenum cap);
 void WebGL_Disable(GLenum cap);
 void WebGL_BindTexture(GLenum target, GLuint name);
@@ -15,6 +16,7 @@ void WebGL_TexImage2D(GLenum target, GLint level, GLint internal, GLsizei width,
                       GLsizei height, GLint border, GLenum format, GLenum type, const void *pixels);
 void WebGL_DrawElements(GLenum mode, GLsizei count, GLenum type, const void *indexes);
 #ifndef WEB_GL_IMPLEMENTATION
+#define glClear WebGL_Clear
 #define glEnable WebGL_Enable
 #define glDisable WebGL_Disable
 #define glBindTexture WebGL_BindTexture

@@ -102,7 +102,7 @@ async function initialize({canvas, blobs}) {
         Math.floor((estimate.quota - estimate.usage) / 1024))) : 2147483647;
     const context = GL.createContext(canvas, {
         majorVersion: 2, alpha: false, depth: true, stencil: true,
-        antialias: false, enableExtensionsByDefault: true,
+        antialias: false, enableExtensionsByDefault: false,
     });
     if (!context || !GL.makeContextCurrent(context)) throw Error('WebGL 2 is unavailable.');
     canvas.addEventListener('webglcontextlost', () => fail(Error('WebGL context lost. Reload the game.')));

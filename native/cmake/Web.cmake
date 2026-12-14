@@ -21,9 +21,11 @@ target_sources(alice PRIVATE web/video.c web/gl.c web/events.c web/modules.c "${
 target_include_directories(alice PRIVATE web "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(alice PRIVATE game client)
 set_target_properties(alice PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${site}" LINKER_LANGUAGE CXX)
+# Use the standardized exception instructions for both C++ and longjmp.
+set(wasm_eh -fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=0 -sSUPPORT_LONGJMP=wasm)
 foreach(target IN ITEMS game client engine alice)
-  target_compile_options(${target} PRIVATE -fwasm-exceptions -sSUPPORT_LONGJMP=wasm)
-  target_link_options(${target} PRIVATE -fwasm-exceptions -sSUPPORT_LONGJMP=wasm $<$<CONFIG:Debug>:-g2>)
+  target_compile_options(${target} PRIVATE ${wasm_eh})
+  target_link_options(${target} PRIVATE ${wasm_eh} $<$<CONFIG:Debug>:-g2>)
 endforeach()
 target_link_options(alice PRIVATE
     -sMAIN_MODULE=2 -sMODULARIZE=1 -sEXPORT_NAME=Alice -sENVIRONMENT=worker

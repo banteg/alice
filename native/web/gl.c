@@ -188,6 +188,8 @@ void glClipPlane(GLenum plane, const GLdouble *p) {
 }
 void glDepthRange(GLclampd n, GLclampd f) { glDepthRangef(n, f); }
 void glClearDepth(GLclampd depth) { glClearDepthf(depth); }
+// Some views preserve every buffer. Firefox warns on each empty clear.
+void WebGL_Clear(GLbitfield mask) { if (mask) glClear(mask); }
 void glAlphaFunc(GLenum func, GLclampf ref) { state.alphaFunc = func; state.alphaRef = ref; }
 void glFogfv(GLenum name, const GLfloat *v) {
     if (name == GL_FOG_COLOR) memcpy(state.fogColor, v, sizeof(state.fogColor));
