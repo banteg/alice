@@ -1,0 +1,263 @@
+Resolve mover transforms before projection, store persistent marks in brush
+space and draw them in both ordinary and portal views. Preserve snapshot-only
+demo playback, skip hidden brushes and pace repeated decals on game time.
+Adapted from Wemino/Alice1-decomp 5d3a900, 3c045a4, 61adc6f, 51e676d,
+dc0f865, 08bce3c, b7a019c, 7bf945a and 2f22717.
+
+--- a/qcommon/q_shared.h
++++ b/qcommon/q_shared.h
+@@ -546,6 +546,7 @@
+ 	int    numPoints;
+ 	vec3_t normal;
+ 	float  dist;
++	int    entityNum;
+ } markFragment_t;
+ 
+ 
+--- a/qcommon/cm_marks.c
++++ b/qcommon/cm_marks.c
+@@ -121,6 +121,10 @@
+ 
+ 	returnedPoints = 0;
+ 	numFragments = re.MarkFragments( numPoints, points, projection, maxPoints, pointBuffer, maxFragments, fragmentBuffer );
++	for ( i = 0; i < numFragments; i++ ) {
++		fragmentBuffer[i].entityNum = ENTITYNUM_WORLD;
++	}
++	if ( numFragments >= maxFragments ) return numFragments;
+ 	if ( numFragments ) {
+ 		returnedPoints = fragmentBuffer[ numFragments - 1 ].firstPoint + fragmentBuffer[ numFragments - 1 ].numPoints;
+ 	}
+@@ -136,7 +140,6 @@
+ 		AddPointToBounds( temp, mins, maxs );
+ 	}
+ 
+-	if (numFragments >= maxFragments) return numFragments;
+     numEntities = clc.demoplaying ? cl.snap.numEntities :
+         SV_AreaEntities(mins, maxs, entityList, 30);
+     for (j = 0; j < numEntities; ++j) {
+@@ -148,14 +151,15 @@
+             cmod = CM_ClipHandleToModel(CM_InlineModel(state->modelindex));
+         } else {
+             ent = SV_GentityNum(entityList[j]);
+-            if (!ent->contents || !ent->bmodel) continue;
++            if (!ent->contents || !ent->bmodel || (ent->svflags & SVF_NOCLIENT)) continue;
+             state = &ent->s;
+             cmod = CM_ClipHandleToModel(SV_ClipHandleForEntity(ent));
+         }
++        if (state->renderfx & RF_DONTDRAW) continue;
+         {
+             leaf = &cmod->leaf;
+             cge->CG_GetInterpState(state->number, origin, angles);
+-AnglesToAxis( angles, axis );
++            AnglesToAxis( angles, axis );
+ 
+ 			for ( k = 0 ; k < leaf->numLeafBrushes ; k++ ) {
+ 				brush = &cm.brushes[ leaf->firstLeafBrush[k] ];
+@@ -177,7 +181,7 @@
+ 				}
+ 
+ 				for ( l = 0 ; l < brush->numsides ; l++ ) {
+-					if ( brush->sides[l].surfaceFlags & ( SURF_NOIMPACT | SURF_NOMARKS | SURF_NONSOLID ) ) {
++					if ( brush->sides[l].surfaceFlags & ( SURF_NOIMPACT | SURF_NOMARKS | SURF_NONSOLID | SURF_SKY ) ) {
+ 						continue;
+ 					}
+ 
+@@ -225,6 +229,7 @@
+ 						mf->firstPoint = returnedPoints;
+ 						mf->numPoints = numClipPoints;
+ 						mf->dist = planes[l].dist;
++						mf->entityNum = state->number;
+ 						VectorCopy( planes[l].normal, mf->normal );
+ 						memcpy( pointBuffer + returnedPoints * 3, clipPoints[pingPong], numClipPoints * sizeof(vec3_t) );
+ 						returnedPoints += numClipPoints;
+--- a/cgame/cg_local.h
++++ b/cgame/cg_local.h
+@@ -110,7 +110,8 @@
+ // and live independantly from all server transmitted entities
+ 
+ #define	MAX_VERTS_ON_POLY	10
+-#define	MAX_MARK_POLYS		64
++#define	MAX_MARK_POLYS		128
++#define	DECAL_REPEAT_TIME	10
+ 
+ typedef struct markPoly_s {
+ 	struct markPoly_s *prevMark, *nextMark;
+@@ -120,6 +121,8 @@
+ 	qboolean           alphaFade; // fade alpha instead of rgb
+ 	qboolean           fadein;
+ 	float              color[4];
++	int                entityNum;
++	int                modelindex;
+ 	poly_t             poly;
+ 	polyVert_t         verts[MAX_VERTS_ON_POLY];
+ } markPoly_t;
+--- a/cgame/cg_ents.c
++++ b/cgame/cg_ents.c
+@@ -358,7 +358,7 @@
+ 		cent->color[1],
+ 		cent->color[2],
+ 		cent->color[3],
+-		qtrue,
++		shader != cgs.media.shadowMarkShader,
+ 		s1->scale,
+ 		qfalse,
+ 		-1,
+@@ -631,9 +631,6 @@
+ 		return;
+ 	}
+ 
+-	// calculate the current origin
+-	CG_CalcEntityLerpPositions( cent );
+-
+ 	// add automatic effects
+ 	CG_EntityEffects( cent );
+ 
+@@ -679,7 +676,10 @@
+ 		CG_Emitter( cent );
+ 		break;
+ 	case ET_DECAL:
+-		CG_Decal( cent );
++		if ( cg.time / DECAL_REPEAT_TIME != cent->miscTime / DECAL_REPEAT_TIME ) {
++			cent->miscTime = cg.time;
++			CG_Decal( cent );
++		}
+ 		break;
+ 	}
+ }
+@@ -716,6 +716,14 @@
+ 	//ps = &cg.predicted_player_state;
+ 	//PlayerStateToEntityState( ps, &cg_entities[ ps->clientNum ].currentState );
+ 	//CG_AddCEntity( &cg_entities[ ps->clientNum ] );
++
++	// Shadows can hit a mover later in the snapshot. Interpolate before any effects.
++	for ( num = 0; num < cg.snap->numEntities; num++ ) {
++		cent = &cg_entities[cg.snap->entities[num].number];
++		if ( cent->currentState.eType < ET_EVENTS ) {
++			CG_CalcEntityLerpPositions( cent );
++		}
++	}
+ 
+ 	// add each entity sent over by the server
+ 	for ( num = 0; num < cg.snap->numEntities; num++ ) {
+--- a/cgame/cg_marks.c
++++ b/cgame/cg_marks.c
+@@ -81,7 +81,7 @@
+ 		// no free entities, so free the one at the end of the chain
+ 		// remove the oldest active entity
+ 		time = cg_activeMarkPolys.prevMark->time;
+-		while ( cg_activeMarkPolys.prevMark && time == cg_activeMarkPolys.prevMark->time ) {
++		while ( cg_activeMarkPolys.prevMark != &cg_activeMarkPolys && time == cg_activeMarkPolys.prevMark->time ) {
+ 			CG_FreeMarkPoly( cg_activeMarkPolys.prevMark );
+ 		}
+ 	}
+@@ -112,7 +112,7 @@
+ =================
+ */
+ #define	MAX_MARK_FRAGMENTS	128
+-#define	MAX_MARK_POINTS		384
++#define	MAX_MARK_POINTS		1024
+ 
+ void CG_ImpactMark( qhandle_t markShader, const vec3_t origin, const vec3_t dir, float orientation, float red, float green, float blue, float alpha, qboolean alphaFade, float radius, qboolean temporary, int lightstyle, qboolean fadein, int permanent ) {
+ 	vec3_t         axis[3];
+@@ -124,6 +124,9 @@
+ 	markFragment_t markFragments[MAX_MARK_FRAGMENTS], *mf;
+ 	vec3_t         markPoints[MAX_MARK_POINTS];
+ 	vec3_t         projection;
++	vec3_t         entityOrigin;
++	vec3_t         entityAngles;
++	vec3_t         entityAxis[3];
+ 
+ 	if ( !cg_addMarks->integer ) {
+ 		return;
+@@ -209,15 +212,30 @@
+ 
+ 		// if it is a temporary (shadow) mark, add it immediately and forget about it
+ 		if ( temporary ) {
+-			cgi.R_AddPolyToScene( markShader, mf->numPoints, verts, 0 );
++			cgi.R_AddPolyToScene( markShader, mf->numPoints, verts, RF_DUALENTITY );
+ 			continue;
+ 		}
+ 
++		if ( mf->entityNum != ENTITYNUM_WORLD ) {
++			CG_GetInterpState( mf->entityNum, entityOrigin, entityAngles );
++			AnglesToAxis( entityAngles, entityAxis );
++			for ( j = 0, v = verts; j < mf->numPoints; j++, v++ ) {
++				vec3_t delta;
++
++				VectorSubtract( v->xyz, entityOrigin, delta );
++				VectorRotate( delta, entityAxis, v->xyz );
++			}
++		}
++
+ 		// otherwise save it persistantly
+-		if ( permanent )
++		if ( permanent ) {
++			if ( cg_numPermanentMarks >= MAX_MARK_POLYS ) {
++				return;
++			}
+ 			mark = &cg_permanentMarks[cg_numPermanentMarks++];
+-		else
++		} else {
+ 			mark = CG_AllocMark();
++		}
+ 		mark->time = cg.time;
+ 		mark->alphaFade = alphaFade;
+ 		mark->markShader = markShader;
+@@ -228,8 +246,42 @@
+ 		mark->color[3] = alpha;
+ 		mark->fadein = fadein;
+ 		mark->lightstyle = lightstyle;
++		mark->entityNum = mf->entityNum;
++		mark->modelindex = mf->entityNum == ENTITYNUM_WORLD ? 0 : cg_entities[mf->entityNum].currentState.modelindex;
+ 		memcpy( mark->verts, verts, mf->numPoints * sizeof( verts[0] ) );
+ 	}
++}
++
++
++/*
++===============
++CG_AddMarkPoly
++===============
++*/
++static void CG_AddMarkPoly( markPoly_t *mp ) {
++	polyVert_t verts[MAX_VERTS_ON_POLY];
++	vec3_t     origin, angles, axis[3];
++	centity_t *cent;
++	int        i;
++
++	if ( mp->entityNum == ENTITYNUM_WORLD ) {
++		cgi.R_AddPolyToScene( mp->markShader, mp->poly.numVerts, mp->verts, RF_DUALENTITY );
++		return;
++	}
++
++	cent = &cg_entities[mp->entityNum];
++	if ( !cent->currentValid || ( cent->currentState.modelindex != mp->modelindex ) || ( cent->currentState.renderfx & RF_DONTDRAW ) ) {
++		return;
++	}
++
++	CG_GetInterpState( mp->entityNum, origin, angles );
++	AnglesToAxis( angles, axis );
++	for ( i = 0; i < mp->poly.numVerts; i++ ) {
++		verts[i] = mp->verts[i];
++		MatrixTransformVector( mp->verts[i].xyz, axis, verts[i].xyz );
++		VectorAdd( verts[i].xyz, origin, verts[i].xyz );
++	}
++	cgi.R_AddPolyToScene( mp->markShader, mp->poly.numVerts, verts, RF_DUALENTITY );
+ }
+ 
+ 
+@@ -318,10 +370,10 @@
+ 			}
+ 		}
+ 
+-		cgi.R_AddPolyToScene( mp->markShader, mp->poly.numVerts, mp->verts, 0 );
++		CG_AddMarkPoly( mp );
+ 	}
+ 
+ 	for ( j = 0; j < cg_numPermanentMarks; j++ ) {
+-		cgi.R_AddPolyToScene( cg_permanentMarks[j].markShader, cg_permanentMarks[j].poly.numVerts, cg_permanentMarks[j].verts, 0 );
+-	}
+-}
++		CG_AddMarkPoly( &cg_permanentMarks[j] );
++	}
++}

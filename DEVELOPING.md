@@ -122,6 +122,8 @@ This uses the same staging, engine, modules and SDL releases as the Mac install.
 
 Run `just test` after setup with the SDL development libraries installed. It builds the automation client and runs CTest and Python tests without retail media. The [movement test](native/port/movement_test.c) exercises the port’s staged movement and math code against simulated collision and water queries. The random stream and weighted sound tests use [reference values](PROVENANCE.md) captured from the original releases.
 
+The [projected marks test](native/port/marks_test.c) measures the area covered by a shadow across a slope and a curved grid. It also moves and rotates a marked door and checks hidden brushes and demo playback. To run it on its own after the build, use `ctest --test-dir build/automation -R projected_marks --output-on-failure`. The [projection](overlays/port/43-mark-projection.patch) and [moving brush](overlays/port/44-mover-marks.patch) fixes adapt [Wemino’s Alice1-decomp](https://github.com/Wemino/Alice1-decomp/tree/5c717079dd1ddfade5ca832923a73ffb7ceb8973).
+
 ### Play and save checks
 
 `just village` starts two fresh processes in hidden OpenGL windows and checks for a running server, a connected client, a live player and advancing snapshots on the requested map. It saves the log and last rendered frame to `build/evidence/<edition>/`. Use `just village --all` to exercise all 36 maps on both data sets. These runs disable sound and advance simulation at 33 ms per frame. A pass demonstrates level entry, not a playthrough.
