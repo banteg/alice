@@ -1,0 +1,55 @@
+Carry sub-millisecond time between scaled frames. Reset the speed on
+level cleanup and reliably clear the boss meter when the actor leaves AI.
+Adapted from Wemino/Alice1-decomp 57038e7 and f7adfc8.
+
+--- a/qcommon/common.c
++++ b/qcommon/common.c
+@@ -1,3 +1,4 @@
++#include "frame_clock.h"
+ #include "disk.h"
+ #include "save_slot.h"
+ // common.c -- misc functions used in client and server
+@@ -690,15 +691,9 @@
+ */
+ int Com_ModifyMsec( int msec ) {
+ 	int		clampTime;
+-
+-	//
+-	// modify time for debugging values
+-	//
+-	if ( com_fixedtime->integer ) {
+-		msec = com_fixedtime->integer;
+-	} else if ( com_timescale->value ) {
+-		msec *= com_timescale->value;
+-	}
++	static AliceTimeScale scale;
++
++	msec = AliceScaleFrame( &scale, msec, com_timescale->value, com_fixedtime->integer );
+ 
+ 	// don't let it scale below 1 msec
+ 	if ( msec < 1 ) {
+--- a/fgame/level.cpp
++++ b/fgame/level.cpp
+@@ -158,6 +158,9 @@
+ 	L_ClearEventList();
+ 
+ 	ResetEdicts();
++
++	// A cutscene can end early when changing maps or reloading a save.
++	gi.cvar_set( "timescale", "1" );
+ 
+ 	// Reset the boss health cvar
+ 	gi.cvar_set( "bosshealth", "0" );
+--- a/fgame/actor.cpp
++++ b/fgame/actor.cpp
+@@ -9042,9 +9042,7 @@
+ 
+ 	if ( mode == ACTOR_MODE_AI ) {
+ 		if ( GetActorFlag( ACTOR_FLAG_UPDATE_BOSS_HEALTH ) && max_boss_health ) {
+-			char bosshealth_string[20];
+-			sprintf( bosshealth_string, "%.5f", 0 );
+-			gi.cvar_set( "bosshealth", bosshealth_string );
++			gi.cvar_set( "bosshealth", "0.00000" );
+ 		}
+ 
+ 		mode = ACTOR_MODE_IDLE;
