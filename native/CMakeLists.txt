@@ -73,6 +73,8 @@ recovered(vector_test)
 add_test(NAME script_vectors COMMAND vector_test)
 add_executable(lighting_test port/lighting_test.c)
 add_test(NAME scene_lighting COMMAND lighting_test)
+add_executable(web_angles_test web/angles_test.c)
+add_test(NAME web_angles COMMAND web_angles_test)
 add_executable(movement_test port/movement_test.c port/math.c port/random.c
     "${src}/fgame/bg_pmove.c" "${src}/fgame/q_math.c" "${src}/fgame/q_mathsys.c")
 recovered(movement_test)
@@ -113,7 +115,7 @@ add_test(NAME media_selection COMMAND "${Python3_EXECUTABLE}"
 
 option(ALICE_ASAN "Instrument the host, engine and both modules with AddressSanitizer" OFF)
 if(ALICE_ASAN)
-  foreach(target IN ITEMS alice engine game client module_test lighting_test frame_clock_test effect_time_test disk_test vector_test movement_test random_test)
+  foreach(target IN ITEMS alice engine game client module_test lighting_test frame_clock_test effect_time_test disk_test vector_test movement_test random_test web_angles_test)
     target_compile_options(${target} PRIVATE -fsanitize=address -fno-omit-frame-pointer)
     target_link_options(${target} PRIVATE -fsanitize=address)
   endforeach()

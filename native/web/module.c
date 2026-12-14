@@ -1,21 +1,13 @@
 // Compiled into each side module. Emscripten keeps these modules resident and
 // its dlclose does not run destructors. The native host gets a fresh image
 // for every new level, including the C++ event and class registries.
-#include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
 
 #ifdef GAME_DLL
+#include "angles.h"
 #define MODULE_ID 0
-// The native Mac atan2f stays inside [-pi, pi]. The nearest binary32
-// approximation to pi lies outside that interval. Crossing this boundary
-// changes the 16-bit AngleMod result used by actor steering.
-extern float __real_atan2f(float y, float x);
-float __wrap_atan2f(float y, float x) {
-    const float limit = 0x1.921fb4p+1f;
-    float angle = __real_atan2f(y, x);
-    return fabsf(angle) > limit ? copysignf(limit, angle) : angle;
-}
+float __wrap_atan2f(float y, float x) { return WebAtan2f(y, x); }
 #else
 #define MODULE_ID 1
 #endif
