@@ -1,6 +1,6 @@
 # Reproducing the Alice probes
 
-Run from the Alice workspace. For the automated workflow see the [project commands](../README.md). The static probes below use the Python standard library and read the game images as data. The separate movement replay uses Unicorn. The tests below were run on arm64 macOS.
+Run from the Alice workspace. For the automated workflow see the [project commands](../DEVELOPING.md). The static probes below use the Python standard library and read the game images as data. The separate movement replay uses Unicorn. The tests below were run on arm64 macOS.
 
 ## Movement
 
@@ -296,7 +296,7 @@ The [virtual method reader](mac_virtual.py) matches the declaring class, method 
 
 `just replay-mac` uses [the Mach-O reader](macho32.py) and [the shared movement fixture](replay_movement.py). It maps each original module's sections into its own Unicorn instance, resolves internal pointers by symbol index and calls the named `Pmove` directly. There is no bundle startup. On Intel the harness uses the stack for arguments and returns math values through the x87 stack. On PowerPC it uses big-endian memory, integer registers 3–10, the link register and floating-point register 1. It supplies the two world callbacks and the external memory, sine, cosine and square root functions used by the scenarios. Unexpected dependencies fail the run.
 
-The [entry table](../analysis/mac-movement.tsv) records the unslid address and visits per case for all 31 names in each module. The first 14 cases call `Pmove` only. The last three columns cover `Pmove_GroundTrace` alone and the two dormant alternatives `PM_StepMove` and `PM_FakkSlideMove`. Each alternative starts with one idle command to set the module's movement globals, then applies the same oblique velocity against a 16-unit curb. The runner checks every row. Pass `--out build/entries.tsv` to write a new comparison file. The [numerical checks](../README.md#compare-native-and-original-movement) use the native 2000 build and the same tolerances as the original Windows comparisons.
+The [entry table](../analysis/mac-movement.tsv) records the unslid address and visits per case for all 31 names in each module. The first 14 cases call `Pmove` only. The last three columns cover `Pmove_GroundTrace` alone and the two dormant alternatives `PM_StepMove` and `PM_FakkSlideMove`. Each alternative starts with one idle command to set the module's movement globals, then applies the same oblique velocity against a 16-unit curb. The runner checks every row. Pass `--out build/entries.tsv` to write a new comparison file. The [numerical checks](../DEVELOPING.md#compare-native-and-original-movement) use the native 2000 build and the same tolerances as the original Windows comparisons.
 
 ## Recordings
 
