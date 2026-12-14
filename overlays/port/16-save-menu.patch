@@ -25,7 +25,7 @@ List the directory and suffix separately. Sort unsigned timestamps through
  	char        buffer[128];
  	int         len;
  	int         i;
-@@ -285,33 +287,11 @@ str FAKKLoadGameItem::getListItemString( int index ) {
+@@ -285,33 +287,16 @@ str FAKKLoadGameItem::getListItemString( int index ) {
  		break;
  
  	case 2:
@@ -57,7 +57,12 @@ List the directory and suffix separately. Sort unsigned timestamps through
 -		setlocale( LC_TIME, oldlocale );
 -		Com_Printf( "TIME LOCALE RESET TO: %s \n", oldlocale );
 +        t = (time_t)strtoul( m_strings[2].c_str(), NULL, 10 );
-+        if ( !gmtime_r( &t, &utc ) || !strftime( buffer, sizeof( buffer ), "%c", &utc ) ) {
++#if defined(_WIN32)
++        if ( gmtime_s( &utc, &t ) != 0 ) break;
++#else
++        if ( !gmtime_r( &t, &utc ) ) break;
++#endif
++        if ( !strftime( buffer, sizeof( buffer ), "%c", &utc ) ) {
 +            break;
 +        }
 +        timestring = buffer;
