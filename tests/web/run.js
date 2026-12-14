@@ -12,5 +12,5 @@ options => new Promise((resolve, reject) => {
         }
     };
     runner.onerror = event => reject(Error(event.message));
-    runner.postMessage({...options, language: language.value, canvas: surface, blobs}, [surface]);
+    runner.postMessage({...options, language: language.value, canvas: surface, blobs, streaming: !blobs}, [surface]);
 })

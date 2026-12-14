@@ -4,7 +4,7 @@ import argparse
 import base64
 import re
 import tempfile
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,6 +25,7 @@ from session import (
 )
 
 HARNESS = ROOT / "tests/web"
+STARTUP_MS = 120_000
 MOUSE = ["+set", "sensitivity", "5", "+set", "m_yaw", "0.02"]
 
 
@@ -49,6 +50,9 @@ def serve(site):
 
 def select(page, url, folder):
     page.goto(url)
+    if folder is None:
+        page.locator("#stream").wait_for()
+        return
     page.locator("#files").set_input_files(folder)
     require(page.locator("#play").is_visible(), page.locator("#message").inner_text())
 
@@ -71,7 +75,14 @@ def replay(
     print(f"  {log.stem} · {frames} ticks", flush=True)
     with context.new_page() as page, log.open("w") as output:
         page.route(
-            "**/replay.js", lambda route: route.fulfill(path=HARNESS / "replay.js")
+            "**/replay.js",
+            lambda route: route.fulfill(
+                path=HARNESS / "replay.js",
+                headers={
+                    "Content-Type": "application/javascript",
+                    "Cross-Origin-Embedder-Policy": "require-corp",
+                },
+            ),
         )
         page.on("console", lambda msg: print(msg.text, file=output, flush=True))
         select(page, url, folder)
@@ -128,11 +139,13 @@ def languages(context, url, folder, out):
         )
 
 
-def campaign(context, url, folder, edition, out, reference):
+def campaign(context, url, folder, edition, out, reference, trace=False):
     from campaign_app import compare_samples, records, reference_run
 
     source = reference / edition / "input/easy"
-    journal, frames, baseline, visits, expected = reference_run(source, folder)
+    journal, frames, baseline, visits, expected = reference_run(
+        source, folder or ROOT / ".local/refs" / MEDIA[edition]
+    )
     images = {name: out / f"{name}.png" for name in ("ending", "credits", "main-menu")}
     script = input_route(journal, out / "campaign.txt", images)
     rows, text = replay(
@@ -142,7 +155,7 @@ def campaign(context, url, folder, edition, out, reference):
         out / "campaign.log",
         script.read_text().replace(str(out) + "/", "/"),
         frames,
-        args=MOUSE,
+        args=MOUSE + (["+set", "fs_debug", "1"] if trace else []),
         files={"/" + p.name: p for p in images.values()},
         timeout=3600,
     )
@@ -304,20 +317,24 @@ def launch(context, url, folder, year, out):
         page.on("console", lambda entry: messages.append(entry.text))
         page.on("console", lambda entry: print(entry.text, file=log, flush=True))
         page.add_init_script("navigator.getGamepads = () => window.pad ? [pad] : []")
-        select(page, url, folder / "base")
-        if context.browser.browser_type.name == "chromium":
+        select(page, url, folder / "base" if folder else None)
+        if folder and context.browser.browser_type.name == "chromium":
             manifest = "() => blobs.map(b => [b.name, b.data.size]).sort()"
             expected = page.evaluate(manifest)
             page.reload()
             drop(page, folder.parent if year == "2011" else folder)
             page.locator("#play").wait_for()
             require(page.evaluate(manifest) == expected, "Drop and picker media differ")
-        require(page.locator("#edition").inner_text().startswith(year), "Wrong edition")
-        page.locator("#play").click()
-        page.locator("#player").wait_for(state="visible", timeout=120_000)
+        if folder:
+            require(
+                page.locator("#edition").inner_text().startswith(year), "Wrong edition"
+            )
+        button = "#play" if folder else "#stream"
+        page.locator(button).click()
+        page.locator("#player").wait_for(state="visible", timeout=STARTUP_MS)
         with context.new_page() as other:
             select(other, url, folder)
-            other.locator("#play").click()
+            other.locator(button).click()
             other.get_by_text("already running", exact=False).wait_for()
         page.bring_to_front()
         page.locator('#screen[data-mode="menu"]').wait_for()
@@ -406,12 +423,89 @@ def invalid_media(browser, url):
         (folder / "pak0.pk3").write_bytes(b"PK\x03\x04")
         select(page, url, folder)
         page.locator("#play").click()
-        page.get_by_text("Missing or unreadable base/pak2.pk3", exact=False).wait_for()
+        # Even a rejected pack loads all three Wasm images before validation.
+        # Wait for the launcher to return, then report the actual error.
+        page.locator("#choose:enabled").wait_for(timeout=STARTUP_MS)
+        message = page.locator("#message").inner_text()
+        require("Missing or unreadable base/pak2.pk3" in message, message)
+
+
+def stream_startup(browser, url, folder, out):
+    """Measure every media GET in a clean profile, including speculative reads."""
+    with browser.new_context() as context:
+        requests = []
+        prefix = url + "media/"
+
+        def observe(request):
+            if request.url.startswith(prefix):
+                requests.append(request.url.removeprefix(prefix))
+
+        context.on("request", observe)
+        with context.new_page() as page:
+            select(page, url, folder)
+            require(
+                page.locator("#stream").is_hidden(),
+                "Stream still offered after folder selection",
+            )
+            page.locator("#play").click()
+            page.locator('#screen[data-mode="menu"]').wait_for(timeout=STARTUP_MS)
+            page.locator("#quit").click()
+            page.locator("#choose").wait_for()
+        require(not requests, "A local installation requested remote game data")
+
+        # The API client gets the index independently of the page for accounting.
+        manifest = context.request.get(prefix + "manifest.json")
+        sizes = dict(manifest.json()["chunks"])
+        sizes["manifest.json"] = len(manifest.body())
+        samples = {}
+
+        def sample(message):
+            match = re.match(r"NATIVE frame=(300|620) ", message.text)
+            if match:
+                samples[int(match[1])] = sum(sizes[key] for key in requests) / 2**20
+
+        context.on("console", sample)
+        rows, _ = replay(
+            context,
+            url,
+            None,
+            out / "first-play.log",
+            (SCRIPTS / "title.txt").read_text(),
+            710,
+        )
+        context.remove_listener("console", sample)
+        require(
+            rows["title"]["menu"] == "1" and rows["control"]["valid"] == "1",
+            "Could not start a streamed game",
+        )
+        require(
+            requests.count("manifest.json") == 1
+            and 0 < samples[300] < 16
+            and samples[300] < samples[620] < 48,
+            f"Unexpected cold transfer in MiB: {samples}",
+        )
+        print(
+            f"  downloaded · menu {samples[300]:.2f} MiB · control {samples[620]:.2f} MiB"
+        )
+        requests.clear()
+        replay(context, url, None, out / "warm.log", "300 sample title\n", 302)
+        require(
+            requests == ["manifest.json"], f"Did not reuse cached menu: {requests[:5]}"
+        )
+        print(
+            "  local override · no media requests · warm menu fetched only the manifest"
+        )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--edition", choices=MEDIA)
+    parser.add_argument(
+        "--stream-port", type=int, help="use local Wrangler instead of retail folders"
+    )
+    parser.add_argument(
+        "--trace", action="store_true", help="log campaign file opens for streaming"
+    )
     parser.add_argument(
         "--channel",
         default="chrome",
@@ -428,8 +522,21 @@ def main():
     parser.add_argument("--site", type=Path, default=ROOT / "build/wasm/site")
     parser.add_argument("--out", type=Path, default=ROOT / "build/web-results")
     args = parser.parse_args()
+    if args.trace and not args.campaign:
+        parser.error("--trace requires --campaign")
+    if args.stream_port:
+        if args.edition == "disc-2000" or args.trace:
+            parser.error(
+                "Streaming uses the 2011 edition and requires a local media trace"
+            )
+        args.edition = "win-2011"
+    host = (
+        nullcontext(f"http://127.0.0.1:{args.stream_port}/")
+        if args.stream_port
+        else serve(args.site)
+    )
     with (
-        serve(args.site) as url,
+        host as url,
         sync_playwright() as pw,
         (
             getattr(pw, args.channel).launch()
@@ -446,6 +553,11 @@ def main():
         }
         for edition, folder, out in editions(args):
             print(edition, flush=True)
+            if args.stream_port:
+                # Chromium reports nested worker requests to Playwright.
+                if not args.campaign and browser.browser_type.name == "chromium":
+                    stream_startup(browser, url, folder, out)
+                folder = None
             year = edition.split("-")[1]
             with browser.new_context() as context:
                 unexpected = []
@@ -454,6 +566,12 @@ def main():
                 def check_request(request, failures=unexpected):
                     # WebKit reports local FileReaderSync reads as blob: GETs.
                     dest = request.url
+                    if (
+                        args.stream_port
+                        and request.method == "GET"
+                        and dest.startswith(url + "media/")
+                    ):
+                        return
                     if request.method != "GET" or (
                         dest not in allowed and not dest.startswith("blob:" + url)
                     ):
@@ -462,11 +580,13 @@ def main():
                 context.on("request", check_request)
                 context.on("weberror", lambda e, dest=errors: dest.append(str(e.error)))
                 if args.campaign:
-                    campaign(context, url, folder, edition, out, args.campaign)
+                    campaign(
+                        context, url, folder, edition, out, args.campaign, args.trace
+                    )
                 else:
                     playback(context, url, folder, year, out)
                     mouse = launch(context, url, folder, year, out)
-                    if year == "2011":
+                    if year == "2011" and folder:
                         languages(context, url, folder, out)
                 require(not unexpected, f"Unexpected requests: {unexpected[:5]}")
                 require(not errors, str(errors))

@@ -35,7 +35,7 @@ function mountMedia({FS, WORKERFS}, blobs) {
     FS.mount(WORKERFS, {blobs}, '/game');
 }
 
-let game, done = false, lastError = '', mode;
+let game, prefetch, done = false, lastError = '', mode;
 function fail(error) {
     if (done) return;
     done = true;
@@ -76,12 +76,19 @@ function persist() {
     return pending;
 }
 
-async function initialize({canvas, blobs}) {
+async function initialize({canvas, blobs, streaming = false}) {
+    // A local session never opens the network media cache.
+    streaming = streaming && !blobs;
     if (!self.FileReaderSync || !self.requestAnimationFrame)
         throw Error('This browser cannot run the game in a worker. Try desktop Chrome.');
     game = await Alice({
-        canvas,
-        print: line => console.log(line),
+        canvas, streaming,
+        print: line => {
+            console.log(line);
+            // Start the first map only once New Game starts the opening.
+            if (prefetch && line.endsWith('playing opening.roq')) prefetch();
+            if (prefetch && line.startsWith('Server: ')) prefetch(line.slice(8).toLowerCase());
+        },
         printErr: line => {
             if (line.startsWith('FATAL:')) lastError = line.slice(6).trim();
             else if (lastError && line && !line.startsWith('program exited')) lastError += ' ' + line;
@@ -89,7 +96,12 @@ async function initialize({canvas, blobs}) {
         },
         onAbort: fail,
     });
-    mountMedia(game, blobs);
+    if (streaming) {
+        importScripts('stream.js');
+        prefetch = await mountStream(game);
+    } else {
+        mountMedia(game, blobs);
+    }
     const {FS, IDBFS, GL} = game;
     FS.mkdir('/profiles');
     IDBFS.queuePersist = () => {};
