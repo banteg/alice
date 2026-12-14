@@ -295,6 +295,8 @@ The three sinking platforms in `tower2` stop at their 64-unit limit and move at 
 
 ### Audio and movies
 
+The [spatial audio test](native/port/audio_test.inc) in `just test` mixes a generated tone without opening a device. It checks left, center and right at eight headings with pitch and roll, through both the effects and dialogue paths. It also exercises turning past a fixed emitter, clearing an obstruction, changing volume while paused, restoring sound after a mute or fade, and retiring shared or inaudible loops.
+
 `just movies` plays each studio logo, the opening and the ending to completion in both editions. It counts frames in the retail RoQ files independently and checks the decoder count, elapsed ticks, a captured picture and soundtrack startup. Use `just movies --step 17` for a 17 ms clock instead of the default 50 ms.
 
 The mixer keeps 16-bit effects at their source precision by default. `+set s_loadas8bit 1` enables the original conversion. Jump requests during scripted scenes are ignored. `just controller` checks both sample formats and listens for the jump effect before and after the first conversation.

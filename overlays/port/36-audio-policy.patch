@@ -1,5 +1,5 @@
 Apply to the extracted policy, leaving the recovered device source intact.
-Attach bounded samples to the SDL mixer and handle missing songs and muted volume.
+Attach bounded samples to the SDL mixer and handle missing songs.
 
 --- a/audio_policy.inc
 +++ b/audio_policy.inc
@@ -67,12 +67,3 @@ Attach bounded samples to the SDL mixer and handle missing songs and muted volum
  	lpos[ 0 ] = -origin[ 0 ];
  	lpos[ 1 ] = origin[ 2 ];
  	lpos[ 2 ] = -origin[ 1 ];
-@@ -1502,7 +1505,7 @@ void S_MILES_Update( void ) {
- 
- 		for ( i = 0; i < MAX_MILES_CHANNELS; i++ ) {
- 			if ( AIL_3D_sample_status( slots[ i ].handle ) == SMP_PLAYING || slots[ i ].state == 1 ) {
--				vol = S_MILES_GetMasterVolume() / s_lastMasterVolume * slots[ i ].master_vol;
-+				vol = S_MILES_GetMasterVolume() / (s_lastMasterVolume > 0 ? s_lastMasterVolume : 1) * slots[ i ].master_vol;
- 				slots[ i ].master_vol = vol;
- 				AIL_set_3D_sample_volume( slots[ i ].handle, vol * 127.0 );
- 			}

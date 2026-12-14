@@ -1,0 +1,441 @@
+Use the camera basis once for both SDL pan paths. Refresh fixed emitters
+as the listener moves, clear obstruction and release silent loop slots.
+Keep source gain independent of the master, following Wemino/Alice1-decomp
+6280c31, and apply fades to active and paused samples.
+
+--- a/cgame/cg_view.c
++++ b/cgame/cg_view.c
+@@ -497,7 +497,6 @@
+ */
+ static int CG_CalcViewValues( void ) {
+ 	playerState_t *ps;
+-	float          SoundAngles[3];
+ 	float          phase;
+ 
+ 	memset( &cg.refdef, 0, sizeof( cg.refdef ) );
+@@ -553,10 +552,7 @@
+ 	VectorCopy( cg.playerHeadPos, cg.SoundOrg );
+ 
+ 	// Set the aural axis of the player
+-	VectorCopy( cg.refdefViewAngles, SoundAngles );
+-	// yaw is purposely inverted because of the miles sound system
+-	SoundAngles[YAW] = -SoundAngles[YAW];
+-	AnglesToAxis( SoundAngles, cg.SoundAxis );
++	AnglesToAxis( cg.refdefViewAngles, cg.SoundAxis );
+ 
+ 	// decide on third person view
+ 	cg.renderingThirdPerson = cg_3rd_person->integer || ( cg.snap->ps.stats[STAT_HEALTH] <= 0 );
+@@ -579,10 +575,7 @@
+ 		VectorCopy( cg.refdef.vieworg, cg.SoundOrg );
+ 
+ 		// Set the aural axis to the camera's angles
+-		VectorCopy( cg.refdefViewAngles, SoundAngles );
+-		// yaw is purposely inverted because of the miles sound system
+-		SoundAngles[YAW] = -SoundAngles[YAW];
+-		AnglesToAxis( SoundAngles, cg.SoundAxis );
++		AnglesToAxis( cg.refdefViewAngles, cg.SoundAxis );
+ 	}
+ 
+ 	// offset the current angles by the damage angles
+--- a/audio_policy.inc
++++ b/audio_policy.inc
+@@ -29,7 +29,7 @@
+ 	int					entnum;
+ 	int					entchannel;
+ 	int					fixed_origin;
+-	float				master_vol;
++	float				source_vol;
+ 	float				max_dist;
+ 	float				origin_time;
+ 	int					looping;
+@@ -326,6 +326,7 @@
+ 	milesLoopSound_t	*l;
+ 	int					i;
+ 	int					index;
++	int stationary = VectorCompare( velocity, vec3_origin );
+ 
+ 	sfx = &s_knownSfx[ sfxHandle ];
+ 	if ( !sfx->soundLength ) {
+@@ -334,7 +335,8 @@
+ 
+ 	index = -1;
+ 	for ( i = 0; i < MAX_LOOP_SOUNDS; i++ ) {
+-		if ( s_milesLoopSounds[ i ].sfx == sfx && !s_milesLoopSounds[ i ].active ) {
++		if ( s_milesLoopSounds[ i ].sfx == sfx && !s_milesLoopSounds[ i ].active &&
++			 s_milesLoopSounds[ i ].stationary == stationary ) {
+ 			index = i;
+ 			break;
+ 		}
+@@ -363,11 +365,7 @@
+ 		ls->active = 1;
+ 		ls->base_volume = volume;
+ 		ls->min_dist = min_dist;
+-		if ( velocity[ 0 ] == 0 && velocity[ 1 ] == 0 && velocity[ 2 ] == 0 ) {
+-			ls->stationary = 1;
+-		} else {
+-			ls->stationary = 0;
+-		}
++		ls->stationary = stationary;
+ 
+ 		if ( !ls->stationary ) {
+ 			return;
+@@ -375,7 +373,7 @@
+ 
+ 		for ( i = 0; i < MAX_LOOP_SOUNDS; i++ ) {
+ 			l = &s_milesLoopSounds[ i ];
+-			if ( l->sfx == sfx && l->active ) {
++			if ( l->sfx == sfx && l->active && l->stationary ) {
+ 				ls->start_time = l->start_time;
+ 				if ( l->playing ) {
+ 					ls->playing = 1;
+@@ -749,13 +747,9 @@
+ 	VectorSubtract( target, origin, v );
+ 	VectorNormalize( v );
+ 
+-	dot = -DotProduct( dir, v );
+-	dot = dot * ( 1.0 - s_separation->value ) + s_separation->value;
+-	if ( dot < 0 ) {
+-		dot = 0;
+-	}
+-
+-	return dot * 127.0;
++	// Center is 64, independent of the user's separation setting.
++	dot = DotProduct( dir, v ) * ( 1.0f - s_separation->value );
++	return SDL_clamp( 64 + (int)roundf( dot * 127.0f ), 0, 127 );
+ }
+ 
+ void S_FadeSound( float time ) {
+@@ -840,7 +834,7 @@
+ 
+ 	info = &sfx_infos[ sfx->info_index ];
+ 
+-	if ( st->entchannel == CHAN_MENU ) {
++	if ( entchannel == CHAN_MENU ) {
+ 		vol = s_volume->value * info->volume;
+ 		st->volume = info->volume;
+ 	} else if ( volume < 0 ) {
+@@ -879,6 +873,11 @@
+ 	}
+ }
+ 
++static void ApplyChannelGain( milesChannel_t *ch ) {
++	float master = ch->entchannel == CHAN_MENU ? s_volume->value : S_MILES_GetMasterVolume();
++	AIL_set_3D_sample_volume( ch->handle, master * ch->source_vol * 127.0f );
++}
++
+ void S_MILES_StartSound( vec3_t origin, int entnum, int entchannel, int sfxHandle, float volume, float min_dist ) {
+ 	sfx_t				*sfx;
+ 	sfxinfo_t			*info;
+@@ -945,26 +944,11 @@
+ 	ch->max_dist = dist * 64.0;
+ 	AIL_set_3D_sample_distances( handle, ch->max_dist / 52.49, dist / 52.49 );
+ 
+-	if ( entchannel == CHAN_MENU ) {
+-		if ( volume < 0 ) {
+-			ch->master_vol = s_volume->value * info->volume;
+-		} else {
+-			ch->master_vol = volume * s_volume->value;
+-		}
+-	} else if ( volume < 0 ) {
+-		ch->master_vol = S_MILES_GetMasterVolume() * info->volume;
+-	} else {
+-		ch->master_vol = S_MILES_GetMasterVolume() * volume;
+-	}
+-
+-	AIL_set_3D_sample_volume( handle, ch->master_vol * 127.0 );
+-
+-	if ( ch->master_vol == 0 ) {
+-		ch->master_vol = 0.8f;
+-	}
++	ch->source_vol = volume < 0 ? info->volume : volume;
++	ApplyChannelGain( ch );
+ 
+ 	if ( s_show_sounds->integer > 0 ) {
+-		Com_DPrintf( "%d - %s (vol %f, mindist %f)\n", cl.serverTime, sfx->soundName, ch->master_vol, dist );
++		Com_DPrintf( "%d - %s (vol %f, mindist %f)\n", cl.serverTime, sfx->soundName, ch->source_vol, dist );
+ 	}
+ 
+ 	AIL_set_3D_velocity_vector( handle, 0, 0, 0 );
+@@ -1013,6 +997,36 @@
+ }
+ 
+ void	Music_Update( void );
++
++static void RetireLoops( void ) {
++	int i, j;
++
++	for ( i = 0; i < MAX_LOOP_SOUNDS; i++ ) {
++		milesLoopSound_t *lp = &s_milesLoopSounds[ i ];
++		if ( lp->active || !lp->sfx ) {
++			continue;
++		}
++
++		if ( lp->playing ) {
++			milesChannel_t *ch = &s_milesChannels[ lp->channel ];
++			// Other stationary emitters may still own this exact channel.
++			for ( j = 0; j < MAX_LOOP_SOUNDS; j++ ) {
++				milesLoopSound_t *other = &s_milesLoopSounds[ j ];
++				if ( other->active && other->playing && other->channel == lp->channel ) {
++					break;
++				}
++			}
++			if ( j == MAX_LOOP_SOUNDS && ch->looping && ch->thesfx == lp->sfx ) {
++				AIL_end_3D_sample( ch->handle );
++				ch->thesfx = NULL;
++				ch->state = 0;
++				ch->looping = 0;
++			}
++		}
++		// Out-of-range emitters may have never acquired a channel.
++		memset( lp, 0, sizeof( *lp ) );
++	}
++}
+ 
+ void S_MILES_AddLoopSounds( void ) {
+ 	milesLoopSound_t	*lp;
+@@ -1049,7 +1063,7 @@
+ 	for ( i = 0; i < MAX_LOOP_SOUNDS; i++ ) {
+ 		lp = &s_milesLoopSounds[ i ];
+ 
+-		if ( lp->merged || !lp->sfx ) {
++		if ( !lp->active || lp->merged || !lp->sfx ) {
+ 			continue;
+ 		}
+ 
+@@ -1075,7 +1089,7 @@
+ 			for ( j = 0; j < MAX_LOOP_SOUNDS; j++ ) {
+ 				e = &s_milesLoopSounds[ j ];
+ 
+-				if ( e->sfx == lp->sfx ) {
++				if ( e->active && e->stationary && e->sfx == lp->sfx ) {
+ 					e->delta[ 0 ] = e->origin[ 0 ] - org[ 0 ];
+ 					e->delta[ 1 ] = e->origin[ 1 ] - org[ 1 ];
+ 					e->delta[ 2 ] = e->origin[ 2 ] - org[ 2 ];
+@@ -1125,6 +1139,14 @@
+ 			}
+ 		}
+ 
++		// The mixer can repurpose an old channel before the next loop update.
++		if ( lp->playing ) {
++			ch = &s_milesChannels[ lp->channel ];
++			if ( !ch->looping || ch->thesfx != lp->sfx ) {
++				lp->playing = 0;
++			}
++		}
++
+ 		positive = sum > 0.0;
+ 		if ( positive ) {
+ 			pos[ 2 ] = 0.0;
+@@ -1136,7 +1158,7 @@
+ 				for ( j = 0; j < MAX_LOOP_SOUNDS; j++ ) {
+ 					e = &s_milesLoopSounds[ j ];
+ 
+-					if ( e->sfx == lp->sfx ) {
++					if ( e->active && e->stationary && e->sfx == lp->sfx ) {
+ 						VectorNormalize( e->delta );
+ 						scale = e->volume / sum;
+ 						e->delta[ 0 ] = e->delta[ 0 ] * scale;
+@@ -1152,12 +1174,12 @@
+ 					sum = 1.0;
+ 				}
+ 
+-				volume = S_MILES_GetMasterVolume() * 127.0 * sum;
++				volume = sum;
+ 			} else {
+ 				pos[ 0 ] = lp->origin[ 0 ];
+ 				pos[ 1 ] = lp->origin[ 1 ];
+ 				pos[ 2 ] = lp->origin[ 2 ];
+-				volume = S_MILES_GetMasterVolume() * 127.0;
++				volume = 1.0f;
+ 			}
+ 
+ 			if ( multi ) {
+@@ -1179,12 +1201,13 @@
+ 				ch = &s_milesChannels[ lp->channel ];
+ 				AIL_end_3D_sample( ch->handle );
+ 				ch->thesfx = 0;
++				ch->looping = ch->state = 0;
+ 				lp->playing = 0;
+ 
+ 				if ( lp->stationary ) {
+ 					for ( j = 0; j < MAX_LOOP_SOUNDS; j++ ) {
+ 						e = &s_milesLoopSounds[ j ];
+-						if ( e->sfx == lp->sfx ) {
++						if ( e->active && e->stationary && e->sfx == lp->sfx ) {
+ 							e->playing = 0;
+ 						}
+ 					}
+@@ -1228,14 +1251,15 @@
+ 				ch->thesfx = lp->sfx;
+ 				ch->fixed_origin = 1;
+ 				ch->looping = 1;
++				ch->state = 2;
+ 				dir[ 0 ] = org[ 0 ] - pos[ 0 ];
+ 				dir[ 1 ] = org[ 1 ] - pos[ 1 ];
+ 				dir[ 2 ] = org[ 2 ] - pos[ 2 ];
+ 				AIL_set_3D_orientation( ch->handle, dir[ 0 ], dir[ 1 ], dir[ 2 ], 0.0, 1.0, 0.0 );
+ 				AIL_set_3D_sample_offset( ch->handle, ( cls.realtime - lp->start_time ) * ( dma.samplebits / 8 ) * dma.speed / 1000 % lp->sfx->soundLength );
+ 				AIL_set_3D_sample_loop_count( ch->handle, 0 );
+-				ch->master_vol = volume / 127.0;
+-				AIL_set_3D_sample_volume( ch->handle, ( int )volume );
++				ch->source_vol = volume;
++				ApplyChannelGain( ch );
+ 				AIL_start_3D_sample( ch->handle );
+ 				S_MILES_SetChannelReverb( chan, s_reverbRoomType, s_reverbLevel );
+ 				lp->playing = 1;
+@@ -1243,7 +1267,7 @@
+ 
+ 				if ( lp->stationary ) {
+ 					for ( j = 0; j < MAX_LOOP_SOUNDS; j++ ) {
+-						if ( s_milesLoopSounds[ j ].sfx == lp->sfx ) {
++						if ( s_milesLoopSounds[ j ].active && s_milesLoopSounds[ j ].stationary && s_milesLoopSounds[ j ].sfx == lp->sfx ) {
+ 							s_milesLoopSounds[ j ].playing = 1;
+ 							s_milesLoopSounds[ j ].channel = chan;
+ 						}
+@@ -1252,18 +1276,13 @@
+ 			} else {
+ 				ch = &s_milesChannels[ lp->channel ];
+ 
+-				if ( ch->thesfx != lp->sfx ) {
+-					lp->playing = 0;
+-				} else {
+-					AIL_set_3D_position( ch->handle, pos[ 0 ] / 52.49, pos[ 1 ] / 52.49, pos[ 2 ] / 52.49 );
+-					ch->master_vol = volume / 127.0;
+-					AIL_set_3D_sample_volume( ch->handle, ( int )volume );
+-
+-					if ( s_reverbApplied ) {
+-						S_MILES_SetChannelReverb( lp->channel, s_reverbRoomType, s_reverbLevel );
+-					}
+-
+-					AIL_set_3D_sample_distances( ch->handle, maxdist / 52.49, mindist / 52.49 );
++				AIL_set_3D_sample_distances( ch->handle, maxdist / 52.49, mindist / 52.49 );
++				AIL_set_3D_position( ch->handle, pos[ 0 ] / 52.49, pos[ 1 ] / 52.49, pos[ 2 ] / 52.49 );
++				ch->source_vol = volume;
++				ApplyChannelGain( ch );
++
++				if ( s_reverbApplied ) {
++					S_MILES_SetChannelReverb( lp->channel, s_reverbRoomType, s_reverbLevel );
+ 				}
+ 			}
+ 		}
+@@ -1398,11 +1417,12 @@
+ 				start[ 2 ] = lpos[ 1 ];
+ 				CM_BoxTrace( &tr, end, start, NULL, NULL, 0, CONTENTS_SOLID, qfalse );
+ 
+-				if ( tr.fraction < 1.0 && tr.entityNum != listener_number ) {
+-					AIL_set_3D_sample_obstruction( ch->handle, 0.5 );
+-				}
+-
++				AIL_set_3D_sample_obstruction( ch->handle,
++					( tr.fraction < 1.0 && tr.entityNum != listener_number ) ? 0.5f : 0.0f );
+ 				ch->trace_time = cl.serverTime / 1000 + 0.5;
++			} else if ( ch->fixed_origin ) {
++				// A fixed source still changes direction and distance as we move.
++				position( ch->handle );
+ 			}
+ 
+ 			if ( s_reverbApplied ) {
+@@ -1441,16 +1461,13 @@
+ 			entorg[ 0 ] = s_entities[ s->entnum ].origin[ 0 ];
+ 			entorg[ 1 ] = s_entities[ s->entnum ].origin[ 1 ];
+ 			entorg[ 2 ] = s_entities[ s->entnum ].origin[ 2 ];
+-			tmp[ 0 ] = -axis[ 0 ][ 1 ];
+-			tmp[ 1 ] = axis[ 2 ][ 1 ];
+-			tmp[ 2 ] = -axis[ 1 ][ 1 ];
+ 			sndpos[ 0 ] = -entorg[ 0 ];
+ 			sndpos[ 1 ] = entorg[ 2 ];
+ 			sndpos[ 2 ] = -entorg[ 1 ];
+ 
+-			pan = s->at_listener ? 64 : S_MILES_SpatializePan( lpos, tmp, sndpos );
++			pan = s->at_listener ? 64 : S_MILES_SpatializePan( lpos, right_axis, sndpos );
+ 			AIL_set_sample_pan( s->handle, pan );
+-			vol = S_MILES_GetMasterVolume() * s->volume;
++			vol = ( s->entchannel == CHAN_MENU ? s_volume->value : S_MILES_GetMasterVolume() ) * s->volume;
+ 
+ 			vol = s->at_listener ? vol : ( dir[ 0 ] = lpos[ 0 ] - sndpos[ 0 ], dir[ 1 ] = lpos[ 1 ] - sndpos[ 1 ], dir[ 2 ] = lpos[ 2 ] - sndpos[ 2 ], dist = VectorLength( dir ), dist <= s->min_dist ? vol : vol * s->min_dist / dist );
+ 
+@@ -1463,17 +1480,15 @@
+ 		}
+ 	}
+ 
++	RetireLoops();
+ 	S_MILES_AddLoopSounds();
+ 	s_reverbApplied = 0;
+ }
+ 
+ void S_MILES_Update( void ) {
+ 	int					i;
+-	int					j;
+ 	int					count;
+-	qboolean			found;
+ 	milesChannel_t		*slots;
+-	float				vol;
+ 
+ 	slots = s_milesChannels;
+ 
+@@ -1499,18 +1514,15 @@
+ 		music_volume_changed = 1;
+ 	}
+ 
+-	if ( s_volume->modified ) {
++	if ( s_volume->modified || s_lastMasterVolume != S_MILES_GetMasterVolume() ) {
+ 		s_volume->modified = qfalse;
+ 		music_volume_changed = 1;
+-
+ 		for ( i = 0; i < MAX_MILES_CHANNELS; i++ ) {
+-			if ( AIL_3D_sample_status( slots[ i ].handle ) == SMP_PLAYING || slots[ i ].state == 1 ) {
+-				vol = S_MILES_GetMasterVolume() / s_lastMasterVolume * slots[ i ].master_vol;
+-				slots[ i ].master_vol = vol;
+-				AIL_set_3D_sample_volume( slots[ i ].handle, vol * 127.0 );
+-			}
+-		}
+-
++			if ( AIL_3D_sample_status( slots[ i ].handle ) == SMP_PLAYING ||
++				 slots[ i ].state == 1 || slots[ i ].state == 3 ) {
++				ApplyChannelGain( &slots[ i ] );
++			}
++		}
+ 		s_lastMasterVolume = S_MILES_GetMasterVolume();
+ 	}
+ 
+@@ -1543,39 +1555,7 @@
+ 
+ 	Music_Update();
+ 
+-	for ( i = 0; i < MAX_LOOP_SOUNDS; i++ ) {
+-		if ( !s_milesLoopSounds[ i ].active && s_milesLoopSounds[ i ].playing ) {
+-			found = qfalse;
+-			if ( s_milesLoopSounds[ i ].stationary ) {
+-				for ( j = 0; j < MAX_LOOP_SOUNDS; j++ ) {
+-					if ( s_milesLoopSounds[ j ].sfx == s_milesLoopSounds[ i ].sfx && s_milesLoopSounds[ j ].active ) {
+-						found = qtrue;
+-						break;
+-					}
+-				}
+-			}
+-
+-			if ( !found && s_milesLoopSounds[ i ].sfx == slots[ s_milesLoopSounds[ i ].channel ].thesfx ) {
+-				if ( s_show_sounds->integer > 0 ) {
+-					Com_DPrintf( "%d - stopped loop - %s\n", cl.serverTime, slots[ s_milesLoopSounds[ i ].channel ].thesfx->soundName );
+-				}
+-				AIL_end_3D_sample( slots[ s_milesLoopSounds[ i ].channel ].handle );
+-				slots[ s_milesLoopSounds[ i ].channel ].thesfx = NULL;
+-				slots[ s_milesLoopSounds[ i ].channel ].state = 0;
+-			}
+-
+-			s_milesLoopSounds[ i ].sfx = NULL;
+-			s_milesLoopSounds[ i ].playing = 0;
+-
+-			if ( s_milesLoopSounds[ i ].stationary ) {
+-				for ( j = 0; j < MAX_LOOP_SOUNDS; j++ ) {
+-					if ( s_milesLoopSounds[ j ].sfx == s_milesLoopSounds[ i ].sfx ) {
+-						s_milesLoopSounds[ j ].playing = 0;
+-					}
+-				}
+-			}
+-		}
+-	}
++	RetireLoops();
+ }
+ 
+ void setup_MILES_sound_interface( void ) {
