@@ -34,7 +34,7 @@ static uint32_t written;
 const char *audio_path;
 
 static void SetListenerAxis(vec3_t axis[3]) {
-    // Game space -> the coordinate convention used by the original sound code.
+    // axis[1] points left. Transform its negative like the emitter (-x,z,-y).
     VectorSet(right_axis, axis[1][0], -axis[1][2], axis[1][1]);
 }
 
@@ -160,7 +160,7 @@ static void AIL_resume_sample(HSAMPLE h) {
     else AIL_start_sample(h);
 }
 static void AIL_set_sample_pan(HSAMPLE h, int pan) {
-    h->pan = SDL_clamp((pan - 63.5f) / 63.5f, -1, 1);
+    h->pan = SDL_clamp((pan - 64) / (pan < 64 ? 64.0f : 63.0f), -1, 1);
     position(h);
 }
 static void AIL_set_sample_volume(HSAMPLE h, int volume) {
@@ -342,3 +342,7 @@ void S_DumpInfo(void) { S_PrintInfo(); }
 int SNDDMA_GetDMAPos(void) { return 0; }
 void SNDDMA_BeginPainting(void) {}
 void SNDDMA_Submit(void) {}
+
+#ifdef ALICE_AUTOMATION
+#include "audio_test.inc"
+#endif

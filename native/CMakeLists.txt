@@ -111,6 +111,7 @@ if(ALICE_AUTOMATION)
   target_sources(alice PRIVATE port/alias_test.c)
   target_compile_definitions(alice PRIVATE ALICE_AUTOMATION)
   add_test(NAME sound_aliases COMMAND alice --alias-vectors)
+  add_test(NAME spatial_audio COMMAND alice --audio-vectors)
   add_test(NAME automation COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/../tests/automation.py" $<TARGET_FILE:alice>)
 endif()
