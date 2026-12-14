@@ -25,6 +25,7 @@ from session import (
 )
 
 HARNESS = ROOT / "tests/web"
+STARTUP_MS = 120_000
 MOUSE = ["+set", "sensitivity", "5", "+set", "m_yaw", "0.02"]
 
 
@@ -330,7 +331,7 @@ def launch(context, url, folder, year, out):
             )
         button = "#play" if folder else "#stream"
         page.locator(button).click()
-        page.locator("#player").wait_for(state="visible", timeout=120_000)
+        page.locator("#player").wait_for(state="visible", timeout=STARTUP_MS)
         with context.new_page() as other:
             select(other, url, folder)
             other.locator(button).click()
@@ -422,7 +423,11 @@ def invalid_media(browser, url):
         (folder / "pak0.pk3").write_bytes(b"PK\x03\x04")
         select(page, url, folder)
         page.locator("#play").click()
-        page.get_by_text("Missing or unreadable base/pak2.pk3", exact=False).wait_for()
+        # Even a rejected pack loads all three Wasm images before validation.
+        # Wait for the launcher to return, then report the actual error.
+        page.locator("#choose:enabled").wait_for(timeout=STARTUP_MS)
+        message = page.locator("#message").inner_text()
+        require("Missing or unreadable base/pak2.pk3" in message, message)
 
 
 def stream_startup(browser, url, folder, out):
@@ -443,7 +448,7 @@ def stream_startup(browser, url, folder, out):
                 "Stream still offered after folder selection",
             )
             page.locator("#play").click()
-            page.locator('#screen[data-mode="menu"]').wait_for(timeout=120_000)
+            page.locator('#screen[data-mode="menu"]').wait_for(timeout=STARTUP_MS)
             page.locator("#quit").click()
             page.locator("#choose").wait_for()
         require(not requests, "A local installation requested remote game data")
