@@ -1,0 +1,50 @@
+Check the raised camera pivot and trace the smoothed view against geometry.
+Keep water crossings, actors, scripted glides, bullet cameras and noclip free.
+Adapted from Wemino/Alice1-decomp 587befe, cb89e67 and 60f1eb2.
+
+--- a/cgame/cg_view.c
++++ b/cgame/cg_view.c
+@@ -167,6 +167,10 @@
+ 
+ 		VectorCopy( cg.playerHeadPos, start );
+ 		start[2] += 16;
++		CG_Trace( &trace, cg.playerHeadPos, min, max, start, 0, mask, qfalse, CLIP_ENTITIES | CLIP_BMODELS_ONLY, "ThirdPersonStartTrace" );
++		if ( trace.fraction < 1.0f ) {
++			VectorCopy( cg.playerHeadPos, start );
++		}
+ 
+ 		if ( ( target_position[2] < start[2] ) && !( contents & MASK_WATER ) ) {
+ 			height = start[2] - target_position[2];
+@@ -353,6 +357,32 @@
+ 		VectorMA( cg.currentViewAngles, scale, delta_angles, cg.refdefViewAngles );
+ 		VectorMA( cg.currentViewPos, scale, delta_position, cg.refdef.vieworg );
+ 
++		if ( cg.renderingThirdPerson && !cg.lerpCameraTime && !( cg.predicted_player_state.camera_flags & CF_CAMERA_BULLETCAM ) &&
++			( cg.snap->ps.pm_type != PM_NOCLIP ) ) {
++			trace_t trace;
++			vec3_t  start;
++			vec3_t  min, max;
++			int     mask;
++
++			if ( ( CG_PointContents( cg.playerHeadPos, -1 ) | CG_PointContents( cg.refdef.vieworg, -1 ) ) & MASK_WATER )
++				mask = MASK_CAMERASOLID & ~( CONTENTS_WATER | CONTENTS_SLIME );
++			else
++				mask = MASK_CAMERASOLID;
++
++			VectorSet( min, -5, -5, -5 );
++			VectorSet( max, 5, 5, 5 );
++			VectorCopy( cg.playerHeadPos, start );
++			start[2] += 16;
++			CG_Trace( &trace, cg.playerHeadPos, min, max, start, 0, mask, qfalse, CLIP_ENTITIES | CLIP_BMODELS_ONLY, "ThirdPersonLerpStartTrace" );
++			if ( trace.fraction < 1.0f )
++				VectorCopy( cg.playerHeadPos, start );
++
++			CG_Trace( &trace, start, min, max, cg.refdef.vieworg, 0, mask, qfalse, CLIP_ENTITIES | CLIP_BMODELS_ONLY, "ThirdPersonLerpTrace" );
++			if ( !trace.allsolid ) {
++				VectorCopy( trace.endpos, cg.refdef.vieworg );
++			}
++		}
++
+ #if 0
+       // if we are in the normal 3rd person camera make sure we are looking at the player
+       if ( !cg.lerpCameraTime )

@@ -272,6 +272,10 @@ hud *args: automation
 console *args: automation
     uv run --frozen tools/check_console.py {{args}}
 
+# Compare camera clipping and far fog coverage with the original pass and fallback.
+visibility: automation
+    uv run --frozen tools/visibility.py
+
 # Exercise the save menu across the 2038 boundary with real retail headers.
 save-dates *args: automation
     uv run --frozen tools/save_dates.py {{args}}

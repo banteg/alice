@@ -1,0 +1,34 @@
+Measure camera corrections and isolate the far fog pass for frame comparisons.
+
+--- a/cgame/cg_view.c
++++ b/cgame/cg_view.c
+@@ -379,6 +379,11 @@
+ 
+ 			CG_Trace( &trace, start, min, max, cg.refdef.vieworg, 0, mask, qfalse, CLIP_ENTITIES | CLIP_BMODELS_ONLY, "ThirdPersonLerpTrace" );
+ 			if ( !trace.allsolid ) {
++                static cvar_t *report;
++                if (!report) report = cgi.Cvar_Get("test_cameraTrace", "0", 0);
++                if (report->integer && trace.fraction < 1.0f)
++                    printf("CAMERA clip time=%d fraction=%.6f entity=%d distance=%.3f\n",
++                        cg.time, trace.fraction, trace.entityNum, Distance(trace.endpos, cg.refdef.vieworg));
+ 				VectorCopy( trace.endpos, cg.refdef.vieworg );
+ 			}
+ 		}
+--- a/renderer/tr_shade.c
++++ b/renderer/tr_shade.c
+@@ -990,6 +990,15 @@
+ 			continue;
+ 		}
+ 
++        if (pStage->bundle[0].tcGen == TCGEN_FARPLANE_FOG) {
++            static cvar_t *skip;
++            static int reported;
++            if (!skip) skip = ri.Cvar_Get("test_skipFarFog", "0", 0);
++            if (!reported++) printf("FOG boundary vertices=%d beyond=%d skip=%d\n",
++                tess.numVertexes, tess.numFarplaneFoggedVertexes, skip->integer);
++            if (skip->integer) continue;
++        }
++
+ 		ComputeColors( pStage );
+ 		ComputeTexCoords( pStage );
+ 

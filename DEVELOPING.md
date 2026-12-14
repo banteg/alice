@@ -204,6 +204,12 @@ The pause button slides into place in half a second at every window size. Alice 
 
 With ImageMagick installed, `just widescreen` plays the opening on both editions and compares real frames against 4:3 at the same height. It checks 16:10, 16:9, 21:9 and 1366 × 768, including menu clicks, the movie, a scripted camera, gameplay, both vials, a quicksave and the pause menu. Inspect `build/widescreen/<edition>/<size>/` for the captures.
 
+### Camera and fog
+
+The [camera overlay](overlays/port/39-camera-occlusion.patch) checks the raised pivot above the player and traces the smoothed third-person view against walls and moving brushes. The [far fog overlay](overlays/port/40-farplane-fog.patch) adds a texture pass for geometry that crosses the fog limit on hardware with multitexturing. These adapt Wemino’s [camera corrections](https://github.com/Wemino/Alice1-decomp/commit/60f1eb2405c163f42796da61e334dcd9343baf8d) and [fog cutoff](https://github.com/Wemino/Alice1-decomp/commit/a53718f2a2645ff2e06134dc250c188f4c69b85b).
+
+With ImageMagick installed, run `just visibility`. The test turns the camera near a wall in the village, checks for a correction against the world and compares the same frame with and without the extra fog pass. It uses magenta fog to count fully obscured pixels and repeats the scene with multitexturing disabled. See `build/visibility/<edition>/` for all three frames.
+
 ### Textures and rendering
 
 The [pack index](native/port/remaster.inc) supports both names for each renamed [character texture](README.md#character-textures) and respects higher-priority mods. It never rewrites a pack. `just remaster` reads each texture through the game and checks its size and CRC against the local archives. It also checks a corrected archive, a custom pack, long filenames and both original-art configurations.

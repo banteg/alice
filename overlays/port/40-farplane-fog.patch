@@ -1,0 +1,191 @@
+Cover the far side of geometry that straddles the fog limit. Two modulated
+textures multiply the XY and Z falloffs so the alpha test clips at the radius.
+Adapted from Wemino/Alice1-decomp a53718f.
+
+--- a/renderer/tr_image.c
++++ b/renderer/tr_image.c
+@@ -1271,6 +1271,36 @@
+ }
+ 
+ /*
++================
++R_CreateFarplaneFogImage
++================
++*/
++static void R_CreateFarplaneFogImage( void ) {
++	int		x, y;
++	byte	*data;
++	float	s, t;
++	int		index;
++
++	data = ri.Hunk_AllocateTempMemory( FARPLANE_FOG_S * FARPLANE_FOG_S * 4 );
++
++	for ( x = 0; x < FARPLANE_FOG_S; x++ ) {
++		for ( y = 0; y < FARPLANE_FOG_S; y++ ) {
++			s = ( x + 0.5f ) * 4.0f / FARPLANE_FOG_S - 2.0f;
++			t = ( y + 0.5f ) * 4.0f / FARPLANE_FOG_S - 2.0f;
++
++			index = ( y * FARPLANE_FOG_S + x ) * 4;
++			data[index+0] =
++			data[index+1] =
++			data[index+2] = 255;
++			data[index+3] = 255 * pow( 2.0f, -( s * s + t * t ) ) + 0.5f;
++		}
++	}
++	tr.farplaneFogImage = R_CreateImage( "*farplanefog", (byte *)data, FARPLANE_FOG_S, FARPLANE_FOG_S, qfalse, qfalse, qtrue, qtrue, GL_CLAMP_TO_EDGE );
++	tr.farplaneFogImage->r_sequence = -1;
++	ri.Hunk_FreeTempMemory( data );
++}
++
++/*
+ ==================
+ R_CreateDefaultImage
+ ==================
+@@ -1343,6 +1373,7 @@
+ 
+ 	R_CreateDlightImage();
+ 	R_CreateFogImage();
++	R_CreateFarplaneFogImage();
+ }
+ 
+ 
+--- a/renderer/tr_local.h
++++ b/renderer/tr_local.h
+@@ -18,6 +18,7 @@
+ long myftol( float f );
+ 
+ #define	FOG_TABLE_SIZE		256
++#define	FARPLANE_FOG_S		256
+ 
+ #define	MAX_SHADER_DEFORMS	3
+ #define	SHADER_FROM_ENTITY	1234567.0f
+@@ -115,6 +116,7 @@
+ 	TCGEN_TEXTURE,
+ 	TCGEN_ENVIRONMENT_MAPPED,
+ 	TCGEN_FOG,
++	TCGEN_FARPLANE_FOG,
+ 	TCGEN_VECTOR // S and T from world coordinates
+ } texCoordGen_t;
+ 
+@@ -890,6 +892,7 @@
+ 	image_t  *defaultImage;
+ 	image_t  *scratchImage;
+ 	image_t  *fogImage;
++	image_t  *farplaneFogImage;
+ 	image_t  *dlightImage; // inverse-quare highlight for projective adding
+ 	image_t  *flareImage;
+ 	image_t  *whiteImage;         // full of 0xff
+@@ -1331,6 +1334,7 @@
+ 
+ 	color4ub_t constantColor255[SHADER_MAX_VERTEXES];
+ 	float      alphaFogDensities[SHADER_MAX_VERTEXES];
++	int        numFarplaneFoggedVertexes;
+ 
+ 	shader_t *shader;
+ 	int       fogNum;
+@@ -1537,6 +1541,7 @@
+ 
+ void RB_CalcEnvironmentTexCoords( float *dstTexCoords );
+ void RB_CalcFogTexCoords( float *dstTexCoords );
++void RB_CalcFarplaneFogTexCoords( float *dstTexCoords, int bundle );
+ void RB_CalcScrollTexCoords( const float scroll[2], float *dstTexCoords );
+ void RB_CalcRotateTexCoords( float rotSpeed, float *dstTexCoords );
+ void RB_CalcScaleTexCoords( const float scale[2], float *dstTexCoords );
+--- a/renderer/tr_shade.c
++++ b/renderer/tr_shade.c
+@@ -173,7 +173,7 @@
+ =============================================================
+ */
+ 
+-shaderCommands_t tess;
++_Alignas(16) shaderCommands_t tess;
+ static qboolean  setArraysOnce;
+ 
+ /*
+@@ -875,6 +875,9 @@
+ 		case TCGEN_FOG:
+ 			RB_CalcFogTexCoords( (float *)tess.svars.texcoords[b] );
+ 			break;
++		case TCGEN_FARPLANE_FOG:
++			RB_CalcFarplaneFogTexCoords( (float *)tess.svars.texcoords[b], b );
++			break;
+ 		case TCGEN_ENVIRONMENT_MAPPED:
+ 			RB_CalcEnvironmentTexCoords( (float *)tess.svars.texcoords[b] );
+ 			break;
+@@ -980,6 +983,10 @@
+ 		}
+ 
+ 		if ( pStage->alphaGen == AGEN_ONE_MINUS_SKYALPHA && tr.refdef.sky_alpha > 0.99f ) {
++			continue;
++		}
++
++		if ( pStage->bundle[0].tcGen == TCGEN_FARPLANE_FOG && ( !tess.numFarplaneFoggedVertexes || tess.numFarplaneFoggedVertexes == tess.numVertexes ) ) {
+ 			continue;
+ 		}
+ 
+--- a/renderer/tr_shade_calc.c
++++ b/renderer/tr_shade_calc.c
+@@ -818,14 +818,40 @@
+ 	USES_CLAMP_ZERO;
+ 
+ 	ooend = tr.viewParms.farplane_invDistance;
++	tess.numFarplaneFoggedVertexes = 0;
+ 
+ 	xyz = tess.xyz[0];
+ 	for ( i = 0; i < tess.numVertexes; i++, xyz += 4 ) {
+ 		VectorSubtract( xyz, backEnd.or.viewOrigin, diff );
+ 		dist = DotProduct( diff, diff );
+ 		a = dist * Q_rsqrt( dist ) * ooend;
++		if ( a >= 1.0f ) {
++			tess.numFarplaneFoggedVertexes++;
++		}
+ 		SetHighestFloat( a, 1.0 );
+ 		tess.alphaFogDensities[i] = a;
++	}
++}
++
++void RB_CalcFarplaneFogTexCoords( float *st, int bundle )
++{
++	int		i;
++	vec3_t	diff;
++	float	scale;
++	float	*xyz;
++
++	scale = tr.viewParms.farplane_invDistance * 0.25f;
++
++	xyz = tess.xyz[0];
++	for ( i = 0; i < tess.numVertexes; i++, xyz += 4, st += 2 ) {
++		VectorSubtract( xyz, backEnd.or.viewOrigin, diff );
++		if ( bundle ) {
++			st[0] = 0.5f + diff[2] * scale;
++			st[1] = 0.5f;
++		} else {
++			st[0] = 0.5f + diff[0] * scale;
++			st[1] = 0.5f + diff[1] * scale;
++		}
+ 	}
+ }
+ 
+--- a/renderer/tr_shader.c
++++ b/renderer/tr_shader.c
+@@ -2696,6 +2696,20 @@
+ 		} else if ( ( alphaFoggedStages[0].stateBits & ( GLS_SRCBLEND_BITS | GLS_DSTBLEND_BITS ) ) && alphaFoggedStages[0].adjustColorsForFog ) {
+ 			shader.numNoGlFogPasses--;
+ 		}
++	}
++
++	if ( !shader.isSky && qglActiveTextureARB && shader.numNoGlFogPasses > stage && stage + 1 < MAX_SHADER_STAGES ) {
++		alphaFoggedStages[stage + 1].active = qtrue;
++		alphaFoggedStages[stage + 1].rgbGen = CGEN_ALPHA_FOG;
++		alphaFoggedStages[stage + 1].alphaGen = AGEN_IDENTITY;
++		alphaFoggedStages[stage + 1].stateBits = ( alphaFoggedStages[stage].stateBits & ~( GLS_SRCBLEND_BITS | GLS_DSTBLEND_BITS | GLS_DEPTHMASK_TRUE ) ) |
++			( ATEST_FUNC_LESS << GLS_ATEST_FUNC_SHIFT ) | ( 128 << GLS_ATEST_REF_SHIFT );
++		alphaFoggedStages[stage + 1].multitextureEnv = MTENV_MODULATE;
++		alphaFoggedStages[stage + 1].bundle[0].image[0] = tr.farplaneFogImage;
++		alphaFoggedStages[stage + 1].bundle[0].tcGen = TCGEN_FARPLANE_FOG;
++		alphaFoggedStages[stage + 1].bundle[1].image[0] = tr.farplaneFogImage;
++		alphaFoggedStages[stage + 1].bundle[1].tcGen = TCGEN_FARPLANE_FOG;
++		shader.numNoGlFogPasses++;
+ 	}
+ 
+ 	shader.fogPassFlags = 0;
