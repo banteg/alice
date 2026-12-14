@@ -142,6 +142,7 @@ def languages(context, url, folder, out):
 
 
 def campaign(context, url, folder, edition, out, reference, trace=False):
+    from campaign import EASY_SETTINGS
     from campaign_app import compare_samples, records, reference_run
 
     source = reference / edition / "input/easy"
@@ -157,7 +158,7 @@ def campaign(context, url, folder, edition, out, reference, trace=False):
         out / "campaign.log",
         script.read_text().replace(str(out) + "/", "/"),
         frames,
-        args=MOUSE + (["+set", "fs_debug", "1"] if trace else []),
+        args=MOUSE + EASY_SETTINGS + (["+set", "fs_debug", "1"] if trace else []),
         files={"/" + p.name: p for p in images.values()},
         timeout=3600,
     )

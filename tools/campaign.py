@@ -23,6 +23,9 @@ from scenes import check_water
 from session import SCRIPTS, archive_sample, require, save_files, save_header, vector
 from session import drive as replay
 
+# This journal was played at 20 fps before Will recovery was decoupled from
+# input. Changing when Will runs out changes the automatic toy switch in skool2.
+EASY_SETTINGS = ["+set", "g_will20fps", "1"]
 MEDIUM = ("village-exit.txt", "pandemonium-exit.txt", "fortress1-exit.txt")
 EASY = (
     *MEDIUM,
@@ -1039,6 +1042,7 @@ def play(edition, profile, out, binary, rows, difficulty, legs, *, controller=Fa
         out,
         binary=binary,
         limit=ticks + arrival_budget + 10,
+        start=EASY_SETTINGS if difficulty == "easy" else (),
         default_input=controller,
     ) as game:
         for (name, script), arrival in zip(scripts, rows[1:], strict=True):
