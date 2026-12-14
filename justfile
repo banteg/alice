@@ -36,7 +36,7 @@ web-serve port="8080": web
 
 # Check both installations and browser saves in an isolated Chrome profile.
 web-check *args: web
-    uv run --frozen --with playwright==1.66.0 python tools/web_test.py {{args}}
+    uv run --frozen --with playwright==1.66.0 python -u tools/web_test.py {{args}}
 
 # Use the 2011 media and a separate writable profile. Pass +map gvillage to jump in.
 play *args: port

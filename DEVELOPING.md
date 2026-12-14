@@ -52,6 +52,10 @@ With [both reference sets](#prepare-private-references) and desktop Chrome insta
 
 The checks cover the opening movie, sound, walking, jumping, the first level transition and reopening its automatic save in a fresh worker. They also exercise the real launcher, quicksave and quickload, mouse capture, a simulated standard gamepad, exclusion of a second writer and clean shutdown. The 2011 pass includes German, French and Spanish. The tested combination is Emscripten 6.0.13 and Chrome 158 on Apple silicon.
 
+For the full route, first run [`just campaign`](#campaign-verification) to generate the native easy journals. Then run `just web-check --campaign`, optionally followed by a different reference directory. This replays the same controls at 640 × 480 and 50 ms per tick. It compares the player snapshots, level changes, automatic saves, movies and sound counts with the native run. It also captures the ending, credits and main menu and reopens the last checkpoint in a new worker.
+
+An actor turning exactly halfway around can choose a different direction if the heading rounds to the adjacent float. That changes the sequence of random draws later in the game. The [browser game module](native/web/angles.h) uses a polynomial fitted to the float rounding boundaries observed with `atan2f` on Apple silicon. The fit reduces the inputs to the first octant, approximates the angle there and restores the quadrant in double precision. [Native test cases](native/web/angles_test.c) cover turns that affected the recorded route.
+
 ## Prepare private references
 
 The [media manifest](tests/fixtures/media.json) pins file sizes and SHA-256 hashes for both test installations. Use these directory names for existing extracted inputs, or place the archives in `.local/downloads/` using the filenames below. The importer stages and verifies each set before publishing it to the reference directory. Existing sets are checked in place. A mismatch stops the import.

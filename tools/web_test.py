@@ -11,7 +11,7 @@ from pathlib import Path
 from threading import Thread
 
 from localization import LANGUAGES
-from playtest import MEDIA, ROOT, check, check_run
+from playtest import MEDIA, ROOT, check, check_run, editions
 from playwright.sync_api import sync_playwright
 from session import (
     SCRIPTS,
@@ -63,7 +63,7 @@ def replay(
     *,
     args=(),
     files=None,
-    timeout=90,
+    timeout=240,
     language="en",
 ):
     """Start a new worker for every playback so restores must come from IndexedDB."""
@@ -95,7 +95,7 @@ def replay(
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(base64.b64decode(data))
     text = log.read_text()
-    samples = check_run(text, frames)
+    samples = check_run(text, frames, source=log)
     rows = {int(row["frame"]): row for row in samples}
     for frame, label in re.findall(
         r"^INPUT frame=(\d+) sample (.+)$", text, re.MULTILINE
@@ -126,6 +126,57 @@ def languages(context, url, folder, out):
             and distance(rows["control"], rows["moved"]) > 100,
             f"Could not start and move in {language}",
         )
+
+
+def campaign(context, url, folder, edition, out, reference):
+    from campaign_app import compare_samples, records, reference_run
+
+    source = reference / edition / "input/easy"
+    journal, frames, baseline, visits, expected = reference_run(source, folder)
+    images = {name: out / f"{name}.png" for name in ("ending", "credits", "main-menu")}
+    script = input_route(journal, out / "campaign.txt", images)
+    rows, text = replay(
+        context,
+        url,
+        folder,
+        out / "campaign.log",
+        script.read_text().replace(str(out) + "/", "/"),
+        frames,
+        args=MOUSE,
+        files={"/" + p.name: p for p in images.values()},
+        timeout=3600,
+    )
+    compare_samples(
+        edition, {k: v for k, v in rows.items() if isinstance(k, int)}, expected
+    )
+
+    # The browser sends PCM to the page instead of writing a WAV. Only
+    # the three extra captures and the output file length can differ.
+    def events(log):
+        return [
+            re.sub(r" bytes=\d+$", "", line)
+            for line in records(log)
+            if not re.match(r"INPUT frame=\d+ capture ", line)
+        ]
+
+    require(events(text) == events(baseline), "Inputs, saves, movies or audio differ")
+    require(all(p.stat().st_size > 4096 for p in images.values()), "Missing ending")
+    checkpoint = visits[-1]["checkpoint"]
+    _, log = replay(
+        context,
+        url,
+        folder,
+        out / "checkpoint.log",
+        "60 sample restored\n",
+        100,
+        args=["+loadgame", checkpoint],
+    )
+    require(
+        archive_sample(text, "write", checkpoint)
+        == archive_sample(log, "read", checkpoint),
+        "Final checkpoint did not survive the restart",
+    )
+    print(f"PASS {edition} · {len(expected)} campaign samples and {checkpoint} restore")
 
 
 def playback(context, url, folder, year, out):
@@ -226,7 +277,7 @@ def launch(context, url, folder, year, out):
         select(page, url, folder / "base")
         require(page.locator("#edition").inner_text().startswith(year), "Wrong edition")
         page.locator("#play").click()
-        page.locator("#player").wait_for(state="visible")
+        page.locator("#player").wait_for(state="visible", timeout=120_000)
         with context.new_page() as other:
             select(other, url, folder)
             other.locator("#play").click()
@@ -281,6 +332,33 @@ def launch(context, url, folder, year, out):
 def invalid_media(browser, url):
     with tempfile.TemporaryDirectory() as tmp, browser.new_page() as page:
         folder = Path(tmp)
+        (folder / "game.dll").write_bytes(b"unused")
+        page.goto(url)
+        page.locator("#files").set_input_files(folder)
+        page.get_by_text("containing pak0.pk3", exact=False).wait_for()
+        require(page.locator("#play").is_hidden(), "Accepted an unrelated folder")
+        # Use synthetic paths for case collisions on case-insensitive hosts.
+        selected = page.evaluate("""() => {
+            const files = names => names.map(webkitRelativePath => ({webkitRelativePath}));
+            const names = ['Alice/bin/base/PAK0.PK3', 'Alice/bin/base/game.dll',
+                'Alice/bin/base/pak1_small.pk3', 'Alice/bin/base/PAK1_LARGE.PK3',
+                'Alice/bin/base/INT/Main2.urc', 'Alice/bin/base/loc/FRA/Voice.pk3',
+                'Alice/bin/base/save/quicksave.sav', 'Alice/config.cfg'];
+            const result = mediaFiles(files(names)).map(blob => blob.name);
+            try { mediaFiles(files([...names, 'Alice/bin/base/pak0.pk3'])); }
+            catch (error) { if (error.message.includes('same name')) return result; }
+            throw Error('Accepted duplicate pack names');
+        }""")
+        require(
+            selected
+            == [
+                "base/pak0.pk3",
+                "base/pak1_large.pk3",
+                "base/INT/main2.urc",
+                "base/loc/FRA/voice.pk3",
+            ],
+            f"Unexpected files passed to the worker: {selected}",
+        )
         (folder / "pak0.pk3").write_bytes(b"PK\x03\x04")
         select(page, url, folder)
         page.locator("#play").click()
@@ -291,6 +369,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--edition", choices=MEDIA)
     parser.add_argument("--channel", default="chrome")
+    parser.add_argument(
+        "--campaign",
+        type=Path,
+        nargs="?",
+        const=ROOT / "build/campaign",
+        metavar="DIR",
+        help="replay a full easy journal from just campaign",
+    )
     parser.add_argument("--site", type=Path, default=ROOT / "build/wasm/site")
     parser.add_argument("--out", type=Path, default=ROOT / "build/web-results")
     args = parser.parse_args()
@@ -301,11 +387,8 @@ def main():
     ):
         print(f"{args.channel} {browser.version}", flush=True)
         invalid_media(browser, url)
-        for edition in [args.edition] if args.edition else MEDIA:
+        for edition, folder, out in editions(args):
             print(edition, flush=True)
-            out = args.out.resolve() / edition
-            out.mkdir(parents=True, exist_ok=True)
-            folder = ROOT / ".local/refs" / MEDIA[edition]
             year = edition.split("-")[1]
             with browser.new_context() as context:
                 requests = []
@@ -314,10 +397,13 @@ def main():
                     "request", lambda r, dest=requests: dest.append((r.method, r.url))
                 )
                 context.on("weberror", lambda e, dest=errors: dest.append(str(e.error)))
-                playback(context, url, folder, year, out)
-                launch(context, url, folder, year, out)
-                if year == "2011":
-                    languages(context, url, folder, out)
+                if args.campaign:
+                    campaign(context, url, folder, edition, out, args.campaign)
+                else:
+                    playback(context, url, folder, year, out)
+                    launch(context, url, folder, year, out)
+                    if year == "2011":
+                        languages(context, url, folder, out)
                 allowed = {
                     url,
                     url + "replay.js",
@@ -330,10 +416,11 @@ def main():
                     "Unexpected request",
                 )
                 require(not errors, str(errors))
-                print(
-                    f"PASS {edition} · replay, sound, saves, live input and quit",
-                    flush=True,
-                )
+                if not args.campaign:
+                    print(
+                        f"PASS {edition} · replay, sound, saves, live input and quit",
+                        flush=True,
+                    )
 
 
 if __name__ == "__main__":
