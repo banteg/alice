@@ -45,12 +45,21 @@
         </div>
         <footer>
             <span id="storage" role="status"></span>
+            <button id="retry" hidden>Retry save</button>
             <span id="buffering" role="status" hidden>Loading game data…</span>
             <span id="keys">F4 to save · F1 to load</span>
             <button id="sound">Mute</button>
             <button id="fullscreen">Fullscreen</button>
             <button id="quit">Quit</button>
         </footer>
+    </section>
+    <section id="recovery" aria-labelledby="recovery-title" hidden>
+        <h2 id="recovery-title">Your latest changes haven’t been saved</h2>
+        <p>Keep this tab open. Free some browser storage, then try again. You can also download a copy of your saved games.</p>
+        <button id="retry-quit" class="primary">Retry save and quit</button>
+        <button id="export">Download saves</button>
+        <button id="discard">Discard changes and quit</button>
+        <p id="recovery-status" role="status"></p>
     </section>
     <noscript>Enable JavaScript to run the WebAssembly player.</noscript>
 </body>

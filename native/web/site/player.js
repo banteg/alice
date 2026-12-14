@@ -13,6 +13,8 @@ const view = byId('screen');
 const sound = byId('sound');
 const notice = byId('notice');
 const storage = byId('storage');
+const recovery = byId('recovery');
+const result = byId('recovery-status');
 let worker, blobs, ready = false, saving = false, mode = 'loading';
 let padState, padActive = false, padDisabled = false;
 let freeLook = false, lastPointer;
@@ -130,11 +132,12 @@ function finish(error) {
     ready = false;
     saving = false;
     worker?.terminate();
-    audio?.close();
+    if (audio && audio.state !== 'closed') audio.close();
     if (!error) return location.reload();
     if (document.pointerLockElement) document.exitPointerLock();
     if (document.fullscreenElement) document.exitFullscreen();
     byId('player').hidden = true;
+    recovery.hidden = true;
     byId('launcher').hidden = false;
     byId('selection').hidden = true;
     byId('intro').hidden = true;
@@ -144,6 +147,57 @@ function finish(error) {
     choose.textContent = 'Back to folder selection';
     choose.onclick = () => location.reload();
     choose.focus();
+}
+
+function recoveryBusy(busy) {
+    for (const button of recovery.querySelectorAll('button')) button.disabled = busy;
+}
+
+function recover() {
+    ready = false;
+    saving = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    if (document.fullscreenElement) document.exitFullscreen();
+    if (audio && audio.state !== 'closed') audio.close();
+    byId('player').hidden = true;
+    result.textContent = recovery.hidden ? '' : 'Still unable to save. Keep this tab open.';
+    recovery.hidden = false;
+    recoveryBusy(false);
+    byId('retry-quit').focus();
+}
+
+byId('retry').onclick = () => {
+    canvas.focus();
+    send('retry');
+};
+byId('retry-quit').onclick = () => {
+    recoveryBusy(true);
+    result.textContent = 'Saving…';
+    send('retry');
+};
+byId('export').onclick = () => {
+    recoveryBusy(true);
+    result.textContent = 'Preparing download…';
+    send('export');
+};
+byId('discard').onclick = () => {
+    if (confirm('Quit without saving? Changes since the last successful save will be lost.')) finish();
+};
+
+function downloadSaves({file, year, error}) {
+    recoveryBusy(false);
+    if (error) {
+        result.textContent = error;
+        return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = 'Alice-' + year + '-saves.zip';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    result.textContent = 'Check your downloads before leaving this page.';
 }
 
 function showMode(next) {
@@ -216,9 +270,12 @@ function receive({data}) {
         break;
     case 'audio': mix(data.samples); break;
     case 'storage':
-        saving = data.busy;
+        saving = !!(data.busy || data.failed);
+        byId('retry').hidden = !data.failed;
         storage.textContent = data.message;
         break;
+    case 'recovery': recover(); break;
+    case 'export': downloadSaves(data); break;
     case 'error': finish(data.message); break;
     case 'quit': finish(); break;
     }
@@ -242,10 +299,14 @@ play.onclick = stream.onclick = () => {
 };
 byId('quit').onclick = () => {
     byId('quit').disabled = true;
+    saving = true;
     send('quit');
 };
 window.addEventListener('beforeunload', event => {
-    if (saving) event.preventDefault();
+    if (saving) {
+        event.preventDefault();
+        event.returnValue = true;
+    }
 });
 
 async function fullscreen() {
@@ -324,6 +385,7 @@ window.addEventListener('mouseup', event => {
     if (ready) send('button', {button: event.button + 1, down: false});
 });
 document.addEventListener('pointerlockchange', () => {
+    if (!ready) return;
     // Browsers consume Escape when releasing pointer lock. Forward one
     // press to open the pause menu unless the game already opened it.
     if (!document.pointerLockElement && mode === 'play') {

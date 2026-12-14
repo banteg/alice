@@ -1,5 +1,5 @@
 'use strict';
-importScripts('alice.js');
+importScripts('alice.js', 'saves.js');
 
 // Minizip does many short seeks around each central directory. Share a
 // bounded cache across all opens, including independent handles to one PK3.
@@ -35,7 +35,7 @@ function mountMedia({FS, WORKERFS}, blobs) {
     FS.mount(WORKERFS, {blobs}, '/game');
 }
 
-let game, prefetch, done = false, lastError = '', mode;
+let game, prefetch, done = false, lastError = '', mode, year;
 function fail(error) {
     if (done) return;
     done = true;
@@ -66,7 +66,8 @@ function persist() {
                 return true;
             } catch (error) {
                 console.error(error);
-                postMessage({type: 'storage', busy: false, message: 'Save failed. Check browser storage.'});
+                dirty = true;
+                postMessage({type: 'storage', failed: true, message: 'Save failed. Check browser storage.'});
                 return false;
             } finally {
                 pending = null;
@@ -79,6 +80,7 @@ function persist() {
 async function initialize({canvas, blobs, streaming = false}) {
     // A local session never opens the network media cache.
     streaming = streaming && !blobs;
+    year = streaming || blobs.some(b => b.name === 'base/pak5_mod.pk3') ? '2011' : '2000';
     if (!self.FileReaderSync || !self.requestAnimationFrame)
         throw Error('This browser cannot run the game in a worker. Try desktop Chrome.');
     game = await Alice({
@@ -140,9 +142,17 @@ async function launch(data) {
     });
 }
 
+// Engine exit stops frames, but the profile and Web Lock belong to the worker.
+// Keep both until the write succeeds or the player explicitly discards it.
+let recovering = false;
 async function finish() {
+    quitting = true;
+    recovering = false;
     if (await persist()) postMessage({type: 'quit'});
-    else fail(Error('Could not save before quitting. Check the space available to this site.'));
+    else {
+        recovering = true;
+        postMessage({type: 'recovery'});
+    }
 }
 
 let focused = true, quitting = false, padEnabled = true;
@@ -164,7 +174,15 @@ function tick() {
 }
 
 onmessage = ({data}) => {
-    if (done || quitting) return;
+    if (done) return;
+    if (recovering && data.type === 'export') {
+        try { postMessage({type: 'export', year, file: exportSaves(game.FS, year)}); }
+        catch (error) { postMessage({type: 'export', error: error.message}); }
+        return;
+    }
+    if (recovering && data.type === 'retry') return finish();
+    if (quitting) return;
+    if (data.type === 'retry') return persist();
     if (data.type === 'start') {
         launch(data).catch(fail);
         return;
