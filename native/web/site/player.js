@@ -129,6 +129,8 @@ sound.onclick = () => {
 };
 
 function finish(error) {
+    heldKeys.clear();
+    heldButtons.clear();
     ready = false;
     saving = false;
     worker?.terminate();
@@ -325,24 +327,59 @@ const keys = {
     Backquote: '\x60', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']',
     Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/',
 };
+// Key-up can arrive with a shortcut modifier held or after a footer
+// button took focus. Only the initial press belongs to the focused canvas.
+const heldKeys = new Map();
+const heldButtons = new Set();
+
+function releaseKey(code) {
+    const name = heldKeys.get(code);
+    if (!name) return;
+    heldKeys.delete(code);
+    send('key', {name, down: false});
+}
+function releaseInput() {
+    for (const code of heldKeys.keys()) releaseKey(code);
+    for (const button of heldButtons) send('button', {button, down: false});
+    heldButtons.clear();
+    lastPointer = null;
+}
 function keyboard(event) {
-    if (!ready || document.activeElement !== canvas) return;
-    const down = event.type === 'keydown';
-    if (event.code === 'F11' || (event.code === 'Enter' && (event.altKey || event.metaKey))) {
-        event.preventDefault();
-        if (down && !event.repeat && document.fullscreenEnabled) fullscreen();
+    if (!ready) return;
+    if (event.type === 'keyup') {
+        releaseKey(event.code);
         return;
     }
-    if (event.metaKey) return;
+    if (document.activeElement !== canvas) return;
+    if (event.code === 'F11' || (event.code === 'Enter' && (event.altKey || event.metaKey))) {
+        event.preventDefault();
+        if (!event.repeat && document.fullscreenEnabled) fullscreen();
+        return;
+    }
+    if (event.metaKey) {
+        // macOS can suppress the release of a key held through Command.
+        releaseInput();
+        return;
+    }
     event.preventDefault();
+    if (event.repeat && !heldKeys.has(event.code)) return;
     const name = keys[event.code] || event.code.replace(/^(Key|Digit)/, '');
+    heldKeys.set(event.code, name);
     const text = event.key.length === 1 && !event.ctrlKey && !event.altKey ? event.key.charCodeAt(0) : 0;
-    send('key', {name, down, repeat: event.repeat, text});
+    send('key', {name, down: true, repeat: event.repeat, text});
 }
 window.addEventListener('keydown', keyboard);
 window.addEventListener('keyup', keyboard);
-window.addEventListener('blur', () => { if (ready) send('focus', {focus: false}); });
-window.addEventListener('focus', () => { if (ready) send('focus', {focus: true}); });
+canvas.addEventListener('blur', releaseInput);
+function updateFocus(event) {
+    if (!ready) return;
+    const focus = event.type !== 'blur' && !document.hidden && document.hasFocus();
+    if (!focus) releaseInput();
+    send('focus', {focus});
+}
+window.addEventListener('blur', updateFocus);
+window.addEventListener('focus', updateFocus);
+document.addEventListener('visibilitychange', updateFocus);
 
 canvas.oncontextmenu = event => event.preventDefault();
 canvas.onwheel = event => {
@@ -379,15 +416,17 @@ canvas.onmousedown = event => {
         return;
     }
     move(event);
+    heldButtons.add(event.button + 1);
     send('button', {button: event.button + 1, down: true});
 };
 window.addEventListener('mouseup', event => {
-    if (ready) send('button', {button: event.button + 1, down: false});
+    if (heldButtons.delete(event.button + 1)) send('button', {button: event.button + 1, down: false});
 });
 document.addEventListener('pointerlockchange', () => {
     if (!ready) return;
     // Browsers consume Escape when releasing pointer lock. Forward one
     // press to open the pause menu unless the game already opened it.
+    if (!document.pointerLockElement) releaseInput();
     if (!document.pointerLockElement && mode === 'play') {
         send('key', {name: 'Escape', down: true});
         send('key', {name: 'Escape', down: false});

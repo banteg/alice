@@ -311,6 +311,73 @@ def drop(page, *paths):
         session.detach()
 
 
+def input_release(page):
+    """Observe only the browser boundary, with the game running on the real canvas."""
+    page.evaluate("""() => {
+        window.keysSent = [];
+        const post = Worker.prototype.postMessage;
+        Worker.prototype.postMessage = function(msg, ...args) {
+            if (msg.type === 'key') keysSent.push(msg.name + (msg.down ? '+' : '-'));
+            if (msg.type === 'button') keysSent.push(msg.button + (msg.down ? '+' : '-'));
+            return post.call(this, msg, ...args);
+        };
+        window.restorePost = () => { Worker.prototype.postMessage = post; };
+    }""")
+    try:
+        for action in ("ordinary", "modifier", "footer", "hidden", "blur"):
+            page.locator("canvas").focus()
+            page.keyboard.down("w")
+            if action == "modifier":
+                page.keyboard.down("Meta")
+            if action == "footer":
+                page.locator("#sound").focus()
+            if action == "blur":
+                page.evaluate("""() => {
+                    window.dispatchEvent(new Event('blur'));
+                    window.dispatchEvent(new Event('focus'));
+                }""")
+            if action == "hidden":
+                page.evaluate("""() => {
+                    Object.defineProperty(document, 'hidden', {value:true, configurable:true});
+                    document.dispatchEvent(new Event('visibilitychange'));
+                    delete document.hidden;
+                    document.dispatchEvent(new Event('visibilitychange'));
+                }""")
+            page.keyboard.up("w")
+            if action == "modifier":
+                page.keyboard.up("Meta")
+            events = page.evaluate("keysSent.splice(0)")
+            require(events == ["W+", "W-"], f"Unbalanced key in {action}: {events}")
+        page.locator("canvas").focus()
+        page.keyboard.down("a")
+        page.keyboard.down("d")
+        page.locator("#sound").focus()
+        page.keyboard.up("d")
+        page.keyboard.up("a")
+        require(
+            page.evaluate("keysSent.splice(0)") == ["A+", "D+", "A-", "D-"],
+            "Losing focus did not release all controls exactly once",
+        )
+        page.locator("canvas").focus()
+        page.evaluate("""() => {
+            dispatchEvent(new KeyboardEvent('keydown', {code:'KeyD', key:'d', repeat:true}));
+            dispatchEvent(new KeyboardEvent('keyup', {code:'KeyD', key:'d'}));
+        }""")
+        require(not page.evaluate("keysSent.length"), "Repeat restarted a released key")
+        page.evaluate("""() => {
+            canvas.dispatchEvent(new MouseEvent('mousedown', {button: 1}));
+            document.querySelector('#sound').focus();
+            dispatchEvent(new MouseEvent('mouseup', {button: 1}));
+        }""")
+        require(
+            page.evaluate("keysSent.splice(0)") == ["2+", "2-"],
+            "Losing focus did not release the mouse button exactly once",
+        )
+    finally:
+        page.evaluate("restorePost()")
+        page.locator("canvas").focus()
+
+
 def launch(context, url, folder, year, out):
     # No scripted worker here. Use the actual launcher, keyboard and mouse
     # to reopen the quicksave produced by playback() in a new page.
@@ -358,6 +425,7 @@ def launch(context, url, folder, year, out):
             page.get_by_text("Mouse capture unavailable", exact=False).wait_for()
         page.mouse.move(480, 360, steps=4)
         page.locator("#notice").wait_for(state="hidden")
+        input_release(page)
         page.keyboard.press("w", delay=400)
         screenshot(page, out / "play.png")
         with page.expect_console_message(
