@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>American McGee’s Alice</title>
+    <link rel="icon" href="Alice.svg">
+    <link rel="stylesheet" href="style.css">
+    <script defer src="media.js"></script>
+    <script defer src="player.js"></script>
+</head>
+<body>
+    <main id="launcher">
+        <img src="Alice.svg" width="136" height="136" alt="">
+        <h1><small>American McGee’s</small>Alice</h1>
+        <p id="intro">Choose your 2000 or 2011 installation, its <code>bin</code> folder or <code>base</code> itself.</p>
+        <div id="selection" hidden>
+            <p id="edition"></p>
+            <label id="locale">Language
+                <select id="language">
+                    <option value="en">English</option>
+                    <option value="de">Deutsch</option>
+                    <option value="fr">Français</option>
+                    <option value="es">Español</option>
+                </select>
+            </label>
+            <button id="play" class="primary">Play</button>
+        </div>
+        <input type="file" id="files" webkitdirectory multiple hidden>
+        <button id="choose" class="primary">Choose game folder</button>
+        <p id="message" role="status"></p>
+        <p class="note">Your files stay on this computer, even if the picker says “Upload”. Saves and settings live in this browser.</p>
+    </main>
+    <section id="player" aria-label="Game" hidden>
+        <div id="screen">
+            <canvas tabindex="0" aria-label="Alice game screen"></canvas>
+            <div id="notice" role="status" hidden></div>
+        </div>
+        <footer>
+            <span id="storage" role="status"></span>
+            <span id="keys">F4 to save · F1 to load</span>
+            <button id="sound">Mute</button>
+            <button id="fullscreen">Fullscreen</button>
+            <button id="quit">Quit</button>
+        </footer>
+    </section>
+    <noscript>Enable JavaScript to run the WebAssembly player.</noscript>
+</body>
+</html>

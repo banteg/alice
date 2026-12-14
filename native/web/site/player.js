@@ -1,0 +1,294 @@
+'use strict';
+const byId = id => document.getElementById(id);
+const files = byId('files');
+const choose = byId('choose');
+const play = byId('play');
+const language = byId('language');
+const canvas = document.querySelector('canvas');
+const view = byId('screen');
+const sound = byId('sound');
+const notice = byId('notice');
+const storage = byId('storage');
+let worker, blobs, ready = false, saving = false, mode = 'loading';
+let padState, padActive = false, padDisabled = false;
+let freeLook = false, lastPointer;
+
+function message(text) { byId('message').textContent = text; }
+function send(type, fields) { worker.postMessage({type, ...fields}); }
+
+if (!('webkitdirectory' in files) || !canvas.transferControlToOffscreen || !window.Worker) {
+    choose.disabled = true;
+    message('This player needs a desktop browser with folder selection, workers and OffscreenCanvas.');
+}
+
+choose.onclick = () => files.click();
+files.onchange = () => {
+    if (!files.files.length) return;
+    try {
+        blobs = mediaFiles(files.files);
+        const names = new Set(blobs.map(blob => blob.name));
+        const packs = {de: ['g', 'DEU'], fr: ['f', 'FRA'], es: ['s', 'ESN']};
+        for (const option of language.options) {
+            const pack = packs[option.value];
+            option.disabled = !!pack && !names.has('base/loc/base_' + pack[0] + '.pk3') &&
+                !blobs.some(blob => blob.name.startsWith('base/loc/' + pack[1] + '/'));
+        }
+        language.value = 'en';
+        byId('locale').hidden = ![...language.options].some(o => o.value !== 'en' && !o.disabled);
+        byId('edition').textContent = names.has('base/pak5_mod.pk3') ? '2011 release' : '2000 release';
+        message('');
+    } catch (error) {
+        blobs = null;
+        message(error.message);
+    }
+    files.value = '';
+    byId('intro').hidden = !!blobs;
+    byId('selection').hidden = !blobs;
+    choose.textContent = blobs ? 'Change folder' : 'Choose game folder';
+    choose.classList.toggle('primary', !blobs);
+    if (blobs) play.focus();
+};
+
+// The audio device belongs to the page. Queue the worker's stereo PCM on a
+// continuous clock, leaving a little headroom for irregular animation frames.
+let audio, gain, scheduled = 0;
+function openAudio() {
+    try {
+        audio = new AudioContext();
+        gain = audio.createGain();
+        gain.connect(audio.destination);
+        audio.resume();
+    } catch {
+        sound.textContent = 'Audio unavailable';
+        sound.disabled = true;
+    }
+}
+
+function mix(samples) {
+    if (!gain || audio.state !== 'running' || document.hidden) return;
+    const now = audio.currentTime;
+    if (scheduled > now + 0.25) return;
+    const buffer = audio.createBuffer(2, samples.length / 2, 48000);
+    const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+    for (let i = 0; i < left.length; ++i) {
+        left[i] = samples[2*i] / 32768;
+        right[i] = samples[2*i + 1] / 32768;
+    }
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.connect(gain);
+    if (scheduled <= now) scheduled = now + 0.06;
+    source.start(scheduled);
+    scheduled += buffer.duration;
+}
+
+sound.onclick = () => {
+    audio.resume();
+    gain.gain.value = gain.gain.value ? 0 : 1;
+    sound.textContent = gain.gain.value ? 'Mute' : 'Unmute';
+    canvas.focus();
+};
+
+function finish(error) {
+    ready = false;
+    saving = false;
+    worker?.terminate();
+    audio?.close();
+    if (!error) return location.reload();
+    if (document.pointerLockElement) document.exitPointerLock();
+    if (document.fullscreenElement) document.exitFullscreen();
+    byId('player').hidden = true;
+    byId('launcher').hidden = false;
+    byId('selection').hidden = true;
+    byId('intro').hidden = true;
+    message(error);
+    choose.disabled = false;
+    choose.textContent = 'Back to folder selection';
+    choose.onclick = () => location.reload();
+    choose.focus();
+}
+
+function showMode(next) {
+    mode = next;
+    view.dataset.mode = mode;
+    const locked = document.pointerLockElement === canvas;
+    if (locked && mode !== 'play') document.exitPointerLock();
+    if (locked || mode !== 'play') {
+        freeLook = false;
+        lastPointer = null;
+    }
+    notice.hidden = mode !== 'play' || locked || padActive;
+    notice.textContent = freeLook ? 'Mouse capture unavailable · Move inside the game to look · Esc to pause'
+                                  : 'Click to capture the mouse · Esc to release';
+}
+
+function gamepad() {
+    if (!ready || padDisabled || !navigator.getGamepads) return;
+    let pads;
+    try { pads = navigator.getGamepads(); }
+    catch { return; } // A browser policy may block the Gamepad API.
+    const pad = Array.from(pads).find(p => p?.connected && p.mapping === 'standard' &&
+        p.buttons.length >= 16 && p.axes.length >= 4);
+    if (pad) {
+        const axis = v => Math.round(v * (v < 0 ? 32768 : 32767));
+        const trigger = i => Math.round(pad.buttons[i].value * 65535) - 32768;
+        const buttons = pad.buttons.reduce((mask, b, i) =>
+            i < 17 && b.pressed ? mask | (1 << i) : mask, 0);
+        const values = [buttons, ...pad.axes.slice(0, 4).map(axis), trigger(6), trigger(7)];
+        if (!padState || values.some((v, i) => v !== padState[i])) {
+            send('pad', {values});
+            padState = values;
+            if (!padActive && (buttons || pad.axes.some(v => Math.abs(v) > 0.2))) {
+                padActive = true;
+                notice.hidden = true;
+            }
+        }
+    } else if (padState) {
+        send('pad', {values: [-1]});
+        padState = null;
+        padActive = false;
+        showMode(mode);
+    }
+    requestAnimationFrame(gamepad);
+}
+
+function receive({data}) {
+    switch (data.type) {
+    case 'ready':
+        ready = true;
+        byId('launcher').hidden = true;
+        byId('player').hidden = false;
+        canvas.focus();
+        requestAnimationFrame(gamepad);
+        break;
+    case 'size': canvas.style.setProperty('--ratio', data.width / data.height); break;
+    case 'mode': showMode(data.mode); break;
+    case 'no-pad':
+        padDisabled = true;
+        padActive = false;
+        showMode(mode);
+        console.warn('Gamepad input is unavailable.');
+        break;
+    case 'audio': mix(data.samples); break;
+    case 'storage':
+        saving = data.busy;
+        storage.textContent = data.message;
+        break;
+    case 'error': finish(data.message); break;
+    case 'quit': finish(); break;
+    }
+}
+
+play.onclick = () => {
+    play.disabled = choose.disabled = language.disabled = true;
+    message('Opening game files…');
+    openAudio();
+    try {
+        worker = new Worker('worker.js');
+        worker.onmessage = receive;
+        worker.onerror = event => finish(event.message || 'Could not load the game worker.');
+        const surface = canvas.transferControlToOffscreen();
+        worker.postMessage({type: 'start', canvas: surface, blobs, language: language.value}, [surface]);
+        blobs = null;
+    } catch (error) { finish(error.message); }
+};
+byId('quit').onclick = () => {
+    byId('quit').disabled = true;
+    send('quit');
+};
+window.addEventListener('beforeunload', event => {
+    if (saving) event.preventDefault();
+});
+
+async function fullscreen() {
+    canvas.focus();
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await view.requestFullscreen();
+}
+byId('fullscreen').hidden = !document.fullscreenEnabled;
+byId('fullscreen').onclick = fullscreen;
+
+const keys = {
+    ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right',
+    Enter: 'Return', NumpadEnter: 'Keypad Enter', PageUp: 'PageUp', PageDown: 'PageDown',
+    ShiftLeft: 'Left Shift', ShiftRight: 'Right Shift', ControlLeft: 'Left Ctrl',
+    ControlRight: 'Right Ctrl', AltLeft: 'Left Alt', AltRight: 'Right Alt',
+    Backquote: '\x60', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']',
+    Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/',
+};
+function keyboard(event) {
+    if (!ready || document.activeElement !== canvas) return;
+    const down = event.type === 'keydown';
+    if (event.code === 'F11' || (event.code === 'Enter' && (event.altKey || event.metaKey))) {
+        event.preventDefault();
+        if (down && !event.repeat && document.fullscreenEnabled) fullscreen();
+        return;
+    }
+    if (event.metaKey) return;
+    event.preventDefault();
+    const name = keys[event.code] || event.code.replace(/^(Key|Digit)/, '');
+    const text = event.key.length === 1 && !event.ctrlKey && !event.altKey ? event.key.charCodeAt(0) : 0;
+    send('key', {name, down, repeat: event.repeat, text});
+}
+window.addEventListener('keydown', keyboard);
+window.addEventListener('keyup', keyboard);
+window.addEventListener('blur', () => { if (ready) send('focus', {focus: false}); });
+window.addEventListener('focus', () => { if (ready) send('focus', {focus: true}); });
+
+canvas.oncontextmenu = event => event.preventDefault();
+canvas.onwheel = event => {
+    event.preventDefault();
+    send('wheel', {y: -event.deltaY / (event.deltaMode === 0 ? 100 : 1)});
+};
+function move(event) {
+    if (document.pointerLockElement === canvas) {
+        send('motion', {relative: true, x: event.movementX, y: event.movementY});
+    } else if (freeLook) {
+        if (lastPointer) {
+            const x = event.clientX - lastPointer.x, y = event.clientY - lastPointer.y;
+            if (x || y) {
+                notice.hidden = true;
+                send('motion', {relative: true, x, y});
+            }
+        }
+        lastPointer = {x: event.clientX, y: event.clientY};
+    } else if (mode === 'menu') {
+        const rect = canvas.getBoundingClientRect();
+        send('motion', {relative: false, x: (event.clientX - rect.left) / rect.width,
+                        y: (event.clientY - rect.top) / rect.height});
+    }
+}
+canvas.onmousemove = move;
+canvas.onmouseleave = () => { lastPointer = null; };
+canvas.onmousedown = event => {
+    event.preventDefault();
+    canvas.focus();
+    padActive = false;
+    if (mode === 'play' && !freeLook && !document.pointerLockElement) {
+        if (!canvas.requestPointerLock) return captureError();
+        canvas.requestPointerLock()?.catch(captureError);
+        return;
+    }
+    move(event);
+    send('button', {button: event.button + 1, down: true});
+};
+window.addEventListener('mouseup', event => {
+    if (ready) send('button', {button: event.button + 1, down: false});
+});
+document.addEventListener('pointerlockchange', () => {
+    // Browsers consume Escape when releasing pointer lock. Forward one
+    // press to open the pause menu unless the game already opened it.
+    if (!document.pointerLockElement && mode === 'play') {
+        send('key', {name: 'Escape', down: true});
+        send('key', {name: 'Escape', down: false});
+    }
+    showMode(mode);
+});
+function captureError() {
+    // Keep movement and clicks usable when pointer lock is denied. Try
+    // capture again on the next click after resuming from the menu.
+    if (!ready || mode !== 'play' || document.pointerLockElement) return;
+    freeLook = true;
+    showMode(mode);
+}
+document.addEventListener('pointerlockerror', captureError);

@@ -21,10 +21,8 @@ def records(text):
     ]
 
 
-def play(
-    binary, edition, reference, out, restore, *, controller=False, keep_audio=False
-):
-    media = ROOT / ".local/refs" / MEDIA[edition]
+def reference_run(reference, media, controller=False):
+    """Validate the automation journal and select the ticks a player reports."""
     journal = reference / "input.txt"
     actions = list(events(journal))
     require(actions, f"No input events in {journal}")
@@ -52,6 +50,25 @@ def play(
         if int(r["frame"]) in wanted
     }
     require(expected.keys() == wanted, "Incomplete automation log")
+    return journal, frames, source, visits, expected
+
+
+def compare_samples(edition, rows, expected):
+    require(rows.keys() == expected.keys(), "Missing input or periodic samples")
+    for frame, row in rows.items():
+        if row != expected[frame]:
+            raise ValueError(
+                f"{edition} diverged at tick {frame}\n{row}\n{expected[frame]}"
+            )
+
+
+def play(
+    binary, edition, reference, out, restore, *, controller=False, keep_audio=False
+):
+    media = ROOT / ".local/refs" / MEDIA[edition]
+    journal, frames, source, visits, expected = reference_run(
+        reference, media, controller
+    )
     out.mkdir(parents=True, exist_ok=True)
     with temporary_profile(out) as profile:
         rows, text = drive(
@@ -67,12 +84,7 @@ def play(
             voices=("effects", "music", "dialog", "cinematic"),
             timeout=3600,
         )
-        require(rows.keys() == wanted, "Missing input or periodic samples in the app")
-        for frame, row in rows.items():
-            if row != expected[frame]:
-                raise ValueError(
-                    f"{edition} diverged at tick {frame}\n{row}\n{expected[frame]}"
-                )
+        compare_samples(edition, rows, expected)
         require(
             records(text) == records(source), "Inputs, saves, movies or audio differ"
         )

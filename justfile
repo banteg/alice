@@ -25,6 +25,19 @@ port:
     cmake --build build/port
     ctest --test-dir build/port --output-on-failure
 
+# Build the local browser player with Emscripten and the pinned SDL releases.
+web:
+    emcmake cmake -S native -B build/wasm -G Ninja -DCMAKE_BUILD_TYPE=Release -DALICE_SDL_ARCHIVES="${ALICE_SDL_ARCHIVES:-}"
+    cmake --build build/wasm
+
+# Serve only the compiled player on loopback. The port is part of the save origin.
+web-serve port="8080": web
+    uv run --frozen python -m http.server {{port}} --bind 127.0.0.1 --directory build/wasm/site
+
+# Check both installations and browser saves in an isolated Chrome profile.
+web-check *args: web
+    uv run --frozen --with playwright==1.66.0 python -u tools/web_test.py {{args}}
+
 # Use the 2011 media and a separate writable profile. Pass +map gvillage to jump in.
 play *args: port
     build/port/alice --data "$PWD/.local/refs/win-2011/bin" --profile "$PWD/build/user/2011" {{args}}

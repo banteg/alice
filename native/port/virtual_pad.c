@@ -1,4 +1,4 @@
-// Scripted gamepads use SDL's local device layer and the normal input queue.
+// Scripted and browser gamepads use the same SDL queue as physical devices.
 #include "q_shared.h"
 #include "qcommon.h"
 #include "gamepad.h"
@@ -21,25 +21,34 @@ void VirtualPadShutdown(void) {
     detach();
 }
 
+SDL_Joystick *VirtualPadAttach(const char *name, bool gyro) {
+    PadInit();
+    SDL_VirtualJoystickSensorDesc sensor = {SDL_SENSOR_GYRO, 100};
+    SDL_VirtualJoystickDesc desc;
+    SDL_INIT_INTERFACE(&desc);
+    desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+    desc.name = name;
+    desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+    desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+    desc.nsensors = gyro ? 1 : 0;
+    desc.sensors = &sensor;
+    desc.SetSensorsEnabled = sensors;
+    id = SDL_AttachVirtualJoystick(&desc);
+    if (!id || !SDL_IsGamepad(id) || !(joystick = SDL_OpenJoystick(id))) {
+        detach();
+        return NULL;
+    }
+    return joystick;
+}
+
 void VirtualPad(const char *command) {
     bool other = !strcmp(command, "attach-other");
     bool basic = !strcmp(command, "attach-basic");
     bool nintendo = !strcmp(command, "attach-nintendo");
     if ((!strcmp(command, "attach") || other || basic || nintendo) && !id) {
-        PadInit();
-        SDL_VirtualJoystickSensorDesc sensor = {SDL_SENSOR_GYRO, 100};
-        SDL_VirtualJoystickDesc desc;
-        SDL_INIT_INTERFACE(&desc);
-        desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
-        desc.name = other ? "Other test controller" : basic ? "Basic test controller" : "Alice test controller";
-        if (nintendo) desc.name = "Nintendo layout test controller";
-        desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
-        desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
-        desc.nsensors = basic ? 0 : 1;
-        desc.sensors = &sensor;
-        desc.SetSensorsEnabled = sensors;
-        id = SDL_AttachVirtualJoystick(&desc);
-        if (!id || !SDL_IsGamepad(id) || !(joystick = SDL_OpenJoystick(id)))
+        const char *name = other ? "Other test controller" : basic ? "Basic test controller" : "Alice test controller";
+        if (nintendo) name = "Nintendo layout test controller";
+        if (!VirtualPadAttach(name, !basic))
             Sys_Error("Attaching virtual controller: %s", SDL_GetError());
         if (nintendo) {
             // Change the printed labels, keeping the virtual joystick's physical slots.

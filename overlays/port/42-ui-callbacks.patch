@@ -1,0 +1,79 @@
+Match UI callback return types to their callers. WebAssembly traps on a
+mismatched indirect call, including drawing the model on the Settings page.
+The notepad file operation still returns success to its direct callers.
+
+--- a/common/uiwidget3d.h
++++ b/common/uiwidget3d.h
+@@ -61,7 +61,7 @@
+ 	int ( *TIKI_Surface_NameToNum )( int handle, const char *name );
+ 	void ( *ClearScene )( void );
+ 	void ( *RenderScene )( const refdef_t *fd );
+-	int ( *AddRefEntityToScene )( refEntity_t *ent );
++	void ( *AddRefEntityToScene )( const refEntity_t *ent );
+ 	void ( *AddLightToScene )( const vec3_t org, float intensity, float r, float g, float b, int type );
+ 	qhandle_t ( *RefreshStaticShaderNoMip )( const char *name, const char *newimage );
+ 	float ( *Noise )( float x, float y, float z, float t );
+@@ -135,7 +135,7 @@
+ class UIAlice3D : public UIWidget3D {
+ public:
+ 	UIAlice3D();
+-	int  Draw3DModel( float *origin, int hmodel, float *offset, float *delta );
++	void Draw3DModel( float *origin, int hmodel, float *offset, float *delta );
+ 	void setTitleBar( Event *ev );
+ 	CLASS_PROTOTYPE( UIAlice3D );
+ 
+--- a/common/uiwidget3d.cpp
++++ b/common/uiwidget3d.cpp
+@@ -252,7 +252,7 @@
+ 	{ &EV_UIAlice3D_SetTitleBar, &UIAlice3D::setTitleBar },
+ 	{ NULL, NULL }
+ };
+-int UIAlice3D::Draw3DModel( float *origin, int hmodel, float *offset, float *delta ) {
++void UIAlice3D::Draw3DModel( float *origin, int hmodel, float *offset, float *delta ) {
+ 	refEntity_t ent;
+ 	int         tiki;
+ 	vec3_t      tmp;
+--- a/qcommon/cl_ui.cpp
++++ b/qcommon/cl_ui.cpp
+@@ -243,7 +243,7 @@
+ 	uii.GetHandle = re.GetHandle;
+ 	uii.ClearScene = re.ClearScene;
+ 	uii.RenderScene = re.RenderScene;
+-	uii.AddRefEntityToScene = (int ( * )( refEntity_t *ent ))re.AddRefEntityToScene;
++	uii.AddRefEntityToScene = re.AddRefEntityToScene;
+ 	uii.AddLightToScene = re.AddLightToScene;
+ 	uii.Noise = re.Noise;
+ 	uii.Cbuf_AddText = Cbuf_AddText;
+--- a/common/uinotepad.h
++++ b/common/uinotepad.h
+@@ -66,7 +66,7 @@
+ 	void         ChildSizeChanged( Event *ev );
+ 	void         setFileName( const char *name );
+ 	bool         OpenFile( const char *name );
+-	bool         OpenFile( Event *ev );
++	void         OnOpenFile( Event *ev );
+ 	bool         ProcessControlEvents( int key );
+ 	bool         ProcessCharEvent( int ch );
+ 	void         SaveAs( Event *ev );
+--- a/common/uinotepad.cpp
++++ b/common/uinotepad.cpp
+@@ -408,8 +408,8 @@
+ 	}
+ }
+ 
+-bool UINotepad::OpenFile( Event *ev ) {
+-	return OpenFile( ev->GetString( 1 ) );
++void UINotepad::OnOpenFile( Event *ev ) {
++	OpenFile( ev->GetString( 1 ) );
+ }
+ 
+ void UIMultiLineEdit::getCaretPoint( UIPoint2D *pos ) {
+@@ -422,7 +422,7 @@
+ 	{ &EV_Notepad_SaveAs, &UINotepad::SaveAs },
+ 	{ &EV_Notepad_Save, &UINotepad::Save },
+ 	{ &EV_Notepad_Open, &UINotepad::Open },
+-	{ &EV_Notepad_OpenFile, ( void ( UINotepad::* )( Event * ) )( bool ( UINotepad::* )( Event * ) )&UINotepad::OpenFile },
++	{ &EV_Notepad_OpenFile, &UINotepad::OnOpenFile },
+ 	{ &UIFloatingWindow::W_ClosePressed, &UINotepad::ClosePressed },
+ 	{ &EV_Notepad_Find, &UINotepad::OnFind },
+ 	{ &EV_Notepad_Goto, &UINotepad::OnGoto },

@@ -1,5 +1,8 @@
 #pragma once
 #include <SDL3/SDL_opengl.h>
+#ifdef __EMSCRIPTEN__
+#include "web_gl.h"
+#endif
 
 // Keep gameplay, UI, captures and the input cursor in drawable coordinates.
 // Only the OpenGL backend knows when the scene is rendered at a larger size.

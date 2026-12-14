@@ -9,6 +9,9 @@ extern int frames_left;
 extern int display_width, display_height;
 extern int start_fullscreen;
 extern int step_ms, replay_ms;
+int DisplayModes(void);
+void InitFiltering(bool supported);
+void CaptureFrame(void);
 void CaptureNextFrame(const char *path);
 bool SelectMedia(const char *media, const char *profile, const char *user_dir,
                  bool choose, bool check);
