@@ -107,11 +107,8 @@ def snapshot():
             raise ValueError("Invalid map observations")
     data["restored"] = restores(data)
     data["images"] = {}
-    data["frames"] = {key: [] for key in data["loaded"]}
     for route, path in captures(data):
         data["images"][route] = str(path.stat().st_mtime_ns)
-        if route.startswith("/frames/"):
-            data["frames"][path.parent.name].append(path.stem)
     data["ui"] = (DATA / "index.html").stat().st_mtime_ns
     log = subprocess.check_output(
         ["git", "log", "-12", "--format=%h%x09%ct%x09%s"], cwd=ROOT, text=True

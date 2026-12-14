@@ -94,7 +94,7 @@ figcaption{margin-bottom:13px}.plotnote{margin-top:10px}
 </style>
 <main>
 <header><span><b>♦</b> American McGee’s Alice &nbsp; / &nbsp; Preservation</span><span id="live" role="status">Connecting</span></header>
-<section><h1>Recovery <i>log</i></h1><div id="now"><small id="target"></small><p id="focus"></p></div></section>
+<section><h1>Project <i>status</i></h1><div id="now"><small id="target"></small><p id="focus"></p></div></section>
 <div id="metrics"></div>
 <div id="charts">
 <figure><h2>Source inventory</h2><figcaption id="coverage"></figcaption><div id="units"></div><p class="plotnote">Project entries · Shared files count once per target. Red marks the platform layer.</p></figure>
@@ -102,7 +102,7 @@ figcaption{margin-bottom:13px}.plotnote{margin-top:10px}
 <figure><h2>Level checks</h2><div id="checks" aria-label="Level check"><button id="launches">Startup</button><button id="loads">Restore</button></div><div id="boards"></div><p class="plotnote" id="mapname">Select a level to compare editions.</p><p class="plotnote" id="levelNote"></p></figure>
 </div>
 <article>
-<div><div class="bar"><h2>Native port</h2><span id="count"></span></div>
+<div><div class="bar"><h2>Capabilities and checks</h2><span id="count"></span></div>
 <nav><button class="on" data-filter="all">All</button><button data-filter="open">Open</button><button data-filter="verified">Verified</button></nav>
 <div id="items"></div></div>
 <aside><div id="preview"><div class="bar"><h2>Native frame</h2><div id="versions"><button data-edition="disc-2000">2000</button> <button data-edition="win-2011">2011</button></div></div>
@@ -139,7 +139,7 @@ const count=lists=>years.reduce((n,k)=>n+Object.keys(lists?.[k]||{}).length,0);
 function preview(){
   const scene=$('scene').value,group=scene?'scenes':mode,name=scene||chosen;
   const path=k=>'/'+group+'/'+k+'/'+name+'.png';
-  const available=years.filter(k=>state.images?state.images[path(k)]:group==='frames'&&state.frames[k].includes(name));
+  const available=years.filter(k=>state.images[path(k)]);
   const key=available.includes(year)?year:undefined;
   $('frameName').textContent=scene?state.scenes[scene]:chosen;
   const row=mode==='restores'&&!scene&&state.restored?.[year]?.[chosen];
@@ -152,7 +152,7 @@ function preview(){
   $('empty').hidden=!!key;
   $('shot').hidden=!key;
   if(key) {
-    const url=path(key)+'?v='+(state.images?.[path(key)]||'');
+    const url=path(key)+'?v='+state.images[path(key)];
     if($('shot').getAttribute('src')!==url)$('shot').src=url;
     $('shot').alt='Enlarge '+name+' capture with '+key.slice(-4)+' data';
   }

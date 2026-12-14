@@ -11,7 +11,7 @@ The reconstructed source has an [unresolved provenance question](PRIOR_ART.md#wh
 
 ## Build and run the port
 
-On macOS, install the command line developer tools, CMake, Ninja, just and uv. Run `just setup` to create a local Python environment and fetch the [pinned reconstruction](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0).
+Follow the [Mac setup instructions](README.md#build-the-mac-app) through `just setup`. The incremental build can skip librsvg. Setup fetches the [pinned reconstruction](tools/workspace.py) and needs no emulator. `just test` and the original-code replay recipes select the optional `replay` dependency group automatically. For direct use, run `uv run --frozen --group replay tools/replay_movement.py` after `just native`.
 
 ### Developer launch
 
@@ -45,9 +45,9 @@ build/native/alice-move-2011
 
 The [stager](tools/stage_native.py) checks five source hashes and generates both editions under `build/native/recovered`. It uses the complete movement unit, the recovered system math file and the needed vector definitions from a file that also contains naked x86 assembly. The 2000 variant applies the [movement patch](overlays/movement/pmove-2000.patch) with [three audited changes](PRIOR_ART.md#a-compiler-experiment-that-worked). The host supplies logging and world queries. Commands, acceleration, collision response, gravity and water movement run through recovered code.
 
-### Build the recovered modules
+### What the port builds
 
-Run `just modules` with the [developer launch dependencies](#developer-launch) installed. [The port stager](tools/stage_port.py) exports the pinned source to a temporary directory and applies the [source overlays](overlays/README.md) to produce `build/port/source`. It omits an unused splash routine that embeds art from the Windows executable. In-game loading screens read the mounted media. The two shared libraries retain separate globals. A native C host loads both twice and verifies the API tables, callbacks and shared entity size.
+`just port` builds and tests both modules with the host. `just scope` also compares the compiled units, renderer results and retail map inventories with the [ledger](progress/README.md). [The port stager](tools/stage_port.py) exports the pinned source to a temporary directory and applies the [source overlays](overlays/README.md) to produce `build/port/source`. It omits an unused splash routine that embeds art from the Windows executable. In-game loading screens read the mounted media. The two shared libraries retain separate globals. A native C host loads both twice and verifies the API tables, callbacks and shared entity size.
 
 ## Prepare private references
 
@@ -154,13 +154,15 @@ The original [Easy and Nightmare runs](README.md#credits-and-sources) follow the
 
 The easy route finished on both editions with keyboard and mouse events, including Escape for some earlier scenes. It takes 125,192 fixed 50 ms ticks and uses no console commands, reloads or assisted exits. The [ending checks](tools/campaign_ending.py) follow the attached Queen as she moves, verify combat damage and the second Queen’s scripted death, and require all 1,952 movie frames before the credits. The final Escape returns to the main menu.
 
-`just campaign` runs both difficulties and the assisted probe against both editions using disposable profiles. Use `--mode input` for the two input routes. Add `--restore` to reopen every automatic save in a fresh process, or `--edition disc-2000` or `--edition win-2011` to select one edition. The easy run writes 40 saves including the opening village and the checkpoint between the Queens. Each run leaves a log, a replay script and a verified visit table under `build/campaign/<edition>/` in `input/` (medium), `input/easy/` or `probe/`. The [test driver](tools/README.md#campaign-driver) is built separately from the app.
+`just campaign` plays the two keyboard and mouse routes on both editions using disposable profiles. The assisted sweep runs only with `--mode probe`. Add `--restore` to reopen every automatic save in a fresh process, or `--edition disc-2000` or `--edition win-2011` to select one edition. The easy run writes 40 saves including the opening village and the checkpoint between the Queens. Each run leaves a log, a replay script and a verified visit table under `build/campaign/<edition>/` in `input/` (medium), `input/easy/` or `probe/`. The [test driver](tools/README.md#campaign-driver) is built separately from the app.
 
 Run `just seek` after the easy campaign to check the same journal while drawing every 60th frame. The rehearsal matches 296,915 observations per edition, including every tick of player state.
 
-To check the signed Mac build, run `just campaign --difficulty easy` followed by `just campaign-app --restore`. The app plays the same journal without the test hooks. Both editions matched 11,670 sampled states, all save events and the mixer counts. All 40 saves on each edition reopened in fresh app processes.
+To check the signed Mac build, run `just campaign --difficulty easy` followed by `just campaign-app --restore`. Generate the journal with the same source revision as the app. The app plays it without the test hooks. After the checks pass, the runner discards the campaign WAV. Pass `--keep-audio` to retain it. Failed replays leave the mix in the output directory for inspection. Both editions matched 11,670 sampled states, all save events and the mixer counts. All 40 saves on each edition reopened in fresh app processes.
 
 ## Feature checks
+
+The checks below that use both retail editions accept `--edition disc-2000` or `--edition win-2011` where listed by `--help`. For example, `just mouse --edition disc-2000 --out build/mouse-check` writes logs and frames under `build/mouse-check/disc-2000/` and removes its temporary profiles.
 
 ### Startup, languages and settings
 

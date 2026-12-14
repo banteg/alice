@@ -2,9 +2,9 @@
 
 Run `just dashboard` and open <http://127.0.0.1:4186/>. The server reads the ledger from the working tree and recent commits from Git. It binds only to loopback. It serves only the dashboard, status and selected local PNG captures. Source, game archives and executables stay private.
 
-`status.json` is the versioned snapshot. Every milestone is an array of stable ID, label, state, observation or exit criterion, and a reproducible check. States are `queued`, `active`, `partial`, `blocked`, or `verified`. Only a verified row counts as passed. A verified row must include a command. Record limitations separately. Milestones vary in size, so the count is not an overall completion percentage. Measurements are value, label, scope triples. Update these entries with evidence in the commit that changes the result. Git history records when each observation changed.
+[The ledger](status.json) summarizes capabilities and their reproducible checks. Keep the stable ID, label, state, observation and command for each row. Use `queued`, `active`, `partial`, `blocked` or `verified`. Update the relevant row when the evidence changes and record limits separately. The count describes checks of different sizes. Detailed recovery history lives in `git log -p -- progress/status.json`.
 
-`uv run tools/dashboard.py --check` validates the snapshot without starting a server.
+Run `uv run --frozen tools/dashboard.py --check` to validate the ledger offline.
 
 ## Reading the charts
 
@@ -14,7 +14,7 @@ The level grid reads `loaded` from the ledger. Only record a map after the nativ
 
 Select a map square to view its latest local framebuffer capture. The year buttons switch media. Click the frame to enlarge it. The PNGs stay under `build/evidence` and are never checked in. The captures are independent runs with different timing and do not establish pixel equality.
 
-The [first complete sweep](launches.tsv) records the final active snapshot from all 72 fresh processes running build `2bf49c8`. Reproduce the procedure with `just village --all` and add `--record` to refresh the grid. Each log includes the map, entity count, server time in milliseconds, health, player origin and view angles. Only the startup state was sampled. Entity allocation and script timing may vary between runs.
+The [recorded launches](launches.tsv) contain all 72 map and edition pairs from `6a9ac43`. Run `just village --all --record` to update the grid. To generate a new table, run `just map-grid` and then `uv run --frozen tools/map_grid.py --build "$(git rev-parse --short HEAD)" --out build/launches.tsv` on the same clean revision. Review that new file before replacing the ledger table.
 
 ## Save coverage
 
@@ -24,12 +24,8 @@ Set `restore.live` to true to read successful rows as the run writes `build/<run
 
 The capture selector also lists named gameplay scenes from `build/sessions/<edition>`. Reproduce them with `just session`. The server rejects paths outside the named captures, including symlinks.
 
-The [first complete restore sweep](checkpoints.tsv) used `32b2637` on Apple silicon with Clang 22 and AddressSanitizer. All 144 save and restore processes exited cleanly. The preceding run on `bb82107` failed on both copies of `hedge2`. Each reached `planes[-1]` in `CM_EdgePlaneNum` before the original code discarded a cell with two degenerate triangles. The repair moves that rejection ahead of edge construction. Cells with one valid triangle retain the original fallback.
+The [restore table](checkpoints.tsv) first passed on `32b2637` after the hedge2 collision repair. The sanitizer sweep at `6a9ac43` reproduced the same rows.
 
 ## Campaign coverage
 
-The campaign checks run independently of these sweeps. Select **Arrival in Pandemonium** or **After the automatic save** in the capture menu for the two sides of the first transition. Run `just session --scene campaign` to regenerate both sets of local frames.
-
-Both easy and nightmare [recordings](../tools/README.md#recordings) establish the same [39 visits](../tests/port/campaign.tsv). The assisted probe dispatches exit effects and map commands, checks all 38 handoffs against those visits, and reopens each transition save. It bypasses each level's objectives.
-
-The separate live runs use keyboard and mouse events. Medium covers three exits to `fortress2`. Easy crosses all 38 exits, clears both Queen encounters, plays the ending and leaves the credits for the main menu. The 40 easy saves include the first village checkpoint and the second Queen's arena. Run `just campaign --restore` for both checks on both editions. See [campaign verification](../DEVELOPING.md#campaign-verification) for the commands and limits.
+The [campaign checks](../DEVELOPING.md#campaign-verification) distinguish the route observed in original recordings, live input on two difficulties, signed app replay and the optional assisted exit sweep. Run `just session --scene campaign` to regenerate the **Arrival in Pandemonium** and **After the automatic save** previews.

@@ -1,6 +1,6 @@
 # Reproducing the Alice probes
 
-Run from the Alice workspace. For the automated workflow see the [project commands](../DEVELOPING.md). The static probes below use the Python standard library and read the game images as data. The separate movement replay uses Unicorn. The tests below were run on arm64 macOS.
+Run from the Alice workspace. For the automated workflow see the [project commands](../DEVELOPING.md). The static probes below use the Python standard library and read the game images as data. The [replay recipes](../DEVELOPING.md#build-and-run-the-port) install Unicorn on demand. The tests below were run on arm64 macOS.
 
 ## Movement
 
@@ -372,13 +372,13 @@ To inspect moving platforms, pickups and character animation, call `game.step(1,
 
 When rehearsing a long route, pass `draw_every=60` to `drive`. This submits every 60th frame to OpenGL and always draws requested captures. Input, simulation, sound and scene assembly still run every tick. The option is exclusive to the hidden automation driver. Normal campaign runs draw every frame. Use `just seek` after an easy run to compare both runs, check the last live player model against the client origin and capture the main menu after credits. Save thumbnails between draws can show an earlier frame.
 
-`just campaign --mode input` chains relative input scripts and checks movement, arrivals and carried state. The [ending](campaign_ending.py) requires damage to each Queen, the checkpoint in the second arena, the death sequence and the ten-second wait before the movie. It compares the decoder's frame and byte counts against the retail archive. Only after the credits appear does the route press Escape.
+The [default campaign check](../DEVELOPING.md#campaign-verification) chains relative input scripts and checks movement, arrivals and carried state. The [ending](campaign_ending.py) requires damage to each Queen, the checkpoint in the second arena, the death sequence and the ten-second wait before the movie. It compares the decoder's frame and byte counts against the retail archive. Only after the credits appear does the route press Escape.
 
 The separate `--mode probe` starts the village once, dispatches the actual changelevel effect for each named BSP model or the map command found in the named script, then observes the normal server handoff and autosave. The probe bypasses trigger conditions and upstream script logic. With `--restore`, every automatic save must recover its sampled server fields in a fresh process after removing the disposable profile's `current.spv`. The opening village save has no cross-level state. Every later save must recreate the corresponding persistent bytes.
 
-After `just campaign --difficulty easy`, `just campaign-app --restore` verifies the signed Mac bundle, runs the journal through its ordinary `--script` path and checks the bundle again afterwards. The [app comparison](campaign_app.py) requires equal snapshots at frame one, every input and sample tick, and every 60th frame. It also compares the sequence of inputs, map starts, saves, movie starts and audio totals, checks the rendered main menu capture and scans the offline mix for non-silent stereo. The temporary profile and mix are discarded.
+The [signed app check](campaign_app.py) uses the ordinary `--script` path. It compares every input tick and periodic sample, map changes, saves, movie starts and audio totals. It also checks the final capture and scans the offline mix for non-silent stereo. See [campaign verification](../DEVELOPING.md#campaign-verification) for the commands and audio retention options.
 
-For the [controller campaign](campaign_pad.py), use `just campaign --controller --restore` followed by `just campaign-app --controller --restore`. These journals use default sensitivities. The checker requires a single attached virtual pad, gamepad actions and samples only, and neutral controls at the end. It checks the key pickup against the gnome key's position in Pandemonium, the order of the mine cart, return, airship and splitting room triggers, and the final health after three exits on medium. The signed app consumes the same raw SDL axis and button values through `--script`. Only the separate test build contains the live driver and the trigger observations.
+The [controller check](campaign_pad.py) requires one attached virtual pad, gamepad actions and samples only, and neutral controls at the end. It verifies the gnome key’s pickup position, the mine cart, return, airship and splitting room trigger order, and final health after three exits on medium.
 
 ## Static lights
 
