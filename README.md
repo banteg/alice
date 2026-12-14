@@ -12,6 +12,8 @@ You can also [play in a browser](https://alice.banteg.xyz/) using the same game 
 
 Open [alice.banteg.xyz](https://alice.banteg.xyz/) in a recent desktop Chrome or Firefox with WebGL 2 enabled. Drop your [game folder](#game-data-and-saves) anywhere on the page or click **Choose game folder**, select a language if offered, then click **Play**. The picker may call this an upload. The player reads files on demand from your computer and never sends them to the server. Choose the folder again each time you start.
 
+A [private streaming build](deploy/STREAMING.md) can also offer **Play in English**. It loads the 2011 game data as you play. Selecting your own installation uses it exclusively, including any available languages. The public site uses the folder picker.
+
 To host it locally, install Emscripten, CMake, Ninja, just and uv. With `emcmake` on your path, run these commands from the repository root.
 
 ```sh

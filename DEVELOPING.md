@@ -38,17 +38,19 @@ For a layout check without starting the game, use `build/port/alice --check-data
 
 ## WebAssembly
 
-Cloudflare Pages builds [alice.banteg.xyz](https://alice.banteg.xyz/) from `main` in the `alice` project. The GitHub integration runs [`bash tools/pages.sh`](tools/pages.sh) and publishes only `build/pages`. Set `SKIP_DEPENDENCY_INSTALL=true` in production so Pages skips `pip install .` and lets the script install its own build tools. Preview deployments are disabled. Keep the explicit list of published files in sync with [Web.cmake](native/cmake/Web.cmake). The cloud build needs no retail files.
+Cloudflare Pages builds [alice.banteg.xyz](https://alice.banteg.xyz/) from `main` in the `alice` project. The GitHub integration runs [`bash tools/pages.sh`](tools/pages.sh) and publishes only `build/pages`. Set `SKIP_DEPENDENCY_INSTALL=true` in production so Pages skips `pip install .` and lets the script install its own build tools. Preview deployments are disabled. Keep the [published file list](tools/web_assets.sh) in sync with [Web.cmake](native/cmake/Web.cmake). The cloud build needs no retail files.
 
 The [`alice-site` Worker](deploy/site.js) serves the production Pages origin on the custom domain. It forwards only GET and HEAD requests, without cookies or query strings. Changes to the player deploy automatically. Only changes to the domain or forwarding code need `wrangler deploy --config deploy/wrangler.toml` from the repository root.
 
-Run `just setup` once, then `just web` with Emscripten on your path. This target uses CMake, Ninja and the same pinned SDL3 and SDL3_mixer sources as the packaged app. It builds without a game installation. To reuse downloaded archives, point `ALICE_SDL_ARCHIVES` at a directory containing `SDL3-3.4.18.tar.gz` and `SDL3_mixer-3.2.4.tar.gz`.
+Run `just setup` once, then `just web` with Emscripten on your path. This target uses CMake, Ninja and the same pinned SDL3 and SDL3_mixer sources as the packaged app. It builds without a game installation. To reuse downloaded archives, point `ALICE_SDL_ARCHIVES` at a directory containing `SDL3-3.4.18.tar.gz` and `SDL3_mixer-3.2.4.tar.gz`. The web player also links the pinned [WebP and Opus decoders](native/cmake/Stream.cmake). To reuse those archives, set `ALICE_CODEC_ARCHIVES` to the directory containing `libwebp-1.6.0.tar.gz` and `opus-1.6.1.tar.gz`.
 
 `just web-serve` builds the player and serves only `build/wasm/site` on loopback. See [Play in a browser](README.md#play-in-a-browser) for the folder picker and controls. To change the port, use `just web-serve 8081`. IndexedDB belongs to the origin, so changing the port also changes which saves the browser sees.
 
 - The [worker](native/web/site/worker.js) mounts the selected files read-only with WORKERFS. A 16 MiB page cache handles short reads and seeks in the PK3 archives. Only profiles use IDBFS. A Web Lock keeps two tabs from overwriting each other's saves.
 - The [build](native/cmake/Web.cmake) uses [standard Wasm exception handling](https://emscripten.org/docs/tools_reference/settings_reference.html#wasm-legacy-exceptions) and keeps the game and client in separate modules. Emscripten keeps them resident across level changes. The [loader](native/web/modules.c) runs their destructors, restores the relocated data and zero-initialized storage, then reruns constructors on the next load. [Image sizes](tools/wasm_images.py) come from the linked modules.
 - The [WebGL 2 adapter](native/web/gl.c) draws the engine's fixed-function primitives on an OffscreenCanvas. The page handles pointer lock, standard gamepads, fullscreen and Web Audio. The worker advances one frame per animation callback. Desktop frame pacing, hardware gamma, MSAA, SSAA and gyro controls are unavailable here.
+
+For the separate R2 Worker, see [Private streaming](deploy/STREAMING.md). It uses the same static build with an optional English media source. The public Pages build, the normal loopback server and every local folder session work independently of R2.
 
 ### Browser checks
 
