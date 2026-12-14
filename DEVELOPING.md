@@ -179,9 +179,17 @@ The original [Easy and Nightmare runs](README.md#credits-and-sources) follow the
 
 The easy route finished on both editions with keyboard and mouse events, including Escape for some earlier scenes. It takes 125,192 fixed 50 ms ticks and uses no console commands, reloads or assisted exits. The [ending checks](tools/campaign_ending.py) follow the attached Queen as she moves, verify combat damage and the second Queen’s scripted death, and require all 1,952 movie frames before the credits. The final Escape returns to the main menu.
 
+The Easy journal predates the [Will fix](#will-recovery). Its native, packaged and browser runners start with `+set g_will20fps 1` to reproduce the 0.3 Will per second it was recorded with. A faster refill changes when Alice switches toys in `skool2`. The setting lasts for one session. Both Medium routes use the player default.
+
 `just campaign` plays the two keyboard and mouse routes on both editions using disposable profiles. Add `--restore` to reopen every automatic save in a fresh process, or `--edition disc-2000` or `--edition win-2011` to select one edition. The easy run writes 40 saves including the opening village and the checkpoint between the Queens. Each run leaves a log, a replay script and a verified visit table under `build/campaign/<edition>/` in `input/` (medium), `input/easy/` or `input/controller/`. The [test driver](#campaign-driver) is built separately from the app.
 
 To check the signed Mac build, run `just campaign --difficulty easy` followed by `just campaign-app --restore`. Generate the journal with the same source revision as the app. The app plays it without the test hooks. After the checks pass, the runner discards the campaign WAV. Pass `--keep-audio` to retain it. Failed replays leave the mix in the output directory for inspection. Both editions matched 11,670 sampled states, all save events and the mixer counts. All 40 saves on each edition reopened in fresh app processes.
+
+### Will recovery
+
+The original game awarded Will for every input command in one 50 ms window each second. At the [85 fps reference rate](https://github.com/Wemino/Alice1-decomp/commit/6250f915ebc529c74c99097c994d16ad24f258e7), that averages 4.25 commands. The [simulation](native/port/will.h) now awards that amount once per whole second. Easy gains 1.275 up to the player's maximum. Medium gains 0.425 up to 10. Hard and Nightmare have no passive recovery. Changing the rendering cap has no effect.
+
+An [Easy player walkthrough](https://www.gameboomers.com/wtcheats/pcAa/AmMcGAlice.htm) reports about 90 seconds from empty to full. The default takes 79 pulses. After `just campaign-reference`, run `uv run --frozen tools/recording_will.py` to estimate recovery in the original [recordings](#recordings). Their integer meters gained 421 points in 314 seconds on Easy and zero in 733 seconds on Nightmare. The script excludes cutscenes, deaths, nearly full meters, visible spending, large jumps and sample gaps. It drops the first and last second of each stretch and requires at least five seconds left. The recordings cannot distinguish every simultaneous gain and cost. They contain no Medium run.
 
 ### Recordings
 

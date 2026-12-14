@@ -1,0 +1,120 @@
+Move the original one-second Will pulse from user commands to the
+authoritative simulation. Use the 85 fps reference from Wemino/Alice1-decomp
+6250f91 and the retail 20 Hz server. Spawn, level exit and save restoration
+do not run an extra simulation tick.
+
+--- a/fgame/player.cpp
++++ b/fgame/player.cpp
+@@ -8110,25 +8110,6 @@
+ 		G_PlayerDied( 2 );
+ 	}
+ 
+-	if ( !deadflag && ( skill->integer < 2 ) ) {
+-		int ticks;
+-
+-		ticks = level.time * 100;
+-		if ( ( skill->integer == 0 ) && ( mana < max_mana ) ) {
+-			if ( !( ticks % 100 ) ) {
+-				mana += 0.3;
+-			}
+-		} else if ( ( skill->integer == 1 ) && ( mana < 10 ) ) {
+-			if ( !( ticks % 100 ) ) {
+-				mana += 0.1;
+-			}
+-		}
+-
+-		if ( mana > max_mana ) {
+-			mana = max_mana;
+-		}
+-	}
+-
+ 	// Save cmd angles so that we can get delta angle movements next frame
+ 	client->cmd_angles[0] = SHORT2ANGLE( current_ucmd->angles[0] );
+ 	client->cmd_angles[1] = SHORT2ANGLE( current_ucmd->angles[1] );
+--- a/fgame/g_main.h
++++ b/fgame/g_main.h
+@@ -41,7 +41,7 @@
+ 
+ extern "C" {
+ void     G_SpawnEntities( const char *mapname, const char *entities, int time );
+-void     G_ClientEndServerFrames( void );
++void     G_ClientEndServerFrames( int frameTime );
+ void     G_ClientThink( gentity_t *ent, usercmd_t *cmd );
+ char    *G_ClientConnect( int clientNum, qboolean firstTime );
+ void     G_ClientUserinfoChanged( gentity_t *ent, const char *userinfo );
+--- a/fgame/g_main.cpp
++++ b/fgame/g_main.cpp
+@@ -14,6 +14,7 @@
+ #include "g_utils.h"
+ #include "gamecmds.h"
+ #include "player.h"
++#include "will.h"
+ #include "level.h"
+ #include "game.h"
+ #include "alias.h"
+@@ -815,7 +816,7 @@
+ G_ClientEndServerFrames
+ =================
+ */
+-void G_ClientEndServerFrames( void ) {
++void G_ClientEndServerFrames( int frameTime ) {
+ 	int        i;
+ 	gentity_t *ent;
+ 
+@@ -827,6 +828,10 @@
+ 			continue;
+ 		}
+ 
++		if ( frameTime > 0 && !level.intermissiontime && !ent->entity->deadflag && ent->entity->isSubclassOf( Player ) ) {
++			Player *player = (Player *)ent->entity;
++			player->mana = AliceRefillWill( player->mana, player->max_mana, skill->integer, level.inttime, frameTime, g_will20fps->integer );
++		}
+ 		ent->entity->ProcessEvent( EV_ClientEndFrame );
+ 	}
+ }
+@@ -934,7 +939,7 @@
+ 		ent->entity->ProcessEvent( EV_Player_EndLevel );
+ 	}
+ 
+-	G_ClientEndServerFrames();
++	G_ClientEndServerFrames( 0 );
+ 
+ 	// tell the script that the player's not ready so that if we return to this map,
+ 	// we can do something about it.
+@@ -1060,7 +1065,7 @@
+ 		L_ProcessPendingEvents();
+ 
+ 		// build the playerstate_t structures for all players
+-		G_ClientEndServerFrames();
++		G_ClientEndServerFrames( frameTime );
+ 
+ 		// see if we should draw the bounding boxes
+ 		G_ClientDrawBoundingBoxes();
+--- a/fgame/gamecvars.h
++++ b/fgame/gamecvars.h
+@@ -57,6 +57,7 @@
+ extern	cvar_t	*csys_z;
+ extern	cvar_t	*csys_draw;
+ 
++extern	cvar_t	*g_will20fps;
+ extern	cvar_t	*g_showmem;
+ extern	cvar_t	*g_timeents;
+ extern	cvar_t	*g_showaxis;
+--- a/fgame/gamecvars.cpp
++++ b/fgame/gamecvars.cpp
+@@ -48,6 +48,7 @@
+ cvar_t *sv_cheats;
+ cvar_t *sv_fps;
+ cvar_t *sv_cinematic;
++cvar_t *g_will20fps;
+ cvar_t *g_showmem;
+ cvar_t *g_timeents;
+ cvar_t *g_showaxis;
+@@ -123,6 +124,7 @@
+ 	sv_fps = gi.cvar( "sv_fps", "20", CVAR_SERVERINFO );
+ 	sv_cinematic = gi.cvar( "sv_cinematic", "0", CVAR_SERVERINFO | CVAR_ROM );
+ 
++	g_will20fps = gi.cvar( "g_will20fps", "0", 0 );
+ 	g_showmem = gi.cvar( "g_showmem", "0", 0 );
+ 	g_timeents = gi.cvar( "g_timeents", "0", 0 );
+ 	g_showaxis = gi.cvar( "g_showaxis", "0", 0 );

@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 import campaign_pad
-from campaign import check_slots, reopen, route, saves, validate
+from campaign import EASY_SETTINGS, check_slots, reopen, route, saves, validate
 from control import events
 from playtest import MEDIA, ROOT, check_run, temporary_profile
 from session import drive, require
@@ -78,7 +78,9 @@ def play(
             out,
             "campaign",
             frames,
-            [] if controller else ["+set", "sensitivity", "5", "+set", "m_yaw", "0.02"],
+            []
+            if controller
+            else ["+set", "sensitivity", "5", "+set", "m_yaw", "0.02", *EASY_SETTINGS],
             level=None,
             script=journal,
             voices=("effects", "music", "dialog", "cinematic"),
