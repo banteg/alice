@@ -6,12 +6,16 @@ requires-python = ">=3.13"
 name = "alice-preservation"
 version = "0.1.0"
 source = { virtual = "." }
-dependencies = [
+
+[package.dev-dependencies]
+replay = [
     { name = "unicorn" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "unicorn", specifier = "==2.1.4" }]
+
+[package.metadata.requires-dev]
+replay = [{ name = "unicorn", specifier = "==2.1.4" }]
 
 [[package]]
 name = "unicorn"

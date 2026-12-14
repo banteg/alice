@@ -6,14 +6,11 @@ the operands independently where possible. Grades apply to code contributions.
 
 import argparse
 import csv
-import io
 import json
 import os
 import subprocess
 import sys
-import tarfile
 import tempfile
-import xml.etree.ElementTree as ET
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -45,11 +42,11 @@ from match_overlays import (
     vc6_compatibility,
 )
 from player_events import declarations, verify_player_events
-from probe_pmove import ROOT, coff, image, u32, verify
+from probe_pmove import coff, image, u32, verify
+from workspace import REV, ROOT, project_units, stage_sources
 
 import overlays
 
-REV = "9266deaeffdd553f525b863ee0f1ca5936e5c6d0"
 PINS = json.loads((ROOT / "decomp/builds.json").read_text())
 LAYOUTS = {
     "alice": {"_tess", "_glConfig", "_re", "_clc", "_cls", "?uii@@3Uuiimport_t@@A"},
@@ -145,17 +142,7 @@ def matcher(data, region):
 
 
 def project(stage, module, vc9):
-    xml = ET.parse(stage / "vs2008" / (module + ".vcproj"))
-    tool = "/Tool[@Name='VCCLCompilerTool']"
-    common = xml.find(".//Configuration[@Name='Release|Win32']" + tool)
-    for node in xml.findall(".//File"):
-        rel = node.get("RelativePath").replace("\\", "/")
-        if not rel.endswith((".cpp", ".c")):
-            continue
-        props = common.attrib.copy()
-        opt = node.find("FileConfiguration[@Name='Release|Win32']" + tool)
-        if opt is not None:
-            props.update(opt.attrib)
+    for rel, props in project_units(stage, module):
         inline = (
             "0"
             if "/Ob0" in props.get("AdditionalOptions", "")
@@ -198,12 +185,6 @@ def project(stage, module, vc9):
             for s in props["AdditionalIncludeDirectories"].split(";")
         ]
         yield rel, flags
-
-
-def stage_sources(repo, stage):
-    data = subprocess.check_output(["git", "-C", repo, "archive", REV, "src", "vs2008"])
-    with tarfile.open(fileobj=io.BytesIO(data)) as archive:
-        archive.extractall(stage, filter="data")
 
 
 def compile_project(args, stage, module, vc9, *, unit=None):

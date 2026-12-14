@@ -13,8 +13,8 @@ from survey import (
     load,
     loading_headers,
     project,
-    stage_sources,
 )
+from workspace import stage_sources
 
 import overlays
 

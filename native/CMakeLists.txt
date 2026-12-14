@@ -11,6 +11,7 @@ set(overlays "${CMAKE_CURRENT_SOURCE_DIR}/../overlays")
 file(GLOB port_patches CONFIGURE_DEPENDS "${overlays}/port/*.patch")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${stager}"
     ${port_patches}
+    "${CMAKE_CURRENT_SOURCE_DIR}/../tools/workspace.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/overlays.py"
     "${CMAKE_CURRENT_SOURCE_DIR}/../tools/audio_policy.py")
 option(ALICE_AUTOMATION "Enable the local test driver and campaign observations" OFF)

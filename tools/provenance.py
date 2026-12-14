@@ -13,7 +13,8 @@ from struct import unpack_from
 from probe_pmove import ROOT, sections
 from references import LOCAL
 from renderer_debug import subsections
-from survey import REV, archive_members, load, union
+from survey import archive_members, load, union
+from workspace import REV
 
 SDK = "445026040df3131e5ee696b1675370269b363818"
 WINDOW = 12

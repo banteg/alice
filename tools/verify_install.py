@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
-from playtest import ROOT
+from workspace import ROOT
 
 
 def check_dependencies(binary):

@@ -11,7 +11,8 @@ from link_audit import contributions, image_parts
 from match_overlays import vc6_compatibility
 from probe_pmove import ROOT, coff
 from references import LOCAL
-from survey import compile_project, load, matcher, project, stage_sources
+from survey import compile_project, load, matcher, project
+from workspace import stage_sources
 
 import overlays
 
