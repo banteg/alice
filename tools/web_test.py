@@ -266,6 +266,18 @@ def playback(context, url, folder, year, out):
         same_player(rows["saved"], rows["restored" + suffix])
 
 
+def screenshot(page, path):
+    # The first compositor frame may still be black when the worker reports
+    # a menu. The blank 1280x720 player and toolbar compress to under 26 KiB.
+    for _ in range(12):
+        png = page.screenshot(caret="initial")
+        if len(png) > 64 * 1024:
+            path.write_bytes(png)
+            return
+        page.wait_for_timeout(250)
+    raise ValueError(f"Blank browser frame for {path.name}")
+
+
 def launch(context, url, folder, year, out):
     # No scripted worker here. Use the actual launcher, keyboard and mouse
     # to reopen the quicksave produced by playback() in a new page.
@@ -287,22 +299,23 @@ def launch(context, url, folder, year, out):
         page.locator("canvas").focus()
         # Quick actions are ignored during the menu's slide-in.
         page.wait_for_timeout(500)
-        page.screenshot(path=out / "menu.png")
+        screenshot(page, out / "menu.png")
         page.keyboard.press("F1", delay=100)
         page.locator("#notice").wait_for(state="visible")
         require(
             "Loading game...quicksave" in messages,
             "Browser key did not load from IndexedDB",
         )
+        page.bring_to_front()
         page.locator("canvas").click()
+        page.get_by_text("Click to capture", exact=False).wait_for(state="hidden")
+        locked = page.evaluate("document.pointerLockElement === canvas")
+        if not locked:
+            page.get_by_text("Mouse capture unavailable", exact=False).wait_for()
+        page.mouse.move(480, 360, steps=4)
         page.locator("#notice").wait_for(state="hidden")
-        require(
-            page.evaluate("document.pointerLockElement === canvas"),
-            "Missing mouse capture",
-        )
-        page.mouse.move(480, 360)
         page.keyboard.press("w", delay=400)
-        page.screenshot(path=out / "play.png")
+        screenshot(page, out / "play.png")
         with page.expect_console_message(
             predicate=lambda msg: (
                 "to /profiles/" + year + "/base/save/quicksave.spv" in msg.text
@@ -327,6 +340,7 @@ def launch(context, url, folder, year, out):
         page.locator("#quit").click()
         page.locator("#choose").wait_for(state="visible")
         require("----- CL_Shutdown -----" in messages, "Quit did not finish shutdown")
+        return "pointer lock" if locked else "in-window mouse"
 
 
 def invalid_media(browser, url):
@@ -368,7 +382,11 @@ def invalid_media(browser, url):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--edition", choices=MEDIA)
-    parser.add_argument("--channel", default="chrome")
+    parser.add_argument(
+        "--channel",
+        default="chrome",
+        help="Chromium channel or Playwright's firefox or webkit",
+    )
     parser.add_argument(
         "--campaign",
         type=Path,
@@ -383,42 +401,48 @@ def main():
     with (
         serve(args.site) as url,
         sync_playwright() as pw,
-        pw.chromium.launch(channel=args.channel) as browser,
+        (
+            getattr(pw, args.channel).launch()
+            if args.channel in ("firefox", "webkit")
+            else pw.chromium.launch(channel=args.channel)
+        ) as browser,
     ):
         print(f"{args.channel} {browser.version}", flush=True)
         invalid_media(browser, url)
+        allowed = {
+            url,
+            url + "replay.js",
+            *(url + f.name for f in args.site.iterdir() if f.is_file()),
+        }
         for edition, folder, out in editions(args):
             print(edition, flush=True)
             year = edition.split("-")[1]
             with browser.new_context() as context:
-                requests = []
+                unexpected = []
                 errors = []
-                context.on(
-                    "request", lambda r, dest=requests: dest.append((r.method, r.url))
-                )
+
+                def check_request(request, failures=unexpected):
+                    # WebKit reports local FileReaderSync reads as blob: GETs.
+                    dest = request.url
+                    if request.method != "GET" or (
+                        dest not in allowed and not dest.startswith("blob:" + url)
+                    ):
+                        failures.append((request.method, dest))
+
+                context.on("request", check_request)
                 context.on("weberror", lambda e, dest=errors: dest.append(str(e.error)))
                 if args.campaign:
                     campaign(context, url, folder, edition, out, args.campaign)
                 else:
                     playback(context, url, folder, year, out)
-                    launch(context, url, folder, year, out)
+                    mouse = launch(context, url, folder, year, out)
                     if year == "2011":
                         languages(context, url, folder, out)
-                allowed = {
-                    url,
-                    url + "replay.js",
-                    *(url + f.name for f in args.site.iterdir() if f.is_file()),
-                }
-                require(
-                    all(
-                        method == "GET" and dest in allowed for method, dest in requests
-                    ),
-                    "Unexpected request",
-                )
+                require(not unexpected, f"Unexpected requests: {unexpected[:5]}")
                 require(not errors, str(errors))
                 if not args.campaign:
                     print(
-                        f"PASS {edition} · replay, sound, saves, live input and quit",
+                        f"PASS {edition} · replay, sound, saves, {mouse}, live input and quit",
                         flush=True,
                     )
 

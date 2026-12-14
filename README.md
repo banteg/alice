@@ -17,9 +17,11 @@ just setup
 just web-serve
 ```
 
-Open [127.0.0.1:8080](http://127.0.0.1:8080/) in desktop Chrome with WebGL 2 enabled. Choose your [game folder](#game-data-and-saves), select a language if offered, then click **Play**. The picker may call this an upload. The player reads files on demand from your computer and never sends them to the server. Choose the folder again each time you start.
+Open [127.0.0.1:8080](http://127.0.0.1:8080/) in a recent desktop Chrome or Firefox with WebGL 2 enabled. Choose your [game folder](#game-data-and-saves), select a language if offered, then click **Play**. The picker may call this an upload. The player reads files on demand from your computer and never sends them to the server. Choose the folder again each time you start.
 
-Click the game to capture the mouse and press **Esc** to release it. Use **Fullscreen** or Alt/Command-Enter to fill the screen. Press a button on a standard gamepad to activate it. **F4** saves and **F1** loads.
+Click the game to capture the mouse and press **Esc** to release it. If the browser denies capture, move the pointer inside the game to look around. Pause and resume to try capture again.
+
+Use **Fullscreen** below the game or Alt/Command-Enter to fill the screen. Press a button on a standard gamepad to activate it. **F4** saves and **F1** loads.
 
 Use **Quit** to finish writing saves before closing the tab. The browser stores settings and saves separately for each edition. Keep the same browser profile, address and port to see them again. Clearing site data or ending a private browsing session removes them. Only one tab can play at a time.
 

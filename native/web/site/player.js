@@ -11,6 +11,7 @@ const notice = byId('notice');
 const storage = byId('storage');
 let worker, blobs, ready = false, saving = false, mode = 'loading';
 let padState, padActive = false, padDisabled = false;
+let freeLook = false, lastPointer;
 
 function message(text) { byId('message').textContent = text; }
 function send(type, fields) { worker.postMessage({type, ...fields}); }
@@ -112,8 +113,13 @@ function showMode(next) {
     view.dataset.mode = mode;
     const locked = document.pointerLockElement === canvas;
     if (locked && mode !== 'play') document.exitPointerLock();
+    if (locked || mode !== 'play') {
+        freeLook = false;
+        lastPointer = null;
+    }
     notice.hidden = mode !== 'play' || locked || padActive;
-    notice.textContent = 'Click to capture the mouse · Esc to release';
+    notice.textContent = freeLook ? 'Mouse capture unavailable · Move inside the game to look · Esc to pause'
+                                  : 'Click to capture the mouse · Esc to release';
 }
 
 function gamepad() {
@@ -237,6 +243,15 @@ canvas.onwheel = event => {
 function move(event) {
     if (document.pointerLockElement === canvas) {
         send('motion', {relative: true, x: event.movementX, y: event.movementY});
+    } else if (freeLook) {
+        if (lastPointer) {
+            const x = event.clientX - lastPointer.x, y = event.clientY - lastPointer.y;
+            if (x || y) {
+                notice.hidden = true;
+                send('motion', {relative: true, x, y});
+            }
+        }
+        lastPointer = {x: event.clientX, y: event.clientY};
     } else if (mode === 'menu') {
         const rect = canvas.getBoundingClientRect();
         send('motion', {relative: false, x: (event.clientX - rect.left) / rect.width,
@@ -244,11 +259,12 @@ function move(event) {
     }
 }
 canvas.onmousemove = move;
+canvas.onmouseleave = () => { lastPointer = null; };
 canvas.onmousedown = event => {
     event.preventDefault();
     canvas.focus();
     padActive = false;
-    if (mode === 'play' && !document.pointerLockElement) {
+    if (mode === 'play' && !freeLook && !document.pointerLockElement) {
         if (!canvas.requestPointerLock) return captureError();
         canvas.requestPointerLock()?.catch(captureError);
         return;
@@ -269,7 +285,10 @@ document.addEventListener('pointerlockchange', () => {
     showMode(mode);
 });
 function captureError() {
-    notice.hidden = false;
-    notice.textContent = 'Mouse capture denied. Allow it in the browser and click again.';
+    // Keep movement and clicks usable when pointer lock is denied. Try
+    // capture again on the next click after resuming from the menu.
+    if (!ready || mode !== 'play' || document.pointerLockElement) return;
+    freeLook = true;
+    showMode(mode);
 }
 document.addEventListener('pointerlockerror', captureError);

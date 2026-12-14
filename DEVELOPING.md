@@ -43,14 +43,24 @@ Run `just setup` once, then `just web` with Emscripten on your path. This target
 `just web-serve` builds the player and serves only `build/wasm/site` on loopback. See [Play in a browser](README.md#play-in-a-browser) for the folder picker and controls. To change the port, use `just web-serve 8081`. IndexedDB belongs to the origin, so changing the port also changes which saves the browser sees.
 
 - The [worker](native/web/site/worker.js) mounts the selected files read-only with WORKERFS. A 16 MiB page cache handles short reads and seeks in the PK3 archives. Only profiles use IDBFS. A Web Lock keeps two tabs from overwriting each other's saves.
-- The [build](native/cmake/Web.cmake) keeps the game and client in separate Wasm modules. Emscripten keeps them resident across level changes. The [loader](native/web/modules.c) runs their destructors, restores the relocated data and zero-initialized storage, then reruns constructors on the next load. [Image sizes](tools/wasm_images.py) come from the linked modules.
+- The [build](native/cmake/Web.cmake) uses [standard Wasm exception handling](https://emscripten.org/docs/tools_reference/settings_reference.html#wasm-legacy-exceptions) and keeps the game and client in separate modules. Emscripten keeps them resident across level changes. The [loader](native/web/modules.c) runs their destructors, restores the relocated data and zero-initialized storage, then reruns constructors on the next load. [Image sizes](tools/wasm_images.py) come from the linked modules.
 - The [WebGL 2 adapter](native/web/gl.c) draws the engine's fixed-function primitives on an OffscreenCanvas. The page handles pointer lock, standard gamepads, fullscreen and Web Audio. The worker advances one frame per animation callback. Desktop frame pacing, hardware gamma, MSAA, SSAA and gyro controls are unavailable here.
 
 ### Browser checks
 
 With [both reference sets](#prepare-private-references) and desktop Chrome installed, run `just web-check`. Use `--edition disc-2000` or `--edition win-2011` to check just one. The [Playwright runner](tools/web_test.py) serves the build on a temporary loopback port and writes logs, captures and test saves to `build/web-results/<edition>`. It uses disposable browser profiles. The [replay worker](tests/web/replay.js) is only served during tests.
 
-The checks cover the opening movie, sound, walking, jumping, the first level transition and reopening its automatic save in a fresh worker. They also exercise the real launcher, quicksave and quickload, mouse capture, a simulated standard gamepad, exclusion of a second writer and clean shutdown. The 2011 pass includes German, French and Spanish. The tested combination is Emscripten 6.0.13 and Chrome 158 on Apple silicon.
+The checks cover the opening movie, sound, walking, jumping, the first level transition and reopening its automatic save in a fresh worker. They also exercise the real launcher, quicksave and quickload, mouse input, a simulated standard gamepad, exclusion of a second writer and clean shutdown. The 2011 pass includes German, French and Spanish. Each run reports whether the browser granted pointer lock or the player handled movement inside the window.
+
+To check other engines, install Playwright's browsers and select a channel.
+
+```sh
+uv run --frozen --with playwright==1.66.0 playwright install firefox webkit
+just web-check --channel firefox
+just web-check --channel webkit
+```
+
+The tested setup used Emscripten 6.0.13 on Apple silicon with Chrome 158, Playwright Firefox 162 and Playwright WebKit 27.2. Headless WebKit denied pointer lock and exercised the in-window mouse controls.
 
 For the full route, first run [`just campaign`](#campaign-verification) to generate the native easy journals. Then run `just web-check --campaign`, optionally followed by a different reference directory. This replays the same controls at 640 × 480 and 50 ms per tick. It compares the player snapshots, level changes, automatic saves, movies and sound counts with the native run. It also captures the ending, credits and main menu and reopens the last checkpoint in a new worker.
 
