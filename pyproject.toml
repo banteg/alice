@@ -1,11 +1,8 @@
 [project]
 name = "alice-preservation"
 version = "0.1.0"
-description = "Reference checks and native harnesses for American McGee's Alice"
+description = "Build and gameplay checks for American McGee's Alice"
 requires-python = ">=3.13"
-
-[dependency-groups]
-replay = ["unicorn==2.1.4"]
 
 [tool.uv]
 package = false

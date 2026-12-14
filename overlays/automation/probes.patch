@@ -1,16 +1,8 @@
-Keep the explicit camera, platform and assisted exit commands out of ordinary builds.
+Keep the explicit camera and platform commands out of ordinary builds.
 
 --- a/fgame/gamecmds.cpp
 +++ b/fgame/gamecmds.cpp
-@@ -7,6 +7,7 @@
- //
- 
- #include "gamecmds.h"
-+#include "trigger.h"
- #include "g_local.h"
- #include "camera.h"
- #include "viewthing.h"
-@@ -14,6 +15,8 @@
+@@ -14,6 +14,8 @@
  #include "navigate.h"
  #include "globalcmd.h"
  #include "game.h"
@@ -19,7 +11,7 @@ Keep the explicit camera, platform and assisted exit commands out of ordinary bu
  
  typedef struct
  {
-@@ -377,6 +380,34 @@ qboolean G_ConsoleCommand( void ) {
+@@ -377,6 +379,22 @@ qboolean G_ConsoleCommand( void ) {
  	result = qfalse;
  	try {
  		ent = &g_entities[0];
@@ -38,18 +30,6 @@ Keep the explicit camera, platform and assisted exit commands out of ordinary bu
 +            printf("PROBE platform name=%s id=%d z=%.3f\n",
 +                   platform->TargetName(), platform->entnum, top.z);
 +            return qtrue;
-+        }
-+        if (!Q_stricmp(gi.argv(0), "test_exit") && gi.argc() == 2 && ent->entity) {
-+            Entity *exit = NULL;
-+            while ((exit = G_FindClass(exit, "trigger_changelevel")) != NULL) {
-+                if (exit->model != gi.argv(1)) continue;
-+                printf("PROBE effect source=%s model=%s\n", level.mapname.c_str(), exit->model.c_str());
-+                Event *effect = new Event(EV_Trigger_Effect);
-+                effect->AddEntity(ent->entity);
-+                exit->ProcessEvent(effect);
-+                return qtrue;
-+            }
-+            gi.Error(ERR_DROP, "Missing changelevel trigger %s", gi.argv(1));
 +        }
  		result = G_ProcessClientCommand( ent );
  	}

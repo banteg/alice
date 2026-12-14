@@ -805,7 +805,7 @@ NATIVE frame=15 client=1 server=0 menu=1 gui=1
                 frame(1, 1800, 4),
             )
         )
-        self.assertEqual(len(validate(text, rows, False)), 2)
+        self.assertEqual(len(validate(text, rows)), 2)
         for old, new in (
             ("EXIT commit", "missing"),
             ("model=*13", "model=*14"),
@@ -819,9 +819,7 @@ NATIVE frame=15 client=1 server=0 menu=1 gui=1
             ("Server: gvillage", "Server: gvillage\nServer: gvillage"),
         ):
             with self.subTest(old=old, new=new), self.assertRaises(ValueError):
-                validate(
-                    text.replace(old, new, 1 if old != "held=Knife" else 2), rows, False
-                )
+                validate(text.replace(old, new, 1 if old != "held=Knife" else 2), rows)
 
 
 if __name__ == "__main__":

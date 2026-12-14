@@ -1,10 +1,9 @@
-"""Test live input separately from an assisted sweep of campaign exits."""
+"""Play campaign routes from New Game and validate each handoff."""
 
 import csv
 import math
 import re
 from itertools import pairwise
-from zipfile import ZipFile
 
 import campaign_pad
 from campaign_ending import check_ending
@@ -67,32 +66,6 @@ ENDING = "qlair-ending.txt"
 # The two recordings have the same inputs through these frames.
 SHARED = {"pandemonium-exit.txt": 1243, "fortress1-exit.txt": 314}
 STATE = ("skill", "health", "mana", "held", "inventory")
-INTERVAL = 70  # 50 ms ticks, including the fade, reconnect and automatic save
-
-
-def probe_script(rows, media, path):
-    """Dispatch the BSP entity's effect or the script's map event, never +map per hop."""
-    lines = []
-    with ZipFile(media / "base/pak0.pk3") as pak:
-        for i, row in enumerate(rows[1:], 1):
-            site, target = row["exit"], row["destination"]
-            if re.fullmatch(r"\*\d+", site):
-                cmd = f"test_exit {site}"
-            else:
-                require(re.fullmatch(r"\w+(?:\$\w+)?", target), f"Bad target {target}")
-                script = pak.read(site).decode("latin1")
-                script = re.sub(r"/\*.*?\*/|//[^\r\n]*", "", script, flags=re.DOTALL)
-                call = r'\bmap\s*\(\s*"' + re.escape(target) + r'"\s*\)'
-                require(
-                    re.search(call, script, re.IGNORECASE),
-                    f"{site} missing exit to {target}",
-                )
-                cmd = f"script map {target}"
-            lines.append(f"{i * INTERVAL} cmd {cmd}")
-    frames = len(rows) * INTERVAL
-    lines.append(f"{frames} sample end")
-    path.write_text("\n".join(lines) + "\n")
-    return frames
 
 
 def check_handoff(target, section, previous, first):
@@ -830,18 +803,17 @@ def check_keep(section, active):
         )
 
 
-def validate(text, rows, assisted, media=None):
+def validate(text, rows, media=None):
     """Check the ordered handoffs and first active snapshot of each visit."""
     sections = re.split(r"^Server: ", text, flags=re.MULTILINE)
     require(len(sections) == len(rows) + 1, "Unexpected number of server starts")
-    if not assisted:
-        require(
-            "playing opening.roq" in sections[0]
-            and "PROBE " not in text
-            and not re.search(r"^INPUT frame=\d+ cmd ", text, re.MULTILINE)
-            and "Loading game..." not in text,
-            "Expected uninterrupted New Game input",
-        )
+    require(
+        "playing opening.roq" in sections[0]
+        and "PROBE " not in text
+        and not re.search(r"^INPUT frame=\d+ cmd ", text, re.MULTILINE)
+        and "Loading game..." not in text,
+        "Expected uninterrupted New Game input",
+    )
     results = []
     previous = None
     for i, (row, section) in enumerate(zip(rows, sections[1:], strict=True)):
@@ -860,7 +832,7 @@ def validate(text, rows, assisted, media=None):
                 s["map"] == f"maps/{target}.bsp"
                 and int(s["health"]) > 0
                 and int(s["entities"]) > 1
-                and (assisted or s["skill"] == active[0]["skill"])
+                and s["skill"] == active[0]["skill"]
                 for s in active
             ),
             f"Missing live player on {target}",
@@ -871,7 +843,7 @@ def validate(text, rows, assisted, media=None):
             and int(last["time"]) > int(first["time"]),
             f"{target}: expected advancing play from {row['origin']}, got {first['origin']}",
         )
-        if not assisted and previous:
+        if previous:
             check_handoff(target, section, previous, first)
         previous = last
 
@@ -885,72 +857,67 @@ def validate(text, rows, assisted, media=None):
             site = next_row["exit"]
             pair = f"source={level(target)} target={next_row['destination']}"
             if site.startswith("*"):
-                if assisted:
-                    want.append(f"PROBE effect source={level(target)} model={site}")
                 want.append(f"CHANGELEVEL source={level(target)} model={site}")
             else:
                 want.append(f"SCRIPT map {pair}")
             want.append(f"EXIT request {pair}")
-            if not assisted and level(target) == "facade":
+            if level(target) == "facade":
                 # The ascending platform reaches *18 just before the cutscene's
                 # four-second wait expires. Both paths name the same entrance.
                 want.append(f"SCRIPT map {pair}")
             want.append(f"EXIT commit {pair}")
-            if not assisted:
-                check_encounter(level(target), section)
-                if level(target) == "wchess1":
-                    check_boards(section, active, path_nodes(media))
-                if level(target) == "jlair1":
-                    check_lair(section, active)
-                if level(target) == "jlair2":
-                    check_arena(section, active)
-                if target == "wforest$wforest_start2":
-                    check_forest_return(section)
-                if level(target) == "hedge1":
-                    check_maze(section, active)
-                if level(target) == "tower1":
-                    check_first_tower(section)
-                if level(target) == "hedge3":
-                    check_last_maze(section, active)
-                if level(target) == "tower3":
-                    check_clock_tower(section, active)
-                if level(target) == "grounds1":
-                    check_drawbridge(section, active)
-                if level(target) == "grounds2":
-                    check_causeway(section, active)
-                if level(target) == "facade":
-                    check_facade(section, active)
-                if level(target) == "keep":
-                    check_keep(section, active)
-                pickups = {
-                    "wforest$wforest_start1": ("Eyestaff_staff",),
-                    "wchess1$wchess1_start1": ("mallet",),
-                    "rchess1$rchess1_start1": ("demondice",),
-                    "funhouse$funhouse_start1": ("jacks",),
-                    "hatter2": ("Eyestaff_blade", "watch"),
-                    "jlair2$jlair2_start1": ("eyestaff",),
-                    "wforest$wforest_start2": ("blunderbuss",),
-                }.get(target, ())
-                for pickup in pickups:
-                    require(
-                        pickup not in first["inventory"].split(",")
-                        and pickup in last["inventory"].split(","),
-                        f"Missing pickup of {pickup} on {target}",
-                    )
+            check_encounter(level(target), section)
+            if level(target) == "wchess1":
+                check_boards(section, active, path_nodes(media))
+            if level(target) == "jlair1":
+                check_lair(section, active)
+            if level(target) == "jlair2":
+                check_arena(section, active)
+            if target == "wforest$wforest_start2":
+                check_forest_return(section)
+            if level(target) == "hedge1":
+                check_maze(section, active)
+            if level(target) == "tower1":
+                check_first_tower(section)
+            if level(target) == "hedge3":
+                check_last_maze(section, active)
+            if level(target) == "tower3":
+                check_clock_tower(section, active)
+            if level(target) == "grounds1":
+                check_drawbridge(section, active)
+            if level(target) == "grounds2":
+                check_causeway(section, active)
+            if level(target) == "facade":
+                check_facade(section, active)
+            if level(target) == "keep":
+                check_keep(section, active)
+            pickups = {
+                "wforest$wforest_start1": ("Eyestaff_staff",),
+                "wchess1$wchess1_start1": ("mallet",),
+                "rchess1$rchess1_start1": ("demondice",),
+                "funhouse$funhouse_start1": ("jacks",),
+                "hatter2": ("Eyestaff_blade", "watch"),
+                "jlair2$jlair2_start1": ("eyestaff",),
+                "wforest$wforest_start2": ("blunderbuss",),
+            }.get(target, ())
+            for pickup in pickups:
                 require(
-                    re.search(
-                        r"^CONTROL time=\d+ move=(?!0,0,0 )", section, re.MULTILINE
-                    ),
-                    f"No accepted movement on {target}",
+                    pickup not in first["inventory"].split(",")
+                    and pickup in last["inventory"].split(","),
+                    f"Missing pickup of {pickup} on {target}",
                 )
+            require(
+                re.search(r"^CONTROL time=\d+ move=(?!0,0,0 )", section, re.MULTILINE),
+                f"No accepted movement on {target}",
+            )
         require(
             [re.sub(r" time=\d+$", "", line) for line in markers] == want,
             f"{target}: expected {want}, observed {markers}",
         )
         slots = re.findall(r"^ARCHIVE write slot=(\S+)", section, re.MULTILINE)
-        finale = not assisted and level(target) == "qlair"
+        finale = level(target) == "qlair"
         require(
-            len(slots) == int(i > 0 or not assisted) + int(finale),
+            len(slots) == 1 + int(finale),
             f"{target}: unexpected saves {slots}",
         )
         if finale:
@@ -964,7 +931,7 @@ def validate(text, rows, assisted, media=None):
                 "frame": first["frame"],
                 "origin": first["origin"],
                 **{key: first[key] for key in STATE},
-                "slot": slots[0] if slots else "",
+                "slot": slots[0],
                 "checkpoint": slots[1] if finale else "",
             }
         )
@@ -1107,9 +1074,9 @@ def play(edition, profile, out, binary, rows, difficulty, legs, *, controller=Fa
     return text
 
 
-def run(args, edition, mode, difficulty=None):
+def run(args, edition, difficulty):
     rows = route()
-    out = args.out.resolve() / edition / mode
+    out = args.out.resolve() / edition / "input"
     if difficulty == "easy":
         out = out / "easy"
     if args.controller:
@@ -1119,37 +1086,26 @@ def run(args, edition, mode, difficulty=None):
     table.unlink(missing_ok=True)
     media = ROOT / ".local/refs" / MEDIA[edition]
     with temporary_profile(out) as profile:
-        if mode == "input":
-            legs = EASY if difficulty == "easy" else MEDIUM
-            if args.controller:
-                legs = campaign_pad.LEGS
-            rows = rows[: len(legs) + 1]
-            text = play(
-                edition,
-                profile,
-                out,
-                args.binary,
-                rows,
-                difficulty,
-                legs,
-                controller=args.controller,
-            )
-        else:
-            script = out / "probe.txt"
-            frames = probe_script(rows, media, script)
-            _, text = replay(
-                args.binary,
-                media,
-                profile,
-                out,
-                "probe",
-                frames,
-                ["+map", rows[0]["destination"]],
-                rows[-1]["destination"],
-                script=script,
-                audio=True,
-            )
-        results = validate(text, rows, mode == "probe", media)
+        legs = EASY if difficulty == "easy" else MEDIUM
+        if args.controller:
+            legs = campaign_pad.LEGS
+        rows = rows[: len(legs) + 1]
+        text = play(
+            edition,
+            profile,
+            out,
+            args.binary,
+            rows,
+            difficulty,
+            legs,
+            controller=args.controller,
+        )
+        results = validate(text, rows, media)
+        if difficulty == "medium" and not args.controller:
+            chosen = set(re.findall(r"^ALIAS impact_world (\S+)$", text, re.MULTILINE))
+            played = set(re.findall(r"^EFFECT (\S+)$", text, re.MULTILINE))
+            expected = {f"sound/weapon/cards/cards_hit_world{i}.wav" for i in (1, 2)}
+            require(expected <= chosen & played, "Missing card impact variation")
         check_slots(profile, results)
         if args.restore:
             reopen(args.binary, media, profile, out, text, results)
@@ -1165,7 +1121,7 @@ def run(args, edition, mode, difficulty=None):
         else results[-1]["destination"]
     )
     slots = len(list(saves(results)))
-    description = "controller medium" if args.controller else difficulty or mode
+    description = "controller medium" if args.controller else difficulty
     print(
         f"PASS {edition} {description}: {len(results) - 1} exits to {finish}, "
         f"{slots} save slots" + (f", {slots} fresh restores" if args.restore else ""),
@@ -1175,7 +1131,6 @@ def run(args, edition, mode, difficulty=None):
 
 def main():
     p = check_parser(__doc__, "campaign", BINARY)
-    p.add_argument("--mode", choices=("input", "probe"), default="input")
     p.add_argument(
         "--controller",
         action="store_true",
@@ -1191,21 +1146,12 @@ def main():
     )
     args = p.parse_args()
     if args.controller:
-        if args.mode == "probe" or args.difficulty == "easy":
+        if args.difficulty == "easy":
             p.error("--controller plays the medium input route")
         args.difficulty = "medium"
-    if args.mode == "probe" and args.difficulty:
-        p.error(
-            "--difficulty selects an input route and cannot be used with --mode probe"
-        )
     for edition in [args.edition] if args.edition else MEDIA:
-        if args.mode == "probe":
-            run(args, edition, "probe")
-        else:
-            for difficulty in (
-                [args.difficulty] if args.difficulty else ("medium", "easy")
-            ):
-                run(args, edition, "input", difficulty)
+        for difficulty in [args.difficulty] if args.difficulty else ("medium", "easy"):
+            run(args, edition, difficulty)
 
 
 if __name__ == "__main__":

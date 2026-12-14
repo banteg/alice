@@ -42,7 +42,7 @@ def play(
             and all(not op.startswith(("capture ", "pad ")) for _, op in actions),
             "Expected a completed easy input journal",
         )
-    visits = validate(source, path, False, media)
+    visits = validate(source, path, media)
     # The packaged build reports every input tick, plus frame 1 and each
     # 60th frame. Compare all fields including angle, inventory and velocity.
     wanted = {1, *range(60, frames + 1, 60), *(n for n, _ in actions)}

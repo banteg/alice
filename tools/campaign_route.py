@@ -17,7 +17,8 @@ def route():
     with (SCRIPTS / "campaign.tsv").open() as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
     require(
-        len(rows) == 39
+        len(MAPS) == len(set(MAPS)) == 36
+        and len(rows) == 39
         and rows[0]["destination"] == "gvillage"
         and rows[-1]["destination"] == "qlair$qlair_start1"
         and {level(r["destination"]) for r in rows} == set(MAPS),

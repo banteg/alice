@@ -19,7 +19,7 @@ def inventory(media):
         base = {info.filename.lower(): info for info in texture.infolist()}
     with ZipFile(media / "base/pak5_mod.pk3") as texture:
         overlay = {info.filename.lower(): info for info in texture.infolist()}
-    with (ROOT / "analysis/textures.tsv").open() as f:
+    with (ROOT / "tests/fixtures/textures.tsv").open() as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
     for row in rows:
         stored = row["overlay_path"].lower()

@@ -1,4 +1,4 @@
-"""Shared paths and source inputs for building Alice and comparing releases."""
+"""Shared paths and source inputs for staging the Alice port."""
 
 import io
 import subprocess
@@ -18,14 +18,7 @@ def stage_sources(repo, stage):
 
 def project_units(stage, module):
     xml = ET.parse(stage / "vs2008" / (module + ".vcproj"))
-    tool = "/Tool[@Name='VCCLCompilerTool']"
-    common = xml.find(".//Configuration[@Name='Release|Win32']" + tool)
     for node in xml.findall(".//File"):
         rel = node.get("RelativePath").replace("\\", "/")
-        if not rel.endswith((".cpp", ".c")):
-            continue
-        props = common.attrib.copy()
-        opt = node.find("FileConfiguration[@Name='Release|Win32']" + tool)
-        if opt is not None:
-            props.update(opt.attrib)
-        yield rel, props
+        if rel.endswith((".cpp", ".c")):
+            yield rel

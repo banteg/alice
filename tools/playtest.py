@@ -1,10 +1,7 @@
 """Load retail maps in fresh native processes and validate live snapshots."""
 
 import argparse
-import json
 import math
-import os
-import re
 import subprocess
 import tempfile
 from contextlib import contextmanager
@@ -13,8 +10,7 @@ from pathlib import Path
 from workspace import ROOT
 
 MEDIA = {"win-2011": "win-2011/bin", "disc-2000": "disc-2000"}
-STATUS = ROOT / "progress/status.json"
-MAPS = json.loads((ROOT / "progress/scope.json").read_text())["maps"]
+MAPS = (ROOT / "tests/fixtures/maps.txt").read_text().splitlines()
 
 FAILURES = (
     "ERROR:",
@@ -97,25 +93,6 @@ def check(log, name, frames, *, source="native log"):
     return samples[-1]
 
 
-def record(edition, name, passed):
-    # Re-read so the dashboard can be edited while a sweep runs.
-    raw = STATUS.read_text()
-    loaded = json.loads(raw)["loaded"]
-    if passed and name not in loaded[edition]:
-        loaded[edition].append(name)
-    if not passed and name in loaded[edition]:
-        loaded[edition].remove(name)
-    loaded[edition].sort()
-    line = '  "loaded": ' + json.dumps(loaded, separators=(",", ":")) + ","
-    updated, count = re.subn(r'^  "loaded": .*,$', line, raw, flags=re.MULTILINE)
-    if count != 1:
-        raise ValueError("Missing loaded map field")
-    if updated != raw:
-        tmp = STATUS.with_suffix(".tmp")
-        tmp.write_text(updated)
-        os.replace(tmp, STATUS)
-
-
 def run(args, media, out, name):
     log = out / f"{name}.log"
     image = out / f"{name}.png"
@@ -165,9 +142,6 @@ def main():
     p = check_parser(__doc__, "evidence", ROOT / "build/port/alice")
     p.add_argument("maps", nargs="*")
     p.add_argument("--all", action="store_true")
-    p.add_argument(
-        "--record", action="store_true", help="Update only the checked map observations"
-    )
     p.add_argument("--frames", type=int, default=120)
     p.add_argument("--size", default="800x600")
     p.add_argument("--timeout", type=int, default=120)
@@ -185,8 +159,6 @@ def main():
                 result = str(e)
                 failures.append((edition, name))
                 passed = False
-            if args.record:
-                record(edition, name, passed)
             print("PASS" if passed else "FAIL", edition, name, result, flush=True)
     if failures:
         raise SystemExit(f"{len(failures)} failed map launches")

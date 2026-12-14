@@ -10,7 +10,6 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import references
-from stage_native import stage
 
 
 class SetupTests(unittest.TestCase):
@@ -49,24 +48,22 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), b"wrong")
 
     def test_failed_import_never_publishes_partial_tree(self):
-        path = self.root / "demo.zip"
-        with ZipFile(path, "w") as z:
-            z.writestr("alice.exe", b"changed")
+        path = self.root / "media.7z"
+        path.write_bytes(b"fixture")
+
+        def unpack(_, out, member):
+            base = out / member
+            base.mkdir(parents=True)
+            (base / "pak0.pk3").write_bytes(b"changed")
+
         spec = (path.name, "unused", hashlib.sha256(path.read_bytes()).hexdigest())
         with (
-            patch.dict(references.ARCHIVES, {"demo-2000": [spec]}),
-            self.assertRaises(KeyError),
+            patch.dict(references.ARCHIVES, {"win-2011": [spec]}),
+            patch.object(references, "unpack", unpack),
+            self.assertRaisesRegex(ValueError, "unexpected length"),
         ):
-            references.prepare("demo-2000", self.root / "refs", self.root, False)
+            references.prepare("win-2011", self.root / "refs", self.root, False)
         self.assertEqual(list((self.root / "refs").iterdir()), [])
-
-    def test_reject_changed_source_before_staging(self):
-        unit = self.root / "src/fgame/bg_pmove.c"
-        unit.parent.mkdir(parents=True)
-        unit.write_bytes(b"changed")
-        with self.assertRaisesRegex(ValueError, "SHA-256"):
-            stage(self.root, self.root / "output")
-        self.assertFalse((self.root / "output").exists())
 
 
 if __name__ == "__main__":

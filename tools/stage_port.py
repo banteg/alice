@@ -85,7 +85,7 @@ def main():
             ("alice", "engine"),
         ]:
             cmake.append("set(" + module + "_sources")
-            for path, _ in project_units(stage, project_name):
+            for path in project_units(stage, project_name):
                 rel = path.removeprefix("../src/")
                 if rel.startswith("win32/"):
                     continue

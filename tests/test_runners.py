@@ -59,16 +59,12 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(
             self.routes(),
             [
-                (edition, "input", difficulty)
+                (edition, difficulty)
                 for edition in MEDIA
                 for difficulty in ("medium", "easy")
             ],
         )
         self.assertEqual(
-            self.routes("--mode", "probe", "--edition", "disc-2000"),
-            [("disc-2000", "probe")],
-        )
-        self.assertEqual(
             self.routes("--controller"),
-            [(edition, "input", "medium") for edition in MEDIA],
+            [(edition, "medium") for edition in MEDIA],
         )
