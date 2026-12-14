@@ -38,7 +38,9 @@ For a layout check without starting the game, use `build/port/alice --check-data
 
 ## WebAssembly
 
-Cloudflare Pages builds [alice.banteg.xyz](https://alice.banteg.xyz/) from `main` in the `alice` project. The GitHub integration runs [`bash tools/pages.sh`](tools/pages.sh) with Python 3.13 and publishes only `build/pages`. Preview deployments are disabled. Keep the explicit list of published files in sync with [Web.cmake](native/cmake/Web.cmake). The cloud build needs no retail files.
+Cloudflare Pages builds [alice.banteg.xyz](https://alice.banteg.xyz/) from `main` in the `alice` project. The GitHub integration runs [`bash tools/pages.sh`](tools/pages.sh) and publishes only `build/pages`. Set `SKIP_DEPENDENCY_INSTALL=true` in production so Pages skips `pip install .` and lets the script install its own build tools. Preview deployments are disabled. Keep the explicit list of published files in sync with [Web.cmake](native/cmake/Web.cmake). The cloud build needs no retail files.
+
+The [`alice-site` Worker](deploy/site.js) serves the production Pages origin on the custom domain. It forwards only GET and HEAD requests, without cookies or query strings. Changes to the player deploy automatically. Only changes to the domain or forwarding code need `wrangler deploy --config deploy/wrangler.toml` from the repository root.
 
 Run `just setup` once, then `just web` with Emscripten on your path. This target uses CMake, Ninja and the same pinned SDL3 and SDL3_mixer sources as the packaged app. It builds without a game installation. To reuse downloaded archives, point `ALICE_SDL_ARCHIVES` at a directory containing `SDL3-3.4.18.tar.gz` and `SDL3_mixer-3.2.4.tar.gz`.
 
