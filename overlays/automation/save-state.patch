@@ -1,0 +1,54 @@
+Inspect brush triggers and sample a scripted light on both sides of a save.
+
+--- a/fgame/gamecmds.cpp
++++ b/fgame/gamecmds.cpp
+@@ -380,6 +380,19 @@
+ 	result = qfalse;
+ 	try {
+ 		ent = &g_entities[0];
++        if (!Q_stricmp(gi.argv(0), "test_save_state") && ent->entity) {
++            if (gi.argc() == 2) gi.SetLightStyle(MAX_LIGHTSTYLES - 1, gi.argv(1));
++            int triggers = 0, blocked = 0;
++            for (int i = 0; i < globals.num_entities; ++i) {
++                const gentity_t *e = &g_entities[i];
++                if (!e->inuse || e->solid != SOLID_TRIGGER || !e->bmodel) continue;
++                ++triggers;
++                if (e->contents & CONTENTS_SOLID) ++blocked;
++            }
++            printf("PROBE triggers=%d blocked=%d style=%s\n", triggers, blocked,
++                   gi.getConfigstring(CS_LIGHTSTYLES + MAX_LIGHTSTYLES - 1));
++            return qtrue;
++        }
+         if (!Q_stricmp(gi.argv(0), "test_camera") && ent->entity) {
+             TestSceneCamera(*ent->entity);
+             return qtrue;
+--- a/cgame/cg_consolecmds.c
++++ b/cgame/cg_consolecmds.c
+@@ -252,6 +252,12 @@
+ 	int         i;
+ 
+ 	cmd = cgi.Argv( 0 );
++    if (!Q_stricmp(cmd, "test_style_color")) {
++        float color[4] = {1, 2, 3, 4};
++        CG_LightStyleColor(MAX_LIGHTSTYLES - 1, 0, color, qfalse);
++        printf("PROBE style RGBA=%.3f,%.3f,%.3f,%.3f\n", color[0], color[1], color[2], color[3]);
++        return qtrue;
++    }
+ 
+ 	for ( i = 0; i < sizeof( commands ) / sizeof( commands[0] ); i++ ) {
+ 		if ( !Q_stricmp( cmd, commands[i].cmd ) ) {
+--- a/fgame/g_utils.cpp
++++ b/fgame/g_utils.cpp
+@@ -1103,6 +1103,12 @@
+ 	arc.ArchiveInteger( &edict->s.crossblend_time );
+ 
+ 	arc.ArchiveInteger( &edict->s.torso_anim );
++    if (edict == g_entities && gi.cvar("test_save_anim", "0", 0)->integer) {
++        printf("PROBE archived torso=%d legs=%d\n", edict->s.torso_anim, edict->s.anim);
++        if (arc.Saving()) {
++            printf("PROBE animation=%s\n", gi.Anim_NameForNum(edict->s.modelindex, edict->s.torso_anim & ANIM_MASK));
++        }
++    }
+ 	arc.ArchiveInteger( &edict->s.torso_frame );
+ 	arc.ArchiveInteger( &edict->s.torso_crossblend_time );
+ 

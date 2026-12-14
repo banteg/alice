@@ -1,0 +1,79 @@
+Append scripted light styles to the server save and clear all four colour
+channels when a style is absent. Accept short patterns as well as TGA names.
+Adapted from Wemino/Alice1-decomp 12a22e8, 11d4b88 and b14a1ea (RGBA storage).
+
+--- a/cgame/cg_lightstyles.cpp
++++ b/cgame/cg_lightstyles.cpp
+@@ -43,7 +43,7 @@
+ 
+ 	time = realtime / 50;
+ 	frac = ( realtime - ( time * 50.0f ) ) / 50.0f;
+-	memset( color, 0, sizeof( color ) );
++	memset( color, 0, 4 * sizeof( color[0] ) );
+ 	if ( ( style < 0 ) || ( style >= ( MAX_LIGHTSTYLES * 2 ) ) ) {
+ 		cgi.DPrintf( "CG_LightStyleColor: style out of range.\n" );
+ 		return qtrue;
+@@ -346,15 +346,14 @@
+ 		return;
+ 	}
+ 
++	if ( !s )
++		return;
+ 	len = strlen( s );
+ 
+-	if ( !Q_stricmp( &s[len - 4], ".tga" ) ) {
++	if ( len >= 4 && !Q_stricmp( &s[len - 4], ".tga" ) ) {
+ 		createLightstyleFromTGA( num, s );
+ 		return;
+ 	}
+-
+-	if ( !s )
+-		return;
+ 
+ 	r = strchr( s, 'R' );
+ 	g = strchr( s, 'G' );
+--- a/qcommon/sv_ccmds.c
++++ b/qcommon/sv_ccmds.c
+@@ -442,6 +442,18 @@
+ 			if ( f ) {
+ 				FS_Read( &save, sizeof( save ), f );
+ 				CM_ReadPortalState( f );
++				// Saves from older builds end immediately after the portal state.
++				for ( int i = 0; i < MAX_LIGHTSTYLES; ++i ) {
++					char style[MAX_STRING_CHARS];
++					int len;
++					if ( FS_Read( &len, sizeof( len ), f ) != sizeof( len ) ||
++					     len < 0 || len >= MAX_STRING_CHARS ||
++					     FS_Read( style, len, f ) != len ) {
++						break;
++					}
++					style[len] = '\0';
++					SV_SetLightStyle( i, style );
++				}
+ 				FS_FCloseFile( f );
+ 			}
+ 		}
+@@ -485,6 +497,12 @@
+ 
+ 		FS_Write( &save, sizeof( save ), f );
+ 		CM_WritePortalState( f );
++		for ( int i = 0; i < MAX_LIGHTSTYLES; ++i ) {
++			const char *style = SV_GetConfigstring( CS_LIGHTSTYLES + i );
++			int len = (int)strlen( style );
++			FS_Write( &len, sizeof( len ), f );
++			FS_Write( style, len, f );
++		}
+ 		FS_FCloseFile( f );
+ 
+ 		Com_sprintf( cmdString, sizeof( cmdString ), "saveshot %s 256 256\n", Com_GetArchiveFileName( svs.gameName, SAVEGAME_IMAGE_EXTENSION ) );
+--- a/cgame/cg_commands.h
++++ b/cgame/cg_commands.h
+@@ -442,7 +442,7 @@
+ 	str            tagname;
+ 	str            emittername;
+ 	str            animName;
+-	float          dcolor[3];
++	float          dcolor[4];
+ 	qboolean       dlight;
+ 
+ 	// beam stuff also impact trace stuff

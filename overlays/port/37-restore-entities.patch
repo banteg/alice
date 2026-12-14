@@ -1,0 +1,99 @@
+Preserve collision contents across model setup and clear old solid trigger
+masks. Skip animation exit commands during restore and ignore detached children.
+Adapted from Wemino/Alice1-decomp 72cbcd2, b2b1e05 and 4d7ff0a.
+
+--- a/fgame/animate.cpp
++++ b/fgame/animate.cpp
+@@ -733,6 +733,10 @@
+ 	int             last_anim;
+ 	static qboolean clearing = qfalse;
+ 
++	if ( LoadingSavegame ) {
++		return;
++	}
++
+ 	last_anim = edict->s.torso_anim & ANIM_MASK;
+ 
+ 	if ( ( edict->s.torso_anim & ANIM_BLEND ) && !( edict->s.torso_anim & ANIM_SERVER_EXITCOMMANDS_PROCESSED ) && !clearing ) {
+@@ -765,6 +769,10 @@
+ 	tiki_cmd_t cmds;
+ 	int        last_anim;
+ 
++	if ( LoadingSavegame ) {
++		return;
++	}
++
+ 	if ( edict->s.anim & ANIM_SERVER_EXITCOMMANDS_PROCESSED ) {
+ 		last_anim = edict->s.anim & ANIM_MASK;
+ 
+--- a/fgame/entity.cpp
++++ b/fgame/entity.cpp
+@@ -1941,7 +1941,9 @@
+ 			continue;
+ 		}
+ 		ent = (Entity *)G_GetEntity( children[i] );
+-		ent->setOrigin();
++		if ( ent ) {
++			ent->setOrigin();
++		}
+ 		num--;
+ 	}
+ }
+@@ -2075,7 +2077,9 @@
+ 		if ( children[i] == ENTITYNUM_NONE )
+ 			continue;
+ 		ent = (Entity *)G_GetEntity( children[i] );
+-		ent->setAngles();
++		if ( ent ) {
++			ent->setAngles();
++		}
+ 		num--;
+ 	}
+ }
+@@ -3708,7 +3712,7 @@
+ 
+ 			ent = (Entity *)G_GetEntity( children[i] );
+ 
+-			if ( ent->edict->s.tag_num == tag_num ) {
++			if ( ent && ( ent->edict->s.tag_num == tag_num ) ) {
+ 				if ( !model_name.length() || model_name == ent->model ) {
+ 					if ( fade_rate ) {
+ 						fade_event = new Event( EV_Fade );
+--- a/fgame/trigger.h
++++ b/fgame/trigger.h
+@@ -99,6 +99,10 @@
+ 
+ inline void Trigger::Archive( Archiver &arc ) {
+ 	Animate::Archive( arc );
++
++	if ( arc.Loading() && ( getSolidType() == SOLID_TRIGGER ) ) {
++		setContents( 0 );
++	}
+ 
+ 	arc.ArchiveFloat( &wait );
+ 	arc.ArchiveFloat( &delay );
+--- a/fgame/rope.h
++++ b/fgame/rope.h
+@@ -47,6 +47,10 @@
+ 
+ inline void Rope::Archive( Archiver &arc ) {
+ 	ScriptSlave::Archive( arc );
++
++	if ( arc.Loading() && ( getSolidType() == SOLID_TRIGGER ) ) {
++		setContents( 0 );
++	}
+ 
+ 	arc.ArchiveVector( &rope_top );
+ 	arc.ArchiveVector( &rope_bottom );
+--- a/fgame/entity.h
++++ b/fgame/entity.h
+@@ -619,7 +619,9 @@
+ 
+ 	arc.ArchiveString( &model );
+ 	if ( arc.Loading() && model.length() ) {
++		tempInt = getContents();
+ 		setModel( model );
++		setContents( tempInt );
+ 	}
+ 
+ 	arc.ArchiveBool( &allow_deadtime );

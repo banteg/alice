@@ -276,6 +276,10 @@ console *args: automation
 save-dates *args: automation
     uv run --frozen tools/save_dates.py {{args}}
 
+# Reload an attack, brush triggers and a scripted light in fresh processes.
+save-state: automation
+    uv run --frozen tools/save_state.py
+
 # Compare real archive bytes to direct writes, then load each in a fresh process.
 save-io *args: automation
     uv run --frozen tools/save_io.py {{args}}
