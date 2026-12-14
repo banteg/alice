@@ -2,7 +2,7 @@
 
 For the [Mac app, game data and controls](README.md#play-on-macos), see the README. Run the commands below from the repository root.
 
-- [Build and run the port](#build-and-run-the-port) or [package a release](#package-a-release).
+- [Build and run the port](#build-and-run-the-port), [build for WebAssembly](#webassembly) or [package a release](#package-a-release).
 - [Prepare private references](#prepare-private-references) for the retail checks.
 - [Test the port](#test-the-port), [replay the campaign](#campaign-verification) or [check individual features](#feature-checks).
 
@@ -35,6 +35,22 @@ For a layout check without starting the game, use `build/port/alice --check-data
 ### What the port builds
 
 `just port` builds and tests both modules with the host. [The port stager](tools/stage_port.py) exports the pinned source to a temporary directory and applies the [source overlays](overlays/README.md) to produce `build/port/source`. It omits an unused splash routine that embeds art from the Windows executable. In-game loading screens read the mounted media. The two shared libraries retain separate globals. A native C host loads both twice and verifies the API tables, callbacks and shared entity size.
+
+## WebAssembly
+
+Run `just setup` once, then `just web` with Emscripten on your path. This target uses CMake, Ninja and the same pinned SDL3 and SDL3_mixer sources as the packaged app. It builds without a game installation. To reuse downloaded archives, point `ALICE_SDL_ARCHIVES` at a directory containing `SDL3-3.4.18.tar.gz` and `SDL3_mixer-3.2.4.tar.gz`.
+
+`just web-serve` builds the player and serves only `build/wasm/site` on loopback. See [Play in a browser](README.md#play-in-a-browser) for the folder picker and controls. To change the port, use `just web-serve 8081`. IndexedDB belongs to the origin, so changing the port also changes which saves the browser sees.
+
+- The [worker](native/web/site/worker.js) mounts the selected files read-only with WORKERFS. A 16 MiB page cache handles short reads and seeks in the PK3 archives. Only profiles use IDBFS. A Web Lock keeps two tabs from overwriting each other's saves.
+- The [build](native/cmake/Web.cmake) keeps the game and client in separate Wasm modules. Emscripten keeps them resident across level changes. The [loader](native/web/modules.c) runs their destructors, restores the relocated data and zero-initialized storage, then reruns constructors on the next load. [Image sizes](tools/wasm_images.py) come from the linked modules.
+- The [WebGL 2 adapter](native/web/gl.c) draws the engine's fixed-function primitives on an OffscreenCanvas. The page handles pointer lock, standard gamepads, fullscreen and Web Audio. The worker advances one frame per animation callback. Desktop frame pacing, hardware gamma, MSAA, SSAA and gyro controls are unavailable here.
+
+### Browser checks
+
+With [both reference sets](#prepare-private-references) and desktop Chrome installed, run `just web-check`. Use `--edition disc-2000` or `--edition win-2011` to check just one. The [Playwright runner](tools/web_test.py) serves the build on a temporary loopback port and writes logs, captures and test saves to `build/web-results/<edition>`. It uses disposable browser profiles. The [replay worker](tests/web/replay.js) is only served during tests.
+
+The checks cover the opening movie, sound, walking, jumping, the first level transition and reopening its automatic save in a fresh worker. They also exercise the real launcher, quicksave and quickload, mouse capture, a simulated standard gamepad, exclusion of a second writer and clean shutdown. The 2011 pass includes German, French and Spanish. The tested combination is Emscripten 6.0.13 and Chrome 158 on Apple silicon.
 
 ## Prepare private references
 
