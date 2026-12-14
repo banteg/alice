@@ -1,0 +1,171 @@
+Offset all receiving geometry along the same projection, merge nearly planar
+grid cells, and skip sky surfaces. Keep mirror stencil passes balanced and
+leave depth intact for later effects. Adapted from Wemino/Alice1-decomp
+5d3a900, cf7c8c8, 4ab052b, 87b4cec and d01989d.
+
+--- a/renderer/tr_marks.c
++++ b/renderer/tr_marks.c
+@@ -137,7 +137,7 @@
+ 		//
+ 		surf = *mark;
+ 		// check if the surface has NOIMPACT or NOMARKS set
+-		if ( ( surf->shader->surfaceFlags & ( SURF_NOIMPACT | SURF_NOMARKS ) )
++		if ( ( surf->shader->surfaceFlags & ( SURF_NOIMPACT | SURF_NOMARKS | SURF_SKY ) )
+ 			|| ( surf->shader->contentFlags & ~CONTENTS_SOLID ) ) {
+ 			surf->viewCount = tr.viewCount;
+ 		}
+@@ -303,42 +303,25 @@
+ 			cv = (srfGridMesh_t *) surfaces[i];
+ 			for ( m = 0 ; m < cv->height - 1 ; m++ ) {
+ 				for ( n = 0 ; n < cv->width - 1 ; n++ ) {
+-					// We triangulate the grid and chop all triangles within
+-					// the bounding planes of the to be projected polygon.
+-					// LOD is not taken into account, not such a big deal though.
+-					//
+-					// It's probably much nicer to chop the grid itself and deal
+-					// with this grid as a normal SF_GRID surface so LOD will
+-					// be applied. However the LOD of that chopped grid must
+-					// be synced with the LOD of the original curve.
+-					// One way to do this; the chopped grid shares vertices with
+-					// the original curve. When LOD is applied to the original
+-					// curve the unused vertices are flagged. Now the chopped curve
+-					// should skip the flagged vertices. This still leaves the
+-					// problems with the vertices at the chopped grid edges.
+-					//
+-					// To avoid issues when LOD applied to "hollow curves" (like
+-					// the ones around many jump pads) we now just add a 2 unit
+-					// offset to the triangle vertices.
+-					// The offset is added in the vertex normal vector direction
+-					// so all triangles will still fit together.
+-					// The 2 unit offset should avoid pretty much all LOD problems.
+-
++					// A common offset keeps adjacent faces together at seams.
++					// Clip nearly planar cells once to conserve the fragment budget.
+ 					numClipPoints = 3;
+ 
+ 					dv = cv->verts + m * cv->width + n;
+ 
+-					VectorCopy(dv[0].xyz, clipPoints[0][0]);
+-					VectorMA(clipPoints[0][0], MARKER_OFFSET, dv[0].normal, clipPoints[0][0]);
+-					VectorCopy(dv[cv->width].xyz, clipPoints[0][1]);
+-					VectorMA(clipPoints[0][1], MARKER_OFFSET, dv[cv->width].normal, clipPoints[0][1]);
+-					VectorCopy(dv[1].xyz, clipPoints[0][2]);
+-					VectorMA(clipPoints[0][2], MARKER_OFFSET, dv[1].normal, clipPoints[0][2]);
++					VectorMA(dv[0].xyz, -MARKER_OFFSET, projectionDir, clipPoints[0][0]);
++					VectorMA(dv[cv->width].xyz, -MARKER_OFFSET, projectionDir, clipPoints[0][1]);
++					VectorMA(dv[1].xyz, -MARKER_OFFSET, projectionDir, clipPoints[0][2]);
+ 					// check the normal of this triangle
+ 					VectorSubtract(clipPoints[0][0], clipPoints[0][1], v1);
+ 					VectorSubtract(clipPoints[0][2], clipPoints[0][1], v2);
+ 					CrossProduct(v1, v2, normal);
+-					VectorNormalize(normal);
++					VectorMA(dv[cv->width+1].xyz, -MARKER_OFFSET, projectionDir, v1);
++					if (VectorNormalize(normal) && fabs(DotProduct(v1, normal) - DotProduct(clipPoints[0][0], normal)) < 0.1) {
++						VectorCopy(clipPoints[0][2], clipPoints[0][3]);
++						VectorCopy(v1, clipPoints[0][2]);
++						numClipPoints = 4;
++					}
+ 					if (DotProduct(normal, projectionDir) < -0.1) {
+ 						// add the fragments of this triangle
+ 						R_AddMarkFragments(numClipPoints, clipPoints,
+@@ -352,12 +335,13 @@
+ 						}
+ 					}
+ 
+-					VectorCopy(dv[1].xyz, clipPoints[0][0]);
+-					VectorMA(clipPoints[0][0], MARKER_OFFSET, dv[1].normal, clipPoints[0][0]);
+-					VectorCopy(dv[cv->width].xyz, clipPoints[0][1]);
+-					VectorMA(clipPoints[0][1], MARKER_OFFSET, dv[cv->width].normal, clipPoints[0][1]);
+-					VectorCopy(dv[cv->width+1].xyz, clipPoints[0][2]);
+-					VectorMA(clipPoints[0][2], MARKER_OFFSET, dv[cv->width+1].normal, clipPoints[0][2]);
++					if (numClipPoints == 4) {
++						continue;
++					}
++
++					VectorMA(dv[1].xyz, -MARKER_OFFSET, projectionDir, clipPoints[0][0]);
++					VectorMA(dv[cv->width].xyz, -MARKER_OFFSET, projectionDir, clipPoints[0][1]);
++					VectorMA(dv[cv->width+1].xyz, -MARKER_OFFSET, projectionDir, clipPoints[0][2]);
+ 					// check the normal of this triangle
+ 					VectorSubtract(clipPoints[0][0], clipPoints[0][1], v1);
+ 					VectorSubtract(clipPoints[0][2], clipPoints[0][1], v2);
+@@ -397,7 +381,7 @@
+ 			for ( k = 0 ; k < surf->numIndices ; k += 3 ) {
+ 				for ( j = 0 ; j < 3 ; j++ ) {
+ 					v = surf->points[0] + VERTEXSIZE * indexes[k+j];;
+-					VectorMA( v, MARKER_OFFSET, surf->plane.normal, clipPoints[0][j] );
++					VectorMA( v, -MARKER_OFFSET, projectionDir, clipPoints[0][j] );
+ 				}
+ 				// add the fragments of this face
+ 				R_AddMarkFragments( 3 , clipPoints,
+--- a/renderer/tr_shadows.c
++++ b/renderer/tr_shadows.c
+@@ -200,32 +200,17 @@
+ 	qglStencilFunc( GL_ALWAYS, 1, 255 );
+ 
+ 	// mirrors have the culling order reversed
+-	if ( backEnd.viewParms.isMirror ) {
+-		qglCullFace( GL_FRONT );
+-		qglStencilOp( GL_KEEP, GL_KEEP, GL_INCR );
+-
+-		R_RenderShadowEdges();
+-
+-		qglCullFace( GL_BACK );
+-		qglStencilOp( GL_KEEP, GL_KEEP, GL_DECR );
+-
+-		R_RenderShadowEdges();
+-	} else {
+-		qglCullFace( GL_BACK );
+-		qglStencilOp( GL_KEEP, GL_KEEP, GL_INCR );
+-
+-		qglBegin( GL_TRIANGLES );
+-		R_RenderShadowEdges();
+-		qglEnd();
+-
+-		qglCullFace( GL_FRONT );
+-		qglStencilOp( GL_KEEP, GL_KEEP, GL_DECR );
+-
+-		qglBegin( GL_TRIANGLES );
+-		R_RenderShadowEdges();
+-		qglEnd();
+-	}
+-
++	qglCullFace( backEnd.viewParms.isMirror ? GL_FRONT : GL_BACK );
++	qglStencilOp( GL_KEEP, GL_KEEP, GL_INCR );
++	qglBegin( GL_TRIANGLES );
++	R_RenderShadowEdges();
++	qglEnd();
++
++	qglCullFace( backEnd.viewParms.isMirror ? GL_BACK : GL_FRONT );
++	qglStencilOp( GL_KEEP, GL_KEEP, GL_DECR );
++	qglBegin( GL_TRIANGLES );
++	R_RenderShadowEdges();
++	qglEnd();
+ 
+ 	// reenable writing to the color buffer
+ 	qglColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
+@@ -260,7 +245,7 @@
+     qglLoadIdentity ();
+ 
+ 	qglColor3f( 0.6f, 0.6f, 0.6f );
+-	GL_State( GLS_DEPTHMASK_TRUE | GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_ZERO );
++	GL_State( GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_ZERO );
+ 
+ //	qglColor3f( 1, 0, 0 );
+ //	GL_State( GLS_DEPTHMASK_TRUE | GLS_SRCBLEND_ONE | GLS_DSTBLEND_ZERO );
+@@ -274,11 +259,15 @@
+ 
+ 	qglColor4f(1,1,1,1);
+ 	qglDisable( GL_STENCIL_TEST );
++
++	if ( backEnd.viewParms.isPortal ) {
++		qglEnable (GL_CLIP_PLANE0);
++	}
+ }
+ 
+ 
+ #define	MAX_MARK_FRAGMENTS	128
+-#define	MAX_MARK_POINTS		384
++#define	MAX_MARK_POINTS		1024
+ 
+ typedef struct {
+ 	vec3_t	xyz;
