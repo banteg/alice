@@ -261,6 +261,8 @@ Run `just fullscreen-app --dpad --antialias` to check the signed app. It compare
 
 The frame limiter sleeps on a monotonic clock and carries fractional frame time forward. `just pacing` checks the 85 fps and 30 fps caps, uncapped play and fixed-time replays.
 
+The [simulation clock](native/port/frame_clock.h) carries fractional milliseconds during scripted slow motion. A speed change or fixed step starts a new interval. The engine keeps its one-millisecond minimum step. `just test` checks all three retail slowdown factors at ten frame steps. `just scenes` also quickloads and changes maps during slow motion and checks that both restore normal speed.
+
 The pause button slides into place in half a second at every window size. Alice blinks on the original 20 Hz clock in Settings. `just menu-timing` checks both animations at 20 and 50 frames per second using the original menu files. It also chooses a difficulty during the fade and checks that the menu clears before the opening movie.
 
 With ImageMagick installed, `just widescreen` plays the opening on both editions and compares real frames against 4:3 at the same height. It checks 16:10, 16:9, 21:9 and 1366 × 768, including menu clicks, the movie, a scripted camera, gameplay, both vials, a quicksave and the pause menu. Inspect `build/widescreen/<edition>/<size>/` for the captures.

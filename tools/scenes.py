@@ -1,4 +1,4 @@
-"""Exercise the tower2 moving platforms and the animated camera attachment."""
+"""Exercise scene timing, the tower2 platforms and the animated camera attachment."""
 
 import re
 
@@ -7,6 +7,32 @@ from playtest import check_parser, editions, temporary_profile
 from session import drive, require, vector
 
 PLATFORMS = (112, 258, 404)
+
+
+def check_speed(binary, media, out):
+    with temporary_profile(out) as profile:
+        script = profile / "clock.txt"
+        script.write_text(
+            "55 down Escape\n58 up Escape\n88 down F4\n90 up F4\n"
+            "99 cmd timescale 0.7\n102 cmd timescale\n"
+            "109 down F1\n111 up F1\n147 cmd timescale\n"
+            "151 cmd timescale 0.5\n154 cmd timescale\n"
+            "158 cmd devmap potears1\n199 cmd timescale\n"
+        )
+        _, log = drive(
+            binary,
+            media,
+            profile,
+            out,
+            "clock",
+            207,
+            ["+devmap", "gvillage"],
+            "potears1",
+            script=script,
+        )
+    speeds = re.findall(r'^"timescale" is:"([^"]+)"', log, re.MULTILINE)
+    require("Loading game...quicksave" in log, "Missing quickload during slow motion")
+    require(speeds == ["0.7", "1", "0.5", "1"], f"Unexpected scene speeds {speeds}")
 
 
 def check_water(log):
@@ -89,6 +115,8 @@ def main():
     p = check_parser(__doc__, "scenes", BINARY)
     args = p.parse_args()
     for edition, media, out in editions(args):
+        check_speed(args.binary, media, out)
+        print(f"PASS {edition} normal speed after quickload and map change")
         with temporary_profile(out) as profile:
             script = profile / "scene.txt"
             end = PLATFORMS[-1] + 156
