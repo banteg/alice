@@ -1,6 +1,7 @@
 # Keep the same three images as the native host. Only the two API entry
 # points cross module boundaries, even where all three define a symbol.
 set(site "${CMAKE_CURRENT_BINARY_DIR}/site")
+include(cmake/Stream.cmake)
 foreach(module IN ITEMS game client)
   set_target_properties(${module} PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${site}"
       PREFIX "" SUFFIX ".wasm")
@@ -34,7 +35,7 @@ target_link_options(alice PRIVATE
     -sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,IDBFS,callMain,ccall,GL -lworkerfs.js -lidbfs.js
     $<$<CONFIG:Debug>:-sASSERTIONS=1>)
 
-foreach(file IN ITEMS index.html style.css media.js player.js worker.js)
+foreach(file IN ITEMS index.html style.css media.js player.js worker.js stream.js fetch-media.js)
   configure_file("web/site/${file}" "${site}/${file}" COPYONLY)
 endforeach()
 configure_file(macos/Alice.svg "${site}/Alice.svg" COPYONLY)

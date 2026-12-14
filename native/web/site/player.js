@@ -3,6 +3,10 @@ const byId = id => document.getElementById(id);
 const files = byId('files');
 const choose = byId('choose');
 const play = byId('play');
+const stream = byId('stream');
+const remote = byId('remote');
+const progress = byId('progress');
+const canStream = document.documentElement.hasAttribute('data-stream') && window.crossOriginIsolated;
 const language = byId('language');
 const canvas = document.querySelector('canvas');
 const view = byId('screen');
@@ -21,6 +25,15 @@ if (!('webkitdirectory' in files) || !canvas.transferControlToOffscreen || !wind
     message('This player needs a desktop browser with folder selection, workers and OffscreenCanvas.');
 }
 
+function selection() {
+    byId('intro').hidden = !!blobs || canStream;
+    byId('selection').hidden = !blobs;
+    remote.hidden = !!blobs || !canStream;
+    choose.textContent = blobs ? 'Change folder' : 'Choose game folder';
+    choose.classList.toggle('primary', !blobs && !canStream);
+}
+selection();
+stream.disabled = choose.disabled;
 choose.onclick = () => files.click();
 files.onchange = () => {
     if (!files.files.length) return;
@@ -49,7 +62,7 @@ window.addEventListener('drop', event => {
 });
 
 async function selectFolder(read) {
-    choose.disabled = play.disabled = true;
+    stream.disabled = choose.disabled = play.disabled = true;
     message('Reading folder…');
     try {
         blobs = await read();
@@ -68,11 +81,8 @@ async function selectFolder(read) {
         blobs = null;
         message(error.message);
     }
-    choose.disabled = play.disabled = false;
-    byId('intro').hidden = !!blobs;
-    byId('selection').hidden = !blobs;
-    choose.textContent = blobs ? 'Change folder' : 'Choose game folder';
-    choose.classList.toggle('primary', !blobs);
+    stream.disabled = choose.disabled = play.disabled = false;
+    selection();
     if (blobs) play.focus();
 }
 
@@ -128,6 +138,7 @@ function finish(error) {
     byId('launcher').hidden = false;
     byId('selection').hidden = true;
     byId('intro').hidden = true;
+    remote.hidden = true;
     message(error);
     choose.disabled = false;
     choose.textContent = 'Back to folder selection';
@@ -181,6 +192,13 @@ function gamepad() {
 
 function receive({data}) {
     switch (data.type) {
+    case 'progress':
+        progress.hidden = false;
+        progress.max = data.total;
+        progress.value = data.loaded;
+        message('Loading menu · ' + Math.round(100 * data.loaded / data.total) + '%');
+        break;
+    case 'buffering': byId('buffering').hidden = !data.busy; break;
     case 'ready':
         ready = true;
         byId('launcher').hidden = true;
@@ -206,16 +224,19 @@ function receive({data}) {
     }
 }
 
-play.onclick = () => {
-    play.disabled = choose.disabled = language.disabled = true;
-    message('Opening game files…');
+play.onclick = stream.onclick = () => {
+    const streaming = !blobs && canStream;
+    if (!streaming && !blobs) return;
+    play.disabled = stream.disabled = choose.disabled = language.disabled = true;
+    message(streaming ? 'Connecting…' : 'Opening game files…');
     openAudio();
     try {
         worker = new Worker('worker.js');
         worker.onmessage = receive;
         worker.onerror = event => finish(event.message || 'Could not load the game worker.');
         const surface = canvas.transferControlToOffscreen();
-        worker.postMessage({type: 'start', canvas: surface, blobs, language: language.value}, [surface]);
+        worker.postMessage({type: 'start', canvas: surface, blobs, streaming,
+            language: streaming ? 'en' : language.value}, [surface]);
         blobs = null;
     } catch (error) { finish(error.message); }
 };

@@ -16,6 +16,11 @@
         <img src="Alice.svg" width="136" height="136" alt="">
         <h1><small>American McGee’s</small>Alice</h1>
         <p id="intro">Drop your 2000 or 2011 installation folder here, or choose it below. You can also use its <code>bin</code> folder or <code>base</code> itself.</p>
+        <div id="remote" hidden>
+            <button id="stream" class="primary">Play in English</button>
+            <p class="note">The 2011 edition downloads as you play. To use your own files, drop a game folder here or choose one below.</p>
+            <progress id="progress" aria-label="Loading game" hidden></progress>
+        </div>
         <div id="selection" hidden>
             <p id="edition"></p>
             <label id="locale">Language
@@ -40,6 +45,7 @@
         </div>
         <footer>
             <span id="storage" role="status"></span>
+            <span id="buffering" role="status" hidden>Loading game data…</span>
             <span id="keys">F4 to save · F1 to load</span>
             <button id="sound">Mute</button>
             <button id="fullscreen">Fullscreen</button>

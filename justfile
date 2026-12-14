@@ -27,7 +27,7 @@ port:
 
 # Build the local browser player with Emscripten and the pinned SDL releases.
 web:
-    emcmake cmake -S native -B build/wasm -G Ninja -DCMAKE_BUILD_TYPE=Release -DALICE_SDL_ARCHIVES="${ALICE_SDL_ARCHIVES:-}"
+    emcmake cmake -S native -B build/wasm -G Ninja -DCMAKE_BUILD_TYPE=Release -DALICE_SDL_ARCHIVES="${ALICE_SDL_ARCHIVES:-}" -DALICE_CODEC_ARCHIVES="${ALICE_CODEC_ARCHIVES:-}"
     cmake --build build/wasm
 
 # Serve only the compiled player on loopback. The port is part of the save origin.
@@ -37,6 +37,34 @@ web-serve port="8080": web
 # Check both installations and browser saves in an isolated Chrome profile.
 web-check *args: web
     uv run --frozen --with playwright==1.66.0 python -u tools/web_test.py {{args}}
+
+# Record English file dependencies in the real browser. Requires a completed just campaign.
+stream-trace: web
+    uv run --frozen --with playwright==1.66.0 python -u tools/web_test.py --edition win-2011 --campaign --trace --out build/trace
+
+# Convert only pinned retail data. Output stays private under build/stream.
+stream-pack: web
+    cc -O3 -std=c11 -shared -fPIC -Ibuild/wasm/_deps/sdl3_mixer-src/src/dr_libs tools/stream_encode.c -o build/stream-encode.so $(pkg-config --cflags --libs libwebp opus sdl3)
+    uv run --frozen --with pillow==13.0.0 python -u tools/stream_pack.py
+
+# Compare full RoQs with H.264, VP9 and AV1 using a temporary directory.
+stream-video:
+    uv run --frozen python -u tools/stream_video.py
+
+# Run a private preview on loopback with a local R2 binding. Requires just stream-pack.
+stream-serve port="8787": web
+    bash tools/web_assets.sh
+    NODE_PATH="$(npm root -g)" node tools/stream_seed.cjs
+    @echo "Starting private preview on http://127.0.0.1:{{port}}/"
+    wrangler dev --config deploy/stream.toml --local --ip 127.0.0.1 --port {{port}} --persist-to build/local-r2 --log-level warn
+
+# Check the media worker and R2 routes with synthetic objects.
+stream-test:
+    node --test tests/web/stream.test.cjs
+
+# Check the running R2 preview with an isolated browser profile.
+stream-check port="8787" *args: stream-test
+    uv run --frozen --with playwright==1.66.0 python -u tools/web_test.py --stream-port {{port}} --out build/stream-results {{args}}
 
 # Use the 2011 media and a separate writable profile. Pass +map gvillage to jump in.
 play *args: port

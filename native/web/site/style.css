@@ -55,6 +55,10 @@ select { min-width: 52%; background-color: #102a2f }
 }
 .primary:hover { background: #f9dfae }
 #choose:not(.primary) { margin-top: .6rem; font-size: .9rem }
+#remote { margin-top: 1.4rem }
+#remote .note { margin: 1rem 0 0 }
+#remote .note::before { display: none }
+#progress { width: 100%; margin-top: 1.2rem; accent-color: var(--gold) }
 #message { color: var(--gold) }
 #message:empty { display: none }
 .note { color: var(--muted); font-size: .86rem; margin: 1.7rem 0 0 }
@@ -97,6 +101,8 @@ footer {
 }
 footer button { color: #f5ead2 }
 #storage { margin-right: auto; color: var(--gold) }
+#buffering { color: var(--gold) }
+#buffering:not([hidden]) + #keys { display: none }
 #keys { margin-right: .6rem }
 @media (max-width: 680px) {
     #keys { display: none }

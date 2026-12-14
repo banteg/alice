@@ -20,6 +20,4 @@ source build/emsdk/emsdk_env.sh
 emcmake cmake -S native -B build/wasm -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build/wasm --parallel 3
 
-# Only publish the player and dependency notices, even if the build tree changes.
-mkdir -p build/pages
-cp build/wasm/site/{index.html,style.css,Alice.svg,media.js,player.js,worker.js,alice.js,alice.wasm,client.wasm,game.wasm,LICENSE-sdl3.txt,LICENSE-sdl3_mixer.txt} build/pages/
+bash tools/web_assets.sh

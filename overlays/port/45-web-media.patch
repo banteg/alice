@@ -1,0 +1,115 @@
+Read the packaged English media only in streaming mode. Keep folder and desktop paths unchanged.
+
+--- a/renderer/tr_image.c
++++ b/renderer/tr_image.c
+@@ -1,5 +1,8 @@
+ // tr_image.c
+ #include "tr_local.h"
++#ifdef __EMSCRIPTEN__
++#include "stream.h"
++#endif
+ 
+ #define IMAGE_NOCOMPRESS	1
+ 
+@@ -781,15 +784,48 @@
+ 	return image;
+ }
+ 
++#ifdef __EMSCRIPTEN__
++// Both FTX and interface textures carry the original dimensions and alpha
++// flag followed by lossless WebP. Save thumbnails remain ordinary TGAs.
++static void DecodeWebP(const byte *data, int length, byte **pic,
++                       int *width, int *height, qboolean *hasAlpha) {
++    if (length < 16 || memcmp(data, "AWP1", 4)) return;
++    ftx_t header;
++    memcpy(&header, data + 4, sizeof(header));
++    int w = header.width, h = header.height;
++    if (w < 1 || w > 4096 || h < 1 || h > 4096) return;
++    *width = w;
++    *height = h;
++    *hasAlpha = header.has_alpha;
++    *pic = ri.Malloc(w * h * 4);
++    if (!StreamTexture(data + 16, length - 16, *pic, w, h)) {
++        ri.Free(*pic);
++        *pic = NULL;
++    }
++}
++#endif
++
+ static void LoadFTX( const char *name, byte **pic, int *width, int *height, qboolean *hasAlpha ) {
+ 	fileHandle_t	h;
+ 	ftx_t			header;
+ 	int				size;
+ 
+ 	*pic = NULL;
+-	if ( ri.FS_FOpenFileRead( name, &h, qtrue, qtrue ) <= 0 ) {
++	int length = ri.FS_FOpenFileRead( name, &h, qtrue, qtrue );
++	if (length <= 0) {
+ 		return;
+ 	}
++#ifdef __EMSCRIPTEN__
++    if (StreamedMedia()) {
++        byte *data = ri.Malloc(length);
++        ri.FS_Read(data, length, h);
++        ri.FS_FCloseFile(h);
++        DecodeWebP(data, length, pic, width, height, hasAlpha);
++        ri.Free(data);
++        if (!*pic) ri.Error(ERR_DROP, "Invalid WebP texture %s", name);
++        return;
++    }
++#endif
+ 	ri.FS_Read( &header, sizeof( header ), h );
+ 	if ( bigendian ) {
+ 		header.has_alpha = LittleLong( header.has_alpha );
+@@ -833,11 +869,19 @@
+ 	//
+ 	// load the file
+ 	//
+-	ri.FS_ReadFile ( ( char * ) name, (void **)&buffer);
++	int length = ri.FS_ReadFile ( ( char * ) name, (void **)&buffer);
+ 	if (!buffer) {
+ 		return;
+ 	}
+ 
++#ifdef __EMSCRIPTEN__
++    if (StreamedMedia() && length >= 4 && !memcmp(buffer, "AWP1", 4)) {
++        DecodeWebP(buffer, length, pic, width, height, hasAlpha);
++        ri.FS_FreeFile(buffer);
++        if (!*pic) ri.Error(ERR_DROP, "Invalid WebP texture %s", name);
++        return;
++    }
++#endif
+ 	buf_p = buffer;
+ 
+ 	targa_header.id_length = *buf_p++;
+--- a/qcommon/snd_mem.c
++++ b/qcommon/snd_mem.c
+@@ -1,4 +1,7 @@
+ #include "snd_local.h"
++#ifdef __EMSCRIPTEN__
++#include "stream.h"
++#endif
+ 
+ typedef struct {
+ 	int			format;
+@@ -321,7 +324,19 @@
+ 		FS_FCloseFile( f );
+ 		CL_UpdateLoadingScreen();
+ 
+-		info = GetWavinfo( sfx->soundName, sfx->data, size );
++#ifdef __EMSCRIPTEN__
++        if (StreamedMedia()) {
++            void *wave = StreamWave(sfx->data, size, &size);
++            Z_Free(sfx->data);
++            sfx->data = wave;
++            if (!wave) {
++                Com_Error(ERR_DROP, "Invalid Opus clip %s", name);
++                return qfalse;
++            }
++            sfx->encoded_bytes = size;
++        }
++#endif
++        info = GetWavinfo( sfx->soundName, sfx->data, size );
+ 		if ( info.channels != 1 ) {
+ 			Com_Printf( "%s is a stereo wav file\n", sfx->soundName );
+ 			Z_Free( sfx->data );

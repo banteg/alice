@@ -8,6 +8,10 @@
 #include "host.h"
 #include "disk.h"
 #include <SDL3_mixer/SDL_mixer.h>
+#ifdef __EMSCRIPTEN__
+#include "stream.h"
+#include "music.h"
+#endif
 
 struct _SAMPLE {
     MIX_Track *track;
@@ -63,6 +67,18 @@ static void AIL_init_sample(HSAMPLE h) {
 
 static int AIL_set_named_sample_file(HSAMPLE h, const char *name, void *data, int size, int block) {
     if (!h || !data || size <= 0) return 0;
+#ifdef __EMSCRIPTEN__
+    if (StreamedMedia()) {
+        SDL_AudioSpec format;
+        if (!StreamMusic(h->track, data, size, &format, &h->frames)) {
+            Com_Printf("Audio decode failed for %s: %s\n", name, SDL_GetError());
+            return 0;
+        }
+        h->frame_size = SDL_AUDIO_FRAMESIZE(format);
+        h->rate = format.freq;
+        return 1;
+    }
+#endif
     SDL_IOStream *source = SDL_IOFromConstMem(data, size);
     if (!source) return 0;
     // The mixer owns a copy, independent of the engine's level cache lifetime.
