@@ -38,6 +38,8 @@ For a layout check without starting the game, use `build/port/alice --check-data
 
 ## WebAssembly
 
+Cloudflare Pages builds [alice.banteg.xyz](https://alice.banteg.xyz/) from `main` in the `alice` project. The GitHub integration runs [`bash tools/pages.sh`](tools/pages.sh) with Python 3.13 and publishes only `build/pages`. Preview deployments are disabled. Keep the explicit list of published files in sync with [Web.cmake](native/cmake/Web.cmake). The cloud build needs no retail files.
+
 Run `just setup` once, then `just web` with Emscripten on your path. This target uses CMake, Ninja and the same pinned SDL3 and SDL3_mixer sources as the packaged app. It builds without a game installation. To reuse downloaded archives, point `ALICE_SDL_ARCHIVES` at a directory containing `SDL3-3.4.18.tar.gz` and `SDL3_mixer-3.2.4.tar.gz`.
 
 `just web-serve` builds the player and serves only `build/wasm/site` on loopback. See [Play in a browser](README.md#play-in-a-browser) for the folder picker and controls. To change the port, use `just web-serve 8081`. IndexedDB belongs to the origin, so changing the port also changes which saves the browser sees.

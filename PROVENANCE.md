@@ -10,7 +10,7 @@ The camera, HUD, menus, movies and several compatibility fixes draw on [Wemino�
 
 The reconstruction shares code with id Software’s [Quake III Arena](https://github.com/id-Software/Quake-III-Arena) and Ritual’s [FAKK2 SDK](https://github.com/a1batross/fakk2-sdk/tree/445026040df3131e5ee696b1675370269b363818). Our [source inventory](https://github.com/banteg/alice/blob/preservation-research/PRIOR_ART.md#source-inventory) found 13,064 shared lines across 121 reconstruction files. Of these, 117 overlap SDK files carrying a [written-permission condition](https://github.com/a1batross/fakk2-sdk/blob/445026040df3131e5ee696b1675370269b363818/source/source/fgame/scriptslave.cpp#L1-L16). Text overlap alone cannot establish what permissions exist.
 
-Keep complete upstream sources, generated trees, builds and retail assets private. Include patch context and removed lines in any redistribution review. See [credits](README.md#credits-and-sources) for original authors and other sources.
+The browser release distributes the compiled engine and game modules. Players supply retail data locally. The redistribution question above applies to the compiled code too. Keep complete upstream sources, generated trees, native builds and retail assets private. Include patch context and removed lines in any redistribution review. See [credits](README.md#credits-and-sources) for original authors and other sources.
 
 ## What the original comparisons established
 

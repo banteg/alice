@@ -6,18 +6,20 @@ The native Apple silicon app runs the recovered engine, server, game, client, UI
 
 We adapted fixes and options from **[Wemino’s VorpalFix](https://github.com/Wemino/VorpalFix/tree/050ca242337705c74a5f3a6e27310e3eeb71093f)** directly in the engine and SDL host. See [credits and sources](#credits-and-sources) for the engine’s history and the work behind our verification.
 
-You can also [play in a browser](#play-in-a-browser) using the same game files. See the [development guide](DEVELOPING.md) for incremental builds, testing and replaying recorded games.
+You can also [play in a browser](https://alice.banteg.xyz/) using the same game files. See the [development guide](DEVELOPING.md) for incremental builds, testing and replaying recorded games.
 
 ## Play in a browser
 
-Install Emscripten, CMake, Ninja, just and uv. With `emcmake` on your path, run these commands from the repository root.
+Open [alice.banteg.xyz](https://alice.banteg.xyz/) in a recent desktop Chrome or Firefox with WebGL 2 enabled. Drop your [game folder](#game-data-and-saves) anywhere on the page or click **Choose game folder**, select a language if offered, then click **Play**. The picker may call this an upload. The player reads files on demand from your computer and never sends them to the server. Choose the folder again each time you start.
+
+To host it locally, install Emscripten, CMake, Ninja, just and uv. With `emcmake` on your path, run these commands from the repository root.
 
 ```sh
 just setup
 just web-serve
 ```
 
-Open [127.0.0.1:8080](http://127.0.0.1:8080/) in a recent desktop Chrome or Firefox with WebGL 2 enabled. Drop your [game folder](#game-data-and-saves) anywhere on the page or click **Choose game folder**, select a language if offered, then click **Play**. The picker may call this an upload. The player reads files on demand from your computer and never sends them to the server. Choose the folder again each time you start.
+Open [127.0.0.1:8080](http://127.0.0.1:8080/). Saves on localhost and the hosted site are separate.
 
 Click the game to capture the mouse and press **Esc** to release it. If the browser denies capture, move the pointer inside the game to look around. Pause and resume to try capture again.
 
@@ -25,7 +27,7 @@ Use **Fullscreen** below the game or Alt/Command-Enter to fill the screen. Press
 
 Use **Quit** to finish writing saves before closing the tab. The browser stores settings and saves separately for each edition. Keep the same browser profile, address and port to see them again. Clearing site data or ending a private browsing session removes them. Only one tab can play at a time.
 
-See [WebAssembly development](DEVELOPING.md#webassembly) for build details, browser checks and limitations. Keep the build private while the [source provenance review](PROVENANCE.md) remains open.
+See [WebAssembly development](DEVELOPING.md#webassembly) for build details, browser checks and limitations. The [source provenance review](PROVENANCE.md) remains open.
 
 ## Play on macOS
 
