@@ -50,7 +50,7 @@ include(cmake/Dependencies.cmake)
 add_library(engine OBJECT ${engine_sources} port/math.c port/random.c)
 recovered(engine)
 target_link_libraries(engine PUBLIC SDL3::SDL3)
-add_executable(alice port/main.c port/replay.c port/video_common.c port/system.c port/disk.c
+add_executable(alice port/main.c port/replay.c port/video_common.c port/system.c port/disk.c port/save_slot.c
     port/media.c port/input.c port/gamepad.c port/pad_gyro.c port/pad_hints.c
     port/virtual_pad.c port/audio.c)
 recovered(alice)
@@ -68,6 +68,9 @@ add_executable(effect_time_test port/effect_time_test.c)
 add_test(NAME effect_time COMMAND effect_time_test)
 add_executable(disk_test port/disk_test.c port/disk.c)
 add_test(NAME save_space COMMAND disk_test)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/slot-test/.alice")
+add_executable(save_slot_test port/save_slot_test.c port/save_slot.c port/disk.c)
+add_test(NAME save_recovery COMMAND save_slot_test)
 add_executable(vector_test port/vector_test.cpp)
 recovered(vector_test)
 add_test(NAME script_vectors COMMAND vector_test)
@@ -124,7 +127,7 @@ add_test(NAME media_selection COMMAND "${Python3_EXECUTABLE}"
 
 option(ALICE_ASAN "Instrument the host, engine and both modules with AddressSanitizer" OFF)
 if(ALICE_ASAN)
-  foreach(target IN ITEMS alice engine game client module_test lighting_test frame_clock_test effect_time_test disk_test vector_test movement_test marks_test random_test web_angles_test)
+  foreach(target IN ITEMS alice engine game client module_test lighting_test frame_clock_test effect_time_test disk_test save_slot_test vector_test movement_test marks_test random_test web_angles_test)
     target_compile_options(${target} PRIVATE -fsanitize=address -fno-omit-frame-pointer)
     target_link_options(${target} PRIVATE -fsanitize=address)
   endforeach()

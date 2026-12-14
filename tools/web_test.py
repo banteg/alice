@@ -359,9 +359,7 @@ def launch(context, url, folder, year, out):
         page.keyboard.press("w", delay=400)
         screenshot(page, out / "play.png")
         with page.expect_console_message(
-            predicate=lambda msg: (
-                "to /profiles/" + year + "/base/save/quicksave.spv" in msg.text
-            )
+            predicate=lambda msg: "Saved game quicksave" in msg.text
         ):
             page.keyboard.press("F4", delay=100)
         page.get_by_text("Saved locally", exact=True).wait_for()

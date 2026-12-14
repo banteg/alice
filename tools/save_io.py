@@ -66,6 +66,75 @@ def trial(binary, media, out, level, mode):
         return int(writes), int(seeks), int(ns) / 1e6, data
 
 
+def overwrite(binary, media, out):
+    """A failed F4 must leave a coherent save that a new process can read."""
+    out.mkdir(parents=True, exist_ok=True)
+    with temporary_profile(out) as profile:
+
+        def save(scene, level, *, refused=False):
+            rows, text = drive(
+                binary,
+                media,
+                profile,
+                out,
+                scene,
+                120,
+                ["+map", level],
+                None if refused else level,
+                script=SCRIPTS / "checkpoint.txt",
+            )
+            if refused:
+                require(rows[120]["menu"] == "1", "Failed save hid the error menu")
+            return text
+
+        def contents():
+            return {p.suffix: p.read_bytes() for p in folder.glob("quicksave.*")}
+
+        folder = profile / "base/save"
+        save("first", "gvillage")
+        save_files(profile, "quicksave")
+        first = contents()
+        header = folder / "quicksave.ssv"
+        try:
+            header.chmod(0o400)
+            log = save("failed", "potears1", refused=True)
+        finally:
+            header.chmod(0o600)
+        require(
+            "Could not write save quicksave" in log
+            and "Saved game quicksave" not in log,
+            "Failed save reported success",
+        )
+        require(first == contents(), "Failed overwrite changed a slot file")
+        drive(
+            binary,
+            media,
+            profile,
+            out,
+            "recovered",
+            120,
+            ["+loadgame", "quicksave"],
+            "gvillage",
+            script=False,
+        )
+        save("retry", "potears1")
+        for suffix, data in first.items():
+            backup = folder / ".alice" / f"quicksave{suffix}.bak"
+            require(backup.read_bytes() == data, f"Backup mismatch for {suffix}")
+        drive(
+            binary,
+            media,
+            profile,
+            out,
+            "retried",
+            120,
+            ["+loadgame", "quicksave"],
+            "potears1",
+            script=False,
+        )
+        print("PASS failed overwrite, cold recovery, retry and backup")
+
+
 def main():
     p = check_parser(__doc__, "save-io", BINARY)
     p.add_argument(
@@ -75,6 +144,7 @@ def main():
     )
     args = p.parse_args()
     for edition, media, root in editions(args):
+        overwrite(args.binary, media, root / "overwrite")
         for level in ("gvillage", "potears1", "tower2"):
             out = root / level
             out.mkdir(parents=True, exist_ok=True)

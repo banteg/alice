@@ -26,6 +26,12 @@ int NativeRemove(const char *path) {
     WCHAR name[1024];
     return wide(path, name, 1024) ? _wremove(name) : -1;
 }
+
+int NativeReplace(const char *source, const char *target) {
+    WCHAR from[1024], to[1024];
+    return wide(source, from, 1024) && wide(target, to, 1024) &&
+           MoveFileExW(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) ? 0 : -1;
+}
 #elif !defined(__EMSCRIPTEN__)
 #include <sys/statvfs.h>
 #endif

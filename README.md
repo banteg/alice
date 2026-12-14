@@ -58,6 +58,8 @@ If you have the [local reference sets](DEVELOPING.md#prepare-private-references)
 
 Press **F4** to quicksave and **F1** to reload. Open **Load/Save** from the pause menu to browse automatic and manual saves. The newest slot is selected when you open the menu. F4 and F1 use a separate quicksave. Quick actions are ignored while the menu slides in or out.
 
+If a save fails, check free space and write permissions before retrying. Alice keeps the previous slot during an overwrite and rolls back interrupted replacements at startup. When copying a native profile, include the hidden `save/.alice` directory with the rest of the save folder.
+
 On macOS, Alice stores user data in `~/Library/Application Support/Alice/Alice`. It contains `media.txt` and separate `2000/base` and `2011/base` directories for settings and saves. Pass `--user-dir DIR` to relocate that entire structure. The `--profile DIR` option overrides the profile for a single run and leaves the remembered choice alone. If you used the old shared default profile, use `--profile "$HOME/Library/Application Support/Alice/Alice"` with the corresponding media. The launcher does not move old saves. Use a separate profile for this port. Interchange with original Windows saves is unverified.
 
 ### Launch options
