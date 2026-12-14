@@ -256,7 +256,7 @@ void PadRegisterSettings(void) {
 
 void PadInit(void) {
     if (initialized) return;
-    if (hidden || ReplayActive()) SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    if (!window || hidden || ReplayActive()) SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) {
         Com_Printf("Gamepad input unavailable: %s\n", SDL_GetError());
         return;

@@ -78,7 +78,7 @@ add_dependencies(engine game client)
 
 add_executable(alice port/main.c port/replay.c port/system.c port/disk.c port/media.c
     port/input.c port/gamepad.c port/pad_gyro.c port/pad_hints.c port/virtual_pad.c
-    port/video.c port/window_gamma.c port/targets.c port/audio.c)
+    port/video.c port/video_common.c port/window_gamma.c port/targets.c port/audio.c)
 recovered(alice)
 if(ALICE_AUTOMATION)
   target_sources(alice PRIVATE port/alias_test.c)

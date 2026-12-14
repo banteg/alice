@@ -31,4 +31,5 @@ gyro_status_t GyroStatus(void);
 void DrawGyroStatus(gyro_status_t status);
 
 void VirtualPad(const char *command);
+SDL_Joystick *VirtualPadAttach(const char *name, bool gyro);
 void VirtualPadShutdown(void);
