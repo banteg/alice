@@ -1,0 +1,387 @@
+Stage level, player, server and thumbnail files before publishing a save.
+Recover interrupted replacements before listing or loading any slot.
+
+--- a/qcommon/qcommon.h
++++ b/qcommon/qcommon.h
+@@ -569,6 +569,9 @@
+ void        Com_Pause_f( void );
+ 
+ #define SAVEGAME_DIRECTORY "save"
++const char *FS_SaveDirectory(void);
++qboolean FS_BeginSave(const char *name);
++qboolean FS_FinishSave(const char *name, qboolean complete);
+ #define SAVEGAME_SERVER_EXTENSION "ssv"
+ #define SAVEGAME_GAME_EXTENSION "sav"
+ #define SAVEGAME_PERSISTANT_EXTENSION "spv"
+--- a/qcommon/files.c
++++ b/qcommon/files.c
+@@ -1,4 +1,5 @@
+ #include "disk.h"
++#include "save_slot.h"
+ /*****************************************************************************
+  * name:		files.c
+  *
+@@ -109,6 +110,23 @@
+ 
+ #include "save_io.inc"
+ 
++static qboolean saveFailed;
++
++static int StagingFile(const char *name) {
++    const char prefix[] = SAVEGAME_DIRECTORY "/" SAVE_STAGE ".";
++    return !strncmp(name, prefix, sizeof(prefix) - 1);
++}
++
++static void CloseStream(fileHandleData_t *fh, int ok) {
++    FILE *fp = fh->handleFiles.file.o;
++    if (StagingFile(fh->name)) {
++        if (!SaveSlotClose(fp) || !ok) saveFailed = qtrue;
++    } else {
++        if ((fclose(fp) || !ok) && AliceBufferArchive(fh->name))
++            Com_Error(ERR_DROP, "Could not finish writing the save file");
++    }
++}
++
+ /*
+ ==============
+ FS_Initialized
+@@ -308,6 +326,23 @@
+ Copy a fully specified file from one place to another
+ =================
+ */
++const char *FS_SaveDirectory(void) {
++    return FS_BuildBaseOSPath(SAVEGAME_DIRECTORY "/", qtrue);
++}
++
++qboolean FS_BeginSave(const char *name) {
++    FS_CreatePath(FS_BuildBaseOSPath(SAVEGAME_DIRECTORY "/" SAVE_STAGE, qtrue));
++    saveFailed = qfalse;
++    return SaveSlotBegin(FS_SaveDirectory(), name);
++}
++
++qboolean FS_FinishSave(const char *name, qboolean complete) {
++    if (SaveSlotFinish(FS_SaveDirectory(), name, complete && !saveFailed)) return qtrue;
++    if (!SaveSlotRecover(FS_SaveDirectory()))
++        Com_Error(ERR_FATAL, "Could not recover interrupted save in %s", FS_SaveDirectory());
++    return qfalse;
++}
++
+ void FS_CopyFile( char *fromOSPath, char *toOSPath ) {
+ 	FILE	*f;
+ 	int		len;
+@@ -359,9 +394,8 @@
+ 
+     if (fsh[f].memoryFile) {
+         int ok = AliceDrainArchive(&fsh[f], 0);
+-        if (fclose(fsh[f].handleFiles.file.o)) ok = 0;
++        CloseStream(&fsh[f], ok);
+         Com_Memset(&fsh[f], 0, sizeof(fsh[f]));
+-        if (!ok) Com_Error(ERR_DROP, "Could not finish writing the save file");
+         return;
+     }
+ 
+@@ -374,8 +408,7 @@
+ 		return;
+ 	}
+ 
+-	// we didn't find it as a pak, so close it as a unique file
+-	fclose (fsh[f].handleFiles.file.o);
++    CloseStream(&fsh[f], 1);
+ 	Com_Memset( &fsh[f], 0, sizeof( fsh[f] ) );
+ }
+ 
+@@ -409,6 +442,7 @@
+ 	// when running with +set logfile 1 +set developer 1
+ 	//Com_DPrintf( "writing to: %s\n", ospath );
+ 	fsh[f].handleFiles.file.o = NativeFOpen( ospath, "wb" );
++    if (!fsh[f].handleFiles.file.o && StagingFile(filename)) saveFailed = qtrue;
+     fsh[f].memoryFile = fsh[f].handleFiles.file.o && AliceBufferArchive(filename);
+ 
+ 	Q_strncpyz( fsh[f].name, filename, sizeof( fsh[f].name ) );
+@@ -785,8 +819,11 @@
+ 
+ 	if ( fsh[h].memoryFile == 1 ) {
+ 		if (AliceBufferWrite(&fsh[h], buffer, len)) return len;
+-        if (!AliceDrainArchive(&fsh[h], 1))
+-            Com_Error(ERR_DROP, "Could not flush the save file");
++        if (!AliceDrainArchive(&fsh[h], 1)) {
++            if (!StagingFile(fsh[h].name)) Com_Error(ERR_DROP, "Could not flush the save file");
++            saveFailed = qtrue;
++            return 0;
++        }
+     }
+     {
+ 		f = FS_FileForHandle(h);
+@@ -863,7 +900,9 @@
+ 	}
+ 
+ 	if ( fsh[f].memoryFile == 1 ) {
+-		return FS_SeekMemoryFile( _origin, &fsh[f], offset );
++        int result = FS_SeekMemoryFile(_origin, &fsh[f], offset);
++        if (result && StagingFile(fsh[f].name)) saveFailed = qtrue;
++        return result;
+ 	}
+ 
+ 	if (fsh[f].zipFile == qtrue) {
+@@ -872,7 +911,9 @@
+ 		}
+ 		return unzseek( fsh[f].handleFiles.file.z, offset, _origin );
+ 	} else {
+-		return fseek( FS_FileForHandle(f), offset, _origin );
++        int result = fseek(FS_FileForHandle(f), offset, _origin);
++        if (result && StagingFile(fsh[f].name)) saveFailed = qtrue;
++        return result;
+ 	}
+ }
+ 
+@@ -1619,6 +1660,8 @@
+ 	if (g_eLanguage != LANGUAGE_ENGLISH && !languageMounted)
+         Com_Error(ERR_FATAL, "Missing language data. Install %s or packs in %s under base.",
+                   Loc_GetLanguagePak(), localePaths[g_eLanguage]);
++    if (!SaveSlotRecover(FS_SaveDirectory()))
++        Com_Error(ERR_FATAL, "Could not recover interrupted save in %s", FS_SaveDirectory());
+     fs_mapdir = Cvar_Get( "mapdir", "", 0 );
+ 	path = FS_BuildOSPath( fs_basepath->string, fs_gamedir, "/maps/" );
+ 	fs_filedir = Cvar_Get( "fs_filedir", path, 0 );
+--- a/qcommon/common.c
++++ b/qcommon/common.c
+@@ -1,4 +1,5 @@
+ #include "disk.h"
++#include "save_slot.h"
+ // common.c -- misc functions used in client and server
+ 
+ 
+@@ -763,6 +764,7 @@
+ 	FS_DeleteFile( Com_GetArchiveFileName( savename, SAVEGAME_SERVER_EXTENSION ) );
+ 	FS_DeleteFile( Com_GetArchiveFileName( savename, SAVEGAME_PERSISTANT_EXTENSION ) );
+ 	FS_DeleteFile( Com_GetArchiveFileName( savename, SAVEGAME_IMAGE_EXTENSION ) );
++    SaveSlotForget(FS_SaveDirectory(), savename);
+ }
+ 
+ void Com_InitGameCvars( void ) {
+--- a/fgame/g_main.cpp
++++ b/fgame/g_main.cpp
+@@ -542,7 +542,7 @@
+ 				}
+ 			}
+ 
+-			arc.Create( filename );
++			if (!arc.Create(filename, qfalse)) return qfalse;
+ 
+ 			// write out the version number
+ 			temp = GAME_API_VERSION;
+@@ -674,8 +674,6 @@
+ 			// call the precache scripts
+ 			level.Precache();
+ 			gi.UpdateLoadingScreen();
+-		} else {
+-			gi.ExecuteConsoleCommand( EXEC_NOW, "locationprint 0 0 @ui/quicksavecam/quicksavecam 1 64 64\n" );
+ 		}
+ 
+ 		if ( arc.Loading() ) {
+--- a/qcommon/sv_ccmds.c
++++ b/qcommon/sv_ccmds.c
+@@ -1,4 +1,5 @@
+ #include "server.h"
++#include "save_slot.h"
+ 
+ extern	cvar_t	*fs_mapdir;
+ 
+@@ -396,17 +397,11 @@
+ #endif
+ }
+ 
+-void SV_CopyPersistantFile( qboolean loading ) {
+-	char	current[MAX_OSPATH];
+-	char	saved[MAX_OSPATH];
+-
+-	strcpy( current, Com_GetArchiveFileName( "current", SAVEGAME_PERSISTANT_EXTENSION ) );
+-	strcpy( saved, Com_GetArchiveFileName( svs.gameName, SAVEGAME_PERSISTANT_EXTENSION ) );
+-	if ( loading ) {
+-		FS_CopyGameFile( saved, current );
+-	} else {
+-		FS_CopyGameFile( current, saved );
+-	}
++static qboolean SV_RestorePlayer(void) {
++    FS_CreatePath(va("%s" SAVE_STAGE, FS_SaveDirectory()));
++    if (SaveSlotRestorePlayer(FS_SaveDirectory(), svs.gameName)) return qtrue;
++    Com_Printf("Could not restore player data for %s\n", svs.gameName);
++    return qfalse;
+ }
+ 
+ qboolean SV_ArchivePersistantFile( qboolean loading ) {
+@@ -432,7 +427,7 @@
+ 
+ 	Com_DPrintf( "SV_ArchiveLevelFile()\n" );
+ 
+-	filename = Com_GetArchiveFileName( svs.gameName, SAVEGAME_GAME_EXTENSION );
++	filename = Com_GetArchiveFileName( loading ? svs.gameName : SAVE_STAGE, SAVEGAME_GAME_EXTENSION );
+ 	if ( loading ) {
+ 		success = ge->ReadLevel( filename );
+ 		if (success) NativeArchiveSample("read");
+@@ -475,7 +470,7 @@
+ 	Com_DPrintf( "SV_ArchiveServerFile(%s)\n", autosave ? "true" : "false" );
+ 
+ 	memset( &save, 0, sizeof( save ) );
+-	filename = Com_GetArchiveFileName( svs.gameName, SAVEGAME_SERVER_EXTENSION );
++	filename = Com_GetArchiveFileName( loading ? svs.gameName : SAVE_STAGE, SAVEGAME_SERVER_EXTENSION );
+ 	if ( !loading ) {
+ 		f = FS_FOpenFileWrite( filename );
+ 		if ( !f ) {
+@@ -505,7 +500,7 @@
+ 		}
+ 		FS_FCloseFile( f );
+ 
+-		Com_sprintf( cmdString, sizeof( cmdString ), "saveshot %s 256 256\n", Com_GetArchiveFileName( svs.gameName, SAVEGAME_IMAGE_EXTENSION ) );
++		Com_sprintf( cmdString, sizeof( cmdString ), "saveshot %s 256 256\n", Com_GetArchiveFileName( SAVE_STAGE, SAVEGAME_IMAGE_EXTENSION ) );
+ 		Cbuf_ExecuteText( EXEC_NOW, cmdString );
+ 	} else {
+ 		FS_FOpenFileRead( filename, &f, qfalse, qtrue );
+@@ -514,7 +509,12 @@
+ 			return qfalse;
+ 		}
+ 
+-		FS_Read( &save, sizeof( save ), f );
++        if (FS_Read(&save, sizeof(save), f) != sizeof(save) ||
++            !save.mapName[0] || !memchr(save.mapName, 0, sizeof(save.mapName))) {
++            FS_FCloseFile(f);
++            Com_Printf("Incomplete save header for %s\n", svs.gameName);
++            return qfalse;
++        }
+ 		strncpy( svs.mapName, save.mapName, sizeof( svs.mapName ) );
+ 		svs.time = save.serverTime;
+ 		FS_FCloseFile( f );
+@@ -536,14 +536,16 @@
+ 
+ 	if ( strstr( name, ".." ) || strstr( name, "/" ) || strstr( name, "\\" ) ) {
+ 		Com_Printf( "Bad savedir.\n" );
+-	}
++        return;
++	}
++    if (strlen(name) >= sizeof(svs.gameName)) return;
+ 	strcpy( svs.gameName, name );
+ 
+ 	if ( !SV_ArchiveServerFile( qtrue, qfalse ) ) {
+ 		return;
+ 	}
+ 
+-	SV_CopyPersistantFile( qtrue );
++	if (!SV_RestorePlayer()) return;
+ 	Cvar_Set( "nextmap", "" );
+ 	SCR_StopCinematic();
+ 	SV_SpawnServer( svs.mapName, qtrue, qfalse );
+@@ -577,7 +579,9 @@
+ 
+ 	if ( strstr( name, ".." ) || strstr( name, "/" ) || strstr( name, "\\" ) ) {
+ 		Com_Printf( "Bad savedir.\n" );
+-	}
++        return;
++	}
++    if (strlen(name) >= sizeof(svs.gameName)) return;
+ 	strcpy( svs.gameName, name );
+ 
+ 	filename = Com_GetArchiveFileName( name, SAVEGAME_GAME_EXTENSION );
+@@ -600,7 +604,7 @@
+ 	}
+ 
+ 	if ( SV_ArchiveServerFile( qtrue, qfalse ) ) {
+-		SV_CopyPersistantFile( qtrue );
++		if (!SV_RestorePlayer()) return;
+ 		SV_SpawnServer( svs.mapName, qtrue, qfalse );
+ 	}
+ }
+@@ -667,6 +671,10 @@
+ 	}
+ 
+ 	if ( gamename ) {
++        if (strlen(gamename) >= sizeof(name)) {
++            savegame_result = SAVE_BADNAME;
++            return;
++        }
+ 		strcpy( name, gamename );
+ 	} else {
+ 		strcpy( mname, svs.mapName );
+@@ -684,11 +692,16 @@
+ 
+ 	Com_DPrintf( "Saving game...%s\n", name );
+ 	strcpy( svs.gameName, name );
+-	savegame_result = SAVE_OK;
+-	SV_CopyPersistantFile( qfalse );
+-	SV_ArchiveLevelFile( qfalse );
+-	SV_ArchiveServerFile( qfalse, autosave );
+-	Com_Printf( "Done.\n" );
++    savegame_result = SAVE_WRITEFAILED;
++    if (FS_BeginSave(name)) {
++        qboolean written = SV_ArchiveLevelFile(qfalse) && SV_ArchiveServerFile(qfalse, autosave);
++        if (FS_FinishSave(name, written)) {
++            savegame_result = SAVE_OK;
++            Cbuf_ExecuteText(EXEC_NOW, "locationprint 0 0 @ui/quicksavecam/quicksavecam 1 64 64\n");
++            Com_Printf("Saved game %s\nDone.\n", name);
++        }
++    }
++    if (savegame_result != SAVE_OK) Com_Printf("Could not write save %s\n", name);
+ 	strcpy( svs.gameName, "current" );
+ }
+ 
+--- a/qcommon/q_shared.h
++++ b/qcommon/q_shared.h
+@@ -998,6 +998,7 @@
+ #define	SAVE_NOTINGAME		4
+ #define	SAVE_DEAD				5
+ #define	SAVE_BADNAME			6
++#define SAVE_WRITEFAILED        7
+ 
+ typedef enum {
+ 	CA_UNINITIALIZED,
+--- a/common/uifakkloadgameclass.cpp
++++ b/common/uifakkloadgameclass.cpp
+@@ -81,8 +81,6 @@
+ }
+ 
+ void UIFAKKLoadGameClass::SaveGame( Event *ev ) {
+-	UIWidget *sibling;
+-
+ 	Cbuf_ExecuteText( EXEC_NOW, "savegame" );
+ 	if ( savegame_result == SAVE_OK ) {
+ 		SetupFiles();
+@@ -91,19 +89,7 @@
+ 		return;
+ 	}
+ 
+-	if ( savegame_result == SAVE_NOSPACE ) {
+-		sibling = findSibling( str( "MsgBackground" ) );
+-		if ( sibling ) {
+-			sibling->Enable();
+-		}
+-
+-		sibling = findSibling( str( "DiskFull" ) );
+-		if ( sibling ) {
+-			sibling->Enable();
+-		}
+-	}
+-
+-	savegame_result = SAVE_OK;
++	CheckErrorState(ev);
+ }
+ 
+ int UIFAKKLoadGameClass::KeyEvent( int key, int time ) {
+@@ -321,7 +307,18 @@
+ 	UIWidget *sibling;
+ 
+ 	if ( savegame_result != SAVE_OK ) {
+-		if ( savegame_result == SAVE_NOSPACE ) {
++        if (savegame_result == SAVE_WRITEFAILED) {
++            const char *message = "Save failed";
++            switch (g_eLanguage) {
++            case LANGUAGE_GERMAN: message = "Nicht gespeichert"; break;
++            case LANGUAGE_FRENCH: message = "Sauvegarde impossible"; break;
++            case LANGUAGE_SPANISH: message = "Error al guardar"; break;
++            }
++            sibling = findSibling(str("MapName"));
++            if (sibling) sibling->setTitle(message);
++            sibling = findSibling(str("DateTime"));
++            if (sibling) sibling->setTitle("");
++        } else if ( savegame_result == SAVE_NOSPACE ) {
+ 			sibling = findSibling( str( "MsgBackground" ) );
+ 			if ( sibling ) {
+ 				sibling->Enable();

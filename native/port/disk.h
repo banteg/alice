@@ -10,11 +10,13 @@ typedef struct _stat64 NativeFileInfo;
 FILE *NativeFOpen(const char *path, const char *mode);
 int NativeStat(const char *path, NativeFileInfo *info);
 int NativeRemove(const char *path);
+int NativeReplace(const char *source, const char *target);
 #else
 typedef struct stat NativeFileInfo;
 #define NativeFOpen fopen
 #define NativeStat stat
 #define NativeRemove remove
+#define NativeReplace rename
 #endif
 
 bool NativeAbsolutePath(const char *directory, char *out, size_t size);
