@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 from audio_policy import policy
-from survey import ROOT, project, stage_sources
+from workspace import ROOT, project_units, stage_sources
 
 import overlays
 
@@ -85,7 +85,7 @@ def main():
             ("alice", "engine"),
         ]:
             cmake.append("set(" + module + "_sources")
-            for path, _ in project(stage, project_name, True):
+            for path in project_units(stage, project_name):
                 rel = path.removeprefix("../src/")
                 if rel.startswith("win32/"):
                     continue

@@ -5,118 +5,25 @@ default:
 
 # Prepare the source and Python environment for native development.
 setup:
-    uv sync --frozen
     uv run --frozen tools/fetch_source.py
 
-# Build only the recovered movement code and its native test hosts.
-native:
-    cmake -S . -B build/native -G Ninja -DCMAKE_BUILD_TYPE=Release
-    cmake --build build/native
-
-# Run the local native smoke tests without game data.
-test: native
-    ctest --test-dir build/native --output-on-failure
+# Run the automation build, native tests and Python tests without game data.
+test: automation
     uv run --frozen python -m unittest discover -s tests
 
 # Import the pinned reference sets from .local/downloads or download missing archives.
 references:
     uv run --frozen tools/references.py prepare --fetch
 
-# Install the pinned VC9 SDK under .local with msiextract.
-vc9:
-    uv run --frozen tools/references.py vc9 --fetch
-
 # Validate local inputs without fetching.
 verify:
     uv run --frozen tools/references.py check
-
-# Execute x86 movement with the same scenarios as the native code.
-replay *args: native
-    uv run --frozen tools/replay_movement.py {{args}}
-
-# Run the same fixtures on the Intel and PowerPC game and client bundles.
-replay-mac *args: native
-    uv run --frozen tools/replay_mac.py {{args}}
-
-# Recover original Mac class and event tables and compare both Windows releases.
-mac-registry *args:
-    uv run --frozen tools/mac_compare.py {{args}}
-
-# Rebuild and compare the reference tables. Pass --quick for just movement.
-match *args: native
-    uv run --frozen tools/match.py {{args}}
-
-# Compare isolated C candidates for the three naked x86 routines.
-c-match *args:
-    uv run --frozen tools/c_match.py {{args}}
-
-# Run the entire offline reference suite on a provisioned checkout.
-check: verify test replay match
-
-# Compare a single renderer object, optionally with --candidate PATH.
-renderer unit *args:
-    uv run --frozen tools/renderer.py {{unit}} {{args}}
-
-# Execute the ten reviewed compiler differences from both object files.
-renderer-replay:
-    for unit in tr_sphere_shade tr_mesh tr_shadows; do uv run --frozen tools/renderer.py "$unit" --replay; done
-
-# Check shared text and VC9 source checksums against the two pinned Git trees.
-provenance *args:
-    uv run --frozen tools/provenance.py {{args}}
-
-# Check Mac coverage notes against the pinned reader and example configuration.
-vorpal *args:
-    uv run --frozen tools/vorpal.py {{args}}
-
-# Follow live recovery progress on http://127.0.0.1:4186/.
-dashboard:
-    uv run --frozen tools/dashboard.py
-
-# Stage the recovered source and verify the native game and client entry points.
-modules:
-    cmake -S native -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Debug
-    cmake --build build/port --target module_test
-    ctest --test-dir build/port -R module_api --output-on-failure
-
-# Compile the engine, UI, renderer and modules without linking the platform host.
-objects: modules
-    cmake --build build/port --target engine
-
-# Reconcile compiled units, the renderer comparison and both map inventories.
-scope: objects
-    uv run --frozen tools/scope.py
 
 # Build the native client, local server, renderer and both game modules.
 port:
     cmake -S native -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Debug
     cmake --build build/port
     ctest --test-dir build/port --output-on-failure
-
-# Compare the native random stream against eight original x86 images.
-random: port
-    uv run --frozen tools/replay_random.py
-
-# Compare the restored weighted sound picker with the original demo engine.
-aliases *args: automation
-    uv run --frozen tools/replay_aliases.py {{args}}
-
-# Compare all single-byte pairs in the original 2000 string routines.
-strings *args:
-    uv run --frozen tools/replay_strings.py {{args}}
-
-# Exercise the 2000 runtime routines used to resolve game code references.
-vc6-runtime *args:
-    uv run --frozen tools/replay_vc6.py {{args}}
-
-# Recheck one or more of the recorded 32-bit XInput DLL export lists.
-[positional-arguments]
-xinput-exports +files:
-    uv run --frozen tools/system_imports.py "$@"
-
-# Exercise the original 2011 controller event stream, including every button mask.
-xinput *args:
-    uv run --frozen tools/replay_xinput.py {{args}}
 
 # Use the 2011 media and a separate writable profile. Pass +map gvillage to jump in.
 play *args: port
@@ -207,17 +114,13 @@ automation:
     cmake --build build/automation
     ctest --test-dir build/automation --output-on-failure
 
-# Test the playable route and the assisted exit sweep independently.
+# Play both input routes.
 campaign *args: automation
     uv run --frozen tools/campaign.py {{args}}
 
 # Replay completed easy journals in the signed Mac app and compare sampled state.
 campaign-app *args: app
     uv run --frozen tools/campaign_app.py {{args}}
-
-# Compare a full-render input journal with a rehearsal that samples frames.
-seek *args: automation
-    uv run --frozen tools/seek.py {{args}}
 
 # Derive both original routes from the hash-checked 2000 recordings.
 campaign-reference jobs="3": automation

@@ -1,14 +1,11 @@
 """Compare live window gamma to an independent lookup on uncorrected frames."""
 
-import argparse
 import re
 import shutil
-import tempfile
-from pathlib import Path
 
 from check_widescreen import crop, pixels
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import SCRIPTS, drive, require
 
 # Change the ramp during the opening scene, return to identity, then brighten play.
@@ -19,8 +16,7 @@ AA = ["+set", "r_multisamples", "4", "+set", "r_ssaa", "1.5"]
 
 def frames(binary, media, out, live, filters):
     name = "live" if live else "identity"
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        profile = Path(tmp)
+    with temporary_profile(out) as profile:
         script = profile / "ramp.txt"
         actions = []
         for n, gamma in RAMPS.items():
@@ -70,8 +66,7 @@ def compare(binary, media, out, filters):
 
 
 def slider(binary, media, out):
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        profile = Path(tmp)
+    with temporary_profile(out) as profile:
         script = (SCRIPTS / "gamma.txt").read_text()
         thumbs = [out / "thumb-idle.png", out / "thumb-focused.png"]
         for path in thumbs:
@@ -125,14 +120,10 @@ def slider(binary, media, out):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--out", type=Path, default=ROOT / "build/gamma")
+    p = check_parser(__doc__, "gamma", BINARY)
     args = p.parse_args()
     require(shutil.which("magick"), "Install ImageMagick to decode the PNG captures")
-    for edition, path in MEDIA.items():
-        media = ROOT / ".local/refs" / path
-        out = args.out.resolve() / edition
+    for edition, media, out in editions(args):
         compare(args.binary, media, out / "standard", [])
         compare(args.binary, media, out / "filtered", AA)
         slider(args.binary, media, out)

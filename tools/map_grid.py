@@ -8,17 +8,6 @@ from checkpoints import FIELDS
 from playtest import MAPS, MEDIA, ROOT, check, snapshots
 from session import archive_sample, require
 
-LAUNCH = (
-    "build",
-    "edition",
-    "map",
-    "frame",
-    "entities",
-    "time",
-    "health",
-    "origin",
-    "angles",
-)
 FRAMES = {
     "launch": (1, 60, 120),
     "save": (1, 60, 79, 80, 82, 100, 120),
@@ -129,16 +118,13 @@ def compare(evidence, instrumented, app, asan):
     rows = results(app, pairs)
     reference = results(asan, pairs)
     frames = 0
-    launches = []
     for name in MAPS:
         for edition in MEDIA:
             key = edition, name
             try:
                 paths = [root / edition / name for root in (evidence, instrumented)]
-                count, runs = compare_pair(paths, edition, name, "launch")
+                count, _ = compare_pair(paths, edition, name, "launch")
                 frames += count
-                last = runs[0][1]
-                launches.append((edition, name, *(last[k] for k in LAUNCH[3:])))
                 require(rows[key] == reference[key], "Checkpoint results differ")
                 frames += compare_checkpoint(app, asan, rows[key])
             except ValueError as error:
@@ -147,7 +133,6 @@ def compare(evidence, instrumented, app, asan):
         f"{len(pairs)} launches and paired restores, {frames} equal snapshots, "
         f"{len(pairs) * 3} byte-identical PNG pairs and {len(pairs) * 2} equal audio reports"
     )
-    return launches
 
 
 def main():
@@ -156,19 +141,8 @@ def main():
     p.add_argument("--instrumented", type=Path, default=ROOT / "build/evidence-asan")
     p.add_argument("--app", type=Path, default=ROOT / "build/checkpoints-app")
     p.add_argument("--asan", type=Path, default=ROOT / "build/checkpoints-asan")
-    p.add_argument("--build", help="revision of the tested app, required for --out")
-    p.add_argument(
-        "--out", type=Path, help="write a fresh launch table once all checks pass"
-    )
     args = p.parse_args()
-    if bool(args.out) != bool(args.build):
-        p.error("Use --out and --build together")
-    launches = compare(args.evidence, args.instrumented, args.app, args.asan)
-    if args.out:
-        with args.out.open("x", newline="") as f:
-            writer = csv.writer(f, delimiter="\t", lineterminator="\n")
-            writer.writerow(LAUNCH)
-            writer.writerows((args.build, *row) for row in launches)
+    compare(args.evidence, args.instrumented, args.app, args.asan)
 
 
 if __name__ == "__main__":

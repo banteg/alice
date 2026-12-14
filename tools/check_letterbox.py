@@ -1,13 +1,11 @@
 """Verify letterbox removal through a real menu, movie, cutscene and return to play."""
 
-import argparse
 import math
 import re
-from pathlib import Path
 
 from check_widescreen import capture, pixels
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions
 from session import require
 
 
@@ -60,23 +58,17 @@ def check(binary, media, out, w, h):
                 require(not any(band), "Expected black upper and lower bars")
             else:
                 require(sum(band) / size > 4, "Missing image under letterbox")
-    print(f"PASS {out.parent.name} {w}x{h} — {len(before)} views, bars and return to play")
+    print(
+        f"PASS {out.parent.name} {w}x{h} — {len(before)} views, bars and return to play"
+    )
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--out", type=Path, default=ROOT / "build/letterbox")
+    p = check_parser(__doc__, "letterbox", BINARY)
     args = p.parse_args()
-    for edition, path in MEDIA.items():
+    for edition, media, out in editions(args):
         for w, h in [(640, 480), (1280, 720)]:
-            check(
-                args.binary,
-                ROOT / ".local/refs" / path,
-                args.out.resolve() / edition / f"{w}x{h}",
-                w,
-                h,
-            )
+            check(args.binary, media, out / f"{w}x{h}", w, h)
 
 
 if __name__ == "__main__":

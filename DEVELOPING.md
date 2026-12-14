@@ -5,13 +5,12 @@ For the [Mac app, game data and controls](README.md#play-on-macos), see the READ
 - [Build and run the port](#build-and-run-the-port) or [package a release](#package-a-release).
 - [Prepare private references](#prepare-private-references) for the retail checks.
 - [Test the port](#test-the-port), [replay the campaign](#campaign-verification) or [check individual features](#feature-checks).
-- [Compare movement](#compare-native-and-original-movement) or [work on matching](#work-on-matching).
 
-The reconstructed source has an [unresolved provenance question](PRIOR_ART.md#what-to-take-from-existing-work). Patches include context and removed lines from the pinned reconstruction. Keep complete upstream files and generated content out of commits while that review is open.
+The reconstructed source has an [unresolved provenance question](PROVENANCE.md). Patches include context and removed lines from the pinned reconstruction. Keep complete upstream files and generated content out of commits while that review is open.
 
 ## Build and run the port
 
-On macOS, install the command line developer tools, CMake, Ninja, just and uv. Run `just setup` to create a local Python environment and fetch the [pinned reconstruction](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0).
+Follow the [Mac setup instructions](README.md#build-the-mac-app) through `just setup`. The incremental build can skip librsvg. Setup fetches the [pinned reconstruction](tools/workspace.py).
 
 ### Developer launch
 
@@ -33,29 +32,16 @@ Omit `+map gvillage` for the normal startup. The SDL3 host loads the native modu
 
 For a layout check without starting the game, use `build/port/alice --check-data --data DIR`. The launcher checks the required packs and menu files. Use `just verify` for full reference hashes.
 
-### Build the native simulation
+### What the port builds
 
-The movement tests need no game discs, SDL libraries or Windows compilers. After `just setup`, run the tests and either edition’s movement harness.
-
-```sh
-just test
-build/native/alice-move-2000
-build/native/alice-move-2011
-```
-
-The [stager](tools/stage_native.py) checks five source hashes and generates both editions under `build/native/recovered`. It uses the complete movement unit, the recovered system math file and the needed vector definitions from a file that also contains naked x86 assembly. The 2000 variant applies the [movement patch](overlays/movement/pmove-2000.patch) with [three audited changes](PRIOR_ART.md#a-compiler-experiment-that-worked). The host supplies logging and world queries. Commands, acceleration, collision response, gravity and water movement run through recovered code.
-
-### Build the recovered modules
-
-Run `just modules` with the [developer launch dependencies](#developer-launch) installed. [The port stager](tools/stage_port.py) exports the pinned source to a temporary directory and applies the [source overlays](overlays/README.md) to produce `build/port/source`. It omits an unused splash routine that embeds art from the Windows executable. In-game loading screens read the mounted media. The two shared libraries retain separate globals. A native C host loads both twice and verifies the API tables, callbacks and shared entity size.
+`just port` builds and tests both modules with the host. [The port stager](tools/stage_port.py) exports the pinned source to a temporary directory and applies the [source overlays](overlays/README.md) to produce `build/port/source`. It omits an unused splash routine that embeds art from the Windows executable. In-game loading screens read the mounted media. The two shared libraries retain separate globals. A native C host loads both twice and verifies the API tables, callbacks and shared entity size.
 
 ## Prepare private references
 
-The [manifest](decomp/builds.json) distinguishes the measured disc build from another reported retail installation. Use these directory names for existing extracted inputs, or place the archives in `.local/downloads/` using the filenames below. The importer stages and verifies each set before publishing it to the reference directory. Existing sets are checked in place. A mismatch stops the import.
+The [media manifest](tests/fixtures/media.json) pins file sizes and SHA-256 hashes for both test installations. Use these directory names for existing extracted inputs, or place the archives in `.local/downloads/` using the filenames below. The importer stages and verifies each set before publishing it to the reference directory. Existing sets are checked in place. A mismatch stops the import.
 
 | Reference root under `.local/refs/` | Archive inputs |
 |---|---|
-| `demo-2000` | [alice_demo.exe](https://archive.org/details/AmericanMcgeesAliceDemo) |
 | `disc-2000` | [alice_disc1.iso](https://archive.org/details/alice_disc1) and [alice_disc2.zip](https://archive.org/details/americanmcgeesaliceusa) from the US Disc 2 entry |
 | `win-2011` | [Alice1_2011_vanilla.7z](https://archive.org/details/alice_202106) |
 
@@ -66,10 +52,9 @@ uv run --frozen tools/references.py prepare
 # Alternatively, also retrieve missing archives from Internet Archive.
 just references
 just verify
-just replay
 ```
 
-The 2000 profile contains the disc 1 executable and DLLs, both texture packs and English data from disc 2. The 2011 profile contains the Windows x86 images, original renderer library and the base data tree. These are research inputs. No installer, launcher or disc driver is run.
+The importer extracts both 2000 texture packs and the English data into `disc-2000/base`. It keeps the complete 2011 `win-2011/bin/base` tree, including loose language files. It runs no game installers.
 
 ## Package a release
 
@@ -101,7 +86,7 @@ This uses the same staging, engine, modules and SDL releases as the Mac install.
 
 ## Test the port
 
-Run `just dashboard` to follow the [checked progress ledger](progress/README.md) at <http://127.0.0.1:4186/>.
+Run `just test` after setup with the SDL development libraries installed. It builds the automation client and runs CTest and Python tests without retail media. The [movement test](native/port/movement_test.c) exercises the port’s staged movement and math code against simulated collision and water queries. The random stream and weighted sound tests use [reference values](PROVENANCE.md) captured from the original releases.
 
 ### Play and save checks
 
@@ -113,7 +98,7 @@ Run `just save-dates` to exercise F4 quicksave and F1 quickload, click Save and 
 
 `just map-grid` checks all 36 levels with both retail data sets in the signed Mac app and a Debug build with AddressSanitizer. On this Mac the first sanitizer configure uses Homebrew LLVM 22 for `CC` and `CXX`. Each combination uses three fresh processes per build, one for a clean launch, one to save and one to restore. The launch clock advances by 33 ms per frame so the game gets the same random seed on fast and slow starts.
 
-The [comparison](tools/map_grid.py) checks the saved player fields against the fresh load, every release snapshot against the corresponding Debug frame, the audio reports and all three final PNGs on the same GPU. The [launch table](progress/launches.tsv) and [restore table](progress/checkpoints.tsv) contain only the measured state. The dashboard reads local images from `build/evidence` and `build/checkpoints-asan`.
+The [comparison](tools/map_grid.py) checks the saved player fields against the fresh load, every release snapshot against the corresponding Debug frame, the audio reports and all three final PNGs on the same GPU. It reads the [36-map list](tests/fixtures/maps.txt) and checks the current run under `build/`.
 
 Run `just save-state` to quicksave during an attack in the village courtyard on each edition. The test checks the archived animation, player state, passable brush triggers and a scripted light in a fresh process. It repeats the load after removing the light styles to reproduce the older server save layout. New `.ssv` files append the 32 length-prefixed styles after the portal data. The [entity](overlays/port/37-restore-entities.patch) and [lighting](overlays/port/38-light-styles.patch) fixes adapt changes from Wemino’s Alice1-decomp.
 
@@ -146,21 +131,56 @@ The original [Easy and Nightmare runs](README.md#credits-and-sources) follow the
 
 | Command | What it verifies |
 |---|---|
-| `just campaign-reference` | Checks all 105 [original recordings](tools/README.md#recordings) against the native client and compares both routes with the fixture. Requires the two local ZIPs and 2000 media. |
+| `just campaign-reference` | Checks all 105 [original recordings](#recordings) against the native client and compares both routes with the fixture. Requires the two local ZIPs and 2000 media. |
 | `just campaign --difficulty easy` | Plays from New Game through all 38 exits, [the mirror rooms](tests/port/easy/keep-exit.txt), [both Queens](tests/port/easy/qlair-ending.txt), the entire ending movie and credits, then returns to the main menu. |
 | `just campaign --difficulty medium` | Plays New Game on medium through the village, [Pandemonium](tests/port/pandemonium-exit.txt) and the [splitting room](tests/port/fortress1-exit.txt) to `fortress2`. Uses keyboard and mouse events, including Escape to skip some scenes. |
 | `just campaign --controller --restore` | Plays the same three exits on medium with an SDL gamepad, checks the key and ship sequence, then reopens all four saves. Results go under `input/controller/`. |
-| `just campaign --mode probe --restore` | Exercises all 38 transitions in order and opens each automatic save in a fresh process. It invokes 26 level-change effects and twelve script map commands directly, bypassing the puzzles, fights and trigger conditions that lead to them. |
 
 The easy route finished on both editions with keyboard and mouse events, including Escape for some earlier scenes. It takes 125,192 fixed 50 ms ticks and uses no console commands, reloads or assisted exits. The [ending checks](tools/campaign_ending.py) follow the attached Queen as she moves, verify combat damage and the second Queen’s scripted death, and require all 1,952 movie frames before the credits. The final Escape returns to the main menu.
 
-`just campaign` runs both difficulties and the assisted probe against both editions using disposable profiles. Use `--mode input` for the two input routes. Add `--restore` to reopen every automatic save in a fresh process, or `--edition disc-2000` or `--edition win-2011` to select one edition. The easy run writes 40 saves including the opening village and the checkpoint between the Queens. Each run leaves a log, a replay script and a verified visit table under `build/campaign/<edition>/` in `input/` (medium), `input/easy/` or `probe/`. The [test driver](tools/README.md#campaign-driver) is built separately from the app.
+`just campaign` plays the two keyboard and mouse routes on both editions using disposable profiles. Add `--restore` to reopen every automatic save in a fresh process, or `--edition disc-2000` or `--edition win-2011` to select one edition. The easy run writes 40 saves including the opening village and the checkpoint between the Queens. Each run leaves a log, a replay script and a verified visit table under `build/campaign/<edition>/` in `input/` (medium), `input/easy/` or `input/controller/`. The [test driver](#campaign-driver) is built separately from the app.
 
-Run `just seek` after the easy campaign to check the same journal while drawing every 60th frame. The rehearsal matches 296,915 observations per edition, including every tick of player state.
+To check the signed Mac build, run `just campaign --difficulty easy` followed by `just campaign-app --restore`. Generate the journal with the same source revision as the app. The app plays it without the test hooks. After the checks pass, the runner discards the campaign WAV. Pass `--keep-audio` to retain it. Failed replays leave the mix in the output directory for inspection. Both editions matched 11,670 sampled states, all save events and the mixer counts. All 40 saves on each edition reopened in fresh app processes.
 
-To check the signed Mac build, run `just campaign --difficulty easy` followed by `just campaign-app --restore`. The app plays the same journal without the test hooks. Both editions matched 11,670 sampled states, all save events and the mixer counts. All 40 saves on each edition reopened in fresh app processes.
+### Recordings
+
+Use the [SDA run page](https://speeddemosarchive.com/AmericanMcGeesAlice.html) for context. Save the [easy demos](https://archive.org/download/AmericanMcgeesAlice_easy_4235/AmericanMcGeesAlice_easy_4235_Demos.zip) and [nightmare demos](https://archive.org/download/AmericanMcgeesAlice_nightmare_4752/AmericanMcGeesAlice_nightmare_4752_Demos.zip) as `.local/recordings/easy.zip` and `.local/recordings/nightmare.zip`. Leave them zipped. The native tests verify both archive hashes before use.
+
+- `just recordings easy1 nightmare42` plays two samples. Omit the names to play all 105. The default media is `disc-2000`. Use `--edition win-2011` to check the other installation. The [independent reader](tools/recordings.py) compares the ordered map changes, message numbers and snapshot headers with the client's log.
+- `just campaign-reference` also logs the decoded player trajectory and [checks both routes](tools/campaign_route.py) against [campaign.tsv](tests/port/campaign.tsv). The final column identifies the exit **from the previous visit**, by BSP model or map script. The library handoff uses `Book_Ingredients_Exit` in the school cinematic script. The additional BSP trigger `*35` points to the same destination, but live input reaches the script. Recheck existing logs with `uv run --frozen tools/campaign_route.py build/trails/disc-2000`.
+
+In these two segmented recordings, New Game begins with a snapshot at 1300 ms. A map change within a file has a new gamestate whose first snapshot is at 1000 ms. The checker skips other file starts and reloads, verifies the preceding map and matches every destination, spawn suffix and arrival position in order. This timing rule is specific to the pinned runs. The client accepts 114,635 snapshots. Their headers provide an independent check of sequence and timing. The native client supplies the decoded player positions.
+
+### Campaign driver
+
+`just automation` stages a separate build under `build/automation` with `ALICE_AUTOMATION=ON`. The [hooks](overlays/automation) report accepted movement, script map events, requested and committed exits, and player state during demo playback. The ordinary app omits these hooks and the `--drive` interface. Staging checks that every source anchor occurs exactly once.
+
+For a live test, run this from the checkout after building. The [controller](tools/control.py) drives a hidden process on a fixed 50 ms clock with offline audio. A call to `step` applies all listed events at the start of the next frame and waits for the requested number of ticks. Held keys stay down until released.
+
+```sh
+PYTHONPATH=tools uv run --frozen python - <<'PY'
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from control import drive
+
+with TemporaryDirectory() as profile:
+    with drive("disc-2000", Path(profile), Path("build/walk")) as game:
+        game.replay(Path("tests/port/title.txt"))
+        game.until(lambda state: state["cinematic"] == "0", 100)
+        game.step(5, "down W")
+        print(game.step(1, "up W", "sample walked"))
+PY
+```
+
+The driver requires `--hidden`, an explicit profile, a frame limit and a fixed step. It accepts SDL actions, `sample` and `capture` followed by `step N`, or `stop` between batches. It rejects console commands. The journal in `input.txt` can be replayed with the ordinary app's `--script` at 640 × 480 with the same tick, offline audio, `+set sensitivity 5 +set m_yaw 0.02` and a fresh profile. Scale only the initial menu moves by height / 480 when testing a wider display at a different height.
+
+To inspect moving platforms, pickups and character animation, call `game.step(1, "sample models")`. Read `game.models` by entity number for that tick. Each entry records the client snapshot's model name, parent, network origin and angles, animation and pose. Attached models can have parent-relative coordinates. For a matching attachment in a live local game, `world` also records the server’s collision origin. This field is absent during demo playback. The next tick clears the sample. The ordinary app ignores the marker.
+
+When rehearsing a long route, pass `draw_every=60` to `drive`. This submits every 60th frame to OpenGL and always draws requested captures. Input, simulation, sound and scene assembly still run every tick. The option is exclusive to the hidden automation driver. Normal campaign runs draw every frame. Save thumbnails between draws can show an earlier frame.
 
 ## Feature checks
+
+The checks below that use both retail editions accept `--edition disc-2000` or `--edition win-2011` where listed by `--help`. For example, `just mouse --edition disc-2000 --out build/mouse-check` writes logs and frames under `build/mouse-check/disc-2000/` and removes its temporary profiles.
 
 ### Startup, languages and settings
 
@@ -238,40 +258,8 @@ The three sinking platforms in `tower2` stop at their 64-unit limit and move at 
 
 The mixer keeps 16-bit effects at their source precision by default. `+set s_loadas8bit 1` enables the original conversion. Jump requests during scripted scenes are ignored. `just controller` checks both sample formats and listens for the jump effect before and after the first conversation.
 
-Both editions use the [2000 demo's weighted sound selection](BUILDS.md#randomized-sound-in-the-demo-engine). Run `just aliases` to compare selections with the original x86 routines. After `just campaign --mode input`, run `just aliases --gameplay build/campaign` to confirm both card impact variants reached the mixer in each edition. The sound checks also play the opening with `s_initsound 0` and require a rendered movie without audio errors.
+Both editions use the [2000 demo’s weighted sound selection](PROVENANCE.md). The medium keyboard campaign checks that both card impact variants reach the mixer. The sound checks also play the opening with `s_initsound 0` and require a rendered movie without audio errors.
 
 `just soundcheck` and `just soundcheck --edition disc-2000` exercise the menu, the opening RoQ movie with an MP3 soundtrack, and the village through the end of the first conversation. Logs, PNGs and 48 kHz stereo mixes stay under `build/audio/<edition>`. The checks require the expected categories of sample starts and non-silent stereo output.
 
 [The audio stager](tools/audio_policy.py) takes channel allocation, looping, dialogue, obstruction, mood changes and fades from the pinned Windows project. [The native driver](native/port/audio.c) implements sample playback, panning, distance attenuation and pitch with SDL3_mixer. It uses stereo audio and does not reproduce EAX, hardware reverb or speaker-specific effects. The offline mixer advances once per simulation frame for tests. Normal play uses the system audio device.
-
-## Compare native and original movement
-
-`just replay` maps the six hash-checked DLLs into separate Unicorn x86 instances and calls their original `Pmove` entry points. It supplies trace and contents callbacks and never calls `DllMain`. Use `just replay --build disc-2000` for one edition. The JIT needs an environment that supports executable memory.
-
-`just replay-mac` runs the Intel and PowerPC versions of both game and client from [Mac 1.1.2](tools/README.md#mac-names). Each module has release and debug variants. The check reads the updater without installing it. The eight original modules add 136 checks to the 102 from Windows.
-
-Fourteen checks use ordinary movement commands. They cover noclip, split and stale commands, walking, falling, landing, swimming, jumping out of water, slowing after death, getting unstuck from a platform, slipping off a ledge and climbing a curb. Three additional checks call the separate ground probe and two alternative step and slide routines directly. The normal walking path skips those alternatives.
-
-The checks require exact agreement on command time, collision and water state, movement flags, timers, callback counts and a hash of callback kinds in order. Positions, velocities and fall directions use a 0.0001 absolute tolerance after rounding the text report back to float32. The x87 control word is 0x027f for Windows and 0x037f for Intel Mac. These synthetic worlds exercise specific branches. They do not establish equality of every field, original startup settings or full-level behavior.
-
-`just random` compares the native pseudo-random generator with the actual seed and draw routines in eight hash-checked x86 images. The [probe](tools/replay_random.py) supplies a private thread storage block to the runtime helper. Five seeds, including the renderer's 1001 and two high-bit values, gave 256 identical successive draws per image. The protected disc executable is excluded. The port uses separate state for the single-threaded callers in the engine, game and client, with 1 as the initial seed. The check covers explicit seeding. Runtime call order and initial state can still differ from Windows.
-
-## Work on matching
-
-`just mac-registry` compares the original Mac update's 286 classes and 1,798 event bindings across Intel, PowerPC and the Windows references. The [registration report](BUILDS.md#what-survived-in-the-original-mac-port) lists the four class size differences and the callback order changes.
-
-The Windows comparison builds use Wibo and the sibling [Crimson compiler wrapper](../crimson/tools/match/cl.sh) with its `msvc6.3` profile. Set `ALICE_CL` for a compatible wrapper elsewhere. The VC9 root is `.local/vc9`, with `VC/bin/cl.exe`, `VC/lib/libcmt.lib` and `WinSDK/Include`. To extract it locally, install `msiextract` from msitools and run `just vc9`. This checks the [MSI fingerprint](https://phab.mercurial-scm.org/D8466?id=21168) before extraction.
-
-| Command | Result |
-|---|---|
-| `just xinput` | Exercise the original 2011 controller with every button combination and compare all queued input events. |
-| `just vc6-runtime` | Check character conversion, copying, formatting, stack and allocation helpers on the five readable 2000 images. |
-| `just match --quick` | Check Win32 field offsets with both compilers and repeat the movement audits for all six DLLs. |
-| `just match` | Rebuild the complete survey, compare the original renderer objects, pair candidates and verify the texture overlay. |
-| `just c-match --replay --dlls` | Compare [C candidates](decomp/c) for the three naked x86 routines with both readable engines and replay the math against all six DLLs. See [results and limits](BUILDS.md#which-matches-use-assembly). |
-| `just renderer tr_shadows` | Show the first difference for each unequal function and save the two objects under `build/renderer/tr_shadows/`. |
-| `just renderer-replay` | Rebuild the three differing units and execute each changed instruction sequence on x86 with 256 inputs per pair. |
-| `just renderer tr_shadows --candidate /path/to/tr_shadows.c` | Compile one local experiment in a fresh copy of the pinned tree, leaving the baseline alone. |
-| `just check` | Verify local references, run native and import tests, compare original movement and reproduce the full survey. |
-
-The full survey checks [247 compiled entries](analysis/units.tsv) under each compiler and [985 renderer code sections](analysis/renderer.tsv) under VC9. Of those, 978 match with the original relocation names. Four more match when comparing local jump targets by their offsets. Three still differ in code. All [993 procedure and frame records](analysis/renderer-debug.tsv) agree, along with the 3,013 named variable locations and the [11 auxiliary code sections](analysis/renderer-extra.tsv). The survey checks generated tables against `analysis/` and keeps fresh reports under `build/match/`. Candidate counts are separate from verified code and reference comparisons. The survey reads a pinned Git tree, so uncommitted upstream edits cannot silently change the reference.

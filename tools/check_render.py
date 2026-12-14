@@ -1,16 +1,13 @@
 """Check fixes against real BSP lighting, retail models and Mac OpenGL."""
 
-import argparse
 import itertools
 import math
 import re
 import struct
-import tempfile
-from pathlib import Path
 from zipfile import ZipFile
 
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import drive, require
 
 
@@ -48,11 +45,11 @@ def pickup(media):
 
 def lighting(binary, media, out):
     pos, rgb = pickup(media)
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
+    with temporary_profile(out) as profile:
         _, text = drive(
             binary,
             media,
-            Path(tmp),
+            profile,
             out,
             "centipede1",
             100,
@@ -72,7 +69,7 @@ def lighting(binary, media, out):
         _, text = drive(
             binary,
             media,
-            Path(tmp),
+            profile,
             out,
             "grounds1",
             170,
@@ -91,8 +88,7 @@ def lighting(binary, media, out):
 
 
 def textures(binary, media, out, original):
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        profile = Path(tmp)
+    with temporary_profile(out) as profile:
         base = profile / "base"
         base.mkdir()
         # Synthetic non-power-of-two texture. The high-quality path needs
@@ -180,14 +176,9 @@ def textures(binary, media, out, original):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--out", type=Path, default=ROOT / "build/render")
+    p = check_parser(__doc__, "render", BINARY)
     args = p.parse_args()
-    for edition, path in MEDIA.items():
-        out = args.out / edition
-        out.mkdir(parents=True, exist_ok=True)
-        media = ROOT / ".local/refs" / path
+    for edition, media, out in editions(args):
         lighting(args.binary, media, out)
         for original in (False, True):
             textures(args.binary, media, out, original)

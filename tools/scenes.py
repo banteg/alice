@@ -1,12 +1,9 @@
 """Exercise the tower2 moving platforms and the animated camera attachment."""
 
-import argparse
 import re
-import tempfile
-from pathlib import Path
 
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import drive, require, vector
 
 PLATFORMS = (112, 258, 404)
@@ -89,15 +86,10 @@ def check_platforms(rows, log):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--out", type=Path, default=ROOT / "build/scenes")
+    p = check_parser(__doc__, "scenes", BINARY)
     args = p.parse_args()
-    for edition, path in MEDIA.items():
-        out = args.out / edition
-        out.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=out) as tmp:
-            profile = Path(tmp)
+    for edition, media, out in editions(args):
+        with temporary_profile(out) as profile:
             script = profile / "scene.txt"
             end = PLATFORMS[-1] + 156
             script.write_text(
@@ -110,7 +102,7 @@ def main():
             )
             rows, log = drive(
                 args.binary,
-                ROOT / ".local/refs" / path,
+                media,
                 profile,
                 out,
                 "tower2",

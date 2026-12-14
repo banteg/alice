@@ -1,12 +1,9 @@
 """Exercise the native Settings pages through the retail menu and a new process."""
 
-import argparse
 import re
-import tempfile
-from pathlib import Path
 
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import SCRIPTS, drive, pad_focus, require
 
 # Coordinates are in the retail menu's 640 by 480 canvas. Each list advances
@@ -160,8 +157,7 @@ def dpad(binary, media, out, language, console_art):
     lines.append(f"{tick} sample resumed")
     path = out / "dpad.txt"
     path.write_text("\n".join(lines) + "\n")
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        profile = Path(tmp)
+    with temporary_profile(out) as profile:
         rows, log = drive(
             binary,
             media,
@@ -197,8 +193,7 @@ def dpad(binary, media, out, language, console_art):
 def test(binary, media, out, language, console_art):
     out.mkdir(parents=True, exist_ok=True)
     path, frames, expected = journal(out, console_art)
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        profile = Path(tmp)
+    with temporary_profile(out) as profile:
         rows, log = drive(
             binary,
             media,
@@ -249,19 +244,11 @@ def test(binary, media, out, language, console_art):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--out", type=Path, default=ROOT / "build/settings")
+    p = check_parser(__doc__, "settings", BINARY)
     args = p.parse_args()
-    for edition, path in MEDIA.items():
+    for edition, media, out in editions(args):
         for language in ["en", "de", "fr", "es"] if edition == "win-2011" else ["en"]:
-            test(
-                args.binary,
-                ROOT / ".local/refs" / path,
-                args.out.resolve() / edition / language,
-                language,
-                edition == "win-2011",
-            )
+            test(args.binary, media, out / language, language, edition == "win-2011")
             visible = len(OPTIONS) - (edition == "disc-2000")
             print(
                 f"PASS {edition} {language} — {visible} settings by pointer and D-pad, Cancel, Escape, Apply and relaunch"

@@ -1,28 +1,25 @@
 """Observe the native limiter using the SDL monotonic clock and a fixed replay."""
 
-import argparse
 import re
 import subprocess
-import tempfile
 from itertools import groupby
-from pathlib import Path
 
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import require
 
 
 def pacing(binary, media, out, step):
     out.mkdir(parents=True, exist_ok=True)
     path = out / ("fixed.log" if step else "realtime.log")
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        script = Path(tmp) / "events.txt"
+    with temporary_profile(out) as profile:
+        script = profile / "events.txt"
         script.write_text("45 cmd set com_maxfps 30\n90 cmd set com_maxfps 0\n")
         args = [
             binary,
             "--hidden",
             "--profile",
-            tmp,
+            profile,
             "--data",
             media,
             "--size",
@@ -85,19 +82,11 @@ def pacing(binary, media, out, step):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--edition", choices=MEDIA)
-    p.add_argument("--out", type=Path, default=ROOT / "build/pacing")
+    p = check_parser(__doc__, "pacing", BINARY)
     args = p.parse_args()
-    for edition in [args.edition] if args.edition else MEDIA:
+    for edition, media, out in editions(args):
         for step in (0, 7):
-            pacing(
-                args.binary,
-                ROOT / ".local/refs" / MEDIA[edition],
-                args.out.resolve() / edition,
-                step,
-            )
+            pacing(args.binary, media, out, step)
         print(f"PASS {edition} real-time caps, uncapped frames and fixed replay")
 
 

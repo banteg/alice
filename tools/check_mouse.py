@@ -1,20 +1,17 @@
 """Exercise mouse motion, buttons, settings and focus loss through SDL."""
 
-import argparse
 import re
-import tempfile
-from pathlib import Path
 
 from check_widescreen import pixels
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import SCRIPTS, distance, drive, require, same_player, vector
 
 
 def test(binary, media, out):
-    with tempfile.TemporaryDirectory() as profile:
+    with temporary_profile() as profile:
         rows, log = drive(
-            binary, media, Path(profile), out, "mouse", 260, ["+map", "gvillage"]
+            binary, media, profile, out, "mouse", 260, ["+map", "gvillage"]
         )
 
     # Inspect the output of the bindings. A wheel key that wasn't released
@@ -73,12 +70,12 @@ def options(binary, media, out):
     fixture = SCRIPTS / "mouse-pitch.txt"
     first = out / "initial.txt"
     first.write_text("10 cmd set m_pitch -0.035\n" + fixture.read_text())
-    with tempfile.TemporaryDirectory() as tmp:
+    with temporary_profile() as profile:
         for name, script, sign in (("initial", first, -1), ("reopen", fixture, 1)):
             rows, log = drive(
                 binary,
                 media,
-                Path(tmp),
+                profile,
                 out,
                 name,
                 680,
@@ -147,11 +144,11 @@ def pointer(binary, media, out, w, h):
         )
         for name in samples:
             (run / f"{name}.png").unlink(missing_ok=True)
-        with tempfile.TemporaryDirectory(dir=run) as profile:
+        with temporary_profile(run) as profile:
             rows, _ = drive(
                 binary,
                 media,
-                Path(profile),
+                profile,
                 run,
                 "cursor",
                 340,
@@ -194,12 +191,9 @@ def pointer(binary, media, out, w, h):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", type=Path, default=BINARY)
-    parser.add_argument("--out", type=Path, default=ROOT / "build/mouse")
-    args = parser.parse_args()
-    for edition, path in MEDIA.items():
-        media, out = ROOT / ".local/refs" / path, args.out.resolve() / edition
+    p = check_parser(__doc__, "mouse", BINARY)
+    args = p.parse_args()
+    for edition, media, out in editions(args):
         test(args.binary, media, out)
         options(args.binary, media, out / "pitch")
         for w, h in ((640, 480), (1280, 720), (1366, 768), (1920, 1080)):

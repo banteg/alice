@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from survey import REV, ROOT
+from workspace import REV, ROOT
 
 URL = "https://github.com/Wemino/Alice1-decomp.git"
 

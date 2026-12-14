@@ -7,7 +7,7 @@ import wave
 from array import array
 from pathlib import Path
 
-from playtest import MEDIA, ROOT, check
+from playtest import MEDIA, ROOT, check, check_errors
 
 SCENES = {
     "menu": (360, [], ["music"]),
@@ -82,15 +82,7 @@ def run(binary, edition, scene):
             args, check=True, stdout=output, stderr=subprocess.STDOUT, timeout=150
         )
     text = log.read_text(errors="replace")
-    for marker in (
-        "ERROR:",
-        "FATAL:",
-        "Audio decode failed",
-        "Audio play failed",
-        "AddressSanitizer:",
-    ):
-        if marker in text:
-            raise ValueError(f"{marker} in {log}")
+    check_errors(text, log)
     if scene == "village":
         check(text, "gvillage", frames)
     if scene in ("opening", "muted") and (

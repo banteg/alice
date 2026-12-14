@@ -1,11 +1,8 @@
 """Check the console HUD against the same retail game with edge-mounted vials."""
 
-import argparse
-from pathlib import Path
-
 from check_widescreen import capture, crop, mean_error, pixels, vial
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions
 from session import require
 
 
@@ -72,15 +69,12 @@ def compare(a, b, w, h):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--out", type=Path, default=ROOT / "build/hud")
+    p = check_parser(__doc__, "hud", BINARY)
     args = p.parse_args()
-    for edition, path in MEDIA.items():
+    for edition, media, root in editions(args):
         for w, h in [(640, 480), (1280, 720), (1680, 720)]:
-            out = args.out.resolve() / edition / f"{w}x{h}"
+            out = root / f"{w}x{h}"
             a, b = out / "edges", out / "console"
-            media = ROOT / ".local/refs" / path
             capture(args.binary, media, a, w, h)
             capture(
                 args.binary, media, b, w, h, commands=["+set", "ui_consoleHUD", "1"]

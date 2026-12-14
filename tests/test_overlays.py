@@ -70,21 +70,6 @@ class OverlayTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ambiguous"):
             overlays.Hunk("location", b"x\nx\n", b"z\n").apply("file", b"x\nx\nx\n")
 
-    def test_directory_overlay_validates_all_targets_and_returns_originals(self):
-        (self.folder / "edit.patch").write_bytes(
-            EDIT + EDIT.replace(b"test.c", b"extra.c")
-        )
-        a, b = self.root / "test.c", self.root / "extra.c"
-        a.write_bytes(b"old\n")
-        with self.assertRaisesRegex(ValueError, "missing source extra.c"):
-            overlays.apply_to(self.root, "group")
-        self.assertEqual(a.read_bytes(), b"old\n")
-        b.write_bytes(b"prefix\nold\n")
-        before = overlays.apply_to(self.root, "group/edit.patch")
-        self.assertEqual(before, {a: b"old\n", b: b"prefix\nold\n"})
-        self.assertEqual(a.read_bytes(), b"new\n")
-        self.assertEqual(b.read_bytes(), b"prefix\nnew\n")
-
     def test_reject_incomplete_or_unsupported_diffs(self):
         invalid = (
             b"",

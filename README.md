@@ -2,11 +2,11 @@
 
 This native port of *American McGee’s Alice* builds on **[Wemino’s Alice1-decomp](https://github.com/Wemino/Alice1-decomp/tree/9266deaeffdd553f525b863ee0f1ca5936e5c6d0)**. We compile that reconstruction of the 2011 Windows release with [our portability changes](overlays/port) and a [native SDL host](native/port).
 
-The native Apple silicon app runs the recovered engine, server, game, client, UI and OpenGL renderer. It plays both retail editions with your own data and supports four languages on the multilingual 2011 release. The [Windows x64 build](DEVELOPING.md#cross-build-windows-x64-from-macos) uses the same game and SDL host. Windows gameplay is untested. [Progress and test evidence](progress/README.md) distinguish level coverage from campaign play. Retail files, compilers, the external reconstruction and generated source stay local.
+The native Apple silicon app runs the recovered engine, server, game, client, UI and OpenGL renderer. It plays both retail editions with your own data and supports four languages on the multilingual 2011 release. The [Windows x64 build](DEVELOPING.md#cross-build-windows-x64-from-macos) uses the same game and SDL host. Windows gameplay is untested. See [gameplay checks](DEVELOPING.md#test-the-port) for map and campaign coverage. Retail files, compilers, the external reconstruction and generated source stay local.
 
-We adapted fixes and options from **[Wemino’s VorpalFix](https://github.com/Wemino/VorpalFix/tree/050ca242337705c74a5f3a6e27310e3eeb71093f)** directly in the engine and SDL host. The [VorpalFix comparison](VORPALFIX.md) covers all 72 upstream settings, differences in Mac defaults and the related tests. See [credits and sources](#credits-and-sources) for the engine’s history and the work behind our verification.
+We adapted fixes and options from **[Wemino’s VorpalFix](https://github.com/Wemino/VorpalFix/tree/050ca242337705c74a5f3a6e27310e3eeb71093f)** directly in the engine and SDL host. See [credits and sources](#credits-and-sources) for the engine’s history and the work behind our verification.
 
-See the [development guide](DEVELOPING.md) for incremental builds, testing and comparisons with the original releases.
+See the [development guide](DEVELOPING.md) for incremental builds, testing and replaying recorded games.
 
 ## Play on macOS
 
@@ -20,7 +20,7 @@ just app
 open build/Alice.app
 ```
 
-The app targets macOS 12 by default and was tested on Apple silicon with macOS 27.2.1. This is a local build without a Developer ID or notarization. Keep it private while the [source provenance review](PRIOR_ART.md#what-to-take-from-existing-work) remains open.
+The app targets macOS 12 by default and was tested on Apple silicon with macOS 27.2.1. This is a local build without a Developer ID or notarization. Keep it private while the [source provenance review](PROVENANCE.md) remains open.
 
 ### Game data and saves
 
@@ -135,7 +135,7 @@ Fresh profiles use the original PC limit of 85 fps. Set `+set com_maxfps 60` to 
 
 Widescreen is automatic. Try `--size 1920x1080 +set r_mode 0` to use a specific window size. The camera keeps its original vertical framing and shows more of the world at the sides. A 90° horizontal view at 4:3 becomes 106.26° at 16:9. Scripted cameras and zoom use their own angles. The original view stays intact at 4:3.
 
-The HUD vials follow the screen edges. On wide displays, `+set ui_consoleHUD 1` moves both vials and the quicksave camera in from the edges. Menus, the cursor and the opening movie share a centered 4:3 area. Save thumbnails use the central 4:3 view. Ordinary screenshots retain the full frame. See the [display changes and references](PRIOR_ART.md#widescreen).
+The HUD vials follow the screen edges. On wide displays, `+set ui_consoleHUD 1` moves both vials and the quicksave camera in from the edges. Menus, the cursor and the opening movie share a centered 4:3 area. Save thumbnails use the central 4:3 view. Ordinary screenshots retain the full frame. See the [display changes and references](DEVELOPING.md#widescreen-and-fullscreen).
 
 ### Character textures
 
@@ -158,14 +158,10 @@ Alice plays stereo audio through the system device. EAX, hardware reverb and spe
 ## Credits and sources
 
 - **Original game.** Rogue Entertainment developed *American McGee’s Alice*. Electronic Arts published it in 2000.
-- **Engine and game code.** Our [build](tools/fetch_source.py) starts from Wemino’s initial Alice1-decomp commit, `9266dea`. The reconstruction draws on id Software’s [Quake III Arena](https://github.com/id-Software/Quake-III-Arena) and Ritual Entertainment’s [FAKK2 SDK](https://github.com/a1batross/fakk2-sdk/tree/445026040df3131e5ee696b1675370269b363818). Our [source inventory](PRIOR_ART.md#source-inventory) documents the shared SDK code. Redistribution permissions remain unresolved.
-- **Widescreen and fixes.** Wemino’s VorpalFix guided the [native backport](VORPALFIX.md). The [Widescreen Gaming Forum’s Alice report](https://www.wsgf.org/dr/american-mcgees-alice) supplied reference field-of-view angles for 16:10 and 16:9.
+- **Engine and game code.** Our [build](tools/fetch_source.py) starts from Wemino’s initial Alice1-decomp commit, `9266dea`. The reconstruction draws on id Software’s [Quake III Arena](https://github.com/id-Software/Quake-III-Arena) and Ritual Entertainment’s [FAKK2 SDK](https://github.com/a1batross/fakk2-sdk/tree/445026040df3131e5ee696b1675370269b363818). Our [source inventory](PROVENANCE.md) documents the shared SDK code. Redistribution permissions remain unresolved.
+- **Widescreen and fixes.** Wemino’s VorpalFix guided the [native backport](PROVENANCE.md). The [Widescreen Gaming Forum’s Alice report](https://www.wsgf.org/dr/american-mcgees-alice) supplied reference field-of-view angles for 16:10 and 16:9.
 - **Native platform support.** [SDL3](https://github.com/libsdl-org/SDL) and [SDL3_mixer](https://github.com/libsdl-org/SDL_mixer) provide windowing, input and audio. The Mac app includes both licenses.
-- **Binary and format research.** We compare the port against the original Windows releases and the [official Mac 1.1.2 update](tools/README.md#mac-names). [themuffinator’s fnTech3](https://github.com/themuffinator/fnTech3/tree/94ec8326b987c0f91c6bafb3b8a1b1f099714e32) provided retail fingerprints, format research and the message codec used by our [independent recording checker](tools/check_replays.cpp).
+- **Binary and format research.** We compared the port against the original Windows releases and the [official Mac 1.1.2 update](PROVENANCE.md). [themuffinator’s fnTech3](https://github.com/themuffinator/fnTech3/tree/94ec8326b987c0f91c6bafb3b8a1b1f099714e32) provided retail fingerprints, format research and the message codec used by the archived recording checker.
 - **Campaign reference.** [Andres “Mad Andy” Montalbetti’s Easy and Nightmare runs](https://speeddemosarchive.com/AmericanMcGeesAlice.html), archived by Speed Demos Archive, supplied the 105 recordings we used to establish the [campaign route](tests/port/campaign.tsv). We recorded separate inputs for the [native playthroughs](DEVELOPING.md#campaign-verification).
 
-## Research
-
-- [Build choice, evidence and remaining gaps](BUILDS.md)
-- [Prior art, platform boundaries and source provenance](PRIOR_ART.md)
-- [Individual experiments and reproduction notes](tools/README.md)
+See [source history and verification](PROVENANCE.md) for findings and the archived research tools.

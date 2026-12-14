@@ -1,13 +1,11 @@
 """Check the save writer against stdio and compare archives across processes."""
 
-import argparse
 import re
-import tempfile
 import zlib
 from pathlib import Path
 
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import SCRIPTS, drive, require, save_files, save_header
 
 
@@ -17,8 +15,7 @@ def trial(binary, media, out, level, mode):
         "compare": ["+set", "test_compareSave", "1"],
         "buffer": [],
     }
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        profile = Path(tmp)
+    with temporary_profile(out) as profile:
         _, log = drive(
             binary,
             media,
@@ -70,21 +67,19 @@ def trial(binary, media, out, level, mode):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
+    p = check_parser(__doc__, "save-io", BINARY)
     p.add_argument(
         "--reference-binary",
         type=Path,
         help="Also compare each archive against an independent automation build",
     )
-    p.add_argument("--out", type=Path, default=ROOT / "build/save-io")
     args = p.parse_args()
-    for edition, path in MEDIA.items():
+    for edition, media, root in editions(args):
         for level in ("gvillage", "potears1", "tower2"):
-            out = args.out / edition / level
+            out = root / level
             out.mkdir(parents=True, exist_ok=True)
             direct, buffered, reference = (
-                trial(args.binary, ROOT / ".local/refs" / path, out, level, mode)
+                trial(args.binary, media, out, level, mode)
                 for mode in ("direct", "buffer", "compare")
             )
             require(
@@ -100,13 +95,7 @@ def main():
             if args.reference_binary:
                 other = out / "reference"
                 other.mkdir(exist_ok=True)
-                baseline = trial(
-                    args.reference_binary,
-                    ROOT / ".local/refs" / path,
-                    other,
-                    level,
-                    "direct",
-                )
+                baseline = trial(args.reference_binary, media, other, level, "direct")
                 require(
                     direct[3] == baseline[3],
                     f"{edition} {level}: save bytes differ between builds",
