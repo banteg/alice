@@ -68,7 +68,12 @@ void ApplyMenuDisplay(void) {
     }
     if (full && full->latchedString)
         requested = Cvar_Get("r_fullscreen", "", 0)->integer != 0;
+#ifdef __EMSCRIPTEN__
+    if (index >= 0 && CL_SetVidMode(index)) UI_ResolutionChange();
+    if (requested >= 0) Cvar_Set("r_fullscreen", "0");
+#else
     if (window && (index >= 0 || requested >= 0)) update_display(index, requested, old);
+#endif
 }
 
 // The retail checkbox queues "set m_pitch ±0.022" immediately, but the
@@ -138,7 +143,8 @@ static int whole_delta(double *remainder, double delta) {
 void InputFrame(void) {
     if (window && !hidden) update_display(-1, -1, 0);
     if (motion_gui != !!in_guimouse) motion_x = motion_y = 0;
-    bool focus = window && (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS);
+    // Workers have no SDL window. Their focus comes from the page's events.
+    bool focus = !window || (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS);
     // A scripted pad follows recorded focus changes, including across a
     // desktop Space switch. Live play still requires actual window focus.
     PadFrame(!suspended && (focus || hidden || ReplayActive()));

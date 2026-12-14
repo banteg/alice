@@ -94,6 +94,32 @@ static void report(int frame) {
     putchar('\n');
 }
 
+static void run_frame(int frame) {
+#ifdef ALICE_AUTOMATION
+    drive_frame = frame;
+#endif
+    replay_ms += step_ms;
+    bool scripted = ReplayFrame(frame);
+    InputFrame();
+    Com_Frame();
+    AudioFrame();
+    if (frames_left > 0) {
+        if (scripted || frame == 1 || frame % 60 == 0 || frames_left == 1) report(frame);
+        if (!--frames_left) Com_Quit_f();
+    }
+}
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+EMSCRIPTEN_KEEPALIVE int AliceFrame(void) {
+    static int frame;
+    run_frame(++frame);
+    if (in_guimouse || UI_MenuUp() || UI_TitleMenuActive()) return 1;
+    if (cls.state == CA_ACTIVE && cl.snap.valid && !cl.snap.ps.stats[STAT_CINEMATIC]) return 2;
+    return 0;
+}
+#endif
+
 int main(int argc, char **argv) {
     char commands[4096] = "";
     const char *data = NULL, *profile = NULL, *user_dir = NULL, *script = NULL;
@@ -169,7 +195,11 @@ int main(int argc, char **argv) {
     // SDL finish and retry it before the renderer consumes the drawable.
     else SDL_SetHint(SDL_HINT_VIDEO_SYNC_WINDOW_OPERATIONS, "1");
     SDL_SetAppMetadata("American McGee's Alice", NULL, "dev.banteg.alice");
-    if (!check && !SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) Sys_Error("SDL: %s", SDL_GetError());
+    SDL_InitFlags subsystems = SDL_INIT_EVENTS;
+#ifndef __EMSCRIPTEN__
+    subsystems |= SDL_INIT_VIDEO;
+#endif
+    if (!check && !SDL_Init(subsystems)) Sys_Error("SDL: %s", SDL_GetError());
     if (!SelectMedia(data, profile, user_dir, choose, check) || check) {
         SDL_Quit();
         return 0;
@@ -179,21 +209,15 @@ int main(int argc, char **argv) {
     g_eLanguage = language;
     Com_Init(commands);
     PadRegisterSettings();
+#ifndef __EMSCRIPTEN__
     if (!hidden && !script) PadInit();
+#endif
     RememberMedia();
     S_Init(qtrue);
-    for (int frame = 1; ; ++frame) {
-#ifdef ALICE_AUTOMATION
-        drive_frame = frame;
+#ifdef __EMSCRIPTEN__
+    // The worker yields between ticks so input, rendering and storage can advance.
+    return 0;
+#else
+    for (int frame = 1; ; ++frame) run_frame(frame);
 #endif
-        replay_ms += step_ms;
-        bool scripted = ReplayFrame(frame);
-        InputFrame();
-        Com_Frame();
-        AudioFrame();
-        if (frames_left > 0) {
-            if (scripted || frame == 1 || frame % 60 == 0 || frames_left == 1) report(frame);
-            if (!--frames_left) Com_Quit_f();
-        }
-    }
 }

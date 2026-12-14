@@ -8,7 +8,9 @@
 #include "gamepad.h"
 #include "frame_clock.h"
 
+#ifndef __EMSCRIPTEN__
 static SDL_SharedObject *game, *client;
+#endif
 static char *clipboard;
 
 void Sys_Error(const char *fmt, ...) {
@@ -39,6 +41,10 @@ void Sys_DebugPrint(const char *msg) { fputs(msg, stderr); }
 int Sys_Milliseconds(void) { return step_ms ? replay_ms : (int)(SDL_GetTicks() & INT32_MAX); }
 
 void Sys_PaceFrame(int limit) {
+#ifdef __EMSCRIPTEN__
+    // The worker is scheduled by the browser, never sleep inside Com_Frame.
+    return;
+#else
     static AliceFrameClock clock;
     if (step_ms) return;
     Uint64 wait = AliceFrameWait(&clock, SDL_GetTicksNS(), limit);
@@ -47,6 +53,7 @@ void Sys_PaceFrame(int limit) {
     if (frames_left > 0)
         printf("PACE fps=%d time=%llu wait=%llu\n", limit,
                (unsigned long long)SDL_GetTicksNS(), (unsigned long long)wait);
+#endif
 #endif
 }
 
@@ -93,6 +100,7 @@ int Sys_StreamedRead(void *data, int size, int count, fileHandle_t f) {
     return FS_Read(data, size * count, f);
 }
 
+#ifndef __EMSCRIPTEN__
 // Apps carry code in Contents/Frameworks. In a directory install both
 // modules live beside the executable. Never look in the working or media tree.
 static void module_path(char *path, size_t size, const char *name) {
@@ -135,6 +143,7 @@ void Sys_UnloadCGame(void) {
     if (client) SDL_UnloadObject(client);
     client = NULL;
 }
+#endif
 char *Sys_GetWholeClipboard(void) {
     SDL_free(clipboard);
     clipboard = SDL_GetClipboardText();

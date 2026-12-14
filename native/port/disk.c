@@ -26,7 +26,7 @@ int NativeRemove(const char *path) {
     WCHAR name[1024];
     return wide(path, name, 1024) ? _wremove(name) : -1;
 }
-#else
+#elif !defined(__EMSCRIPTEN__)
 #include <sys/statvfs.h>
 #endif
 
@@ -39,7 +39,10 @@ int NativeAvailableKB(uint64_t blocks, uint64_t bytes_per_block) {
 }
 
 int NativeFreeSpaceKB(const char *directory) {
-#ifdef _WIN32
+#ifdef __EMSCRIPTEN__
+    extern int WebStorageKB(void);
+    return WebStorageKB();
+#elif defined(_WIN32)
     WCHAR path[32768];
     ULARGE_INTEGER available;
     if (!wide(directory, path, 32768) ||

@@ -231,16 +231,27 @@ static void write_header(void) {
     fwrite(&written, 4, 1, dump);
 }
 
+#ifdef __EMSCRIPTEN__
+extern void WebAudio(const int16_t *pcm, int frames);
+#endif
+
 void AudioFrame(void) {
-    if (!dump || !mixer) return;
+#ifndef __EMSCRIPTEN__
+    if (!dump) return;
+#endif
+    if (!mixer) return;
     int remaining = SDL_clamp(cls.frametime, 1, 500) * 48;
     while (remaining > 0) {
         int16_t pcm[2048] = {0};
         int frames = SDL_min(remaining, 1024);
         int size = frames * 4;
         if (MIX_Generate(mixer, pcm, size) < 0) Sys_Error("Generating audio: %s", SDL_GetError());
+#ifdef __EMSCRIPTEN__
+        WebAudio(pcm, frames);
+#else
         if (fwrite(pcm, 1, size, dump) != (size_t)size) Sys_Error("Writing audio capture");
         written += size;
+#endif
         remaining -= frames;
     }
 }
@@ -248,6 +259,9 @@ void AudioFrame(void) {
 qboolean SNDDMA_Init(void) {
     const SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, 48000};
     if (!MIX_Init()) return qfalse;
+#ifdef __EMSCRIPTEN__
+    mixer = MIX_CreateMixer(&spec);
+#else
     if (audio_path) {
         mixer = MIX_CreateMixer(&spec);
         dump = NativeFOpen(audio_path, "wb");
@@ -257,6 +271,7 @@ qboolean SNDDMA_Init(void) {
     } else if (SDL_InitSubSystem(SDL_INIT_AUDIO)) {
         mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
     }
+#endif
     if (!mixer) {
         Com_Printf("No audio device: %s\n", SDL_GetError());
         MIX_Quit();
