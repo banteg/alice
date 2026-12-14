@@ -7,12 +7,51 @@ import os
 import re
 import subprocess
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from workspace import ROOT
+
 MEDIA = {"win-2011": "win-2011/bin", "disc-2000": "disc-2000"}
 STATUS = ROOT / "progress/status.json"
 MAPS = json.loads((ROOT / "progress/scope.json").read_text())["maps"]
+
+FAILURES = (
+    "ERROR:",
+    "FATAL:",
+    "Error while loading",
+    "Audio decode failed",
+    "Audio play failed",
+    "AddressSanitizer:",
+    "runtime error:",
+)
+
+
+def check_parser(description, output, binary):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--binary", type=Path, default=binary)
+    parser.add_argument("--edition", choices=MEDIA)
+    parser.add_argument("--out", type=Path, default=ROOT / "build" / output)
+    return parser
+
+
+def editions(args):
+    for edition in [args.edition] if args.edition else MEDIA:
+        out = args.out.resolve() / edition
+        out.mkdir(parents=True, exist_ok=True)
+        yield edition, ROOT / ".local/refs" / MEDIA[edition], out
+
+
+@contextmanager
+def temporary_profile(out=None):
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        yield Path(tmp)
+
+
+def check_errors(text, source):
+    for marker in FAILURES:
+        if marker in text:
+            raise ValueError(f"{marker} in {source}")
 
 
 def snapshots(log):
@@ -23,15 +62,9 @@ def snapshots(log):
     ]
 
 
-def check_run(log, frames):
+def check_run(log, frames, *, source="native log"):
     """Check the host lifecycle even when the session ends outside gameplay."""
-    errors = [
-        s
-        for s in log.splitlines()
-        if s.startswith(("ERROR:", "FATAL:", "AddressSanitizer:"))
-    ]
-    if errors:
-        raise ValueError(errors[0])
+    check_errors(log, source)
     if "NATIVE GL " not in log or "--- Common Initialization Complete ---" not in log:
         raise ValueError("Did not finish initialization")
     samples = snapshots(log)
@@ -44,8 +77,8 @@ def check_run(log, frames):
     return samples
 
 
-def check(log, name, frames):
-    samples = check_run(log, frames)
+def check(log, name, frames, *, source="native log"):
+    samples = check_run(log, frames, source=source)
     for row in samples[-2:]:
         if (row["client"], row["server"], row["valid"]) != ("8", "2", "1"):
             raise ValueError("Missing active client, running server or valid snapshot")
@@ -83,17 +116,15 @@ def record(edition, name, passed):
         os.replace(tmp, STATUS)
 
 
-def run(args, edition, name):
-    out = args.out / edition
-    out.mkdir(parents=True, exist_ok=True)
+def run(args, media, out, name):
     log = out / f"{name}.log"
     image = out / f"{name}.png"
     image.unlink(missing_ok=True)
-    with tempfile.TemporaryDirectory(dir=out) as profile, log.open("wb") as f:
+    with temporary_profile(out) as profile, log.open("wb") as f:
         cmd = [
             str(args.binary),
             "--data",
-            str(ROOT / ".local/refs" / MEDIA[edition]),
+            str(media),
             "--profile",
             profile,
             "--hidden",
@@ -131,27 +162,24 @@ def run(args, edition, name):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = check_parser(__doc__, "evidence", ROOT / "build/port/alice")
     p.add_argument("maps", nargs="*")
     p.add_argument("--all", action="store_true")
     p.add_argument(
         "--record", action="store_true", help="Update only the checked map observations"
     )
-    p.add_argument("--edition", choices=MEDIA)
     p.add_argument("--frames", type=int, default=120)
     p.add_argument("--size", default="800x600")
-    p.add_argument("--out", type=Path, default=ROOT / "build/evidence")
-    p.add_argument("--binary", type=Path, default=ROOT / "build/port/alice")
     p.add_argument("--timeout", type=int, default=120)
     args = p.parse_args()
     names = MAPS if args.all else args.maps or ["gvillage"]
     if set(names) - set(MAPS) or args.frames < 90 or (args.all and args.maps):
         p.error("Choose retail maps or --all and allow at least 90 frames.")
     failures = []
-    for edition in [args.edition] if args.edition else MEDIA:
+    for edition, media, out in editions(args):
         for name in names:
             try:
-                result = run(args, edition, name)
+                result = run(args, media, out, name)
                 passed = True
             except (ValueError, subprocess.TimeoutExpired) as e:
                 result = str(e)

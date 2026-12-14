@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from itertools import groupby
 from pathlib import Path
 
-from playtest import MEDIA, ROOT, snapshots
+from playtest import FAILURES, MEDIA, ROOT, snapshots
 from session import require
 
 BINARY = ROOT / "build/automation/alice"
@@ -82,18 +82,7 @@ class Game:
         if line is None:
             return None
         self.log.write(line)
-        if any(
-            s in line
-            for s in (
-                "FATAL:",
-                "ERROR:",
-                "AddressSanitizer:",
-                "runtime error:",
-                "Error while loading",
-                "Audio decode failed",
-                "Audio play failed",
-            )
-        ):
+        if any(marker in line for marker in FAILURES):
             raise ValueError(f"{line.strip()} in {self.log.name}")
         return line.rstrip("\r\n")
 

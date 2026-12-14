@@ -1,14 +1,11 @@
 """Exercise the retail save menu with mouse, gamepads and unsigned timestamps."""
 
-import argparse
 import re
 import struct
-import tempfile
 from datetime import UTC, datetime
-from pathlib import Path
 
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import (
     archive_sample,
     distance,
@@ -191,22 +188,16 @@ def controller_grid(binary, media, profile, out):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--out", type=Path, default=ROOT / "build/save-dates")
+    p = check_parser(__doc__, "save-dates", BINARY)
     args = p.parse_args()
-    for edition, path in MEDIA.items():
-        out = args.out / edition
-        out.mkdir(parents=True, exist_ok=True)
-        media = ROOT / ".local/refs" / path
-        with tempfile.TemporaryDirectory(dir=out) as tmp:
-            round_trip(args.binary, media, Path(tmp), out)
-        with tempfile.TemporaryDirectory(dir=out) as tmp:
-            quick_actions(args.binary, media, Path(tmp), out)
-        with tempfile.TemporaryDirectory(dir=out) as tmp:
-            controller_grid(args.binary, media, Path(tmp), out.resolve())
-        with tempfile.TemporaryDirectory(dir=out) as tmp:
-            profile = Path(tmp)
+    for edition, media, out in editions(args):
+        with temporary_profile(out) as profile:
+            round_trip(args.binary, media, profile, out)
+        with temporary_profile(out) as profile:
+            quick_actions(args.binary, media, profile, out)
+        with temporary_profile(out) as profile:
+            controller_grid(args.binary, media, profile, out)
+        with temporary_profile(out) as profile:
             saves = profile / "base/save"
             saves.mkdir(parents=True)
             (saves / "incomplete.ssv").write_bytes(b"incomplete")

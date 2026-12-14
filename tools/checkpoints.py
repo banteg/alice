@@ -1,13 +1,10 @@
 """Check native saves on retail maps, including a fresh process per restore."""
 
-import argparse
 import csv
 import struct
 import subprocess
-import tempfile
-from pathlib import Path
 
-from playtest import MAPS, MEDIA, ROOT
+from playtest import MAPS, MEDIA, ROOT, check_parser, temporary_profile
 from session import SCRIPTS, archive_sample, drive, require, save_header
 
 FIELDS = [
@@ -26,8 +23,7 @@ def exercise(binary, edition, name, out):
     folder = out / edition / name
     folder.mkdir(parents=True, exist_ok=True)
     media = ROOT / ".local/refs" / MEDIA[edition]
-    with tempfile.TemporaryDirectory(dir=folder) as tmp:
-        profile = Path(tmp)
+    with temporary_profile(folder) as profile:
         before, recording = drive(
             binary,
             media,
@@ -89,11 +85,8 @@ def exercise(binary, edition, name, out):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = check_parser(__doc__, "checkpoints", ROOT / "build/port/alice")
     p.add_argument("maps", nargs="*")
-    p.add_argument("--edition", choices=MEDIA)
-    p.add_argument("--binary", type=Path, default=ROOT / "build/port/alice")
-    p.add_argument("--out", type=Path, default=ROOT / "build/checkpoints")
     args = p.parse_args()
     names = args.maps or MAPS
     if set(names) - set(MAPS) or len(set(names)) != len(names):

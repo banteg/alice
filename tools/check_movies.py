@@ -1,15 +1,12 @@
 """Decode each retail RoQ to EOF and check the chunk count against the archive."""
 
-import argparse
 import math
 import re
 import struct
-import tempfile
-from pathlib import Path
 from zipfile import ZipFile
 
 from control import BINARY, drive
-from playtest import MEDIA, ROOT, snapshots
+from playtest import check_parser, editions, snapshots, temporary_profile
 from session import require
 
 MOVIES = ("ealogo", "roguelogo", "opening", "ending")
@@ -48,10 +45,10 @@ def play(binary, edition, out, name, expected, step):
     image = out / "movie.png"
     image.unlink(missing_ok=True)
     with (
-        tempfile.TemporaryDirectory(dir=out) as tmp,
+        temporary_profile(out) as profile,
         drive(
             edition,
-            Path(tmp),
+            profile,
             out,
             binary=binary,
             start=["+cinematic", name + ".roq"],
@@ -79,23 +76,14 @@ def play(binary, edition, out, name, expected, step):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--out", type=Path, default=ROOT / "build/movies")
+    p = check_parser(__doc__, "movies", BINARY)
     p.add_argument("--step", type=int, default=50, choices=range(1, 101), metavar="MS")
     args = p.parse_args()
-    for edition, folder in MEDIA.items():
-        with ZipFile(ROOT / ".local/refs" / folder / "base/pak3.pk3") as pack:
+    for edition, media, out in editions(args):
+        with ZipFile(media / "base/pak3.pk3") as pack:
             for name in MOVIES:
                 expected = contents(pack.read(f"video/{name}.roq"))
-                play(
-                    args.binary,
-                    edition,
-                    args.out.resolve() / edition / name,
-                    name,
-                    expected,
-                    args.step,
-                )
+                play(args.binary, edition, out / name, name, expected, args.step)
 
 
 if __name__ == "__main__":

@@ -1,13 +1,10 @@
 """Calibrate SDL motion from the Gamepad page, then change pads and relaunch."""
 
-import argparse
 import math
 import re
-import tempfile
-from pathlib import Path
 
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import SCRIPTS, drive, require, vector
 
 
@@ -215,15 +212,11 @@ def test(binary, media, profile, out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", type=Path, default=BINARY)
-    parser.add_argument("--out", type=Path, default=ROOT / "build/gyro")
-    args = parser.parse_args()
-    for edition, path in MEDIA.items():
-        out = args.out.resolve() / edition
-        out.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=out) as profile:
-            test(args.binary, ROOT / ".local/refs" / path, Path(profile), out)
+    p = check_parser(__doc__, "gyro", BINARY)
+    args = p.parse_args()
+    for edition, media, out in editions(args):
+        with temporary_profile(out) as profile:
+            test(args.binary, media, profile, out)
         print(
             f"PASS {edition} gyro calibration, motion, disconnects, device identity, opt-out and reset"
         )

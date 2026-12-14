@@ -1,13 +1,10 @@
 """Exercise GL multisample resolves, supersampling and logical-pixel readback."""
 
-import argparse
 import re
 import struct
-import tempfile
-from pathlib import Path
 
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import ROOT, check_parser, editions, temporary_profile
 from session import drive, require, save_files
 
 TARGET = re.compile(
@@ -22,8 +19,7 @@ MODES = ((1, 0), (2, 0), (2, 16), (1, 16), (1, 0), (1.5, 0), (1.5, 4))
 
 
 def exercise(binary, media, out, w, h, extensions=True):
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        profile = Path(tmp)
+    with temporary_profile(out) as profile:
         name = f"{w}x{h}" if extensions else "fallback"
         args = [
             "+set",
@@ -96,14 +92,9 @@ def exercise(binary, media, out, w, h, extensions=True):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--out", type=Path, default=ROOT / "build/antialias")
+    p = check_parser(__doc__, "antialias", BINARY)
     args = p.parse_args()
-    for edition, path in MEDIA.items():
-        out = args.out.resolve() / edition
-        out.mkdir(parents=True, exist_ok=True)
-        media = ROOT / ".local/refs" / path
+    for edition, media, out in editions(args):
         exercise(args.binary, media, out, 640, 480)
         exercise(args.binary, media, out, 641, 481)
         exercise(args.binary, media, out, 1366, 768)

@@ -1,13 +1,12 @@
 """Replay a completed input journal in the signed application without test hooks."""
 
 import argparse
-import tempfile
 from pathlib import Path
 
 import campaign_pad
 from campaign import check_slots, reopen, route, saves, validate
 from control import events
-from playtest import MEDIA, ROOT, check_run
+from playtest import MEDIA, ROOT, check_run, temporary_profile
 from session import drive, require
 from verify_install import audit_app
 
@@ -22,7 +21,9 @@ def records(text):
     ]
 
 
-def play(binary, edition, reference, out, restore, *, controller=False):
+def play(
+    binary, edition, reference, out, restore, *, controller=False, keep_audio=False
+):
     media = ROOT / ".local/refs" / MEDIA[edition]
     journal = reference / "input.txt"
     actions = list(events(journal))
@@ -52,8 +53,7 @@ def play(binary, edition, reference, out, restore, *, controller=False):
     }
     require(expected.keys() == wanted, "Incomplete automation log")
     out.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        profile = Path(tmp)
+    with temporary_profile(out) as profile:
         rows, text = drive(
             binary,
             media,
@@ -79,6 +79,9 @@ def play(binary, edition, reference, out, restore, *, controller=False):
         check_slots(profile, visits)
         if restore:
             reopen(binary, media, profile, out, text, visits)
+    # Keep failed runs available for diagnosis, including restore failures.
+    if not keep_audio:
+        (out / "campaign.wav").unlink()
     count = len(list(saves(visits)))
     finish = "gamepad to fortress2" if controller else "credits to main menu"
     print(
@@ -96,6 +99,11 @@ def main():
     p.add_argument("--out", type=Path, default=ROOT / "build/campaign-app")
     p.add_argument("--restore", action="store_true")
     p.add_argument(
+        "--keep-audio",
+        action="store_true",
+        help="Keep the validated campaign WAV on success",
+    )
+    p.add_argument(
         "--controller",
         action="store_true",
         help="Compare the gamepad route through three exits",
@@ -109,7 +117,15 @@ def main():
         if args.controller:
             out = out / "controller"
         reference = reference / ("controller" if args.controller else "easy")
-        play(binary, edition, reference, out, args.restore, controller=args.controller)
+        play(
+            binary,
+            edition,
+            reference,
+            out,
+            args.restore,
+            controller=args.controller,
+            keep_audio=args.keep_audio,
+        )
     audit_app(app)
 
 

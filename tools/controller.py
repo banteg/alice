@@ -1,13 +1,10 @@
 """Play the original menus and village with an SDL virtual gamepad."""
 
-import argparse
 import math
 import re
-import tempfile
-from pathlib import Path
 
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import (
     SCRIPTS,
     campaign,
@@ -334,25 +331,19 @@ def bindings(binary, media, profile, out):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--edition", choices=MEDIA)
-    p.add_argument("--out", type=Path, default=ROOT / "build/controller")
+    p = check_parser(__doc__, "controller", BINARY)
     args = p.parse_args()
-    for edition in [args.edition] if args.edition else MEDIA:
-        folder = args.out.resolve() / edition
-        folder.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=folder) as tmp:
-            media = ROOT / ".local/refs" / MEDIA[edition]
-            exercise(args.binary, media, Path(tmp), folder)
-            shortcut(args.binary, media, Path(tmp), folder)
-            pitch(args.binary, media, Path(tmp), folder)
-        with tempfile.TemporaryDirectory(dir=folder) as tmp:
-            travel(args.binary, media, Path(tmp), folder)
-        with tempfile.TemporaryDirectory(dir=folder) as tmp:
-            route = campaign(args.binary, media, Path(tmp), folder, controller=True)
-        with tempfile.TemporaryDirectory(dir=folder) as tmp:
-            bindings(args.binary, media, Path(tmp), folder)
+    for edition, media, out in editions(args):
+        with temporary_profile(out) as profile:
+            exercise(args.binary, media, profile, out)
+            shortcut(args.binary, media, profile, out)
+            pitch(args.binary, media, profile, out)
+        with temporary_profile(out) as profile:
+            travel(args.binary, media, profile, out)
+        with temporary_profile(out) as profile:
+            route = campaign(args.binary, media, profile, out, controller=True)
+        with temporary_profile(out) as profile:
+            bindings(args.binary, media, profile, out)
         print(f"PASS {edition} gamepad {route}", flush=True)
         print(
             f"PASS {edition} keyboard and gamepad remapping from Controls", flush=True

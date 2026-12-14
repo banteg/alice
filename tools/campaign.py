@@ -1,12 +1,9 @@
 """Test live input separately from an assisted sweep of campaign exits."""
 
-import argparse
 import csv
 import math
 import re
-import tempfile
 from itertools import pairwise
-from pathlib import Path
 from zipfile import ZipFile
 
 import campaign_pad
@@ -14,7 +11,15 @@ from campaign_ending import check_ending
 from campaign_route import level, route
 from chess_course import check_boards, path_nodes
 from control import BINARY, drive, events
-from playtest import MEDIA, ROOT, check, check_run, snapshots
+from playtest import (
+    MEDIA,
+    ROOT,
+    check,
+    check_parser,
+    check_run,
+    snapshots,
+    temporary_profile,
+)
 from scenes import check_water
 from session import SCRIPTS, archive_sample, require, save_files, save_header, vector
 from session import drive as replay
@@ -1113,8 +1118,7 @@ def run(args, edition, mode, difficulty=None):
     table = out / "visits.tsv"
     table.unlink(missing_ok=True)
     media = ROOT / ".local/refs" / MEDIA[edition]
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        profile = Path(tmp)
+    with temporary_profile(out) as profile:
         if mode == "input":
             legs = EASY if difficulty == "easy" else MEDIUM
             if args.controller:
@@ -1170,11 +1174,8 @@ def run(args, edition, mode, difficulty=None):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--edition", choices=MEDIA)
-    p.add_argument("--out", type=Path, default=ROOT / "build/campaign")
-    p.add_argument("--mode", choices=("input", "probe"))
+    p = check_parser(__doc__, "campaign", BINARY)
+    p.add_argument("--mode", choices=("input", "probe"), default="input")
     p.add_argument(
         "--controller",
         action="store_true",
@@ -1198,13 +1199,13 @@ def main():
             "--difficulty selects an input route and cannot be used with --mode probe"
         )
     for edition in [args.edition] if args.edition else MEDIA:
-        if args.mode != "probe":
+        if args.mode == "probe":
+            run(args, edition, "probe")
+        else:
             for difficulty in (
                 [args.difficulty] if args.difficulty else ("medium", "easy")
             ):
                 run(args, edition, "input", difficulty)
-        if args.mode != "input" and not args.difficulty:
-            run(args, edition, "probe")
 
 
 if __name__ == "__main__":

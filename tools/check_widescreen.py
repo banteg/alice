@@ -1,12 +1,9 @@
 """Compare real UI, movie, world, HUD and save captures at the same height."""
 
-import argparse
 import shutil
 import subprocess
-import tempfile
-from pathlib import Path
 
-from playtest import MEDIA, ROOT
+from playtest import ROOT, check_parser, editions, temporary_profile
 from session import SCRIPTS, drive, require, save_files
 
 # Compare with a fresh 4:3 run at each height to avoid scaling the references.
@@ -42,8 +39,7 @@ def capture(binary, media, out, w, h, *, commands=()):
     ]
     for name in (*CAPTURES.values(), "quicksave", "pause"):
         (out / f"{name}.png").unlink(missing_ok=True)
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        profile = Path(tmp)
+    with temporary_profile(out) as profile:
         path = profile / "clicks.txt"
         path.write_text("\n".join(script) + "\n")
         r, log = drive(
@@ -138,16 +134,11 @@ def compare(base, out, w, h):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--edition", choices=MEDIA)
-    p.add_argument("--binary", type=Path, default=ROOT / "build/port/alice")
-    p.add_argument("--out", type=Path, default=ROOT / "build/widescreen")
+    p = check_parser(__doc__, "widescreen", ROOT / "build/port/alice")
     args = p.parse_args()
     if not shutil.which("magick"):
         p.error("Install ImageMagick to compare the PNG captures.")
-    for edition in [args.edition] if args.edition else MEDIA:
-        media = ROOT / ".local/refs" / MEDIA[edition]
-        root = args.out.resolve() / edition
+    for edition, media, root in editions(args):
         for height, widths in SIZES.items():
             ref = 4 * height // 3
             base = root / f"{ref}x{height}"

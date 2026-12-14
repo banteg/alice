@@ -1,11 +1,7 @@
 """Type in the retail console, change its binding and test a fresh launch."""
 
-import argparse
-import tempfile
-from pathlib import Path
-
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import drive, require
 
 
@@ -19,8 +15,7 @@ def echoes(log):
 
 def check(binary, media, out):
     out.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        profile = Path(tmp)
+    with temporary_profile(out) as profile:
         rows, log = drive(
             binary, media, profile, out, "console", 195, ["+map", "gvillage"]
         )
@@ -79,12 +74,10 @@ def check(binary, media, out):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--out", type=Path, default=ROOT / "build/console")
+    p = check_parser(__doc__, "console", BINARY)
     args = p.parse_args()
-    for edition, path in MEDIA.items():
-        check(args.binary, ROOT / ".local/refs" / path, args.out.resolve() / edition)
+    for edition, media, out in editions(args):
+        check(args.binary, media, out)
         print(
             f"PASS {edition} — F2, repeat, backtick, text, movement and saved binding"
         )

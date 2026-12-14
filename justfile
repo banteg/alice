@@ -196,7 +196,7 @@ automation:
     cmake --build build/automation
     ctest --test-dir build/automation --output-on-failure
 
-# Test the playable route and the assisted exit sweep independently.
+# Play both input routes. Use --mode probe for the assisted exit sweep.
 campaign *args: automation
     uv run --frozen tools/campaign.py {{args}}
 

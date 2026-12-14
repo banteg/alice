@@ -1,14 +1,11 @@
 """Compare controller captions against the same frames with hints disabled."""
 
-import argparse
 import re
-import tempfile
-from pathlib import Path
 
 from check_diagram import check_diagrams
 from check_widescreen import pixels
 from control import BINARY
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import SCRIPTS, drive, require
 
 # Retain both clean and captioned captures. Changes must stay inside a small
@@ -49,11 +46,11 @@ def render(binary, media, out, size, enabled):
         lines.append(f"{n} capture {out / f'{n}.png'}")
     lines.sort(key=lambda line: int(line.split()[0]))
     script.write_text("\n".join(lines) + "\n")
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
+    with temporary_profile(out) as profile:
         rows, log = drive(
             binary,
             media,
-            Path(tmp),
+            profile,
             out,
             "prompts",
             790,
@@ -125,11 +122,11 @@ def layout(binary, media, out, switch):
         .replace("@DEVICE@", "attach-nintendo" if switch else "attach")
         .replace("@SWAP@", "-1" if switch else "1")
     )
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
+    with temporary_profile(out) as profile:
         rows, log = drive(
             binary,
             media,
-            Path(tmp),
+            profile,
             out,
             "layout",
             336,
@@ -232,11 +229,11 @@ def binding_labels(binary, media, out):
     lines += [f"{n} capture {out / f'{n}.png'}" for n in captures]
     lines.sort(key=lambda s: int(s.split()[0]))
     script.write_text("\n".join(lines) + "\n")
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
+    with temporary_profile(out) as profile:
         rows, log = drive(
             binary,
             media,
-            Path(tmp),
+            profile,
             out,
             "controls",
             535,
@@ -293,37 +290,16 @@ def binding_labels(binary, media, out):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--edition", choices=MEDIA)
-    p.add_argument("--out", type=Path, default=ROOT / "build/controller-prompts")
+    p = check_parser(__doc__, "controller-prompts", BINARY)
     args = p.parse_args()
-    for edition in [args.edition] if args.edition else MEDIA:
+    for edition, media, out in editions(args):
         size = "1280x720" if edition == "win-2011" else "640x480"
-        compare(
-            args.binary,
-            ROOT / ".local/refs" / MEDIA[edition],
-            args.out.resolve() / edition,
-            size,
-        )
+        compare(args.binary, media, out, size)
         if edition == "win-2011":
-            check_diagrams(
-                args.binary,
-                ROOT / ".local/refs" / MEDIA[edition],
-                args.out.resolve() / edition / "diagram",
-            )
+            check_diagrams(args.binary, media, out / "diagram")
         for device in ("generic", "switch"):
-            layout(
-                args.binary,
-                ROOT / ".local/refs" / MEDIA[edition],
-                args.out.resolve() / edition / device,
-                device == "switch",
-            )
-        binding_labels(
-            args.binary,
-            ROOT / ".local/refs" / MEDIA[edition],
-            args.out.resolve() / edition / "controls",
-        )
+            layout(args.binary, media, out / device, device == "switch")
+        binding_labels(args.binary, media, out / "controls")
         print(
             f"PASS {edition} Controls labels, assignment, clear and cancel across devices"
         )

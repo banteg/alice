@@ -1,13 +1,10 @@
 """Check the original pause button and Settings model on two display clocks."""
 
-import argparse
 import itertools
 import re
-import tempfile
-from pathlib import Path
 
 from control import BINARY, events
-from playtest import MEDIA, ROOT
+from playtest import check_parser, editions, temporary_profile
 from session import SCRIPTS, drive, require
 
 
@@ -82,23 +79,17 @@ def check_blinks(log, step):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=BINARY)
-    p.add_argument("--edition", choices=MEDIA)
-    p.add_argument("--out", type=Path, default=ROOT / "build/menu")
+    p = check_parser(__doc__, "menu", BINARY)
     args = p.parse_args()
-    for edition in [args.edition] if args.edition else MEDIA:
-        media = ROOT / ".local/refs" / MEDIA[edition]
-        out = args.out.resolve() / edition
-        out.mkdir(parents=True, exist_ok=True)
+    for edition, media, out in editions(args):
         for step, w, h in [(50, 640, 480), (50, 1280, 720), (20, 1280, 720)]:
-            with tempfile.TemporaryDirectory(dir=out) as tmp:
-                script = Path(tmp) / "clicks.txt"
+            with temporary_profile(out) as profile:
+                script = profile / "clicks.txt"
                 clicks(script, h, step)
                 rows, log = drive(
                     args.binary,
                     media,
-                    Path(tmp),
+                    profile,
                     out,
                     f"menu-{w}x{h}-{step}",
                     57000 // step,

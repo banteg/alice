@@ -1,14 +1,19 @@
 """Drive an unmodified retail profile through SDL and check native player snapshots."""
 
-import argparse
 import math
 import re
 import struct
 import subprocess
-import tempfile
-from pathlib import Path
 
-from playtest import MEDIA, ROOT, check, check_run, snapshots
+from playtest import (
+    ROOT,
+    check,
+    check_parser,
+    check_run,
+    editions,
+    snapshots,
+    temporary_profile,
+)
 from soundcheck import inspect_mix
 
 SCRIPTS = ROOT / "tests/port"
@@ -156,20 +161,10 @@ def drive(
             args, check=True, stdout=f, stderr=subprocess.STDOUT, timeout=timeout
         )
     text = log.read_text(errors="replace")
-    for marker in (
-        "ERROR:",
-        "FATAL:",
-        "Error while loading",
-        "Audio decode failed",
-        "Audio play failed",
-        "AddressSanitizer:",
-        "runtime error:",
-    ):
-        require(marker not in text, f"{marker} in {log}")
     if level is None:
-        samples = check_run(text, frames)
+        samples = check_run(text, frames, source=log)
     else:
-        check(text, level, frames)
+        check(text, level, frames, source=log)
         samples = snapshots(text)
     require(image.stat().st_size > 4096, f"Missing frame for {scene}")
     if voices:
@@ -445,23 +440,13 @@ SCENES = {"title": title, "session": session, "campaign": campaign}
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=ROOT / "build/port/alice")
-    p.add_argument("--edition", choices=MEDIA)
+    p = check_parser(__doc__, "sessions", ROOT / "build/port/alice")
     p.add_argument("--scene", choices=SCENES)
-    p.add_argument("--out", type=Path, default=ROOT / "build/sessions")
     args = p.parse_args()
-    for edition in [args.edition] if args.edition else MEDIA:
-        out = args.out.resolve() / edition
-        out.mkdir(parents=True, exist_ok=True)
+    for edition, media, out in editions(args):
         for name in [args.scene] if args.scene else SCENES:
-            with tempfile.TemporaryDirectory(dir=out) as profile:
-                result = SCENES[name](
-                    args.binary.resolve(),
-                    ROOT / ".local/refs" / MEDIA[edition],
-                    Path(profile),
-                    out,
-                )
+            with temporary_profile(out) as profile:
+                result = SCENES[name](args.binary.resolve(), media, profile, out)
                 print(f"PASS {edition} {result}", flush=True)
 
 

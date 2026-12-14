@@ -12,7 +12,7 @@ from itertools import zip_longest
 from pathlib import Path
 from zipfile import ZipFile
 
-from playtest import MAPS, MEDIA, ROOT, snapshots
+from playtest import MAPS, MEDIA, ROOT, check_errors, snapshots
 from session import require, vector
 
 SETS = {
@@ -67,17 +67,12 @@ def compare(text, name, packets):
         zip_longest([*packets, f"DEMO end {name}"], observed), start=1
     ):
         require(want == got, f"{name} packet {i}: expected {want}, got {got}")
+    check_errors(text, name)
     for marker in (
-        "FATAL:",
-        "ERROR:",
-        "AddressSanitizer:",
-        "runtime error:",
         "truncated",
         "Delta from invalid",
         "Delta frame too old",
         "Delta parseEntitiesNum too old",
-        "Audio decode failed",
-        "Audio play failed",
     ):
         require(marker not in text, f"{name}: {marker}")
     require(
