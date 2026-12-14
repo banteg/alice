@@ -29,6 +29,11 @@ button:hover, select { background: #ffffff0d; border-color: #d4c19c55 }
 button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
 button:disabled { opacity: .6; cursor: wait }
 #launcher { width: min(100%, 27rem); padding: 2rem; text-align: center }
+#recovery { width: min(100%, 30rem); padding: 2rem; text-align: center }
+#recovery h2 { margin: 0; font: normal 2.1rem/1.16 Georgia, serif }
+#recovery button { width: 100%; margin: .2rem 0 }
+#recovery p, #discard { color: var(--muted) }
+#recovery #recovery-status { color: var(--gold); min-height: 1.5em }
 #launcher img { display: block; margin: auto auto 1.3rem }
 h1 {
     font: normal clamp(5.5rem, 18vw, 7.5rem)/1 Georgia, serif;
@@ -101,6 +106,7 @@ footer {
 }
 footer button { color: #f5ead2 }
 #storage { margin-right: auto; color: var(--gold) }
+#retry:not([hidden]) ~ #keys { display: none }
 #buffering { color: var(--gold) }
 #buffering:not([hidden]) + #keys { display: none }
 #keys { margin-right: .6rem }

@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+import hashlib
 import re
 import tempfile
 from contextlib import contextmanager, nullcontext
@@ -9,6 +10,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from zipfile import ZipFile
 
 from localization import LANGUAGES
 from playtest import MEDIA, ROOT, check, check_run, editions
@@ -383,6 +385,99 @@ def launch(context, url, folder, year, out):
         return "pointer lock" if locked else "in-window mouse"
 
 
+def storage_recovery(context, url, folder, year, out):
+    """Only suppress writes in this worker. Restore from the real IndexedDB mount."""
+    slot = f"{year}/base/save/quicksave.sav"
+
+    def start(page):
+        select(page, url, folder / "base")
+        with page.expect_worker() as ready:
+            page.locator("#play").click()
+        page.locator('#screen[data-mode="menu"]').wait_for(timeout=STARTUP_MS)
+        return ready.value
+
+    def digest(worker):
+        return worker.evaluate(
+            """async name => {
+                const data = game.FS.readFile('/profiles/' + name);
+                const sum = await crypto.subtle.digest('SHA-256', data);
+                return Array.from(new Uint8Array(sum), b => b.toString(16).padStart(2, '0')).join('');
+            }""",
+            slot,
+        )
+
+    def guarded(page):
+        return page.evaluate(
+            """() => !dispatchEvent(new Event('beforeunload', {cancelable:true}))"""
+        )
+
+    with context.new_page() as page:
+        worker = start(page)
+        original = digest(worker)
+        page.locator("canvas").focus()
+        page.wait_for_timeout(550)
+        page.keyboard.press("F1", delay=100)
+        page.locator('#screen[data-mode="play"]').wait_for()
+        page.wait_for_timeout(600)
+        worker.evaluate("""() => {
+            self.realSync = sync;
+            sync = populate => populate ? realSync(true) : Promise.reject(Error('Test write failure'));
+        }""")
+        page.keyboard.press("F4", delay=100)
+        page.locator("#retry").wait_for()
+        changed = digest(worker)
+        require(
+            changed != original and guarded(page), "Failed write lost its dirty state"
+        )
+        page.locator("#quit").click()
+        page.locator("#recovery").wait_for()
+        require(guarded(page), "Unsaved quit allowed a silent reload")
+        require(
+            page.evaluate("""async () => (await navigator.locks.query()).held.some(
+                lock => lock.name === 'alice-profiles')"""),
+            "Recovery released the profile lock",
+        )
+        screenshot(page, out / "recovery.png")
+        page.locator("#retry-quit").click()
+        page.get_by_text("Still unable to save.", exact=False).wait_for()
+        with page.expect_download() as download:
+            page.locator("#export").click()
+        with ZipFile(download.value.path()) as archive:
+            require(archive.testzip() is None, "Save ZIP failed CRC validation")
+            require(
+                all(
+                    re.fullmatch(year + r"/base/save/[^/]+\.(sav|ssv|spv|tga)", n)
+                    for n in archive.namelist()
+                ),
+                "Export included unrelated files",
+            )
+            require(
+                hashlib.sha256(archive.read(slot)).hexdigest() == changed,
+                "Download did not contain the newer in-memory save",
+            )
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        page.locator("#discard").click()
+        require(
+            guarded(page) and digest(worker) == changed, "Cancelled discard lost data"
+        )
+        worker.evaluate("() => { sync = realSync; }")
+        page.locator("#retry-quit").click()
+        page.locator("#choose").wait_for()
+
+    with context.new_page() as page:
+        worker = start(page)
+        require(digest(worker) == changed, "Retry did not persist the new save")
+        worker.evaluate("() => { sync = () => Promise.reject(Error('Test discard')); }")
+        page.locator("#quit").click()
+        page.locator("#recovery").wait_for()
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.locator("#discard").click()
+        page.locator("#choose").wait_for()
+    print(
+        "  failed write · export · retry · cold restore · explicit discard", flush=True
+    )
+
+
 def invalid_media(browser, url):
     with tempfile.TemporaryDirectory() as tmp, browser.new_page() as page:
         folder = Path(tmp)
@@ -584,6 +679,8 @@ def main():
                 else:
                     playback(context, url, folder, year, out)
                     mouse = launch(context, url, folder, year, out)
+                    if folder:
+                        storage_recovery(context, url, folder, year, out)
                     if year == "2011" and folder:
                         languages(context, url, folder, out)
                 require(not unexpected, f"Unexpected requests: {unexpected[:5]}")

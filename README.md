@@ -29,6 +29,8 @@ Use **Fullscreen** below the game or Alt/Command-Enter to fill the screen. Press
 
 Use **Quit** to finish writing saves before closing the tab. The browser stores settings and saves separately for each edition. Keep the same browser profile, address and port to see them again. Clearing site data or ending a private browsing session removes them. Only one tab can play at a time.
 
+If browser storage fails, keep the tab open. Free some space and click **Retry save**. If quitting fails, you can retry or **Download saves** to keep a ZIP of the current edition’s save files. The download uses the native profile layout. Discarding changes closes the player and loses any progress since the last successful browser write.
+
 See [WebAssembly development](DEVELOPING.md#webassembly) for build details, browser checks and limitations. The [source provenance review](PROVENANCE.md) remains open.
 
 ## Play on macOS
