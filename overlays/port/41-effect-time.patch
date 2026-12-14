@@ -1,0 +1,35 @@
+Apply exponential growth over the actual elapsed time, including the age
+of a particle at birth. Keep the original emission and simulation schedules.
+Adapted from Wemino/Alice1-decomp b14a1ea, 10d103c and 6208a74.
+
+--- a/cgame/cg_commands.cpp
++++ b/cgame/cg_commands.cpp
+@@ -9,6 +9,7 @@
+ // are processed when the animation specifies it to.
+ 
+ #include "cg_commands.h"
++#include "effect_time.h"
+ #include "qfiles.h"
+ 
+ Container<int> cachedModelList;
+@@ -1684,8 +1685,8 @@
+ 	dtime *= 0.001;
+ 
+ 	// Do the scale animation
+-	if ( ftime && p->cgd.scaleRate )
+-		p->ent.scale += p->ent.scale * ( p->cgd.scaleRate * ftime );
++	if ( ftime && p->cgd.scaleRate && p->addedOnce )
++		p->ent.scale = AliceEffectScale( p->ent.scale, p->cgd.scaleRate, ftime );
+ 
+ 	if ( p->cgd.flags & T_SCALEUPDOWN ) {
+ 		p->ent.scale = p->cgd.scale * sin( ( fade ) * M_PI );
+@@ -4036,6 +4037,9 @@
+ 		else
+ 			p->aliveTime = 0;
+ 
++		if ( p->cgd.scaleRate && p->aliveTime )
++			p->ent.scale = AliceEffectScale( p->ent.scale, p->cgd.scaleRate, p->aliveTime * 0.001f );
++
+ 		// If animateonce is set, set the life = to the length of the anim
+ 		if ( ( m_spawnthing->cgd.flags & T_ANIMATEONCE ) && ( p->ent.anim > 0 ) ) {
+ 			p->cgd.life = cgi.Anim_Time( p->cgd.tikihandle, p->ent.anim ) * 1000.0;

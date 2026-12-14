@@ -222,6 +222,12 @@ The renderer [samples nearby light](native/port/lighting.h) when a model lies in
 
 `just rendering` checks the active filters and the original settings on both editions.
 
+### Particle timing
+
+The [client overlay](overlays/port/41-effect-time.patch) adapts the growth calculation from [Alice1-decomp](https://github.com/Wemino/Alice1-decomp/commit/b14a1ea15092a832cfbc5bc2ac4aa431cedfc85c). A particle starts at its authored size adjusted for its age at spawn. Later frames multiply that size by `exp(rate × elapsed seconds)`. The [effect_time test](native/port/effect_time_test.c) in `just port` checks one second of growth and shrinkage at seven frame rates from 20 to 240 fps.
+
+The port keeps the original emission schedule, physics stepping and lifetime selection. In a trial with broader changes, the easy input replay first differed in player position at tick 15,291 on `skool2` and missed the exit on both editions. Recheck the complete route before changing those together.
+
 ### Moving platforms and cinematic cameras
 
 The three sinking platforms in `tower2` stop at their 64-unit limit and move at most four units per physics step. An animated camera follows Alice’s origin tag even if all eight prop slots are occupied. `just scenes` tests both editions with a separate automation build. It places Alice on each platform, checks every step and verifies that all three switches lift the water by 256 units in five seconds each. It also compares two copies of the camera as she moves, one attached normally and one without a free slot.
