@@ -171,53 +171,121 @@ int AliceRepairLip(const char *name, byte *text, int size, float *duration,
     return count;
 }
 
-// The two PC editions share this exact script. Change the selected copy
-// before the game compiles it. Keep the same length and source line numbers.
-static void repairKnight(char *text) {
-    static const struct {
-        int line;
-        const char *from, *to;
-    } edits[] = {
-        {32, "knight_11_13_thread", "knight_11_10_thread"},
-        // From 2, both buttons point at missing functions.
-        {375, "knight_11_19_thread", "knight_11_10_thread"},
-        {376, "knight_11_4_thread", "knight_11_5_thread"},
-        // The second losing move already places the controls on 10 but
-        // duplicates the east move to 12. Send the piece west as well.
-        {771, "knight_11_13_thread", "knight_11_10_thread"},
-        {779, "\"e\", 12", "\"w\", 10"},
-        // From 16, show the same moves. South goes via 4 to exit 5.
-        {1055, "$kntrig_w", "$kntrig_s"},
-        {1056, "$kntrig_s.thread( \"knight_11_13", "$kntrig_w.thread( \"knight_11_10"},
-        // No west arrow is shown on 20 after arriving from 24.
-        {1366, "$kntrig_w.triggerable();", ""},
-        {1482, "knight_26_22_thread", "knight_26_18_thread"},
-    };
-    char *sites[SDL_arraysize(edits)];
-    int line = 1;
-    for (size_t i = 0; i < SDL_arraysize(edits); ++i) {
-        while (line < edits[i].line) {
-            text = strchr(text, '\n');
-            if (!text) return;
-            ++text;
+// Apply edits to the selected script before compilation. Keep source line
+// numbers stable for diagnostics and leave saved programs alone.
+typedef struct {
+    int line;
+    const char *from, *to;
+} ScriptEdit;
+
+static const ScriptEdit knight[] = {
+    {32, "knight_11_13_thread", "knight_11_10_thread"},
+    // From 2, both buttons point at missing functions.
+    {375, "knight_11_19_thread", "knight_11_10_thread"},
+    {376, "knight_11_4_thread", "knight_11_5_thread"},
+    // The second losing move already places the controls on 10 but
+    // duplicates the east move to 12. Send the piece west as well.
+    {771, "knight_11_13_thread", "knight_11_10_thread"},
+    {779, "\"e\", 12", "\"w\", 10"},
+    // From 16, show the same moves. South goes via 4 to exit 5.
+    {1055, "knight_11_5_thread", "knight_11_10_thread"},
+    {1056, "knight_11_13_thread", "knight_11_5_thread"},
+    // No west arrow is shown on 20 after arriving from 24.
+    {1366, "$kntrig_w.triggerable();", ""},
+    {1482, "knight_26_22_thread", "knight_26_18_thread"},
+};
+
+#define BRIDGE_EXIT(line) {line, "releaseplayer();", \
+    "releaseplayer(); $player.allow_cheshire(1); restoremusicvolume(2);"}
+static const ScriptEdit garden2[] = {
+    BRIDGE_EXIT(291), BRIDGE_EXIT(355), BRIDGE_EXIT(418),
+};
+
+static const ScriptEdit garden3[] = {
+    {371, "trigger( \"$ice_quake1\" );", "$t71.open( $player ); trigger( \"$ice_quake1\" );"},
+};
+
+// The German recording has its own script with an extra line before the skip.
+#define FORTRESS_EXIT(line) \
+    {273, "trigger( \"$end_spawn1\" );", "skipthread(\"Null\"); trigger( \"$end_spawn1\" );"}, \
+    {line, "Fortress1_End2();", "$drawbridge.stoploopsound(); Fortress1_End2();"}
+static const ScriptEdit fortress[] = {FORTRESS_EXIT(534)};
+static const ScriptEdit fortressDE[] = {FORTRESS_EXIT(535)};
+
+static const ScriptEdit funhouse[] = {
+    // An early skip can run before the actors move into place.
+    {240, "level_ai( 0 );",
+          "$dee_actor1_spawned.remove(); $dum_actor1_spawned.remove(); "
+          "$fakeplayer.warpto( \"$alice_pos2\" ); $hatter_actor1.show(); level_ai( 0 );"},
+    {286, "$dee_spawned", "$dee_actor1_spawned"},
+    {287, "$dum_spawned", "$dum_actor1_spawned"},
+    {345, "$alice_watch1.follow", "skipthread(\"Null\"); $alice_watch1.follow"},
+};
+
+typedef struct {
+    const char *path;
+    FileId file;
+    const ScriptEdit *edits;
+    size_t count;
+} Script;
+
+#define SCRIPT(name, size, crc, edits) \
+    {"maps/cinematics/" name ".scr", {size, crc}, edits, SDL_arraysize(edits)}
+static const Script scripts[] = {
+    SCRIPT("knight_puzzle", 40946, 0x01e99d3e, knight),
+    SCRIPT("garden2_cinematics", 20148, 0xe720d976, garden2),
+    SCRIPT("garden3_cinematics", 10847, 0x3becfa5c, garden3),
+    SCRIPT("fortress1_cinematics", 14697, 0x3817af27, fortress),
+    SCRIPT("fortress1_cinematics", 14767, 0xcb0284da, fortressDE),
+    SCRIPT("funhouse_cinematics", 21347, 0x19f3f661, funhouse),
+};
+
+static int repairScript(const Script *script, void **buffer) {
+    int size = script->file.size;
+    for (size_t i = 0; i < script->count; ++i) {
+        const ScriptEdit *edit = &script->edits[i];
+        size += (int)strlen(edit->to) - (int)strlen(edit->from);
+    }
+
+    const char *src = *buffer, *line = src;
+    char *copy = Hunk_AllocateTempMemory(size + 1), *out = copy;
+    int number = 1;
+    for (size_t i = 0; i < script->count; ++i) {
+        const ScriptEdit *edit = &script->edits[i];
+        while (number < edit->line) {
+            line = strchr(line, '\n');
+            if (!line) goto unchanged;
             ++line;
+            ++number;
         }
-        sites[i] = strstr(text, edits[i].from);
-        if (!sites[i] || sites[i] >= text + strcspn(text, "\r\n") ||
-            strlen(edits[i].to) > strlen(edits[i].from)) return;
+        const char *at = strstr(line, edit->from);
+        if (!at || at < src || at + strlen(edit->from) > line + strcspn(line, "\r\n"))
+            goto unchanged;
+        memcpy(out, src, at - src);
+        out += at - src;
+        memcpy(out, edit->to, strlen(edit->to));
+        out += strlen(edit->to);
+        src = at + strlen(edit->from);
     }
-    for (size_t i = 0; i < SDL_arraysize(edits); ++i) {
-        memset(sites[i], ' ', strlen(edits[i].from));
-        memcpy(sites[i], edits[i].to, strlen(edits[i].to));
-    }
+    memcpy(out, src, size + 1 - (out - copy));
+    // Replace the allocation, preserving the one outstanding FS_FreeFile.
+    Hunk_FreeTempMemory(*buffer);
+    *buffer = copy;
+    return size;
+
+unchanged:
+    Hunk_FreeTempMemory(copy);
+    return script->file.size;
 }
 
 int AliceReadGameFile(const char *path, void **buffer, qboolean quiet) {
     int size = FS_ReadFileEx(path, buffer, quiet);
-    static const FileId knight = {40946, 0x01e99d3e};
-    if (buffer && size == knight.size &&
-        !Q_stricmp(path, "maps/cinematics/knight_puzzle.scr") &&
-        !Cvar_VariableIntegerValue("com_retailData") && matches(*buffer, size, knight))
-        repairKnight(*buffer);
+    if (!buffer || size < 0 || Cvar_VariableIntegerValue("com_retailData")) return size;
+    for (size_t i = 0; i < SDL_arraysize(scripts); ++i) {
+        const Script *script = &scripts[i];
+        if (size == script->file.size && !Q_stricmp(path, script->path) &&
+            matches(*buffer, size, script->file))
+            return repairScript(script, buffer);
+    }
     return size;
 }

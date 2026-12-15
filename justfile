@@ -256,6 +256,10 @@ dialogue *args: automation
 knight *args: automation
     uv run --frozen tools/knight.py {{args}}
 
+# Check scene exits after watching or skipping the original cutscenes.
+scene-exits *args: automation
+    uv run --frozen tools/scene_exits.py {{args}}
+
 # Read the original and updated character skins through the native filesystem.
 remaster *args: automation
     uv run --frozen tools/remaster.py {{args}}

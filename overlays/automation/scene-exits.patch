@@ -1,0 +1,25 @@
+Expose player state and a few scene targets to the optional cutscene tests.
+
+--- a/fgame/player.cpp
++++ b/fgame/player.cpp
+@@ -6602,6 +6602,20 @@
+ 	// Copy music volume and fade time to player state
+ 	client->ps.music_volume = music_current_volume;
+ 	client->ps.music_volume_fade_time = music_volume_fade_time;
++
++    static cvar_t *trace = gi.cvar("test_scene_exits", "0", 0);
++    if (trace->integer) {
++        printf("SCENE %d %d %d %d %.3f %s\n", level.inttime, level.cinematic,
++               level.playerfrozen, allow_cat_help, music_current_volume, world->skipthread.c_str());
++        const char *targets[] = {"drawbridge", "t71", "fakeplayer", "hatter_actor1", NULL};
++        for (int i = 0; targets[i]; ++i) {
++            TargetList *list = world->GetTargetList(targets[i], qfalse);
++            Entity *e = list ? list->GetNextEntity(NULL) : NULL;
++            if (e)
++                printf("MARK %d %s %d %d %.1f %.1f %.1f\n", level.inttime, targets[i],
++                       e->hidden(), e->edict->s.loopSound, e->origin.x, e->origin.y, e->origin.z);
++        }
++    }
+ }
+ 
+ void Player::SetReverb( int type, float level ) {

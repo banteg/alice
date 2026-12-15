@@ -86,9 +86,11 @@ Alice loads the selected stock pack from `base/loc`, then any additional PK3 fil
 
 ### Game data corrections
 
-Alice corrects missing or mismatched dialogue timing for the English Cheshire Cat, the Spanish Caterpillar and the Queen in German, French and Spanish. It also fixes misdirected and unresponsive arrows on the Pale Realm knight board. Saves made inside that level keep the script they started with. Enter the level from an earlier save to pick up the corrected arrows.
+Alice corrects missing or mismatched dialogue timing for the English Cheshire Cat, the Spanish Caterpillar and the Queen in German, French and Spanish.
 
-The port checks the selected files before making changes in memory. Use `+set com_retailData 1` at launch to keep the original behavior.
+The Pale Realm knight board has working directional arrows. In the Garden, the Cat and music return after the bridges collapse and the exit opens when the ice breaks. Skipping the Fortress drawbridge scene stops its sound. Skipping the Funhouse ending keeps Alice in the shot as the floor gives way.
+
+The port checks the selected files before making changes in memory. Use `+set com_retailData 1` at launch to keep the original behavior. A save keeps the scripts it started with. To pick up a script fix, enter the affected level from an earlier save.
 
 ### Advanced and gamepad settings
 

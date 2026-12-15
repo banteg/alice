@@ -178,6 +178,7 @@ def drive(
     step=50,
     draw_every=None,
     default_input=False,
+    language=None,
 ):
     """Use a dedicated profile, hidden window, offline audio and fixed input clock."""
     out = Path(out).resolve()
@@ -199,6 +200,8 @@ def drive(
     ]
     if draw_every is not None:
         args += ["--draw-every", str(draw_every)]
+    if language is not None:
+        args += ["--language", language]
     settings = [
         "+set",
         "r_mode",
