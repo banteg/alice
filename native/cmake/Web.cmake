@@ -35,7 +35,7 @@ target_link_options(alice PRIVATE
     -sEXPORTED_RUNTIME_METHODS=FS,WORKERFS,IDBFS,callMain,ccall,GL -lworkerfs.js -lidbfs.js
     $<$<CONFIG:Debug>:-sASSERTIONS=1>)
 
-foreach(file IN ITEMS index.html style.css media.js player.js worker.js saves.js stream.js fetch-media.js)
+foreach(file IN ITEMS index.html style.css media.js movie.js player.js worker.js saves.js stream.js fetch-media.js)
   configure_file("web/site/${file}" "${site}/${file}" COPYONLY)
 endforeach()
 configure_file(macos/Alice.svg "${site}/Alice.svg" COPYONLY)

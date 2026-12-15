@@ -34,11 +34,18 @@ The first two commands work without retail data. The [browser checks](../tools/w
 
 ## Local web bundle
 
-After `just stream-pack`, run `just web-bundle` to create `build/Alice-Web.zip` from the local objects. The [packager](../tools/web_bundle.py) checks their sizes and SHA-256 hashes and joins them in the order listed for each file. No R2 account or running server is needed to package the bundle.
+After `just stream-pack`, choose a local ZIP. The [packager](../tools/web_bundle.py) checks the size and SHA-256 of every source object. Both options work offline without R2.
 
-Drop the 405.97 MiB ZIP or its extracted `Alice-Web` folder onto the web player. The ZIP uses stored entries so the player can mount slices of the file and use its normal read cache. Keep the original ZIP if you want to open it directly. Repacking it with compression changes the layout. Keep the extracted folder separate from desktop installations. It uses WebP and Opus, and its 33 music tracks live outside the PK3 files.
+| Command | Output | Size | Movies | Music |
+| --- | --- | ---: | --- | --- |
+| `just web-bundle` | `build/Alice-Web.zip` | 405.97 MiB | Original RoQ | Original MP3 |
+| `just web-compact` | `build/Alice-Web-Compact.zip` | 298.33 MiB | AV1 | Stereo Opus at 96 kbit/s |
 
-Run `just web-check --bundle build/Alice-Web.zip` or pass the extracted folder. The check opens a bundle autosave with the reference installation and a reference quicksave with the bundle. Add `--campaign` to replay the full Easy journal from the selected source.
+The [compact encoder](../tools/compact.py) also requires FFmpeg with SVT-AV1 and libopus. The smaller ZIP trades some quality for space. It keeps all four movies at 512 × 256 and 30 fps, all 33 music tracks and all textures. It uses lossy WebP at quality 98 for 808 opaque scenery textures where the result is smaller and passes a 40 dB RGB PSNR threshold. Interface, character and transparent textures retain the original bundle's encoding. Sizes and counts are from the English reference build.
+
+Drop either ZIP or its extracted folder onto the web player. Stored entries let the player read slices without unpacking. Recompressing the ZIP changes that layout. Keep each extracted folder separate from other bundles and desktop installations. Both versions share the browser's 2011 save profile.
+
+Run `just web-check --bundle build/Alice-Web-Compact.zip` or pass the original bundle or an extracted folder. The check opens a bundle autosave with the reference installation and a reference quicksave with the bundle. Add `--campaign` to replay the full Easy journal. For a separate check of all four compact movies, use `--compact-movies` with the compact bundle. The test compares frame counts against the retail RoQs and checks cinematic audio and exit.
 
 ## Transfer sizes
 
@@ -72,7 +79,7 @@ Run `just stream-video` with FFmpeg built with libx264, libvpx and SVT-AV1. The 
 | VP9, cpu-used 3 CRF 24 | 39.77 MiB | 24.09 MiB | 0.9783 | 0.9750 |
 | AV1, preset 5 CRF 24 | 20.80 MiB | 13.06 MiB | 0.9752 | 0.9706 |
 
-AV1 saved the most bytes at these settings. H.264 retained slightly higher measured similarity for the longer movies. This compares specific encodes at different quality levels. Browser decoding performance and power consumption remain unmeasured. The player keeps RoQ on demand to preserve the existing movie clock, frame delivery, skip behavior and audio sync. A new video decoder would need to pass those checks before switching.
+AV1 saved the most bytes at these settings. H.264 retained slightly higher measured similarity for the longer movies. This compares specific encodes at different quality levels. The stream, original web ZIP and retail folders keep RoQ. The compact ZIP uses IVF packets with the same AV1 settings. The game still controls timing, audio and skipping. Its worker tries WebCodecs first and loads a separate libaom Wasm decoder if AV1 is unavailable or decoding fails.
 
 ## Connect a private bucket
 

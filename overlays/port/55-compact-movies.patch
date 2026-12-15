@@ -1,0 +1,59 @@
+Use the same clock and lifecycle for local AV1 movies and retail RoQ.
+
+--- a/qcommon/cl_cin.c
++++ b/qcommon/cl_cin.c
+@@ -39,4 +39,5 @@
+ typedef struct {
+ 	int					status;
++    qboolean ivf;
+ 	byte				file[65536 + 8];
+ 	byte				*buf;
+@@ -999,4 +1000,7 @@
+ 
+ #include "roq.inc"
++#ifdef __EMSCRIPTEN__
++#include "movie.inc"
++#endif
+ 
+ static void RoQInterrupt( byte *framedata ) {
+@@ -1137,4 +1141,7 @@
+ 	}
+ 
++#ifdef __EMSCRIPTEN__
++    if (cin->ivf) EndMovie();
++#endif
+ 	Com_DPrintf( "finished cinematic\n" );
+ 	cin->status = FMV_IDLE;
+@@ -1188,4 +1195,8 @@
+ 
+ 	cin->tfps = 1 + (int64_t)(Com_Milliseconds() - cin->startTime) * cin->roqFPS / 1000;
++#ifdef __EMSCRIPTEN__
++    if (cin->ivf) RunIVF();
++    else
++#endif
+ 	while ( cin->tfps > cin->numQuads && cin->status == FMV_PLAY ) {
+ 		RoQInterrupt( cin->file );
+@@ -1237,7 +1248,13 @@
+ 	FS_Read( cin->file, 16, cin->iFile );
+ 	RoQID = (unsigned short)( cin->file[0] ) + (unsigned short)( cin->file[1] ) * 256;
+-	if ( RoQID == 0x1084 ) {
+-		RoQ_init();
+-		if ( !ReadRoQChunk() ) { RoQShutdown(); return; }
++#ifdef __EMSCRIPTEN__
++    cin->ivf = !memcmp(cin->file, "DKIF", 4);
++    if (cin->ivf) BeginIVF();
++#endif
++    if (RoQID == 0x1084 || cin->ivf) {
++        if (!cin->ivf) {
++            RoQ_init();
++            if (!ReadRoQChunk()) { RoQShutdown(); return; }
++        }
+ 		Sys_BeginStreamedFile( cin->iFile, 0x10000 );
+ 		cin->status = FMV_PLAY;
+@@ -1252,5 +1269,5 @@
+ 		do {
+ 			SCR_RunCinematic();
+-		} while ( !cin->buf && cin->status == FMV_PLAY ); // wait for first frame (load codebook and sound)
++		} while ( !cin->ivf && !cin->buf && cin->status == FMV_PLAY ); // wait for first frame (load codebook and sound)
+ 		if ( s_soundStarted && !S_MILES_Play_LoadedMP3( 0 ) ) {
+ 			Com_Printf( "ERROR: Could not play preloaded MP3.\n" );

@@ -3,6 +3,7 @@
 import argparse
 import base64
 import hashlib
+import math
 import re
 import tempfile
 from contextlib import contextmanager, nullcontext
@@ -12,6 +13,7 @@ from pathlib import Path
 from threading import Thread
 from zipfile import ZipFile
 
+from check_movies import MOVIES, contents
 from localization import LANGUAGES
 from playtest import MEDIA, ROOT, check, check_run, editions
 from playwright.sync_api import sync_playwright
@@ -119,6 +121,34 @@ def replay(
     ):
         rows[label] = rows[int(frame)]
     return rows, text
+
+
+def compact_movies(context, url, folder, retail, out):
+    with ZipFile(retail / "base/pak3.pk3") as pack:
+        for name in MOVIES:
+            count, fps, _ = contents(pack.read(f"video/{name}.roq"))
+            duration = math.ceil(count * 1000 / (fps * 50))
+            image = out / f"{name}.png"
+            rows, log = replay(
+                context,
+                url,
+                folder,
+                out / f"{name}.log",
+                f"{duration // 2} capture /movie.png\n",
+                duration + 30,
+                args=["+cinematic", name + ".roq"],
+                files={"/movie.png": image},
+            )
+            backend = re.search(rf"AV1 (WebCodecs|Wasm) {count} of {count}\b", log)
+            require(
+                backend
+                and rows[duration // 2]["client"] == "9"
+                and rows[duration + 30]["client"] != "9"
+                and image.stat().st_size > 4096
+                and re.search(r"^NATIVE audio .*cinematic=1 ", log, re.MULTILINE),
+                f"{name}: expected {count} frames with soundtrack and normal exit",
+            )
+            print(f"PASS {name} · {count} frames via {backend[1]}", flush=True)
 
 
 def languages(context, url, folder, out):
@@ -676,7 +706,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--edition", choices=MEDIA)
     parser.add_argument(
-        "--bundle", type=Path, help="local Alice-Web.zip or its extracted folder"
+        "--bundle", type=Path, help="local web ZIP or its extracted folder"
+    )
+    parser.add_argument(
+        "--compact-movies",
+        action="store_true",
+        help="check every compact movie against retail frame counts",
     )
     parser.add_argument(
         "--stream-port", type=int, help="use local Wrangler instead of retail folders"
@@ -700,6 +735,8 @@ def main():
     parser.add_argument("--site", type=Path, default=ROOT / "build/wasm/site")
     parser.add_argument("--out", type=Path, default=ROOT / "build/web-results")
     args = parser.parse_args()
+    if args.compact_movies and (not args.bundle or args.campaign):
+        parser.error("--compact-movies requires a compact --bundle without --campaign")
     if args.bundle:
         if args.edition == "disc-2000" or args.stream_port or args.trace:
             parser.error(
@@ -766,7 +803,9 @@ def main():
 
                 context.on("request", check_request)
                 context.on("weberror", lambda e, dest=errors: dest.append(str(e.error)))
-                if args.campaign:
+                if args.compact_movies:
+                    compact_movies(context, url, folder, retail, out)
+                elif args.campaign:
                     campaign(
                         context, url, folder, edition, out, args.campaign, args.trace
                     )
@@ -781,7 +820,7 @@ def main():
                         languages(context, url, folder, out)
                 require(not unexpected, f"Unexpected requests: {unexpected[:5]}")
                 require(not errors, str(errors))
-                if not args.campaign:
+                if not args.campaign and not args.compact_movies:
                     print(
                         f"PASS {edition} · replay, sound, saves, {mouse}, live input and quit",
                         flush=True,

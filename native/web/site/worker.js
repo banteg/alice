@@ -84,9 +84,11 @@ async function initialize({canvas, blobs, streaming = false}) {
     if (!self.FileReaderSync || !self.requestAnimationFrame)
         throw Error('This browser cannot run the game in a worker. Try desktop Chrome.');
     // The local web bundle uses the same codecs, but stays on WORKERFS.
-    const packed = streaming || blobs.some(b => b.name === 'base/alice-web-v1.txt');
+    const compact = blobs?.some(b => b.name === 'base/alice-web-v2.txt');
+    const packed = streaming || compact || blobs.some(b => b.name === 'base/alice-web-v1.txt');
+    if (compact) importScripts('movie.js');
     game = await Alice({
-        canvas, streaming: packed,
+        canvas, streaming: packed, openMovie: compact ? await moviePlayer() : null,
         print: line => {
             console.log(line);
             // Start the first map only once New Game starts the opening.

@@ -145,3 +145,39 @@ test('the filesystem reads across uneven chunk boundaries and respects EOF', asy
     assert.equal(output[0], 10);
     assert.deepEqual(requests, [0, 1, 2]);
 });
+
+test('local bundles require one version and its complete track set', () => {
+    const ctx = vm.createContext({});
+    vm.runInContext(readFileSync(join(__dirname, '../../native/web/site/media.js'), 'utf8'), ctx);
+    const files = packs.map(s => ({path: 'pak' + s + '.pk3'}));
+    const markers = [1, 2].map(v => ({path: 'alice-web-v' + v + '.txt'}));
+    const tracks = ext => Array.from({length: 33}, (_, i) => ({path: 'music/' + (i + 1) + ext}));
+    assert.throws(() => ctx.filterMedia([...files, ...markers]), /separate/);
+    for (const [i, ext] of ['.mp3', '.opus'].entries()) {
+        const paths = [...files, markers[i], ...tracks(ext)];
+        assert.equal(ctx.filterMedia(paths).length, paths.length);
+        assert.throws(() => ctx.filterMedia(paths.slice(0, -1)), /Incomplete/);
+        assert.throws(() => ctx.filterMedia([...paths, markers[i]]), /same name/);
+    }
+});
+
+test('compact movies require a complete 30 fps AV1 packet sequence', () => {
+    const ctx = vm.createContext({});
+    vm.runInContext(readFileSync(join(__dirname, '../../native/web/site/movie.js'), 'utf8'), ctx);
+    const movie = Buffer.alloc(45);
+    movie.write('DKIF');
+    movie.writeUInt16LE(32, 6);
+    movie.write('AV01', 8);
+    movie.writeUInt16LE(512, 12);
+    movie.writeUInt16LE(256, 14);
+    movie.writeUInt32LE(30, 16);
+    for (const offset of [20, 24, 32]) movie.writeUInt32LE(1, offset);
+    movie[44] = 123;
+    assert.deepEqual([...ctx.moviePackets(movie)[0]], [123]);
+    assert.throws(() => ctx.moviePackets(movie.subarray(0, 44)), /packet/);
+    assert.throws(() => ctx.moviePackets(Buffer.concat([movie, data])), /Unexpected/);
+    movie[36] = 1;
+    assert.throws(() => ctx.moviePackets(movie), /timestamp/);
+    movie[16] = 60;
+    assert.throws(() => ctx.moviePackets(movie), /Unsupported/);
+});
