@@ -248,6 +248,10 @@ fullscreen-app *args: app
 localization *args: automation
     uv run --frozen tools/localization.py {{args}}
 
+# Compare dialogue cues with the active recording and check custom file priority.
+dialogue *args: automation
+    uv run --frozen tools/dialogue.py {{args}}
+
 # Read the original and updated character skins through the native filesystem.
 remaster *args: automation
     uv run --frozen tools/remaster.py {{args}}

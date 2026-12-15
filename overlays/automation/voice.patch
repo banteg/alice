@@ -1,0 +1,56 @@
+Report the script cue times and selected lip data for the dialogue tests.
+
+--- a/fgame/actor.cpp
++++ b/fgame/actor.cpp
+@@ -8774,6 +8774,7 @@
+ 
+ 		dialog_amplitudes = gi.SoundAmplitudes( dialog_name, &number_of_amplitudes );
+ 		dialog_length = gi.SoundLength( dialog_name );
++        printf("DIALOG %d %s %.6f %d\n", level.inttime, dialog_name, dialog_length, number_of_amplitudes);
+ 
+ 		dialogText.PrintDialogText( dialog_name, dialog_length );
+ 
+--- a/fgame/entity.cpp
++++ b/fgame/entity.cpp
+@@ -3041,6 +3041,8 @@
+ }
+ 
+ void Entity::Sound( str sound_name, int channel, float volume, float min_dist, Vector *sound_origin ) {
++    if (strstr(sound_name.c_str(), "cheshire_cat/disappear.wav"))
++        printf("DISAPPEAR %d\n", level.inttime);
+ 	const char *name = NULL;
+ 	vec3_t      org;
+ 	str         random_alias;
+--- a/qcommon/files.c
++++ b/qcommon/files.c
+@@ -1590,6 +1590,14 @@
+ }
+ 
+ 
++static void FS_LipInfo_f(void) {
++    const char *name = Cmd_Argv(1);
++    int count = 0;
++    const byte *samples = get_lip_amplitudes(name, &count);
++    printf("LIP %s %.6f %d %08x\n", name, get_lip_length(name), count,
++           samples ? SDL_crc32(0, samples, count) : 0);
++}
++
+ static int paksort( const void *a, const void *b ) {
+ 	char	*aa, *bb;
+ 
+@@ -1661,6 +1669,7 @@
+ 	Cmd_RemoveCommand( "dir" );
+ 	
+ 	Cmd_RemoveCommand( "touchFile" );
++    Cmd_RemoveCommand("lipInfo");
+ }
+ 
+ /*
+@@ -1708,6 +1717,7 @@
+ 	Cmd_AddCommand ("dir", FS_Dir_f );
+ 	
+ 	Cmd_AddCommand ("touchFile", FS_TouchFile_f );
++    Cmd_AddCommand("lipInfo", FS_LipInfo_f);
+ 
+ 	// print the current search paths
+ 	FS_Path_f();

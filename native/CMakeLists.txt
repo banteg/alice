@@ -47,7 +47,7 @@ target_compile_definitions(game PRIVATE GAME_DLL)
 target_compile_definitions(client PRIVATE CGAME_DLL)
 
 include(cmake/Dependencies.cmake)
-add_library(engine OBJECT ${engine_sources} port/math.c port/random.c)
+add_library(engine OBJECT ${engine_sources} port/math.c port/random.c port/retail.c)
 recovered(engine)
 target_link_libraries(engine PUBLIC SDL3::SDL3)
 add_executable(alice port/main.c port/replay.c port/video_common.c port/system.c port/disk.c port/save_slot.c

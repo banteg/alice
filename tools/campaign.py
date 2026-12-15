@@ -23,9 +23,10 @@ from scenes import check_water
 from session import SCRIPTS, archive_sample, require, save_files, save_header, vector
 from session import drive as replay
 
-# This journal was played at 20 fps before Will recovery was decoupled from
-# input. Changing when Will runs out changes the automatic toy switch in skool2.
-EASY_SETTINGS = ["+set", "g_will20fps", "1"]
+# Match the data and timing of the archived Easy inputs. Will affects the
+# automatic toy switch in skool2. The Cat's extra animation in hatter1 changes
+# the sequence of random draws shared by actors later in the level.
+EASY_SETTINGS = ["+set", "g_will20fps", "1", "+set", "com_retailData", "1"]
 MEDIUM = ("village-exit.txt", "pandemonium-exit.txt", "fortress1-exit.txt")
 EASY = (
     *MEDIUM,
