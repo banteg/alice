@@ -1,0 +1,51 @@
+Close matched face edges at model load. Preserve the original planes,
+texture and lightmap samples, and all collision data.
+
+--- a/renderer/tr_init.c
++++ b/renderer/tr_init.c
+@@ -99,6 +99,7 @@
+ 
+ cvar_t	*r_subdivisions;
+ cvar_t	*r_stitchCurves;
++cvar_t	*r_weldFaces;
+ cvar_t	*r_lodCurveError;
+ 
+ cvar_t	*r_fullscreen;
+@@ -832,6 +833,7 @@
+ 	r_vertexLight = ri.Cvar_Get( "r_vertexLight", "0", CVAR_ARCHIVE | CVAR_LATCH );
+ 	r_smp = ri.Cvar_Get( "r_smp", "0", CVAR_ARCHIVE | CVAR_LATCH );
+ 	r_ignoreFastPath = ri.Cvar_Get( "r_ignoreFastPath", "0", CVAR_ARCHIVE | CVAR_LATCH );
++	r_weldFaces = ri.Cvar_Get( "r_weldFaces", "1", CVAR_LATCH );
+ 	r_stitchCurves = ri.Cvar_Get( "r_stitchCurves", "1", CVAR_LATCH );
+ 	r_subdivisions = ri.Cvar_Get( "r_subdivisions", "1", CVAR_ARCHIVE | CVAR_LATCH );
+ 
+--- a/renderer/tr_local.h
++++ b/renderer/tr_local.h
+@@ -1067,6 +1067,7 @@
+ 
+ extern cvar_t *r_subdivisions;
+ extern cvar_t *r_stitchCurves;
++extern cvar_t *r_weldFaces;
+ extern cvar_t *r_lodCurveError;
+ extern cvar_t *r_smp;
+ extern cvar_t *r_showSmp;
+--- a/renderer/tr_bsp.c
++++ b/renderer/tr_bsp.c
+@@ -1,6 +1,7 @@
+ // tr_map.c
+ 
+ #include "tr_local.h"
++#include "face_seams.inc"
+ 
+ /*
+ 
+@@ -874,6 +875,9 @@
+ 
+ 		out->firstSurface = s_worldData.surfaces + LittleLong( in->firstSurface );
+ 		out->numSurfaces = LittleLong( in->numSurfaces );
++		if ( r_weldFaces->integer ) {
++			JoinFaceEdges( out->firstSurface, out->numSurfaces );
++		}
+ 		if ( r_stitchCurves->integer ) {
+ 			R_StitchPatches( out->firstSurface, out->numSurfaces );
+ 		}
