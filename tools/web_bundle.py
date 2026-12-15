@@ -1,5 +1,6 @@
 """Reassemble the private English stream as a seekable, local web ZIP."""
 
+import filecmp
 import hashlib
 import json
 import tempfile
@@ -58,7 +59,10 @@ def bundle(source: Path, output: Path):
                         for data in chunks(name):
                             dst.write(data)
         print(f"{encoder.changed} opaque scenery textures converted")
-        path.replace(output)
+        # Replacing an open ZIP invalidates the browser's File, even when
+        # every byte is identical. Leave active players on the same inode.
+        if not output.exists() or not filecmp.cmp(path, output, shallow=False):
+            path.replace(output)
 
 
 if __name__ == "__main__":

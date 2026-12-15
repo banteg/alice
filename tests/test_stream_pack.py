@@ -78,6 +78,10 @@ class PackTests(unittest.TestCase):
             self.assertEqual(archive.read(PREFIX + "music/33.opus"), b"opus-firstlast")
             self.assertEqual(encoder.pack.call_count, 3)
 
+        mounted = output.stat().st_ino
+        bundle(tmp, output)
+        self.assertEqual(output.stat().st_ino, mounted)
+
         (tmp / chunks[0][0]).write_bytes(b"lost")
         with self.assertRaisesRegex(ValueError, "Corrupt object"):
             bundle(tmp, output)
