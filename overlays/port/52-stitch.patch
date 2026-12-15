@@ -1,0 +1,207 @@
+Stitch matching patch edges within each brush model, before the original
+distance-based LOD synchronization. Reuse the renderer's mesh creation
+and normal generation for the extra rows and columns.
+
+--- a/renderer/tr_init.c
++++ b/renderer/tr_init.c
+@@ -98,6 +98,7 @@
+ cvar_t	*r_portalOnly;
+ 
+ cvar_t	*r_subdivisions;
++cvar_t	*r_stitchCurves;
+ cvar_t	*r_lodCurveError;
+ 
+ cvar_t	*r_fullscreen;
+@@ -831,6 +832,7 @@
+ 	r_vertexLight = ri.Cvar_Get( "r_vertexLight", "0", CVAR_ARCHIVE | CVAR_LATCH );
+ 	r_smp = ri.Cvar_Get( "r_smp", "0", CVAR_ARCHIVE | CVAR_LATCH );
+ 	r_ignoreFastPath = ri.Cvar_Get( "r_ignoreFastPath", "0", CVAR_ARCHIVE | CVAR_LATCH );
++	r_stitchCurves = ri.Cvar_Get( "r_stitchCurves", "1", CVAR_LATCH );
+ 	r_subdivisions = ri.Cvar_Get( "r_subdivisions", "1", CVAR_ARCHIVE | CVAR_LATCH );
+ 
+ 	//
+--- a/renderer/tr_local.h
++++ b/renderer/tr_local.h
+@@ -1066,6 +1066,7 @@
+ extern cvar_t *r_portalOnly;
+ 
+ extern cvar_t *r_subdivisions;
++extern cvar_t *r_stitchCurves;
+ extern cvar_t *r_lodCurveError;
+ extern cvar_t *r_smp;
+ extern cvar_t *r_showSmp;
+@@ -1461,6 +1462,8 @@
+ ============================================================
+ */
+ 
++int R_StitchPatches( msurface_t *surfaces, int count );
++int R_GridEdgeMerged( drawVert_t *first, int stride, int count );
+ srfGridMesh_t *R_SubdividePatchToGrid( int width, int height, float subdivisions, drawVert_t points[MAX_PATCH_SIZE * MAX_PATCH_SIZE] );
+ 
+ /*
+--- a/renderer/tr_bsp.c
++++ b/renderer/tr_bsp.c
+@@ -616,17 +616,7 @@
+ =================
+ */
+ int R_MergedWidthPoints(srfGridMesh_t *grid, int offset) {
+-	int i, j;
+-
+-	for (i = 1; i < grid->width-1; i++) {
+-		for (j = i + 1; j < grid->width-1; j++) {
+-			if ( fabs(grid->verts[i + offset].xyz[0] - grid->verts[j + offset].xyz[0]) > .1) continue;
+-			if ( fabs(grid->verts[i + offset].xyz[1] - grid->verts[j + offset].xyz[1]) > .1) continue;
+-			if ( fabs(grid->verts[i + offset].xyz[2] - grid->verts[j + offset].xyz[2]) > .1) continue;
+-			return qtrue;
+-		}
+-	}
+-	return qfalse;
++	return R_GridEdgeMerged( grid->verts + offset, 1, grid->width );
+ }
+ 
+ /*
+@@ -637,17 +627,7 @@
+ =================
+ */
+ int R_MergedHeightPoints(srfGridMesh_t *grid, int offset) {
+-	int i, j;
+-
+-	for (i = 1; i < grid->height-1; i++) {
+-		for (j = i + 1; j < grid->height-1; j++) {
+-			if ( fabs(grid->verts[grid->width * i + offset].xyz[0] - grid->verts[grid->width * j + offset].xyz[0]) > .1) continue;
+-			if ( fabs(grid->verts[grid->width * i + offset].xyz[1] - grid->verts[grid->width * j + offset].xyz[1]) > .1) continue;
+-			if ( fabs(grid->verts[grid->width * i + offset].xyz[2] - grid->verts[grid->width * j + offset].xyz[2]) > .1) continue;
+-			return qtrue;
+-		}
+-	}
+-	return qfalse;
++	return R_GridEdgeMerged( grid->verts + offset, grid->width, grid->height );
+ }
+ 
+ /*
+@@ -853,7 +833,6 @@
+ 		CL_UpdateLoadingScreen();
+ 	}
+ 
+-	R_FixSharedVertexLodError();
+ 
+ 	ri.Printf( PRINT_ALL, "...loaded %d faces, %i meshes, %i trisurfs, %i flares\n",
+ 		numFaces, numMeshes, numTriSurfs, numFlares );
+@@ -895,7 +874,11 @@
+ 
+ 		out->firstSurface = s_worldData.surfaces + LittleLong( in->firstSurface );
+ 		out->numSurfaces = LittleLong( in->numSurfaces );
+-	}
++		if ( r_stitchCurves->integer ) {
++			R_StitchPatches( out->firstSurface, out->numSurfaces );
++		}
++	}
++	R_FixSharedVertexLodError();
+ }
+ 
+ 
+--- a/renderer/tr_curve.c
++++ b/renderer/tr_curve.c
+@@ -242,6 +242,51 @@
+ 	}
+ }
+ 
++static srfGridMesh_t *CreateGrid( int width, int height,
++			drawVert_t ctrl[MAX_GRID_SIZE][MAX_GRID_SIZE], float errorTable[2][MAX_GRID_SIZE] ) {
++	int i, j;
++	srfGridMesh_t	*grid;
++	drawVert_t	*vert;
++	vec3_t		tmpVec;
++
++	// calculate normals
++	MakeMeshNormals( width, height, ctrl );
++
++	// copy the results out to a grid
++	grid = ri.Hunk_Alloc( (width * height - 1) * sizeof( drawVert_t ) + sizeof( *grid ) );
++
++	grid->widthLodError = ri.Hunk_Alloc( width * 4 );
++	Com_Memcpy( grid->widthLodError, errorTable[0], width * 4 );
++
++	grid->heightLodError = ri.Hunk_Alloc( height * 4 );
++	Com_Memcpy( grid->heightLodError, errorTable[1], height * 4 );
++
++	grid->width = width;
++	grid->height = height;
++	grid->surfaceType = SF_GRID;
++	ClearBounds( grid->meshBounds[0], grid->meshBounds[1] );
++	for ( i = 0 ; i < width ; i++ ) {
++		for ( j = 0 ; j < height ; j++ ) {
++			vert = &grid->verts[j*width+i];
++			*vert = ctrl[j][i];
++			AddPointToBounds( vert->xyz, grid->meshBounds[0], grid->meshBounds[1] );
++		}
++	}
++
++	// compute local origin and bounds
++	VectorAdd( grid->meshBounds[0], grid->meshBounds[1], grid->localOrigin );
++	VectorScale( grid->localOrigin, 0.5f, grid->localOrigin );
++	VectorSubtract( grid->meshBounds[0], grid->localOrigin, tmpVec );
++	grid->meshRadius = VectorLength( tmpVec );
++
++	VectorCopy( grid->localOrigin, grid->lodOrigin );
++	grid->lodRadius = grid->meshRadius;
++
++	return grid;
++}
++
++#include "stitch.inc"
++
+ /*
+ =================
+ R_SubdividePatchToGrid
+@@ -256,9 +301,6 @@
+ 	int			t;
+ 	drawVert_t	ctrl[MAX_GRID_SIZE][MAX_GRID_SIZE];
+ 	float		errorTable[2][MAX_GRID_SIZE];
+-	srfGridMesh_t	*grid;
+-	drawVert_t	*vert;
+-	vec3_t		tmpVec;
+ 
+ 	for ( i = 0 ; i < width ; i++ ) {
+ 		for ( j = 0 ; j < height ; j++ ) {
+@@ -399,38 +441,5 @@
+ 	}
+ #endif
+ 
+-	// calculate normals
+-	MakeMeshNormals( width, height, ctrl );
+-
+-	// copy the results out to a grid
+-	grid = ri.Hunk_Alloc( (width * height - 1) * sizeof( drawVert_t ) + sizeof( *grid ) );
+-
+-	grid->widthLodError = ri.Hunk_Alloc( width * 4 );
+-	Com_Memcpy( grid->widthLodError, errorTable[0], width * 4 );
+-
+-	grid->heightLodError = ri.Hunk_Alloc( height * 4 );
+-	Com_Memcpy( grid->heightLodError, errorTable[1], height * 4 );
+-
+-	grid->width = width;
+-	grid->height = height;
+-	grid->surfaceType = SF_GRID;
+-	ClearBounds( grid->meshBounds[0], grid->meshBounds[1] );
+-	for ( i = 0 ; i < width ; i++ ) {
+-		for ( j = 0 ; j < height ; j++ ) {
+-			vert = &grid->verts[j*width+i];
+-			*vert = ctrl[j][i];
+-			AddPointToBounds( vert->xyz, grid->meshBounds[0], grid->meshBounds[1] );
+-		}
+-	}
+-
+-	// compute local origin and bounds
+-	VectorAdd( grid->meshBounds[0], grid->meshBounds[1], grid->localOrigin );
+-	VectorScale( grid->localOrigin, 0.5f, grid->localOrigin );
+-	VectorSubtract( grid->meshBounds[0], grid->localOrigin, tmpVec );
+-	grid->meshRadius = VectorLength( tmpVec );
+-
+-	VectorCopy( grid->localOrigin, grid->lodOrigin );
+-	grid->lodRadius = grid->meshRadius;
+-
+-	return grid;
+-}
++	return CreateGrid( width, height, ctrl, errorTable );
++}

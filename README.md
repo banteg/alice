@@ -184,6 +184,8 @@ For smoother edges, add `+set r_multisamples 4` (MSAA) or `+set r_ssaa 1.5` (sup
 
 On fresh profiles, the renderer submits indexed batches (`r_primitives 2`), keeps more geometry at a distance (`r_lodbias -2`, `r_lodCurveError 4096`, `r_subdivisions 1`) and requests vertical sync (`r_swapInterval 1`). Mipmapped textures request 16× anisotropic filtering, capped at the driver maximum. Use `+set r_ext_max_anisotropy 1` to turn it off.
 
+The renderer joins neighboring curved surfaces at map load to close gaps such as those under the mushroom caps in the Pool of Tears. Use `+set r_stitchCurves 0` at launch to keep the original meshes.
+
 ### Audio
 
 Alice plays stereo audio through the system device. EAX, hardware reverb and speaker-specific effects are unsupported. The mixer keeps 16-bit effects at their source precision by default. `+set s_loadas8bit 1` enables the original conversion.
