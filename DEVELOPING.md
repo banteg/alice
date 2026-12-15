@@ -241,6 +241,8 @@ The checks below that use both retail editions accept `--edition disc-2000` or `
 
 `just knight` starts the knight sequence in `wchess1` and steers into the real arrow triggers with keyboard and mouse input. It compares the path to [the board nodes](tools/chess_course.py) and checks health, return of control, the full solution, a same-size replacement script and saves reopened in new processes. A level save keeps its compiled script. The fixes apply when the level is first loaded from the game files.
 
+`just scene-exits` compares the original and corrected scripts on both editions. It runs the three Garden bridge scenes and the ice break with `testthread`, then checks the Cat, music volume and exit wall. It plays and skips the Fortress arrival and the Funhouse finale, including the German Fortress script when installed. Compare the two `skip/floor.png` captures in `build/scene-exits/<edition>/{retail,fixed}/`.
+
 Run `just settings` to exercise the [Advanced and Gamepad pages](README.md#advanced-and-gamepad-settings) with the pointer and D-pad, check that play stays paused and verify the saved values in a fresh process. It tests 17 controls on the 2000 disc, checks that the missing title option stays inactive, and tests all 18 in each of the four 2011 languages.
 
 `just letterbox` compares New Game with cinematic letterboxing enabled and disabled at 4:3 and 16:9.
