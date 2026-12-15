@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import json
 import random
 import struct
 import sys
@@ -14,6 +15,7 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from campaign_route import route as campaign_route
 from stream_pack import ALIASES, MIB, Release, dependencies, english
+from web_bundle import MARKER, PREFIX, bundle
 
 
 def opened(name, pack="pak0.pk3"):
@@ -37,6 +39,43 @@ def trace():
 
 
 class PackTests(unittest.TestCase):
+    def test_web_bundle(self):
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        chunks = []
+        for data in (b"last", b"first"):
+            key = hashlib.sha256(data).hexdigest()
+            (tmp / key).write_bytes(data)
+            chunks.append([key, len(data)])
+        names = set(dict(english())) | {f"music/{i}.mp3" for i in range(1, 34)}
+        files = {name: [1, 0] for name in names}
+        manifest = {"version": 1, "chunks": chunks, "files": files}
+        index = tmp / "manifest.json"
+        index.write_text(json.dumps(manifest))
+        output = tmp / "Alice-Web.zip"
+        bundle(tmp, output)
+        original = output.read_bytes()
+        with ZipFile(output) as archive:
+            self.assertEqual(
+                set(archive.namelist()), {PREFIX + n for n in names | {MARKER}}
+            )
+            for entry in archive.infolist():
+                self.assertEqual(entry.compress_type, 0)
+                self.assertEqual(entry.extra, b"")
+                start = entry.header_offset + 30 + len(entry.filename)
+                self.assertEqual(
+                    original[start : start + entry.file_size], archive.read(entry)
+                )
+            self.assertEqual(archive.read(PREFIX + "pak0.pk3"), b"firstlast")
+
+        (tmp / chunks[0][0]).write_bytes(b"lost")
+        with self.assertRaisesRegex(ValueError, "Corrupt object"):
+            bundle(tmp, output)
+        files["save/quicksave.sav"] = [0]
+        index.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "complete English"):
+            bundle(tmp, output)
+        self.assertEqual(output.read_bytes(), original)
+
     def test_trace(self):
         owners, route = dependencies(trace())
         self.assertEqual(route[:2], ["gvillage", "pandemonium$player_start"])

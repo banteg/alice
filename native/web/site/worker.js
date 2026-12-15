@@ -83,8 +83,10 @@ async function initialize({canvas, blobs, streaming = false}) {
     year = streaming || blobs.some(b => b.name === 'base/pak5_mod.pk3') ? '2011' : '2000';
     if (!self.FileReaderSync || !self.requestAnimationFrame)
         throw Error('This browser cannot run the game in a worker. Try desktop Chrome.');
+    // The local web bundle uses the same codecs, but stays on WORKERFS.
+    const packed = streaming || blobs.some(b => b.name === 'base/alice-web-v1.txt');
     game = await Alice({
-        canvas, streaming,
+        canvas, streaming: packed,
         print: line => {
             console.log(line);
             // Start the first map only once New Game starts the opening.

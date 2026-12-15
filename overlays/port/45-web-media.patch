@@ -1,4 +1,4 @@
-Read the packaged English media only in streaming mode. Keep folder and desktop paths unchanged.
+Read the packed English media from a web bundle or stream. Keep retail decoding unchanged.
 
 --- a/renderer/tr_image.c
 +++ b/renderer/tr_image.c
