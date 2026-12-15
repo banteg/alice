@@ -170,3 +170,54 @@ int AliceRepairLip(const char *name, byte *text, int size, float *duration,
     FS_FreeFile(wave);
     return count;
 }
+
+// The two PC editions share this exact script. Change the selected copy
+// before the game compiles it. Keep the same length and source line numbers.
+static void repairKnight(char *text) {
+    static const struct {
+        int line;
+        const char *from, *to;
+    } edits[] = {
+        {32, "knight_11_13_thread", "knight_11_10_thread"},
+        // From 2, both buttons point at missing functions.
+        {375, "knight_11_19_thread", "knight_11_10_thread"},
+        {376, "knight_11_4_thread", "knight_11_5_thread"},
+        // The second losing move already places the controls on 10 but
+        // duplicates the east move to 12. Send the piece west as well.
+        {771, "knight_11_13_thread", "knight_11_10_thread"},
+        {779, "\"e\", 12", "\"w\", 10"},
+        // From 16, show the same moves. South goes via 4 to exit 5.
+        {1055, "$kntrig_w", "$kntrig_s"},
+        {1056, "$kntrig_s.thread( \"knight_11_13", "$kntrig_w.thread( \"knight_11_10"},
+        // No west arrow is shown on 20 after arriving from 24.
+        {1366, "$kntrig_w.triggerable();", ""},
+        {1482, "knight_26_22_thread", "knight_26_18_thread"},
+    };
+    char *sites[SDL_arraysize(edits)];
+    int line = 1;
+    for (size_t i = 0; i < SDL_arraysize(edits); ++i) {
+        while (line < edits[i].line) {
+            text = strchr(text, '\n');
+            if (!text) return;
+            ++text;
+            ++line;
+        }
+        sites[i] = strstr(text, edits[i].from);
+        if (!sites[i] || sites[i] >= text + strcspn(text, "\r\n") ||
+            strlen(edits[i].to) > strlen(edits[i].from)) return;
+    }
+    for (size_t i = 0; i < SDL_arraysize(edits); ++i) {
+        memset(sites[i], ' ', strlen(edits[i].from));
+        memcpy(sites[i], edits[i].to, strlen(edits[i].to));
+    }
+}
+
+int AliceReadGameFile(const char *path, void **buffer, qboolean quiet) {
+    int size = FS_ReadFileEx(path, buffer, quiet);
+    static const FileId knight = {40946, 0x01e99d3e};
+    if (buffer && size == knight.size &&
+        !Q_stricmp(path, "maps/cinematics/knight_puzzle.scr") &&
+        !Cvar_VariableIntegerValue("com_retailData") && matches(*buffer, size, knight))
+        repairKnight(*buffer);
+    return size;
+}

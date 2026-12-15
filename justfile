@@ -252,6 +252,10 @@ localization *args: automation
 dialogue *args: automation
     uv run --frozen tools/dialogue.py {{args}}
 
+# Drive the knight through the Pale Realm's side exits and traps.
+knight *args: automation
+    uv run --frozen tools/knight.py {{args}}
+
 # Read the original and updated character skins through the native filesystem.
 remaster *args: automation
     uv run --frozen tools/remaster.py {{args}}

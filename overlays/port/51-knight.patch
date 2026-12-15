@@ -1,0 +1,14 @@
+Repair the selected knight script before the game compiles it.
+The original files and archived game programs stay untouched.
+
+--- a/qcommon/sv_game.c
++++ b/qcommon/sv_game.c
+@@ -894,7 +894,7 @@
+ 	import.args = ( const char *( * )( void ) )Cmd_Args;
+ 	import.AddCommand = SV_AddGameCommand;
+ 	import.SendConsoleCommand = Cbuf_AddText;
+-	import.FS_ReadFile = FS_ReadFileEx;
++	import.FS_ReadFile = AliceReadGameFile;
+ 	import.FS_FreeFile = FS_FreeFile;
+ 	import.FS_WriteFile = FS_WriteFile;
+ 	import.FS_FOpenFileWrite = FS_FOpenFileWrite;

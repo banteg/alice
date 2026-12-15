@@ -84,7 +84,11 @@ English is the default. With a complete 2011 installation, use `--language de`, 
 
 Alice loads the selected stock pack from `base/loc`, then any additional PK3 files in `base/loc/INT`, `DEU`, `FRA` or `ESN` for that language. Later filenames win within each directory. Profile packs take precedence over installed packs. Put your own translations in the profile to keep the installation untouched.
 
-Alice corrects missing or mismatched dialogue timing for the English Cheshire Cat, the Spanish Caterpillar and the Queen in German, French and Spanish. It checks the selected files before making any changes in memory. Use `+set com_retailData 1` at launch to keep the original timing.
+### Game data corrections
+
+Alice corrects missing or mismatched dialogue timing for the English Cheshire Cat, the Spanish Caterpillar and the Queen in German, French and Spanish. It also fixes misdirected and unresponsive arrows on the Pale Realm knight board. Saves made inside that level keep the script they started with. Enter the level from an earlier save to pick up the corrected arrows.
+
+The port checks the selected files before making changes in memory. Use `+set com_retailData 1` at launch to keep the original behavior.
 
 ### Advanced and gamepad settings
 
