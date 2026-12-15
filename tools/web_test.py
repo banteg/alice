@@ -589,7 +589,7 @@ def invalid_media(browser, url):
         if browser.browser_type.name == "chromium":
             drop(page, folder / "game.dll")
             page.get_by_text(
-                "Drop a game folder or Alice-Web.zip.", exact=True
+                "Drop a game folder or an Alice web ZIP.", exact=True
             ).wait_for()
             drop(page, folder, folder / "game.dll")
             page.get_by_text("one game folder", exact=False).wait_for()

@@ -47,14 +47,11 @@ stream-pack: web
     cc -O3 -std=c11 -shared -fPIC -Ibuild/wasm/_deps/sdl3_mixer-src/src/dr_libs tools/stream_encode.c -o build/stream-encode.so $(pkg-config --cflags --libs libwebp opus sdl3)
     uv run --frozen --with pillow==13.0.0 python -u tools/stream_pack.py
 
-# Build a local, seekable ZIP from an existing just stream-pack release.
+# Build the compact local ZIP from an existing just stream-pack release.
+alias web-compact := web-bundle
 web-bundle:
-    uv run --frozen python tools/web_bundle.py
-
-# Build a second local ZIP with AV1 movies, stereo Opus and selective WebP.
-web-compact:
     cc -O3 -std=c11 -shared -fPIC tools/compact_texture.c -o build/compact-texture.so $(pkg-config --cflags --libs libwebp)
-    uv run --frozen python -u tools/web_bundle.py --compact
+    uv run --frozen python -u tools/web_bundle.py
 
 # Compare full RoQs with H.264, VP9 and AV1 using a temporary directory.
 stream-video:

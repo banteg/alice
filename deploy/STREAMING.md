@@ -34,18 +34,13 @@ The first two commands work without retail data. The [browser checks](../tools/w
 
 ## Local web bundle
 
-After `just stream-pack`, choose a local ZIP. The [packager](../tools/web_bundle.py) checks the size and SHA-256 of every source object. Both options work offline without R2.
+After `just stream-pack`, run `just web-bundle` to create `build/Alice-Web-Compact.zip` (298.33 MiB). The [packager](../tools/web_bundle.py) checks the size and SHA-256 of every source object. It runs offline without R2. The existing `just web-compact` command is an alias.
 
-| Command | Output | Size | Movies | Music |
-| --- | --- | ---: | --- | --- |
-| `just web-bundle` | `build/Alice-Web.zip` | 405.97 MiB | Original RoQ | Original MP3 |
-| `just web-compact` | `build/Alice-Web-Compact.zip` | 298.33 MiB | AV1 | Stereo Opus at 96 kbit/s |
+The [compact encoder](../tools/compact.py) also requires FFmpeg with SVT-AV1 and libopus. The compact ZIP trades some quality for space. It encodes all four movies as AV1 at 512 × 256 and 30 fps and all 33 music tracks as stereo Opus at 96 kbit/s. It uses lossy WebP at quality 98 for 808 opaque scenery textures where the result is smaller and passes a 40 dB RGB PSNR threshold. Interface, character and transparent textures remain lossless. Sizes and counts are from the English reference build.
 
-The [compact encoder](../tools/compact.py) also requires FFmpeg with SVT-AV1 and libopus. The smaller ZIP trades some quality for space. It keeps all four movies at 512 × 256 and 30 fps, all 33 music tracks and all textures. It uses lossy WebP at quality 98 for 808 opaque scenery textures where the result is smaller and passes a 40 dB RGB PSNR threshold. Interface, character and transparent textures retain the original bundle's encoding. Sizes and counts are from the English reference build.
+Drop the ZIP or its extracted folder onto the web player. Stored entries let the player read slices without unpacking. Recompressing the ZIP changes that layout. Keep each extracted folder separate from other bundles and desktop installations. The player can still open older bundles. Both versions share the browser's 2011 save profile.
 
-Drop either ZIP or its extracted folder onto the web player. Stored entries let the player read slices without unpacking. Recompressing the ZIP changes that layout. Keep each extracted folder separate from other bundles and desktop installations. Both versions share the browser's 2011 save profile.
-
-Run `just web-check --bundle build/Alice-Web-Compact.zip` or pass the original bundle or an extracted folder. The check opens a bundle autosave with the reference installation and a reference quicksave with the bundle. Add `--campaign` to replay the full Easy journal. For a separate check of all four compact movies, use `--compact-movies` with the compact bundle. The test compares frame counts against the retail RoQs and checks cinematic audio and exit.
+Run `just web-check --bundle build/Alice-Web-Compact.zip` or pass the extracted folder. The check opens a bundle autosave with the reference installation and a reference quicksave with the bundle. Add `--campaign` to replay the full Easy journal. For a separate check of all four compact movies, use `--compact-movies` with the compact bundle. The test compares frame counts against the retail RoQs and checks cinematic audio and exit.
 
 ## Transfer sizes
 
