@@ -152,7 +152,7 @@ int AliceRepairLip(const char *name, byte *text, int size, float *duration,
     if (!wave) return 0;
     int count = 0;
 #ifdef __EMSCRIPTEN__
-    // Only the private English stream uses Opus. Its packer checks the
+    // Both forms of the packed English release use Opus. Its packer checks the
     // retail PK3 hashes before encoding and preserves the exact sample count.
     if (StreamedMedia() && !v->lip.size) {
         void *decoded = StreamWave(wave, length, &length);

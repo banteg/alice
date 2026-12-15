@@ -2,6 +2,8 @@
 const byId = id => document.getElementById(id);
 const files = byId('files');
 const choose = byId('choose');
+const archive = byId('archive');
+const chooseArchive = byId('choose-archive');
 const play = byId('play');
 const stream = byId('stream');
 const remote = byId('remote');
@@ -35,11 +37,17 @@ function selection() {
     choose.classList.toggle('primary', !blobs && !canStream);
 }
 selection();
-stream.disabled = choose.disabled;
+stream.disabled = chooseArchive.disabled = choose.disabled;
+chooseArchive.onclick = () => archive.click();
+archive.onchange = () => {
+    const file = archive.files[0];
+    if (file) selectMedia(() => bundleFiles(file));
+    archive.value = '';
+};
 choose.onclick = () => files.click();
 files.onchange = () => {
     if (!files.files.length) return;
-    selectFolder(() => mediaFiles(files.files));
+    selectMedia(() => mediaFiles(files.files));
     files.value = '';
 };
 
@@ -60,12 +68,12 @@ window.addEventListener('drop', event => {
     document.body.classList.remove('dragging');
     if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
-    if (canDrop()) selectFolder(() => droppedMedia(event.dataTransfer.items));
+    if (canDrop()) selectMedia(() => droppedMedia(event.dataTransfer.items));
 });
 
-async function selectFolder(read) {
-    stream.disabled = choose.disabled = play.disabled = true;
-    message('Reading folder…');
+async function selectMedia(read) {
+    stream.disabled = chooseArchive.disabled = choose.disabled = play.disabled = true;
+    message('Reading game files…');
     try {
         blobs = await read();
         const names = new Set(blobs.map(blob => blob.name));
@@ -77,13 +85,14 @@ async function selectFolder(read) {
         }
         language.value = 'en';
         byId('locale').hidden = ![...language.options].some(o => o.value !== 'en' && !o.disabled);
-        byId('edition').textContent = names.has('base/pak5_mod.pk3') ? '2011 release' : '2000 release';
+        byId('edition').textContent = names.has('base/' + bundleMarker) ? '2011 release · English web bundle' :
+            names.has('base/pak5_mod.pk3') ? '2011 release' : '2000 release';
         message('');
     } catch (error) {
         blobs = null;
         message(error.message);
     }
-    stream.disabled = choose.disabled = play.disabled = false;
+    stream.disabled = chooseArchive.disabled = choose.disabled = play.disabled = false;
     selection();
     if (blobs) play.focus();
 }
@@ -146,7 +155,8 @@ function finish(error) {
     remote.hidden = true;
     message(error);
     choose.disabled = false;
-    choose.textContent = 'Back to folder selection';
+    chooseArchive.hidden = true;
+    choose.textContent = 'Back to game selection';
     choose.onclick = () => location.reload();
     choose.focus();
 }
@@ -286,7 +296,7 @@ function receive({data}) {
 play.onclick = stream.onclick = () => {
     const streaming = !blobs && canStream;
     if (!streaming && !blobs) return;
-    play.disabled = stream.disabled = choose.disabled = language.disabled = true;
+    play.disabled = stream.disabled = chooseArchive.disabled = choose.disabled = language.disabled = true;
     message(streaming ? 'Connecting…' : 'Opening game files…');
     openAudio();
     try {

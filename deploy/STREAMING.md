@@ -32,6 +32,14 @@ just web-check
 
 The first two commands work without retail data. The [browser checks](../tools/web_test.py) use a fresh profile, start a local folder on the streaming host, measure media requests, restart with a warm cache, exercise normal gameplay and verify saves. The campaign check replays 125,192 ticks, compares 11,670 player samples against the Easy journal and reloads the last checkpoint. `just web-check` covers both local editions and the 2011 language packs.
 
+## Local web bundle
+
+After `just stream-pack`, run `just web-bundle` to create `build/Alice-Web.zip` from the local objects. The [packager](../tools/web_bundle.py) checks their sizes and SHA-256 hashes and joins them in the order listed for each file. No R2 account or running server is needed to package the bundle.
+
+Drop the 405.97 MiB ZIP or its extracted `Alice-Web` folder onto the web player. The ZIP uses stored entries so the player can mount slices of the file and use its normal read cache. Keep the original ZIP if you want to open it directly. Repacking it with compression changes the layout. Keep the extracted folder separate from desktop installations. It uses WebP and Opus, and its 33 music tracks live outside the PK3 files.
+
+Run `just web-check --bundle build/Alice-Web.zip` or pass the extracted folder. The check opens a bundle autosave with the reference installation and a reference quicksave with the bundle. Add `--campaign` to replay the full Easy journal from the selected source.
+
 ## Transfer sizes
 
 On the pinned 2011 installation, the multilingual base directory is 945.74 MiB and the English input is 640.12 MiB. The packed release has 1,145 distinct objects totaling 405.69 MiB plus a 107,434-byte index.

@@ -55,7 +55,11 @@ def select(page, url, folder):
     if folder is None:
         page.locator("#stream").wait_for()
         return
-    page.locator("#files").set_input_files(folder)
+    if folder.is_file():
+        page.locator("#archive").set_input_files(folder)
+        page.locator("#play").wait_for()
+    else:
+        page.locator("#files").set_input_files(folder)
     require(page.locator("#play").is_visible(), page.locator("#message").inner_text())
 
 
@@ -147,7 +151,7 @@ def campaign(context, url, folder, edition, out, reference, trace=False):
 
     source = reference / edition / "input/easy"
     journal, frames, baseline, visits, expected = reference_run(
-        source, folder or ROOT / ".local/refs" / MEDIA[edition]
+        source, ROOT / ".local/refs" / MEDIA[edition]
     )
     images = {name: out / f"{name}.png" for name in ("ending", "credits", "main-menu")}
     script = input_route(journal, out / "campaign.txt", images)
@@ -195,7 +199,7 @@ def campaign(context, url, folder, edition, out, reference, trace=False):
     print(f"PASS {edition} · {len(expected)} campaign samples and {checkpoint} restore")
 
 
-def playback(context, url, folder, year, out):
+def playback(context, url, folder, year, out, restore_from=None):
     year_dir = f"/profiles/{year}/base/save"
 
     def save(slot):
@@ -242,7 +246,7 @@ def playback(context, url, folder, year, out):
     resumed, log = replay(
         context,
         url,
-        folder,
+        restore_from or folder,
         out / "autosave.log",
         (SCRIPTS / "continue.txt").read_text(),
         140,
@@ -258,7 +262,7 @@ def playback(context, url, folder, year, out):
     rows, text = replay(
         context,
         url,
-        folder,
+        restore_from or folder,
         out / "session.log",
         (SCRIPTS / "session.txt").read_text(),
         560,
@@ -379,7 +383,7 @@ def input_release(page):
         page.locator("canvas").focus()
 
 
-def launch(context, url, folder, year, out):
+def launch(context, url, folder, year, out, bundle=False):
     # No scripted worker here. Use the actual launcher, keyboard and mouse
     # to reopen the quicksave produced by playback() in a new page.
     with context.new_page() as page, (out / "live.log").open("w") as log:
@@ -387,12 +391,12 @@ def launch(context, url, folder, year, out):
         page.on("console", lambda entry: messages.append(entry.text))
         page.on("console", lambda entry: print(entry.text, file=log, flush=True))
         page.add_init_script("navigator.getGamepads = () => window.pad ? [pad] : []")
-        select(page, url, folder / "base" if folder else None)
+        select(page, url, folder / "base" if folder and folder.is_dir() else folder)
         if folder and context.browser.browser_type.name == "chromium":
             manifest = "() => blobs.map(b => [b.name, b.data.size]).sort()"
             expected = page.evaluate(manifest)
             page.reload()
-            drop(page, folder.parent if year == "2011" else folder)
+            drop(page, folder.parent if year == "2011" and not bundle else folder)
             page.locator("#play").wait_for()
             require(page.evaluate(manifest) == expected, "Drop and picker media differ")
         if folder:
@@ -459,7 +463,7 @@ def storage_recovery(context, url, folder, year, out):
     slot = f"{year}/base/save/quicksave.sav"
 
     def start(page):
-        select(page, url, folder / "base")
+        select(page, url, folder / "base" if folder.is_dir() else folder)
         with page.expect_worker() as ready:
             page.locator("#play").click()
         page.locator('#screen[data-mode="menu"]').wait_for(timeout=STARTUP_MS)
@@ -554,19 +558,28 @@ def invalid_media(browser, url):
         page.goto(url)
         if browser.browser_type.name == "chromium":
             drop(page, folder / "game.dll")
-            page.get_by_text("individual file", exact=False).wait_for()
+            page.get_by_text(
+                "Drop a game folder or Alice-Web.zip.", exact=True
+            ).wait_for()
             drop(page, folder, folder / "game.dll")
             page.get_by_text("one game folder", exact=False).wait_for()
         page.locator("#files").set_input_files(folder)
         page.get_by_text("containing pak0.pk3", exact=False).wait_for()
         require(page.locator("#play").is_hidden(), "Accepted an unrelated folder")
+        # Ordinary ZIPs (including save exports) cannot be mounted as game data.
+        archive = folder / "save.zip"
+        with ZipFile(archive, "w") as output:
+            output.writestr("2011/base/save/quicksave.sav", b"unused")
+        page.locator("#archive").set_input_files(archive)
+        page.get_by_text("original Alice web ZIP", exact=False).wait_for()
+        require(page.locator("#play").is_hidden(), "Accepted a save ZIP")
         # Use synthetic paths for case collisions on case-insensitive hosts.
         selected = page.evaluate("""() => {
             const files = names => names.map(webkitRelativePath => ({webkitRelativePath}));
             const names = ['Alice/bin/base/PAK0.PK3', 'Alice/bin/base/game.dll',
                 'Alice/bin/base/pak1_small.pk3', 'Alice/bin/base/PAK1_LARGE.PK3',
                 'Alice/bin/base/INT/Main2.urc', 'Alice/bin/base/loc/FRA/Voice.pk3',
-                'Alice/bin/base/save/quicksave.sav', 'Alice/config.cfg'];
+                'Alice/bin/base/music/1.mp3', 'Alice/bin/base/save/quicksave.sav', 'Alice/config.cfg'];
             const result = mediaFiles(files(names)).map(blob => blob.name);
             try { mediaFiles(files([...names, 'Alice/bin/base/pak0.pk3'])); }
             catch (error) { if (error.message.includes('same name')) return result; }
@@ -663,6 +676,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--edition", choices=MEDIA)
     parser.add_argument(
+        "--bundle", type=Path, help="local Alice-Web.zip or its extracted folder"
+    )
+    parser.add_argument(
         "--stream-port", type=int, help="use local Wrangler instead of retail folders"
     )
     parser.add_argument(
@@ -684,6 +700,12 @@ def main():
     parser.add_argument("--site", type=Path, default=ROOT / "build/wasm/site")
     parser.add_argument("--out", type=Path, default=ROOT / "build/web-results")
     args = parser.parse_args()
+    if args.bundle:
+        if args.edition == "disc-2000" or args.stream_port or args.trace:
+            parser.error(
+                "The local web bundle uses 2011 media and cannot stream or trace"
+            )
+        args.edition = "win-2011"
     if args.trace and not args.campaign:
         parser.error("--trace requires --campaign")
     if args.stream_port:
@@ -715,6 +737,9 @@ def main():
         }
         for edition, folder, out in editions(args):
             print(edition, flush=True)
+            retail = folder
+            if args.bundle:
+                folder = args.bundle.resolve(strict=True)
             if args.stream_port:
                 # Chromium reports nested worker requests to Playwright.
                 if not args.campaign and browser.browser_type.name == "chromium":
@@ -746,11 +771,13 @@ def main():
                         context, url, folder, edition, out, args.campaign, args.trace
                     )
                 else:
-                    playback(context, url, folder, year, out)
-                    mouse = launch(context, url, folder, year, out)
+                    playback(
+                        context, url, folder, year, out, retail if args.bundle else None
+                    )
+                    mouse = launch(context, url, folder, year, out, bool(args.bundle))
                     if folder:
                         storage_recovery(context, url, folder, year, out)
-                    if year == "2011" and folder:
+                    if year == "2011" and folder and not args.bundle:
                         languages(context, url, folder, out)
                 require(not unexpected, f"Unexpected requests: {unexpected[:5]}")
                 require(not errors, str(errors))

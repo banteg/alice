@@ -47,6 +47,10 @@ stream-pack: web
     cc -O3 -std=c11 -shared -fPIC -Ibuild/wasm/_deps/sdl3_mixer-src/src/dr_libs tools/stream_encode.c -o build/stream-encode.so $(pkg-config --cflags --libs libwebp opus sdl3)
     uv run --frozen --with pillow==13.0.0 python -u tools/stream_pack.py
 
+# Build a local, seekable ZIP from an existing just stream-pack release.
+web-bundle:
+    uv run --frozen python tools/web_bundle.py
+
 # Compare full RoQs with H.264, VP9 and AV1 using a temporary directory.
 stream-video:
     uv run --frozen python -u tools/stream_video.py

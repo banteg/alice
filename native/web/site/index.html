@@ -15,10 +15,10 @@
     <main id="launcher">
         <img src="Alice.svg" width="136" height="136" alt="">
         <h1><small>American McGee’s</small>Alice</h1>
-        <p id="intro">Drop your 2000 or 2011 installation folder here, or choose it below. You can also use its <code>bin</code> folder or <code>base</code> itself.</p>
+        <p id="intro">Drop your 2000 or 2011 game folder or <code>Alice-Web.zip</code> here. You can also use the <code>bin</code> or <code>base</code> folder.</p>
         <div id="remote" hidden>
             <button id="stream" class="primary">Play in English</button>
-            <p class="note">The 2011 edition downloads as you play. To use your own files, drop a game folder here or choose one below.</p>
+            <p class="note">The 2011 edition downloads as you play. To use your own files, drop a game folder or web ZIP here.</p>
             <progress id="progress" aria-label="Loading game" hidden></progress>
         </div>
         <div id="selection" hidden>
@@ -35,6 +35,8 @@
         </div>
         <input type="file" id="files" webkitdirectory multiple hidden>
         <button id="choose" class="primary">Choose game folder</button>
+        <input type="file" id="archive" accept=".zip" hidden>
+        <button id="choose-archive">Open web ZIP</button>
         <p id="message" role="status"></p>
         <p class="note">Your files stay on this computer, even if the picker says “Upload”. Saves and settings live in this browser.</p>
     </main>
