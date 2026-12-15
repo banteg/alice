@@ -55,6 +55,19 @@ def path_nodes(media):
     return nodes
 
 
+def course(states, nodes):
+    visited = []
+    for state in states:
+        origin = vector(state)
+        # Squares are 128 units apart. Allow the player's step away
+        # from the center while pressing a directional trigger.
+        for index, point in nodes.items():
+            if math.dist(origin, point) <= 25:
+                visited.append(index)
+                break
+    return tuple(square for square, _ in groupby(visited))
+
+
 def check_boards(section, active, nodes):
     before_exit = section.partition("EXIT request ")[0]
     events = re.findall(r"^CHESS time=(\d+) active=([01])$", before_exit, re.MULTILINE)
@@ -66,15 +79,6 @@ def check_boards(section, active, nodes):
     require(all(a < b for a, b in pairwise(times)), "Unordered chess puzzle events")
     for i, (piece, expected) in enumerate(COURSES.items()):
         start, stop = times[2 * i : 2 * i + 2]
-        visited = []
-        for state in active:
-            if start <= int(state["time"]) <= stop:
-                origin = vector(state)
-                # Squares are 128 units apart. Allow the player's step away
-                # from the center while pressing a directional trigger.
-                for index, point in nodes[piece].items():
-                    if math.dist(origin, point) <= 25:
-                        visited.append(index)
-                        break
-        course = tuple(square for square, _ in groupby(visited))
-        require(course == expected, f"Unexpected {piece} course: {course}")
+        states = (state for state in active if start <= int(state["time"]) <= stop)
+        path = course(states, nodes[piece])
+        require(path == expected, f"Unexpected {piece} course: {path}")
