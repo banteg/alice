@@ -55,7 +55,7 @@ async function droppedMedia(items) {
     if (file?.name.toLowerCase().endsWith('.zip')) return bundleFiles(file);
     if (!items[0].webkitGetAsEntry) throw Error('Use Choose game folder in this browser.');
     const folder = items[0].webkitGetAsEntry();
-    if (!folder?.isDirectory) throw Error('Drop a game folder or Alice-Web.zip.');
+    if (!folder?.isDirectory) throw Error('Drop a game folder or an Alice web ZIP.');
 
     function gameDirectory(path) {
         if (['bin', 'base', 'bin/base'].includes(path)) return true;

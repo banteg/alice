@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -51,7 +52,14 @@ class PackTests(unittest.TestCase):
         manifest = {"version": 1, "chunks": chunks, "files": files}
         index = tmp / "manifest.json"
         index.write_text(json.dumps(manifest))
-        output = tmp / "Alice-Web.zip"
+        output = tmp / "Alice-Web-Compact.zip"
+        encoder = self.enterContext(patch("web_bundle.Compact")).return_value
+        encoder.pack.side_effect = lambda data: b"packed-" + data
+        encoder.changed = 0
+        self.enterContext(
+            patch("web_bundle.music", side_effect=lambda data, _: b"opus-" + data)
+        )
+        names = {n.replace(".mp3", ".opus") for n in names}
         bundle(tmp, output)
         original = output.read_bytes()
         with ZipFile(output) as archive:
@@ -66,6 +74,13 @@ class PackTests(unittest.TestCase):
                     original[start : start + entry.file_size], archive.read(entry)
                 )
             self.assertEqual(archive.read(PREFIX + "pak0.pk3"), b"firstlast")
+            self.assertEqual(archive.read(PREFIX + "pak3.pk3"), b"packed-firstlast")
+            self.assertEqual(archive.read(PREFIX + "music/33.opus"), b"opus-firstlast")
+            self.assertEqual(encoder.pack.call_count, 3)
+
+        mounted = output.stat().st_ino
+        bundle(tmp, output)
+        self.assertEqual(output.stat().st_ino, mounted)
 
         (tmp / chunks[0][0]).write_bytes(b"lost")
         with self.assertRaisesRegex(ValueError, "Corrupt object"):

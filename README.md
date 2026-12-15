@@ -12,7 +12,7 @@ You can also [play in a browser](https://alice.banteg.xyz/) using the same game 
 
 Open [alice.banteg.xyz](https://alice.banteg.xyz/) in a recent desktop Chrome or Firefox with WebGL 2 enabled. Drop your [game folder](#game-data-and-saves) anywhere on the page or click **Choose game folder**, select a language if offered, then click **Play**. The picker may call this an upload. The player reads files on demand from your computer and never sends them to the server. Choose the folder again each time you start.
 
-If you have a [local web bundle](deploy/STREAMING.md#local-web-bundle), drop `Alice-Web.zip` or `Alice-Web-Compact.zip` onto the page, or click **Open web ZIP**. The player reads either ZIP directly. You can also drop the extracted folder. Both English bundles share saves with the 2011 installation. For other archives, extract the game folder first.
+If you have a [local web bundle](deploy/STREAMING.md#local-web-bundle), drop `Alice-Web-Compact.zip` onto the page, or click **Open web ZIP**. The player reads the ZIP directly. You can also drop the extracted folder. The English bundle shares saves with the 2011 installation. For other archives, extract the game folder first.
 
 A [private streaming build](deploy/STREAMING.md) can also offer **Play in English**. It loads the 2011 game data as you play. Selecting local files uses them exclusively.
 
