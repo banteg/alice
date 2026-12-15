@@ -222,6 +222,36 @@ static const ScriptEdit funhouse[] = {
     {345, "$alice_watch1.follow", "skipthread(\"Null\"); $alice_watch1.follow"},
 };
 
+// The script declares a spare completion flag for each suit. Reset the flag
+// when the room arms and accept only the first answer, even if two callbacks
+// were already queued on the same tick.
+#define KEEP_ARM(line, suit) {line, "$hatter_" suit "_hurt.triggerable();", \
+    suit "_complete = 0; $hatter_" suit "_hurt.triggerable();"}
+#define KEEP_ANSWER(suit) "if (" suit "_complete) { return; } " suit "_complete = 1; "
+// All six losses originally disabled Diamond after the half-second fade.
+#define KEEP_LOSS(line, late, suit) \
+    {line, "$spade_guards.remove();", KEEP_ANSWER(suit) \
+        "$hatter_" suit "_hurt.nottriggerable(); $jabber_" suit "_hurt.nottriggerable(); " \
+        "$tweedle_" suit "_hurt.nottriggerable(); $spade_guards.remove();"}, \
+    {late,   "$hatter_diamond_hurt.nottriggerable();", ""}, \
+    {late + 1, "$jabber_diamond_hurt.nottriggerable();", ""}, \
+    {late + 2, "$tweedle_diamond_hurt.nottriggerable();", ""}
+#define KEEP_WIN(line, suit, bust) \
+    {line, "$spade_guards.remove();", KEEP_ANSWER(suit) "$spade_guards.remove();"}, \
+    {line + 13, "trigger( \"$" bust "\" );", "$" bust ".smash( -1, 1 );"}
+static const ScriptEdit keep[] = {
+    KEEP_ARM(60, "diamond"), KEEP_ARM(81, "spade"), KEEP_ARM(102, "club"),
+    KEEP_LOSS(189, 197, "diamond"),
+    KEEP_LOSS(220, 227, "club"),
+    KEEP_LOSS(250, 257, "diamond"),
+    KEEP_LOSS(280, 287, "spade"),
+    KEEP_LOSS(310, 317, "club"),
+    KEEP_LOSS(340, 347, "spade"),
+    KEEP_WIN(370, "club", "tweedle_club"),
+    KEEP_WIN(396, "spade", "hatter_spade"),
+    KEEP_WIN(422, "diamond", "jabber_diamond"),
+};
+
 typedef struct {
     const char *path;
     FileId file;
@@ -238,6 +268,7 @@ static const Script scripts[] = {
     SCRIPT("fortress1_cinematics", 14697, 0x3817af27, fortress),
     SCRIPT("fortress1_cinematics", 14767, 0xcb0284da, fortressDE),
     SCRIPT("funhouse_cinematics", 21347, 0x19f3f661, funhouse),
+    SCRIPT("keep_cinematics", 23730, 0x071570df, keep),
 };
 
 static int repairScript(const Script *script, void **buffer) {

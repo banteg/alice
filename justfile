@@ -260,6 +260,10 @@ knight *args: automation
 scene-exits *args: automation
     uv run --frozen tools/scene_exits.py {{args}}
 
+# Exercise the Keep portraits, retry a loss and walk through the Heart door.
+keep *args: automation
+    uv run --frozen tools/keep.py {{args}}
+
 # Read the original and updated character skins through the native filesystem.
 remaster *args: automation
     uv run --frozen tools/remaster.py {{args}}
