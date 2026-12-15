@@ -5,8 +5,17 @@ import zlib
 from pathlib import Path
 
 from control import BINARY
+from control import drive as play
 from playtest import check_parser, editions, temporary_profile
-from session import SCRIPTS, drive, require, save_files, save_header
+from session import (
+    SCRIPTS,
+    archive_sample,
+    drive,
+    require,
+    save_files,
+    save_header,
+    vector,
+)
 
 
 def trial(binary, media, out, level, mode):
@@ -135,6 +144,69 @@ def overwrite(binary, media, out):
         print("PASS failed overwrite, cold recovery, retry and backup")
 
 
+def falling(binary, edition, out):
+    """Back off the ledge in grounds1 and try to overwrite a safe quicksave."""
+    out.mkdir(parents=True, exist_ok=True)
+    with temporary_profile(out) as profile:
+
+        def slot():
+            return {
+                p.name: p.read_bytes()
+                for p in (profile / "base/save").glob("quicksave.*")
+            }
+
+        with play(
+            edition,
+            profile,
+            out,
+            binary=binary,
+            start=["+set", "developer", "1", "+devmap", "grounds1"],
+        ) as game:
+            game.replay_events(
+                [(28, "down Escape"), (30, "up Escape"), (84, "down F4"), (86, "up F4")]
+            )
+            game.step(120 - game.frame)
+            save_files(profile, "quicksave")
+            safe = slot()
+            game.replay_events([(12, "down S"), (113, "down F4"), (115, "up F4")])
+            require(
+                game.state["health"] == "100" and vector(game.state)[2] < -350,
+                "Missed the fatal fall with positive health",
+            )
+            game.step(30)
+            require(game.state["menu"] == "1", "Missing save error menu")
+        log = (out / "game.log").read_text(errors="replace")
+        require(
+            "Can't savegame when dead" in log and slot() == safe,
+            "Fatal fall replaced the quicksave",
+        )
+
+        # Reload in a new process and save during the descent of a normal jump.
+        restore = out / "restore"
+        with play(
+            edition, profile, restore, binary=binary, start=["+loadgame", "quicksave"]
+        ) as game:
+            game.replay_events(
+                [
+                    (20, "down W"),
+                    (30, "up W"),
+                    (60, "down Space"),
+                    (62, "up Space"),
+                    (86, "down F4"),
+                    (88, "up F4"),
+                ]
+            )
+            game.step(45)
+            require(game.state["health"] == "100", "The saved player died on reload")
+        log = (restore / "game.log").read_text(errors="replace")
+        jump = archive_sample(log, "write", "quicksave")
+        require(
+            vector(jump)[2] > 30 and vector(jump, "velocity")[2] < 0 and slot() != safe,
+            "Could not save while descending from a jump",
+        )
+        print(f"PASS {edition} fatal fall, cold recovery and mid-jump save")
+
+
 def main():
     p = check_parser(__doc__, "save-io", BINARY)
     p.add_argument(
@@ -145,6 +217,7 @@ def main():
     args = p.parse_args()
     for edition, media, root in editions(args):
         overwrite(args.binary, media, root / "overwrite")
+        falling(args.binary, edition, root / "falling")
         for level in ("gvillage", "potears1", "tower2"):
             out = root / level
             out.mkdir(parents=True, exist_ok=True)
