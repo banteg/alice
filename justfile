@@ -51,6 +51,11 @@ stream-pack: web
 web-bundle:
     uv run --frozen python tools/web_bundle.py
 
+# Build a second local ZIP with AV1 movies, stereo Opus and selective WebP.
+web-compact:
+    cc -O3 -std=c11 -shared -fPIC tools/compact_texture.c -o build/compact-texture.so $(pkg-config --cflags --libs libwebp)
+    uv run --frozen python -u tools/web_bundle.py --compact
+
 # Compare full RoQs with H.264, VP9 and AV1 using a temporary directory.
 stream-video:
     uv run --frozen python -u tools/stream_video.py

@@ -8,7 +8,7 @@ function mediaFiles(files) {
     return filterMedia(paths);
 }
 
-const bundleMarker = 'alice-web-v1.txt';
+const bundleMarkers = ['alice-web-v1.txt', 'alice-web-v2.txt'];
 
 // tools/web_bundle.py emits stored ZIP entries in order with no comments,
 // extra fields or data descriptors. Only read the central directory. Each
@@ -23,7 +23,7 @@ async function bundleFiles(file) {
     const directory = uint(end + 16);
     let pos = end - uint(end + 12);
     if (pos < 0 || directory + uint(end + 12) + 22 !== file.size) throw invalid;
-    const prefix = 'Alice-Web/base/';
+    let prefix;
     const paths = [];
     const decoder = new TextDecoder();
     let offset = 0;
@@ -39,11 +39,12 @@ async function bundleFiles(file) {
         if (!size || uint(pos + 20) !== size || offset > directory || pos + 46 + length > end)
             throw invalid;
         const name = decoder.decode(new Uint8Array(tail.buffer, pos + 46, length));
+        prefix ??= name.startsWith('Alice-Web-Compact/') ? 'Alice-Web-Compact/base/' : 'Alice-Web/base/';
         if (!name.startsWith(prefix)) throw invalid;
         paths.push({path: name.slice(prefix.length).toLowerCase(), file: file.slice(start, offset)});
         pos += 46 + length;
     }
-    if (pos !== end || offset !== directory || !paths.some(p => p.path === bundleMarker))
+    if (pos !== end || offset !== directory || !paths.some(p => bundleMarkers.includes(p.path)))
         throw invalid;
     return filterMedia(paths);
 }
@@ -88,12 +89,16 @@ function filterMedia(paths) {
     const root = ['base/', 'bin/base/', ''].find(prefix =>
         paths.some(({path}) => path === prefix + 'pak0.pk3'));
     if (root === undefined) throw Error('Choose the installation, bin or base folder containing pak0.pk3.');
-    const packed = paths.some(p => p.path === root + bundleMarker);
+    const markers = bundleMarkers.filter(m => paths.some(p => p.path === root + m));
+    if (markers.length > 1) throw Error('Keep the two web bundles in separate folders.');
+    const [marker] = markers;
+    const extension = marker === 'alice-web-v2.txt' ? '.opus' : '.mp3';
     const blobs = new Map();
     for (const {path, file} of paths) {
         if (!path.startsWith(root)) continue;
         let name = path.slice(root.length);
-        const bundleFile = packed && (name === bundleMarker || /^music\/[1-9]\d?\.mp3$/.test(name));
+        const bundleFile = marker && (name === marker ||
+            (/^music\/[1-9]\d?\.(mp3|opus)$/.test(name) && name.endsWith(extension)));
         if (/^(int|deu|fra|esn)\/[\w-]+\.(urc|tga)$/.test(name)) {
             name = name.slice(0, 3).toUpperCase() + name.slice(3);
         } else if (/^loc\/(int|deu|fra|esn)\/[\w.-]+\.pk3$/.test(name)) {
@@ -106,9 +111,9 @@ function filterMedia(paths) {
         blobs.set(name, {name: 'base/' + name, data: file});
     }
     if (blobs.has('pak1_large.pk3')) blobs.delete('pak1_small.pk3');
-    if (packed) {
+    if (marker) {
         const required = ['0', '1_large', '2', '3', '4_english', '5_mod'].map(s => 'pak' + s + '.pk3');
-        for (let i = 1; i <= 33; ++i) required.push('music/' + i + '.mp3');
+        for (let i = 1; i <= 33; ++i) required.push('music/' + i + extension);
         if (!required.every(name => blobs.has(name)))
             throw Error('Incomplete Alice web bundle. Choose the original ZIP or extract it again.');
     }

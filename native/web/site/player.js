@@ -85,7 +85,8 @@ async function selectMedia(read) {
         }
         language.value = 'en';
         byId('locale').hidden = ![...language.options].some(o => o.value !== 'en' && !o.disabled);
-        byId('edition').textContent = names.has('base/' + bundleMarker) ? '2011 release · English web bundle' :
+        byId('edition').textContent = names.has('base/alice-web-v2.txt') ? '2011 release · Compact English bundle' :
+            names.has('base/alice-web-v1.txt') ? '2011 release · English web bundle' :
             names.has('base/pak5_mod.pk3') ? '2011 release' : '2000 release';
         message('');
     } catch (error) {

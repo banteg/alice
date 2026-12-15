@@ -15,6 +15,16 @@ async function replay(data) {
     if (status) throw Error('Startup failed');
     try {
         for (let i = 1; i <= data.frames; ++i) {
+            // A 50 ms step can consume two 30 fps frames. After the initial
+            // asynchronous start it can also need the very first picture.
+            const movie = game.movie;
+            if (movie?.decoder) {
+                const until = performance.now() + 5000;
+                while (movie.decoder && movie.frames.length < Math.min(3, movie.packets.length - movie.shown)) {
+                    if (performance.now() > until) throw Error('Timed out waiting for AV1 frames');
+                    await new Promise(resolve => setTimeout(resolve, 1));
+                }
+            }
             game._AliceFrame();
             if (i % 12 === 0) await new Promise(resolve => setTimeout(resolve, 0));
         }
