@@ -58,7 +58,7 @@ Alice remembers the folder after a successful startup. If the folder moves, the 
 
 If you have the [local reference sets](DEVELOPING.md#prepare-private-references), press Command-Shift-G in the picker and enter the full path to `.local/refs/win-2011` or `.local/refs/disc-2000`.
 
-Press **F4** to quicksave and **F1** to reload. Open **Load/Save** from the pause menu to browse automatic and manual saves. The newest slot is selected when you open the menu. F4 and F1 use a separate quicksave. Quick actions are ignored while the menu slides in or out.
+Press **F4** to quicksave and **F1** to reload. Open **Load/Save** from the pause menu to browse automatic and manual saves. The newest slot is selected when you open the menu. F4 and F1 use a separate quicksave. Quick actions are ignored while the menu slides in or out. Once a fatal fall begins, the game blocks saving even if the health meter still looks full.
 
 If a save fails, check free space and write permissions before retrying. Alice keeps the previous slot during an overwrite and rolls back interrupted replacements at startup. When copying a native profile, include the hidden `save/.alice` directory with the rest of the save folder.
 

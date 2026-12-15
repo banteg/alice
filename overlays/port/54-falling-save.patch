@@ -1,0 +1,34 @@
+Reject saves once a fatal fall has started, including after loading an old
+save. Use the existing movement state so normal jumps and falls still save.
+
+--- a/qcommon/sv_ccmds.c
++++ b/qcommon/sv_ccmds.c
+@@ -658,6 +658,8 @@
+ 	}
+ 
+ 	if ( !svs.clients || !svs.clients[0].gentity || !svs.clients[0].gentity->client ||
++		// The fall animation runs with positive health until the final damage event.
++		svs.clients[0].gentity->client->ps.pm_type == PM_DEAD ||
+ 		svs.clients[0].gentity->client->ps.stats[ STAT_HEALTH ] <= 0 ) {
+ 		Com_Printf( "Can't savegame when dead\n" );
+ 		savegame_result = SAVE_DEAD;
+--- a/common/uifakkloadgameclass.cpp
++++ b/common/uifakkloadgameclass.cpp
+@@ -307,12 +307,13 @@
+ 	UIWidget *sibling;
+ 
+ 	if ( savegame_result != SAVE_OK ) {
+-        if (savegame_result == SAVE_WRITEFAILED) {
+-            const char *message = "Save failed";
++        if (savegame_result == SAVE_WRITEFAILED || savegame_result == SAVE_DEAD) {
++            const bool dead = savegame_result == SAVE_DEAD;
++            const char *message = dead ? "Cannot save now" : "Save failed";
+             switch (g_eLanguage) {
+-            case LANGUAGE_GERMAN: message = "Nicht gespeichert"; break;
++            case LANGUAGE_GERMAN: message = dead ? "Speichern gesperrt" : "Nicht gespeichert"; break;
+             case LANGUAGE_FRENCH: message = "Sauvegarde impossible"; break;
+-            case LANGUAGE_SPANISH: message = "Error al guardar"; break;
++            case LANGUAGE_SPANISH: message = dead ? "No se puede guardar" : "Error al guardar"; break;
+             }
+             sibling = findSibling(str("MapName"));
+             if (sibling) sibling->setTitle(message);
