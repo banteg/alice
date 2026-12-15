@@ -1,0 +1,121 @@
+Keep the original lip cache and let the port repair known retail pairs
+after the engine has resolved the active language and any replacement files.
+Use the reserved import slot to recognize the German pause even when
+the script came from a save made before the correction.
+
+--- a/qcommon/common.c
++++ b/qcommon/common.c
+@@ -1294,6 +1294,7 @@
+ 	Cmd_AddCommand ("writeconfig", Com_WriteConfig_f );
+ 	Cmd_AddCommand ("pause", Com_Pause_f );
+ 
++	Cvar_Get( "com_retailData", "0", CVAR_INIT );
+ 	com_maxfps = Cvar_Get ("com_maxfps", "85", CVAR_ARCHIVE);
+ 	deathmatch = Cvar_Get ("deathmatch", "0", 0);
+ 	paused = Cvar_Get ("paused", "0", CVAR_ROM);
+--- a/qcommon/sv_game.c
++++ b/qcommon/sv_game.c
+@@ -1,6 +1,7 @@
+ // sv_game.c -- interface to the game dll
+ 
+ #include "server.h"
++#include "retail.h"
+ #include "tiki.h"
+ #include "alias.h"
+ 
+@@ -957,6 +958,7 @@
+ 	import.itemindex = SV_ItemIndex;
+ 	import.SetLightStyle = SV_SetLightStyle;
+ 	import.SoundLength = get_lip_length;
++	import.SkipScriptWait = AliceSkipScriptWait;
+ 	import.SoundAmplitudes = get_lip_amplitudes;
+ 	import.DebugLines = &DebugLines;
+ 	import.numDebugLines = &numDebugLines;
+--- a/fgame/g_public.h
++++ b/fgame/g_public.h
+@@ -304,7 +304,7 @@
+ 
+ 
+ 	unsigned short ( *CalcCRC )( const unsigned char *start, int count );
+-	void ( *Reserved )( void );
++	qboolean ( *SkipScriptWait )( const char *path, int line, float seconds );
+ 
+ 	debugline_t **DebugLines;
+ 	int          *numDebugLines;
+--- a/fgame/globalcmd.cpp
++++ b/fgame/globalcmd.cpp
+@@ -664,6 +664,11 @@
+ }
+ 
+ void CThread::EventWait( Event *ev ) {
++	if ( ev->GetSource() == EV_FROM_SCRIPT && gi.SkipScriptWait &&
++		gi.SkipScriptWait( Filename(), ev->GetLineNumber(), ev->GetFloat( 1 ) ) ) {
++		return;
++	}
++
+ 	DoMove();
+ 
+ 	ClearWaitFor();
+--- a/qcommon/lip.c
++++ b/qcommon/lip.c
+@@ -1,5 +1,6 @@
+ #include "q_shared.h"
+ #include "qcommon.h"
++#include "retail.h"
+ 
+ #define	MAX_LIP_INFOS		64
+ #define	MAX_LIP_AMPLITUDES	512
+@@ -22,7 +23,11 @@
+ 	byte		*buf;
+ 	char		filename[256];
+ 	char		token[MAX_TOKEN_CHARS];
+-	int			i;
++	int			i, len, samples;
++
++	if ( strlen( name ) < 4 || strlen( name ) >= MAX_QPATH ) {
++		return -1;
++	}
+ 
+ 	info = &lip_infos[current_lip_info];
+ 	index = current_lip_info;
+@@ -31,13 +36,17 @@
+ 	filename[strlen( name ) - 4] = 0;
+ 	strcat( filename, ".lip" );
+ 
+-	FS_ReadFileEx( filename, ( void ** )&buf, qtrue );
++	len = FS_ReadFileEx( filename, ( void ** )&buf, qtrue );
++	samples = AliceRepairLip( name, buf, len, &info->length, info->amplitudes, MAX_LIP_AMPLITUDES );
++	if ( samples ) {
++		info->number_of_amplitudes = samples;
++		goto ready;
++	}
+ 	if ( !buf ) {
+ 		return -1;
+ 	}
+ 	text = ( const char * )buf;
+ 
+-	strcpy( info->name, name );
+ 	strcpy( token, COM_GetToken( &text, qtrue ) );
+ 	info->length = atof( token );
+ 	strcpy( token, COM_GetToken( &text, qtrue ) );
+@@ -45,6 +54,7 @@
+ 	if ( info->number_of_amplitudes > MAX_LIP_AMPLITUDES ) {
+ 		Com_DPrintf( "Too many lip sync amplitudes in %s\n", name );
+ 		info->name[0] = 0;
++		FS_FreeFile( buf );
+ 		return -1;
+ 	}
+ 
+@@ -53,7 +63,11 @@
+ 		info->amplitudes[i] = atoi( token );
+ 	}
+ 
+-	FS_FreeFile( buf );
++ready:
++	strcpy( info->name, name );
++	if ( buf ) {
++		FS_FreeFile( buf );
++	}
+ 
+ 	current_lip_info++;
+ 	if ( current_lip_info >= MAX_LIP_INFOS ) {

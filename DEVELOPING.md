@@ -179,7 +179,7 @@ The original [Easy and Nightmare runs](README.md#credits-and-sources) follow the
 
 The easy route finished on both editions with keyboard and mouse events, including Escape for some earlier scenes. It takes 125,192 fixed 50 ms ticks and uses no console commands, reloads or assisted exits. The [ending checks](tools/campaign_ending.py) follow the attached Queen as she moves, verify combat damage and the second Queen’s scripted death, and require all 1,952 movie frames before the credits. The final Escape returns to the main menu.
 
-The Easy journal predates the [Will fix](#will-recovery). Its native, packaged and browser runners start with `+set g_will20fps 1` to reproduce the 0.3 Will per second it was recorded with. A faster refill changes when Alice switches toys in `skool2`. The setting lasts for one session. Both Medium routes use the player default.
+The Easy journal predates the [Will fix](#will-recovery) and the [dialogue repairs](#startup-languages-and-settings). Its native, packaged and browser runners use `+set g_will20fps 1 +set com_retailData 1` to reproduce the original 0.3 Will per second and scene timings. A faster refill changes when Alice switches toys in `skool2`. Keeping the Cat on screen longer in `hatter1` changes the random sequence used by enemies. Both switches last for one session. The two Medium routes use the player defaults.
 
 `just campaign` plays the two keyboard and mouse routes on both editions using disposable profiles. Add `--restore` to reopen every automatic save in a fresh process, or `--edition disc-2000` or `--edition win-2011` to select one edition. The easy run writes 40 saves including the opening village and the checkpoint between the Queens. Each run leaves a log, a replay script and a verified visit table under `build/campaign/<edition>/` in `input/` (medium), `input/easy/` or `input/controller/`. The [test driver](#campaign-driver) is built separately from the app.
 
@@ -236,6 +236,8 @@ The checks below that use both retail editions accept `--edition disc-2000` or `
 `just startup` checks the logos, skipping, the 2000 fallback, four languages and the centered artwork on 4:3 and ultrawide displays.
 
 `just localization` plays through the title screens, compares menus and dialogue against the original archives and tests pack priority.
+
+`just dialogue` times the Cat's disappearance in the mirror room and the pauses between the Queen's lines against the selected WAV files. It checks the seven missing English timings, the four Spanish Caterpillar timings, replacement packs and the original English behavior with `+set com_retailData 1`. The repairs in [retail.c](native/port/retail.c) match the active path, size and CRC after pack selection. The German script and its first line must match together. The test also reopens a German save with the original compiled script in a new process.
 
 Run `just settings` to exercise the [Advanced and Gamepad pages](README.md#advanced-and-gamepad-settings) with the pointer and D-pad, check that play stays paused and verify the saved values in a fresh process. It tests 17 controls on the 2000 disc, checks that the missing title option stays inactive, and tests all 18 in each of the four 2011 languages.
 
