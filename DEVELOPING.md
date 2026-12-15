@@ -287,6 +287,10 @@ With ImageMagick installed, run `just visibility`. The test turns the camera nea
 
 ### Textures and rendering
 
+The [curve overlay](overlays/port/52-stitch.patch) groups grids by brush model and level of detail before the engine synchronizes distance thresholds. When one grid lacks a point on a shared edge, [the splitter](native/port/stitch.inc) checks both ends of the new row or column for neighboring midpoints. It interpolates texture coordinates, vertex colors and lightmap coordinates on the receiving surface, then rebuilds normals and bounds. The collision mesh stays unchanged. This adapts [Wemino’s patch stitching](https://github.com/Wemino/Alice1-decomp/commit/464124e147842e7b027801b37ab9f2651e14c7ca).
+
+`just test` includes `patch_seams`. It covers both edge directions on all four sides, two neighbors sharing a split, repeated application, group boundaries and the size limit. Compare `+set r_stitchCurves 0` and `1` on `potears1`, facing the underside of the mushroom near `(-2186, -2842, 923)`.
+
 The [pack index](native/port/remaster.inc) supports both names for each renamed [character texture](README.md#character-textures) and respects higher-priority mods. It never rewrites a pack. `just remaster` reads each texture through the game and checks its size and CRC against the local archives. It also checks a corrected archive, a custom pack, long filenames and both original-art configurations.
 
 The renderer [samples nearby light](native/port/lighting.h) when a model lies in an entirely black grid cell. It preserves the model's world position for dynamic lights and switches to per-vertex shading only for lights within range. `just rendering` compares the light at the dice pickup in `centipede1` with an independent search of both retail maps and exercises near and distant lights in `grounds1`.
