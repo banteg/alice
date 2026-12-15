@@ -1,5 +1,6 @@
 // Exercise the production grid splitter with small synthetic surfaces.
 #include "tr_local.h"
+#include "face_seams.inc"
 
 #define CHECK(expr) do { if (!(expr)) { \
     fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #expr); exit(1); \
@@ -124,6 +125,62 @@ static void separate(void) {
     CHECK(!blocks);
 }
 
+static srfSurfaceFace_t *face(msurface_t *s, int count, const float xy[][2]) {
+    static const int indices[] = {0, 1, 2, 0, 2, 3};
+    int offset = offsetof(srfSurfaceFace_t, points) + count * VERTEXSIZE * sizeof(float);
+    srfSurfaceFace_t *f = allocate(offset + sizeof(indices));
+    s->data = &f->surfaceType;
+    f->surfaceType = SF_FACE;
+    f->numPoints = count;
+    f->numIndices = 3 * (count - 2);
+    f->ofsIndices = offset;
+    f->plane.normal[2] = 1;
+    for (int i = 0; i < count; ++i) {
+        f->points[i][0] = xy[i][0];
+        f->points[i][1] = xy[i][1];
+        f->points[i][3] = 10 + i;
+    }
+    memcpy((byte *)f + offset, indices, sizeof(indices));
+    return f;
+}
+
+static void faces(void) {
+    const float upper[][2] = {{0, 0}, {4, 0}, {4, 4}, {0, 4}};
+    const float lower[][2] = {{4, -.125f}, {0, -.125f}, {0, -4}, {4, -4}};
+    const float bridge[][2] = {{0, 0}, {0, -.125f}, {.8f, -1}, {1, 1}};
+    const float fold[][2] = {{0, 0}, {-1, -.0625f}, {1, -.0625f}};
+    msurface_t surfaces[3] = {0};
+    srfSurfaceFace_t *a = face(surfaces, 4, upper);
+    srfSurfaceFace_t *b = face(surfaces + 1, 4, lower);
+    CHECK(!JoinFaceEdges(surfaces, 1));
+    b->plane.normal[2] = -1;
+    CHECK(!JoinFaceEdges(surfaces, 2));
+    b->plane.normal[2] = 1;
+    b->points[0][0] += .25f;
+    CHECK(!JoinFaceEdges(surfaces, 2)); // Only one endpoint matches.
+    b->points[0][0] -= .25f;
+    srfSurfaceFace_t *c = face(surfaces + 2, 4, bridge);
+    CHECK(JoinFaceEdges(surfaces, 3) == 3);
+    CHECK(!JoinFaceEdges(surfaces, 3));
+    CHECK(VectorCompare(a->points[0], b->points[1]) && VectorCompare(a->points[1], b->points[0]));
+    CHECK(a->points[0][3] == 10 && b->points[1][3] == 11);
+    CHECK(c->numIndices == 3 && VectorCompare(a->points[0], c->points[0]));
+    int *idx = (int *)((byte *)c + c->ofsIndices);
+    CHECK(idx[0] == 0 && idx[1] == 2 && idx[2] == 3);
+    release(c);
+    // Reject moving a corner that would remove or reverse another face.
+    for (int i = 0; i < 2; ++i) {
+        a->points[0][1] = 0;
+        c = face(surfaces + 2, 3, i ? fold : bridge);
+        CHECK(!JoinFaceEdges(surfaces, 3));
+        CHECK(c->numIndices == 3 && a->points[0][1] == 0);
+        release(c);
+    }
+    release(a);
+    release(b);
+    CHECK(!blocks);
+}
+
 int main(void) {
     ri.Hunk_Alloc = ri.Malloc = allocate;
     ri.Free = release;
@@ -133,5 +190,6 @@ int main(void) {
                 match(a, b, reverse);
     both_edges();
     separate();
+    faces();
     return 0;
 }
